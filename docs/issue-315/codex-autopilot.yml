@@ -115,7 +115,7 @@ jobs:
             fi
           done < <(jq -r '.[] | [.number, .head.ref] | @tsv' <<< "$pulls")
 
-          archive="$RUNNER_TEMP/autopilot.tar.gz"
+          source=$(mktemp -d "$RUNNER_TEMP/autopilot-source.XXXXXX")
           log="$RUNNER_TEMP/autopilot-tests.log"
           errors="$RUNNER_TEMP/autopilot-tests.err"
           image_ready=false
@@ -139,22 +139,31 @@ jobs:
             if [[ "$current_sha" != "$sha" ]]; then
               continue
             fi
-            gh api "$repository/tarball/$sha" > "$archive"
             if [[ "$image_ready" == false ]]; then
+              git -C "$source" init
+              git -C "$source" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
               docker build -t cendre-autopilot-tests - <<'DOCKERFILE'
           FROM node:22-bookworm
-          RUN apt-get update && apt-get install -y --no-install-recommends jq && rm -rf /var/lib/apt/lists/*
+          RUN apt-get update && apt-get install -y --no-install-recommends git jq && rm -rf /var/lib/apt/lists/*
           DOCKERFILE
               image_ready=true
             fi
-            # Le code de la PR tourne sans secret, avec l'archive seule en lecture.
+            pull_ref=refs/remotes/origin/autopilot-head
+            git -C "$source" fetch --no-tags origin \
+              refs/heads/main:refs/remotes/origin/main "+refs/pull/$number/head:$pull_ref"
+            if [[ "$(git -C "$source" rev-parse "$pull_ref")" != "$sha" ]]; then
+              continue
+            fi
+            git -C "$source" checkout --detach "$sha"
+            # Le code de la PR tourne sans secret, avec le dépôt monté en lecture seule.
             result=0
             docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-              --pids-limit 256 --mount "type=bind,src=$archive,dst=/source.tar.gz,readonly" \
+              --pids-limit 256 --mount "type=bind,src=$source,dst=/source,readonly" \
               cendre-autopilot-tests bash -euo pipefail -c '
-                mkdir /tmp/source
-                tar -xzf /source.tar.gz --no-same-owner --no-same-permissions --strip-components=1 -C /tmp/source
-                cd /tmp/source
+                cd /source
+                git config --global --add safe.directory /source
+                test "$(git rev-parse HEAD)" = "$1"
+                git rev-parse --verify "origin/main^{commit}" >/dev/null
                 for file in public/game/*.js; do
                   if ! node --check "$file" > /tmp/test.log 2>&1; then
                     printf "%s\n" "node --check $file"
@@ -162,16 +171,10 @@ jobs:
                     exit 10
                   fi
                 done
-                find tests -maxdepth 1 -type f -name "*.mjs" -print0 | sort -z > /tmp/test-files
-                test -s /tmp/test-files
-                while IFS= read -r -d "" file; do
-                  if ! node "$file" > /tmp/test.log 2>&1; then
-                    printf "%s\n" "$file"
-                    cat /tmp/test.log >&2
-                    exit 10
-                  fi
-                done < /tmp/test-files
-              ' > "$log" 2> "$errors" || result=$?
+                if ! node scripts/tests-courts.mjs; then
+                  exit 10
+                fi
+              ' bash "$sha" > "$log" 2> "$errors" || result=$?
             current_sha=$(gh api "$repository/pulls/$number" --jq 'select(.state == "open") | .head.sha')
             if [[ "$current_sha" != "$sha" ]]; then
               continue
@@ -182,7 +185,11 @@ jobs:
                 gh api "$repository/statuses/$sha" -f state=success -f context="$status_context" --silent
                 ;;
               10)
-                test_name=$(head -n 1 "$log" | cut -c1-250)
+                test_name=$(awk '
+                  /^[^[:space:]]+\.mjs : KO([[:space:]]|$)/ { print substr($1, 1, 250); exit }
+                  /^node --check / { print substr($0, 1, 250); exit }
+                ' "$log")
+                test_name=${test_name:-scripts/tests-courts.mjs}
                 ;;
               *)
                 echo "Impossible d'exécuter les tests de la PR #$number (code $result)." >&2
