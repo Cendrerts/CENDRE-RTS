@@ -1,6 +1,6 @@
 # Activer Codex Autopilot
 
-Le workflow se déclenche à la fin d’une exécution de Codex, toutes les deux heures de 6 h à 20 h UTC et sur demande. Il teste les fichiers JavaScript du jeu et les tests du commit de tête de chaque PR Codex dans un conteneur sans secrets. Il mémorise les réussites par commit et limite les demandes de correction à deux par PR. Quand Codex est libre et que moins de six PR attendent une relecture, il demande une correction ou lance la première issue éligible par numéro.
+Le workflow se déclenche à la fin d’une exécution de Codex, toutes les deux heures de 6 h à 20 h UTC et sur demande. Il teste les fichiers JavaScript du jeu et les tests du commit de tête de chaque PR Codex dans un conteneur sans secrets. Les PR portant le label `bloqué` sont ignorées pendant les tests et restent comptées dans la limite des six PR en attente de relecture. Si la suite courte échoue, chaque test signalé en échec est relancé seul. Une demande de correction cite un test qui échoue encore lors de cette relance. Le workflow mémorise les réussites par commit et limite les demandes de correction à deux par PR. Quand Codex est libre et que moins de six PR attendent une relecture, il demande une correction ou lance la première issue éligible par numéro.
 
 ## À faire par Malo
 

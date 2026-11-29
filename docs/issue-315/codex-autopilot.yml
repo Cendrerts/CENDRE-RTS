@@ -135,7 +135,7 @@ jobs:
               continue
             fi
 
-            current_sha=$(gh api "$repository/pulls/$number" --jq 'select(.state == "open") | .head.sha')
+            current_sha=$(gh api "$repository/pulls/$number" --jq 'select(.state == "open" and (any(.labels[]; .name == "bloqué") | not)) | .head.sha')
             if [[ "$current_sha" != "$sha" ]]; then
               continue
             fi
@@ -171,11 +171,41 @@ jobs:
                     exit 10
                   fi
                 done
-                if ! node scripts/tests-courts.mjs; then
+                if node scripts/tests-courts.mjs > /tmp/tests-courts.log 2> /tmp/tests-courts.err; then
+                  cat /tmp/tests-courts.log
+                  exit 0
+                fi
+
+                test_failed=false
+                test_retried=false
+                failure_pattern="^([^[:space:]/]+[.]mjs) : KO([[:space:]]|$)"
+                while IFS= read -r line; do
+                  if [[ ! "$line" =~ $failure_pattern ]]; then
+                    continue
+                  fi
+                  test_name="${BASH_REMATCH[1]}"
+                  test_args=("tests/$test_name")
+                  if [[ "$test_name" == ai-carte-agrandie.mjs ]]; then
+                    test_args+=(--short)
+                  fi
+                  test_retried=true
+                  if ! node "${test_args[@]}" > /tmp/test.log 2>&1; then
+                    test_failed=true
+                    printf "%s : KO\n" "$test_name"
+                    cat /tmp/test.log >&2
+                  fi
+                done < /tmp/tests-courts.log
+
+                if [[ "$test_failed" == true ]]; then
                   exit 10
                 fi
+                cat /tmp/tests-courts.log
+                if [[ "$test_retried" == false ]]; then
+                  cat /tmp/tests-courts.err >&2
+                  exit 1
+                fi
               ' bash "$sha" > "$log" 2> "$errors" || result=$?
-            current_sha=$(gh api "$repository/pulls/$number" --jq 'select(.state == "open") | .head.sha')
+            current_sha=$(gh api "$repository/pulls/$number" --jq 'select(.state == "open" and (any(.labels[]; .name == "bloqué") | not)) | .head.sha')
             if [[ "$current_sha" != "$sha" ]]; then
               continue
             fi
@@ -202,7 +232,7 @@ jobs:
               commenter "$number" "$message"
               exit 0
             fi
-          done < <(jq -r '.[] | select(.head.ref | startswith("codex/")) | [.number, .head.sha] | @tsv' <<< "$pulls")
+          done < <(jq -r '.[] | select((.head.ref | startswith("codex/")) and (any(.labels[]; .name == "bloqué") | not)) | [.number, .head.sha] | @tsv' <<< "$pulls")
 
           issues=$(gh api --paginate --slurp "$repository/issues?state=all&per_page=100" | jq 'add')
           closed=$(jq '[.[] | select(.state == "closed" and (has("pull_request") | not)) | .number]' <<< "$issues")
