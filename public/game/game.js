@@ -8,7 +8,7 @@ import { bindAudioUnlock } from './audio-unlock.js';
 import { shouldAutoPause } from './auto-pause.js';
 import { clearSoloSave, readSoloSave, soloSaveLabel, writeSoloSave } from './solo-save.js';
 import { handleAbandonChoice } from './abandon-duel.js';
-import { minimapToWorld, clampCamera, attackDirection, groupAttackAlerts } from './camera.js';
+import { minimapToWorld, clampCamera, attackDirection, groupAttackAlerts, latestTeamAttack, groupCenter, initCameraShortcuts } from './camera.js';
 'use strict';
 import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
@@ -102,6 +102,8 @@ const portraitTap = createPortraitTap();
 const fieldDoubleTap = createFieldDoubleTap();
 let networkGroups = createControlGroups();
 let controlGroupsUI;
+let refreshCameraShortcuts;
+let lastObservedAttack = null;
 function controlGroups() {
   if (net) return networkGroups;
   state.controlGroups ??= createControlGroups();
@@ -197,13 +199,15 @@ function setupPortraits() {
   fieldDoubleTap.reset();
   panelContext = {};
 }
-function layout() {
+function layout({ exactCenter = false } = {}) {
   fieldDoubleTap.reset();
   // Keep units and touch targets at their established screen size on the larger map.
   scale = Math.max(viewWidth / 1680, viewHeight / 940) * zoom;
-  const center = clampCamera(cameraX, cameraY, viewWidth, viewHeight, scale, W, H);
-  cameraX = center.x;
-  cameraY = center.y;
+  if (!exactCenter) {
+    const center = clampCamera(cameraX, cameraY, viewWidth, viewHeight, scale, W, H);
+    cameraX = center.x;
+    cameraY = center.y;
+  }
   ox = viewWidth / 2 - cameraX * scale;
   oy = viewHeight / 2 - cameraY * scale;
 }
@@ -346,6 +350,7 @@ function updateUI() {
   productionUI?.refresh(state, player, running);
   touchUI?.refresh();
   controlGroupsUI?.refresh();
+  refreshCameraShortcuts?.();
   radial?.refresh();
 
 }
@@ -418,6 +423,7 @@ $('#start').onclick = async () => {
 function beginSolo(save, startPaused) {
   $('#veil').classList.remove('match-ended');
   state = save.state;
+  lastObservedAttack = null;
   observedTowerLosses.clear();
   observedCacheCollection = undefined;
   knownBraises.clear();
@@ -887,6 +893,16 @@ function focusMinimap(point) {
   cameraY = point.y;
   layout();
 }
+function centerCamera(point) {
+  cameraX = point.x;
+  cameraY = point.y;
+  layout({ exactCenter: true });
+}
+function recentAttack() {
+  // Snapshots and simulation keep short histories for the existing alerts.
+  lastObservedAttack = latestTeamAttack(state.damageEvents, player, state.time, lastObservedAttack);
+  return lastObservedAttack;
+}
 function cancelMinimap() {
   clearTimeout(minimapGesture?.timer);
   minimapGesture = null;
@@ -945,6 +961,7 @@ function updateAttackAlerts() {
   previousAlertTime = state.time;
   const camera = { x: cameraX, y: cameraY };
   if (running && !paused) {
+    recentAttack();
     for (const event of state.damageEvents || []) {
       if (event.team !== player || event.time <= lastDamageTime) continue;
       if (event.kind === 'pantryRaid') notify('Garde-manger pillé !');
@@ -1755,6 +1772,7 @@ function lobbyControls(connected) {
   $('#netBadge').hidden = !connected;
 }
 function resetNetwork() {
+  lastObservedAttack = null;
   observedTowerLosses.clear();
   observedCacheCollection = undefined;
   knownBraises.clear();
@@ -1798,6 +1816,7 @@ function showSnapshot(data) {
   $('#networkError').textContent = '';
   if (['playing', 'disconnected'].includes(data.status) && !net.begun) {
     net.begun = true;
+    lastObservedAttack = null;
     networkGroups = createControlGroups();
     controlGroupsUI?.reset();
     selected.clear();
@@ -2402,14 +2421,11 @@ controlGroupsUI = initControlGroups({
   select: (index, center) => {
     fieldDoubleTap.reset();
     const units = groupUnits(controlGroups(), index, state.units, player);
+    const alreadySelected = units.length === selected.size && units.every((unit) => selected.has(unit.id));
     panelContext = {};
     selected = new Set(units.map((unit) => unit.id));
     selectedMine = null;
-    if (center && units.length) {
-      cameraX = units.reduce((sum, unit) => sum + unit.x, 0) / units.length;
-      cameraY = units.reduce((sum, unit) => sum + unit.y, 0) / units.length;
-      layout();
-    }
+    if (center && alreadySelected && units.length) centerCamera(groupCenter(units));
     playSelectionVoice(units);
     updateUI();
   },
@@ -3250,4 +3266,11 @@ productionUI = initProduction({
   command: panelCommand,
   recruitBatch: requestRecruit,
   vibrate: () => vibrateOrder(settings.vibration),
+});
+
+refreshCameraShortcuts = initCameraShortcuts({
+  enabled: () => running && !paused,
+  bases: () => Sim.baseSites(state, player).filter((base) => !base.base || base.hp > 0),
+  attack: recentAttack,
+  center: centerCamera,
 });

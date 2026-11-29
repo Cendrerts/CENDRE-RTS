@@ -224,3 +224,33 @@ body.large-interface{--control:100px;--deck-height:102px;--deck-width:430px}body
   height: auto;
   aspect-ratio: 20 / 11;
 }
+
+#cameraShortcuts {
+  position: fixed;
+  right: calc(max(12px, env(safe-area-inset-right)) + 96px);
+  bottom: max(174px, calc(env(safe-area-inset-bottom) + 170px));
+  z-index: 25;
+  display: flex;
+  gap: 4px;
+  max-width: calc(100vw - 216px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#cameraShortcuts[hidden] {
+  display: none;
+}
+#cameraShortcuts button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid #bca574;
+  border-radius: 8px;
+  background: #14252bf5;
+  color: #f7e7c8;
+  font: 12px Arial, sans-serif;
+}
+#cameraShortcuts button:disabled {
+  color: #b1b4b4;
+  border-color: #737b7b;
+}
