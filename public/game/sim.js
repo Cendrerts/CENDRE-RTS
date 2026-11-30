@@ -1627,6 +1627,7 @@ function build(s, team, index) {
     s.winner !== null ||
     !m ||
     (m.owner === team && (index < 2 || m.depot)) ||
+    (m.depot && m.owner !== null && m.owner !== team) ||
     s.rubies[team] < RULES.mineCost ||
     !s.units.some((u) => u.team === team && Math.hypot(u.x - m.x, u.y - m.y) < 95) ||
     s.units.some((u) => u.team !== team && Math.hypot(u.x - m.x, u.y - m.y) < 95)

@@ -208,10 +208,10 @@ export function createAI(team, difficulty = 'normal', state = null) {
         y: mine.y,
         index,
         owner: mine.owner === team ? team : Sim.visibleAt(state, team, mine.x, mine.y) ? mine.owner : null,
-        depot: mine.owner === team && mine.depot,
+        depot: mine.depot && (mine.owner === team || Sim.visibleAt(state, team, mine.x, mine.y)),
       }));
       const veinGuarded = state.monsters.some((monster) => monster.camp === 'camp-veine' && monster.hp > 0);
-      const canExpandTo = (mine) => !mine.boost || !veinGuarded;
+      const canExpandTo = (mine) => (!mine.boost || !veinGuarded) && !remembered.get(mine.index)?.depot;
       const owned = mines.filter((mine) => mine.owner === team);
       const populationLimit = Sim.unitLimit?.(team) ?? 30;
       const saturated = Sim.populationUsed(state, team) >= populationLimit;
