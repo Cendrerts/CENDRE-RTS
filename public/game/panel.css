@@ -82,7 +82,7 @@
 #contextPanel #controlGroups {
   position: static;
   display: flex;
-  gap: 3px;
+  gap: var(--group-button-gap);
   width: auto;
   padding: 0;
   border: 0;
@@ -91,7 +91,7 @@
   border-radius: 8px;
 }
 #contextPanel #controlGroups button {
-  width: 44px;
+  width: var(--group-button-width);
   height: 44px;
 }
 #contextPanel #controlGroups .group-icon,
@@ -321,7 +321,7 @@
   bottom: 174px;
   left: 50%;
   z-index: 26;
-  max-width: 50%;
+  max-width: min(50%, calc(100% - 2 * (var(--minimap-left) + var(--camera-shortcuts-width) + 4px)));
   transform: translateX(-50%);
 }
 #contextPanel[data-mode='base'] #contextGrid span,
@@ -585,7 +585,8 @@ button svg[data-icon='selection'] {
   flex-shrink: 0;
 }
 
-.resource-feedback-active #minimap {
+.resource-feedback-active #minimap,
+.resource-feedback-active #cameraShortcuts {
   margin-top: 41px;
 }
 
