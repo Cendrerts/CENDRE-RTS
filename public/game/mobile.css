@@ -220,19 +220,46 @@ body.large-interface{--control:100px;--deck-height:102px;--deck-width:430px}body
 }
 
 /* Match the 4000 × 2200 world without stretching the minimap. */
+:root {
+  --minimap-top: 64px;
+  --minimap-left: max(var(--edge), env(safe-area-inset-left));
+  --minimap-height: 77px;
+  --minimap-width: calc(var(--minimap-height) * 20 / 11);
+  --group-button-width: 44px;
+  --group-button-gap: 3px;
+  --camera-shortcuts-width: calc(4 * var(--group-button-width) + 3 * var(--group-button-gap));
+}
+@media (max-width: 950px) and (orientation: landscape) {
+  :root {
+    --minimap-top: 55px;
+  }
+}
+@media (orientation: landscape) {
+  :root {
+    /* Reserve 165px for the open panel and groups, 41px for the HUD offset,
+       and 52px for the shortcut row with its two 4px gaps. */
+    --minimap-height: clamp(25px, calc(100dvh - var(--minimap-top) - 258px), 77px);
+  }
+}
 #minimap {
-  height: auto;
-  aspect-ratio: 20 / 11;
+  top: var(--minimap-top);
+  left: var(--minimap-left);
+  width: var(--minimap-width);
+  height: var(--minimap-height);
+}
+#towerStatus {
+  top: var(--minimap-top);
+  left: calc(var(--minimap-left) + var(--minimap-width) + 4px);
 }
 
 #cameraShortcuts {
   position: fixed;
-  right: calc(max(12px, env(safe-area-inset-right)) + 96px);
-  bottom: max(174px, calc(env(safe-area-inset-bottom) + 170px));
+  top: calc(var(--minimap-top) + var(--minimap-height) + 4px);
+  left: var(--minimap-left);
   z-index: 25;
   display: flex;
   gap: 4px;
-  max-width: calc(100vw - 216px);
+  max-width: var(--camera-shortcuts-width);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -249,6 +276,9 @@ body.large-interface{--control:100px;--deck-height:102px;--deck-width:430px}body
   background: #14252bf5;
   color: #f7e7c8;
   font: 12px Arial, sans-serif;
+}
+#cameraShortcuts #lastAttack {
+  max-width: 89px;
 }
 #cameraShortcuts button:disabled {
   color: #b1b4b4;

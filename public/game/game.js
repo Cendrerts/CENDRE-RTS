@@ -199,15 +199,13 @@ function setupPortraits() {
   fieldDoubleTap.reset();
   panelContext = {};
 }
-function layout({ exactCenter = false } = {}) {
+function layout() {
   fieldDoubleTap.reset();
   // Keep units and touch targets at their established screen size on the larger map.
   scale = Math.max(viewWidth / 1680, viewHeight / 940) * zoom;
-  if (!exactCenter) {
-    const center = clampCamera(cameraX, cameraY, viewWidth, viewHeight, scale, W, H);
-    cameraX = center.x;
-    cameraY = center.y;
-  }
+  const center = clampCamera(cameraX, cameraY, viewWidth, viewHeight, scale, W, H);
+  cameraX = center.x;
+  cameraY = center.y;
   ox = viewWidth / 2 - cameraX * scale;
   oy = viewHeight / 2 - cameraY * scale;
 }
@@ -888,15 +886,10 @@ function minimapPosition(e) {
   const rect = mini.getBoundingClientRect();
   return minimapToWorld(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height, W, H);
 }
-function focusMinimap(point) {
-  cameraX = point.x;
-  cameraY = point.y;
-  layout();
-}
 function centerCamera(point) {
   cameraX = point.x;
   cameraY = point.y;
-  layout({ exactCenter: true });
+  layout();
 }
 function recentAttack() {
   // Snapshots and simulation keep short histories for the existing alerts.
@@ -914,7 +907,7 @@ mini.addEventListener('pointerdown', (e) => {
   const gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, point: minimapPosition(e), dragged: false, ordered: false };
   minimapGesture = gesture;
   // Delay the initial jump only when a long press could issue an order.
-  if (!selected.size) focusMinimap(gesture.point);
+  if (!selected.size) centerCamera(gesture.point);
   gesture.timer = setTimeout(() => {
     if (!running || paused || !selected.size || gesture.dragged) return;
     const ids = state.units.filter((unit) => selected.has(unit.id) && unit.team === player && unit.hp > 0).map((unit) => unit.id);
@@ -935,11 +928,11 @@ mini.addEventListener('pointermove', (e) => {
     gesture.dragged = true;
     clearTimeout(gesture.timer);
   }
-  if (gesture.dragged) focusMinimap(gesture.point);
+  if (gesture.dragged) centerCamera(gesture.point);
 });
 mini.addEventListener('pointerup', (e) => {
   if (minimapGesture?.id !== e.pointerId) return;
-  if (!minimapGesture.ordered) focusMinimap(minimapPosition(e));
+  if (!minimapGesture.ordered) centerCamera(minimapPosition(e));
   cancelMinimap();
 });
 for (const event of ['pointercancel', 'lostpointercapture']) {
@@ -987,7 +980,7 @@ function updateAttackAlerts() {
       document.body.append(button);
       alertButtons.set(alert.zone, button);
     }
-    button.onclick = () => focusMinimap(alert);
+    button.onclick = () => centerCamera(alert);
     button.style.left = `${rect.left + direction.x}px`;
     button.style.top = `${rect.top + direction.y}px`;
     button.style.transform = `translate(-50%, -50%) rotate(${direction.angle}rad)`;

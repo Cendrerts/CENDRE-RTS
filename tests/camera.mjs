@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { minimapToWorld, clampCamera, attackDirection, groupAttackAlerts, latestTeamAttack, groupCenter, initCameraShortcuts } from '../public/game/camera.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { view } from '../lib/match.mjs';
@@ -39,6 +41,37 @@ assert.equal(alerts.length, 2);
 assert.equal(alerts.find((alert) => alert.x === 100).time, 5);
 
 const state = Sim.create();
+const base = state.bases[0];
+const viewportWidth = 844;
+const viewportHeight = 390;
+const edgeBase = { x: 200, y: base.y };
+const gameSource = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
+const layoutSource = gameSource.slice(gameSource.indexOf('function layout('), gameSource.indexOf('function resize('));
+const centerSource = gameSource.slice(gameSource.indexOf('function centerCamera('), gameSource.indexOf('function recentAttack('));
+for (const [zoom, point] of [[1, edgeBase], [2.6, base]]) {
+  const cameraState = {
+    cameraX: 2000,
+    cameraY: 1100,
+    viewWidth: viewportWidth,
+    viewHeight: viewportHeight,
+    W: Sim.W,
+    H: Sim.H,
+    zoom,
+    scale: 1,
+    ox: 0,
+    oy: 0,
+    fieldDoubleTap: { reset() {} },
+    clampCamera,
+    point,
+  };
+  runInNewContext(layoutSource + centerSource + 'centerCamera(point);', cameraState);
+  const { cameraX, cameraY, scale } = cameraState;
+  const expected = clampCamera(point.x, point.y, viewportWidth, viewportHeight, scale, Sim.W, Sim.H);
+  assert.ok(Math.hypot(cameraX - expected.x, cameraY - expected.y) * scale <= 5);
+  if (zoom === 1) assert.ok((expected.x - point.x) * scale > 5);
+  else assert.ok(Math.hypot(cameraX - base.x, cameraY - base.y) * scale <= 5);
+}
+
 const attacker = state.units.find((unit) => unit.team === 1);
 const victim = state.units.find((unit) => unit.team === 0);
 attacker.x = victim.x + 5;
