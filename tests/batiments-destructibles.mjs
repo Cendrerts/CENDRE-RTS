@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { command, pack, unpack, view } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
-import { buildingBounds, resolveTap, unitHitbox } from '../public/game/tap.js';
+import { resolveTap, unitHitbox } from '../public/game/tap.js';
+import { buildingSpriteBounds } from '../public/game/building-sprites.js';
 
 function scenario() {
   const state = Sim.create();
@@ -134,7 +135,7 @@ for (const chantier of [false, true]) {
 
   state.visible[0].fill(1);
   const selection = new Set([attacker.id]);
-  const bounds = buildingBounds(slot, 0.65, false, 1, 0);
+  const bounds = buildingSpriteBounds(slot, slot.batiment.type);
   const point = { x: slot.x, y: bounds.y + bounds.height / 2 };
   defender.x -= 140;
   assert.deepEqual(resolveTap(state, 0, selection, point, 0.8), { kind: 'attack', target: slot.batiment });

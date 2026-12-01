@@ -1,4 +1,5 @@
 import { CendreSim as Sim } from './sim.js';
+import { buildingSpriteBounds } from './building-sprites.js';
 
 export function neutralInfoText(monster) {
   const { name } = Sim.stats(monster.type, monster.team);
@@ -10,15 +11,26 @@ export function neutralInfoText(monster) {
   return `${name} · ${Math.round(monster.hp)}/${monster.max} PV · ${ingredients.join(', ')}`;
 }
 
-// Bounds follow building() and drawFactionBuilding() in game.js, in world units.
-export function buildingBounds(target, size = 1, main = false, team = target.team, kind = 3) {
-  if (main) return { x: target.x - 80, y: target.y - 117, width: 160, height: 177 };
-  const top = team === 1 ? (kind === 2 ? 59 : 52) : kind === 2 ? 71 : kind === 1 ? 62 : 57;
-  return { x: target.x - 34 * size, y: target.y - top * size, width: 68 * size, height: (top + 18) * size };
+// Include the ownership mark in the painted building's touch target.
+function buildingHitbox(target, type, scale, team = target.team) {
+  const bounds = buildingSpriteBounds(target, type, team);
+  bounds.height += 10;
+  if (type === 'base') {
+    // Keep the tower's established upper touch area, including room for its bar.
+    const top = Math.min(bounds.y, target.y - 117);
+    bounds.height += bounds.y - top;
+    bounds.y = top;
+  }
+  const minimum = 44 / scale;
+  bounds.x -= Math.max(0, minimum - bounds.width) / 2;
+  bounds.y -= Math.max(0, minimum - bounds.height) / 2;
+  bounds.width = Math.max(bounds.width, minimum);
+  bounds.height = Math.max(bounds.height, minimum);
+  return bounds;
 }
 
-export function constructionBarBounds(slot, kind, scale) {
-  const { y } = buildingBounds(slot, 0.65, false, slot.team, kind);
+export function constructionBarBounds(slot, scale) {
+  const { y } = buildingSpriteBounds(slot, slot.batiment.type);
   return { x: slot.x - 24 / scale, y: y - 13 / scale, width: 48 / scale, height: 9 / scale };
 }
 
@@ -57,14 +69,13 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     const action = selected.length
       ? { kind: 'attackMove', x: pantry.x, y: pantry.y }
       : { kind: 'enemyPantry' };
-    const width = Math.max(76, 44 / scale);
-    const bounds = { x: pantry.x - width / 2, y: pantry.y - 42, width, height: 53 };
+    const bounds = buildingHitbox(pantry, 'pantry', scale);
     add(pantry, 'pantry', 22, action, bounds);
     pantryHit = candidates.length > 0;
   }
   const pantryCandidates = candidates.length;
   for (const kitchen of kitchens) {
-    const bounds = { x: kitchen.x - 19, y: kitchen.y - 44, width: 63, height: 56 };
+    const bounds = buildingHitbox(kitchen, 'fieldKitchen', scale);
     const action = kitchen.team === player
       ? { kind: 'fieldKitchen', id: kitchen.structureId }
       : selected.length ? { kind: 'attack', target: kitchen } : { kind: 'none' };
@@ -118,16 +129,15 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     const action = base.team === player
       ? { kind: 'radial', context: { baseId: 'main_' + player } }
       : selected.length ? { kind: 'attack', target: base } : { kind: 'none' };
-    add(base, combat && !workers.length && base.team !== player ? 'enemy' : 'building', 0, action, buildingBounds(base, 1, true));
+    add(base, combat && !workers.length && base.team !== player ? 'enemy' : 'building', 0, action, buildingHitbox(base, 'base', scale));
   }
   for (const slot of state.slots?.[player] || []) {
     const action = slot.occupe
       ? { kind: 'production', id: slot.id }
       : { kind: 'radial', context: { baseId: slot.baseId, slotId: slot.id } };
-    const kind = Sim.BUILDINGS[player].findIndex((building) => building.id === slot.batiment?.type);
-    const bounds = slot.occupe ? buildingBounds(slot, 0.65, false, player, kind) : null;
+    const bounds = slot.occupe ? buildingHitbox(slot, slot.batiment?.type ?? 'depot', scale) : null;
     if (Sim.isUnderConstruction(state, slot)) {
-      const bar = constructionBarBounds(slot, kind, scale);
+      const bar = constructionBarBounds(slot, scale);
       const width = Math.max(bounds.width, bar.width);
       const top = bar.y;
       bounds.x = slot.x - width / 2;
@@ -142,9 +152,9 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
   const enemy = 1 - player;
   for (const slot of state.slots?.[enemy] || []) {
     if (!slot.occupe || !slot.batiment || !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
-    const kind = Sim.BUILDINGS[enemy].findIndex((building) => building.id === slot.batiment.type);
     const action = selected.length ? { kind: 'attack', target: slot.batiment } : { kind: 'none' };
-    add(slot, 'building', 22, action, buildingBounds(slot, 0.65, false, enemy, kind), true);
+    const bounds = buildingHitbox(slot, slot.batiment.type, scale);
+    add(slot, 'building', 22, action, bounds, true);
   }
   state.mines.forEach((mine, index) => {
     const action = workers.length && mine.owner === player
@@ -160,7 +170,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
         : { kind: 'enemyBase', index }
       : { kind: 'radial', context: { baseId: mine.depot ? 'mine_' + index : null, mine: index } };
     add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction,
-      mine.depot ? buildingBounds(mine.site, 0.95, false, mine.owner) : null);
+      mine.depot ? buildingHitbox(mine.site, 'depot', scale, mine.owner) : null);
   });
   if (!candidates.length) return { kind: selected.length ? 'move' : 'none' };
   const ownUnits = selected.length ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');

@@ -2,18 +2,18 @@
 export const TEAM_COLORS = ['#74b9ff', '#b6ed63'];
 export const HEALTH_BAR_TOP_OFFSET = 8;
 
-export function healthBarBounds(x, headY, scale, width = 24) {
+export function healthBarBounds(x, headY, scale, width = 24, height = 4) {
   return {
     x: x - width / 2 / scale,
-    y: headY - HEALTH_BAR_TOP_OFFSET / scale,
+    y: headY - (HEALTH_BAR_TOP_OFFSET + height - 4) / scale,
     width: width / scale,
-    height: 4 / scale,
+    height: height / scale,
   };
 }
 
-export function drawHealthBar(ctx, unit, x, headY, scale, player, selected, width = 24) {
+export function drawHealthBar(ctx, unit, x, headY, scale, player, selected, width = 24, height = 4) {
   if (unit.hp >= unit.max && !selected) return;
-  const bounds = healthBarBounds(x, headY, scale, width);
+  const bounds = healthBarBounds(x, headY, scale, width, height);
   const fraction = Math.max(0, Math.min(1, unit.hp / unit.max));
   ctx.save();
   ctx.fillStyle = '#091215';

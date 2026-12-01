@@ -27,7 +27,7 @@ export function createRenderCache(createCanvas) {
       }
       return terrain;
     },
-    sprite(image, type, team, scale, width, height) {
+    sprite(image, type, team, scale, width, height, crop, desaturate = false) {
       if (!image?.complete || !image.naturalWidth) return null;
       if (spriteScale !== scale) {
         sprites.clear();
@@ -38,7 +38,11 @@ export function createRenderCache(createCanvas) {
         const sprite = createCanvas();
         sprite.width = Math.max(1, Math.ceil(width * scale));
         sprite.height = Math.max(1, Math.ceil(height * scale));
-        sprite.getContext('2d').drawImage(image, 0, 0, sprite.width, sprite.height);
+        const context = sprite.getContext('2d');
+        if (desaturate) context.filter = 'grayscale(1) brightness(0.7)';
+        const destination = [0, 0, sprite.width, sprite.height];
+        if (crop) context.drawImage(image, ...crop, ...destination);
+        else context.drawImage(image, ...destination);
         sprites.set(key, sprite);
       }
       return sprites.get(key);
