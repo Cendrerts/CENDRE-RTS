@@ -17,7 +17,7 @@ import { UnitVoices, selectionVoice } from './unit-voices.js';
 import { createRadialMenu } from './radial.js';
 import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommands, armyUnits, armyToastText, groupToastText, filterSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection } from './selection.js';
 import { createGestures } from './gestures.js';
-import { buildingBounds, constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
+import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
 import { initTouchUI } from './mobile.js';
 import { createControlGroups, groupUnits, assignGroup, initControlGroups } from './control-groups.js';
@@ -32,6 +32,7 @@ import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
 import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
+import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
@@ -46,6 +47,8 @@ const canvas = document.querySelector('#field'),
   mini = $('#minimap'),
   mc = mini.getContext('2d');
 const renderCache = createRenderCache(() => document.createElement('canvas'));
+const buildingImages = loadBuildingImages(() => new Image());
+const buildingShadow = createContactShadow(document.createElement('canvas'));
 const debug = new URLSearchParams(location.search).get('debug') === '1';
 const debugDisplay = debug ? document.createElement('output') : null;
 if (debugDisplay) {
@@ -1194,70 +1197,46 @@ function drawGoinfre(x, y) {
   ctx.restore();
 }
 
-function bar(x, y, hp, max, w = 30) {
+function bar(x, y, hp, max, w = 30, height = 4, color = hp / max > 0.35 ? '#91bf91' : '#e27c65') {
   ctx.fillStyle = '#071413';
-  ctx.fillRect(x - w / 2, y, w, 4);
-  ctx.fillStyle = hp / max > 0.35 ? '#91bf91' : '#e27c65';
-  ctx.fillRect(x - w / 2, y, w * Math.max(0, hp / max), 4);
+  ctx.fillRect(x - w / 2, y, w, height);
+  ctx.fillStyle = color;
+  ctx.fillRect(x - w / 2, y, w * Math.max(0, hp / max), height);
 }
-function building(b) {
-  let { x, y, team } = b,
-    c = team ? '#5bc8ad' : '#d6b77e';
-  ellipse(x, y + 25, 80, 35, '#07121088');
-  poly(
-    [
-      [x - 60, y],
-      [x, y + 32],
-      [x + 62, y],
-      [x, y - 30],
-    ],
-    '#35423e',
-  );
-  ctx.fillStyle = team ? '#273b3b' : '#7e8070';
-  ctx.fillRect(x - 42, y - 65, 84, 68);
-  poly(
-    [
-      [x - 42, y - 65],
-      [x, y - 112],
-      [x + 42, y - 65],
-    ],
-    team ? '#162b2c' : '#2e4972',
-    c,
-  );
-  for (let k of [-1, 1]) {
-    ctx.fillStyle = team ? '#374744' : '#a4a18b';
-    ctx.fillRect(x + k * 46 - 12, y - 74, 24, 80);
-    poly(
-      [
-        [x + k * 46 - 16, y - 74],
-        [x + k * 46, y - 117],
-        [x + k * 46 + 16, y - 74],
-      ],
-      team ? '#233b38' : '#354f79',
-      c,
-    );
-  }
-  ctx.fillStyle = c;
-  ctx.fillRect(x - 12, y - 35, 24, 40);
-  if (team) {
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = c;
-    ellipse(x, y - 20, 9, 22, c);
-    ctx.shadowBlur = 0;
-  } else {
-    line(x + 14, y - 110, x + 14, y - 145, c);
-    poly(
-      [
-        [x + 14, y - 145],
-        [x + 43, y - 137],
-        [x + 14, y - 128],
-      ],
-      '#436baa',
-      '#d6b77e',
-    );
-  }
-  bar(x, y - 150, b.hp, b.max, 100);
+function paintBuilding(type, team, x, y, { empty = false, ghost = false } = {}) {
+  const top = drawBuildingSprite(ctx, renderCache, buildingImages, buildingShadow,
+    type, team, x, y, scale * canvas.width / viewWidth, empty);
+  if (top === null || ghost || !TEAM_COLORS[team]) return top;
+
+  const foot = y + buildingArt(type, team).foot;
+  const halfWidth = 8 / scale;
+  const halfHeight = 4.5 / scale;
+  ctx.beginPath();
+  ctx.moveTo(x - halfWidth, foot);
+  ctx.lineTo(x, foot - halfHeight);
+  ctx.lineTo(x + halfWidth, foot);
+  ctx.lineTo(x, foot + halfHeight);
+  ctx.closePath();
+  ctx.lineWidth = 2 / scale;
+  ctx.strokeStyle = '#101819';
+  ctx.stroke();
+  ctx.fillStyle = TEAM_COLORS[team];
+  ctx.fill();
+  return top;
 }
+
+function drawBuildingSelection(x, y, width, foot) {
+  ctx.beginPath();
+  ctx.ellipse(x, y + foot * 0.35, Math.max(width * 0.53, 22 / scale),
+    Math.max(foot * 0.83, 9 / scale), 0, 0, Math.PI);
+  ctx.strokeStyle = '#101819';
+  ctx.lineWidth = 5 / scale;
+  ctx.stroke();
+  ctx.strokeStyle = '#fff0a6';
+  ctx.lineWidth = 2 / scale;
+  ctx.stroke();
+}
+
 // Each outline fits in a 10 CSS pixel square, including its 1 pixel stroke.
 const dishIcons = {
   roti: {
@@ -1397,53 +1376,17 @@ function drawFieldKitchens() {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.translate(x, y);
+    const top = paintBuilding('fieldKitchen', team, x, y);
     if (panelContext.fieldKitchenId === kitchen.structureId && team === player) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 32, 13, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = TEAM_COLORS[team];
-      ctx.lineWidth = 2 / scale;
-      ctx.stroke();
+      const { width, foot } = buildingArt('fieldKitchen', team);
+      drawBuildingSelection(x, y, width, foot);
     }
-    ctx.fillStyle = '#b54d26';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffb84d';
-    ctx.beginPath();
-    ctx.moveTo(-11, 1);
-    ctx.lineTo(-4, -12);
-    ctx.lineTo(1, -5);
-    ctx.lineTo(8, -14);
-    ctx.lineTo(12, 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#252c34';
-    ctx.beginPath();
-    ctx.ellipse(0, -16, 19, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#a67446';
-    ctx.beginPath();
-    ctx.ellipse(0, -24, 18, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ded0a9';
-    ctx.fillRect(22, -44, 2, 44);
-    ctx.fillStyle = TEAM_COLORS[team];
-    ctx.beginPath();
-    ctx.moveTo(24, -44);
-    ctx.lineTo(44, -39);
-    ctx.lineTo(24, -31);
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
-    const barWidth = 52;
-    bar(x, y + 11, hp, maxHp, barWidth);
+    const head = top ?? buildingSpriteBounds(kitchen, 'fieldKitchen').y;
+    bar(x, head - 13 / scale, hp, maxHp, 44 / scale, 9 / scale);
     if (cooking) {
       const progress = Math.max(0, 1 - (readyAt - state.time) / 20);
-      ctx.fillStyle = '#071413';
-      ctx.fillRect(x - barWidth / 2, y + 18, barWidth, 6);
-      ctx.fillStyle = '#ffbf61';
-      ctx.fillRect(x - barWidth / 2, y + 18, barWidth * progress, 6);
+      bar(x, head - 24 / scale, progress, 1, 44 / scale, 9 / scale, '#ffbf61');
     }
   }
 }
@@ -1548,12 +1491,7 @@ function draw() {
   }
   for (const tower of state.watchtowers) {
     if (!Sim.visibleAt(state, player, tower.x, tower.y)) continue;
-    const color = tower.owner === -1 ? '#a0a0a0' : TEAM_COLORS[tower.owner];
-    ellipse(tower.x, tower.y + 4, 26, 12, '#11171988');
-    ctx.fillStyle = '#796e62';
-    ctx.fillRect(tower.x - 14, tower.y - 35, 28, 39);
-    line(tower.x, tower.y - 30, tower.x, tower.y - 80, '#eee0bf', 3);
-    poly([[tower.x, tower.y - 80], [tower.x + 33, tower.y - 70], [tower.x, tower.y - 58]], color, '#eee0bf');
+    paintBuilding('watchtower', tower.owner, tower.x, tower.y);
     if (tower.progress > 0) {
       ctx.strokeStyle = TEAM_COLORS[tower.capturingTeam];
       ctx.lineWidth = 4 / scale;
@@ -1572,14 +1510,7 @@ function draw() {
     if (vue) knownCaches.set(name, { name, x, y, pleine });
     ctx.save();
     if (!vue) ctx.globalAlpha = 0.6;
-    ellipse(x, y + 7, 28, 9, '#11171988');
-    ctx.fillStyle = pleine ? '#8d5936' : '#53565a';
-    ctx.fillRect(x - 24, y - 18, 48, 26);
-    ctx.fillStyle = pleine ? '#c28b53' : '#696d70';
-    ctx.fillRect(x - 27, y - 27, 54, 11);
-    line(x - 25, y - 26, x + 25, y - 26, pleine ? '#fff2bd' : '#939596', 3);
-    line(x - 17, y - 14, x - 17, y + 6, pleine ? '#593421' : '#404448', 4);
-    line(x + 17, y - 14, x + 17, y + 6, pleine ? '#593421' : '#404448', 4);
+    paintBuilding('cache', -1, x, y, { empty: !pleine });
     if (vue && progress > 0) {
       ctx.strokeStyle = TEAM_COLORS[capturingTeam];
       ctx.lineWidth = 4 / scale;
@@ -1591,25 +1522,19 @@ function draw() {
   }
   for (const [team, { x, y, stock }] of (state.pantries || []).entries()) {
     if (team !== player && !Sim.visibleAt(state, player, x, y)) continue;
-    ellipse(x, y + 4, 42, 15, '#11171988');
-    poly([[x - 38, y - 42], [x + 21, y - 42], [x + 38, y - 26], [x - 21, y - 26]], '#bd8754', '#38251b');
-    poly([[x + 38, y - 26], [x + 21, y - 42], [x + 21, y - 5], [x + 38, y + 11]], '#674126', '#38251b');
-    poly([[x - 21, y - 26], [x + 38, y - 26], [x + 38, y + 11], [x - 21, y + 11]], '#96603b', '#38251b');
-    line(x - 19, y - 14, x + 36, y - 14, TEAM_COLORS[team], 11);
-    line(x - 15, y - 5, x + 32, y - 5, '#d39b66', 2);
-    line(x - 15, y + 3, x + 32, y + 3, '#d39b66', 2);
+    const top = paintBuilding('pantry', team, x, y);
     if (team === player && stock != null) {
-      const gaugeWidth = 70;
+      const gaugeWidth = 52 / scale;
       const gaugeX = x - gaugeWidth / 2;
-      const gaugeY = y - 53;
+      const gaugeY = (top ?? buildingSpriteBounds({ x, y }, 'pantry').y) - 13 / scale;
+      const gaugeHeight = 9 / scale;
       ctx.fillStyle = '#071413';
-      ctx.fillRect(gaugeX, gaugeY, gaugeWidth, 4);
+      ctx.fillRect(gaugeX, gaugeY, gaugeWidth, gaugeHeight);
       ctx.fillStyle = '#e0a640';
-      ctx.fillRect(gaugeX, gaugeY, gaugeWidth * Math.max(0, stock / Sim.PANTRY_CAPACITY), 4);
+      ctx.fillRect(gaugeX, gaugeY, gaugeWidth * Math.max(0, stock / Sim.PANTRY_CAPACITY), gaugeHeight);
     }
   }
-  drawSlots();
-  drawRally();
+  drawBaseBuildings();
   for (const corpse of state.corpses || []) {
     if (!Sim.visibleAt(state, player, corpse.x, corpse.y)) continue;
     ctx.save();
@@ -1649,21 +1574,12 @@ function draw() {
     if (monster.type === 'goinfre') bar(x, y - 61, monster.hp, monster.max, 70);
     else bar(x, y - 35, monster.hp, monster.max, 44);
   }
-  for (let b of state.bases)
-    if (Sim.canSee(state, player, b)) {
-      if (b.hp >= b.max) bar(b.x, b.y - 80, b.hp, b.max, 85);
-      if (b.team === 1 && state.festin?.readyAt != null) {
-        bar(b.x, b.y - 94, 15 - (state.festin.readyAt - state.time), 15, 85);
-      }
-      if (b.team === 0 && state.ragout?.readyAt != null && state.ragout.at !== 'campagne') {
-        bar(b.x, b.y - 94, 20 - (state.ragout.readyAt - state.time), 20, 85);
-      }
-    }
   for (let s of state.shots)
     if (Sim.visibleAt(state, player, s.x, s.y) && Sim.visibleAt(state, player, s.tx, s.ty))
       line(s.x, s.y, s.tx, s.ty, s.team ? '#8ef1ce' : '#ffd388', 2);
   drawFog();
   drawFieldKitchens();
+  drawRally();
   const fumets = activeFumets();
   const fumetTime = performance.now();
   drawFumets(fumets, fumetTime);
@@ -2155,14 +2071,22 @@ function drawRally() {
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = 2 / scale;
   for (const building of buildings) {
-    ctx.beginPath();
-    ctx.ellipse(building.x, building.y + 5, 29, 15, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    const structure = Sim.rallyBuilding(state, player, building.id);
+    const type = structure?.base ? 'base' : structure?.batiment?.type ?? 'depot';
+    const art = buildingArt(type, player);
+    if (art) drawBuildingSelection(building.x, building.y, art.width, art.foot);
+  }
+  if (panelContext.slotId) {
+    const slot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
+    if (slot?.occupe) {
+      const { width, foot } = buildingArt(slot.batiment.type, player);
+      drawBuildingSelection(slot.x, slot.y, width, foot);
+    }
   }
   for (const { building, point } of rallyLines) {
     ctx.lineWidth = 4 / scale;
     ctx.strokeStyle = '#101819';
-    ctx.setLineDash([6 / scale, 5 / scale]);
+    ctx.setLineDash([9 / scale, 5 / scale]);
     ctx.beginPath();
     ctx.moveTo(building.x, building.y);
     ctx.lineTo(point.x, point.y);
@@ -2186,40 +2110,60 @@ function drawRally() {
   ctx.restore();
 }
 
-function drawSlots() {
-  for (const slots of state.slots || [])
-    for (const s of slots) {
-      if (s.team !== player && !Sim.visibleAt(state, player, s.x, s.y)) continue;
-      const { x, y } = s;
-      ctx.save();
-      const chosen = s.team === player && s.id === panelContext.slotId;
-      ctx.lineWidth = chosen ? 3 : 1.5;
-      if (chosen) {
-        ctx.shadowColor = '#fff0a6';
-        ctx.shadowBlur = 16;
+function buildingNearViewport({ x, y }) {
+  // Include the tallest sprite, its overlays and the contact shadow at the frame edge.
+  const margin = 160 * scale + 32;
+  const screenX = x * scale + ox;
+  const screenY = y * scale + oy;
+  return screenX >= -margin && screenX <= viewWidth + margin &&
+    screenY >= -margin && screenY <= viewHeight + margin;
+}
+
+function drawBaseBuildings() {
+  const buildings = state.bases.filter((base) =>
+    buildingNearViewport(base) && Sim.canSee(state, player, base));
+  for (const slots of state.slots) {
+    for (const slot of slots) {
+      if (!buildingNearViewport(slot)) continue;
+      if (slot.team !== player && !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
+      if (slot.occupe) {
+        buildings.push(slot);
+        continue;
       }
-      ctx.setLineDash(s.occupe || chosen ? [] : [3, 3]);
-      poly(
-        [
-          [x - 23, y],
-          [x, y - 12],
-          [x + 23, y],
-          [x, y + 12],
-        ],
-        '#0b171cbb',
-        chosen ? '#fff0a6' : s.team ? '#a8cb65' : '#d6b77e',
-      );
-      ctx.setLineDash([]);
-      if (s.occupe) {
-        const index = Sim.BUILDINGS[s.team].findIndex((b) => b.id === s.batiment.type);
-        if (Sim.isUnderConstruction(state, s)) ctx.globalAlpha = 0.55;
-        drawFactionBuilding(x, y, s.team, index, 0.65);
-      } else if (s.team === player) {
-        line(x - 4, y, x + 4, y, '#e3c891');
-        line(x, y - 4, x, y + 4, '#e3c891');
-      }
-      ctx.restore();
+      drawEmptySlot(slot);
     }
+  }
+  buildings.sort((first, second) => first.y - second.y);
+  for (const building of buildings) {
+    const { x, y, team } = building;
+    if (building.base) {
+      paintBuilding('base', team, x, y);
+      continue;
+    }
+    const underConstruction = Sim.isUnderConstruction(state, building);
+    if (underConstruction) ctx.globalAlpha = 0.55;
+    paintBuilding(building.batiment.type, team, x, y);
+    if (underConstruction) ctx.globalAlpha = 1;
+  }
+}
+
+function drawEmptySlot(slot) {
+  const { x, y, team } = slot;
+  const chosen = team === player && slot.id === panelContext.slotId;
+  ctx.save();
+  ctx.lineWidth = (chosen ? 2 : 1.5) / scale;
+  if (!chosen) ctx.setLineDash([3, 3]);
+  poly(
+    [[x - 23, y], [x, y - 12], [x + 23, y], [x, y + 12]],
+    '#0b171c88',
+    chosen ? '#fff0a6' : TEAM_COLORS[team],
+  );
+  ctx.setLineDash([]);
+  if (team === player) {
+    line(x - 4, y, x + 4, y, '#e3c891');
+    line(x, y - 4, x, y + 4, '#e3c891');
+  }
+  ctx.restore();
 }
 
 function drawConstructionBars() {
@@ -2229,7 +2173,7 @@ function drawConstructionBars() {
     const buildings = Sim.BUILDINGS[slot.team];
     const index = buildings.findIndex((building) => building.id === slot.batiment.type);
     if (index < 0) continue;
-    const { x, y, width, height } = constructionBarBounds(slot, index, scale);
+    const { x, y, width, height } = constructionBarBounds(slot, scale);
     const inset = 1 / scale;
     const remaining = slot.batiment.readyAt - state.time;
     const progress = Math.max(0, 1 - remaining / buildings[index].constructionTime);
@@ -2244,134 +2188,31 @@ function drawConstructionBars() {
 
 function drawBuildingHealthBars() {
   for (const base of state.bases) {
-    if (!Sim.canSee(state, player, base)) continue;
-    drawHealthBar(ctx, base, base.x, base.y - 150, scale, player, false, 44);
+    if (!buildingNearViewport(base) || !Sim.canSee(state, player, base)) continue;
+    const head = buildingSpriteBounds(base, 'base').y;
+    drawHealthBar(ctx, base, base.x, head, scale, player, true, 60, 9);
+    const dish = base.team === 1 ? state.festin : state.ragout;
+    if (dish?.readyAt != null && dish.at !== 'campagne') {
+      const duration = base.team === 1 ? 15 : 20;
+      bar(base.x, head - 25 / scale, duration - (dish.readyAt - state.time), duration, 60 / scale, 9 / scale);
+    }
   }
   for (const slot of state.slots.flat()) {
-    if (!slot.occupe || (slot.team !== player && !Sim.visibleAt(state, player, slot.x, slot.y))) continue;
-    const kind = Sim.BUILDINGS[slot.team].findIndex((building) => building.id === slot.batiment.type);
+    if (!slot.occupe || !buildingNearViewport(slot)) continue;
+    if (slot.team !== player && !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
     const head = Sim.isUnderConstruction(state, slot)
-      ? constructionBarBounds(slot, kind, scale).y
-      : buildingBounds(slot, 0.65, false, slot.team, kind).y;
-    drawHealthBar(ctx, slot.batiment, slot.x, head, scale, player, false, 44);
+      ? constructionBarBounds(slot, scale).y
+      : buildingSpriteBounds(slot, slot.batiment.type).y;
+    const selected = panelContext.producerId === slot.id || panelContext.producerIds?.includes(slot.id);
+    drawHealthBar(ctx, slot.batiment, slot.x, head, scale, player, selected, 44, 9);
   }
   for (const mine of state.mines) {
     if (!mine.depot || !Sim.visibleAt(state, player, mine.site.x, mine.site.y)) continue;
-    const head = buildingBounds(mine.site, 0.95, false, mine.owner).y;
-    drawHealthBar(ctx, mine.site, mine.site.x, head, scale, player, false, 44);
+    const head = buildingSpriteBounds(mine.site, 'depot', mine.owner).y;
+    drawHealthBar(ctx, mine.site, mine.site.x, head, scale, player, false, 44, 9);
   }
 }
 
-function drawFactionBuilding(x, y, team, kind = 3, size = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  ellipse(0, 5, 34, 13, '#07121099');
-  ctx.lineWidth = 2;
-  if (team) {
-    poly(
-      [
-        [-28, 0],
-        [-26, -32],
-        [-6, -45],
-        [24, -27],
-        [30, 3],
-      ],
-      '#65584c',
-      '#c4aa8b',
-    );
-    ctx.fillStyle = '#343b3c';
-    ctx.fillRect(-16, -26, 33, 25);
-    for (const k of [-23, 0, 23])
-      poly(
-        [
-          [k - 5, -25],
-          [k, -52],
-          [k + 6, -25],
-        ],
-        '#a2a69a',
-        '#45473d',
-      );
-    if (kind === 1) {
-      ctx.fillStyle = '#85e34f';
-      ctx.fillRect(-8, -26, 17, 17);
-      line(20, -20, 28, 1, '#9ef455', 5);
-    } else if (kind === 2) {
-      ellipse(0, 0, 30, 10, '#53743d');
-      line(0, 0, 0, -48, '#9c8661', 5);
-      ellipse(0, -47, 10, 12, '#a8ee4c');
-    } else {
-      ctx.fillStyle = '#171c1a';
-      ctx.fillRect(-9, -17, 18, 20);
-      ellipse(16, -14, 6, 6, '#a2cf4a');
-    }
-  } else {
-    poly(
-      [
-        [-28, 2],
-        [-28, -33],
-        [26, -33],
-        [28, 2],
-      ],
-      '#c2ac7d',
-      '#665640',
-    );
-    ctx.fillStyle = '#6f462f';
-    ctx.fillRect(-10, -16, 20, 19);
-    if (kind === 1) {
-      poly(
-        [
-          [-32, -25],
-          [-22, -43],
-          [24, -43],
-          [33, -25],
-        ],
-        '#a74a3f',
-        '#e9cc9f',
-      );
-      for (let k = -24; k < 26; k += 12)
-        poly(
-          [
-            [k, -40],
-            [k + 5, -40],
-            [k + 10, -26],
-            [k + 3, -26],
-          ],
-          '#f1debd',
-        );
-      line(3, -43, 3, -61, '#71583e', 4);
-      poly(
-        [
-          [3, -62],
-          [20, -62],
-          [19, -51],
-          [3, -51],
-        ],
-        '#c5d0c3',
-        '#766d58',
-      );
-    } else if (kind === 2) {
-      ctx.fillStyle = '#685139';
-      ctx.fillRect(-17, -44, 34, 14);
-      ellipse(0, -47, 15, 6, '#e4b352');
-      ellipse(0, -57, 9, 14, '#ffd36c');
-    } else {
-      poly(
-        [
-          [-32, -33],
-          [0, -51],
-          [32, -33],
-        ],
-        '#49708a',
-        '#e1cf9b',
-      );
-      ctx.fillStyle = '#dfc9a3';
-      ctx.fillRect(13, -57, 9, 26);
-      ellipse(-10, -31, 8, 7, '#e3c38d');
-    }
-  }
-  ctx.restore();
-}
 function drawExpansionSites() {
   for (let i = 2; i < state.mines.length; i++) {
     const m = state.mines[i];
@@ -2379,7 +2220,7 @@ function drawExpansionSites() {
     const { x, y } = m.site;
     ctx.save();
     if (m.depot) {
-      drawFactionBuilding(x, y, m.owner, 3, 0.95);
+      paintBuilding('depot', m.owner, x, y);
     } else {
       ctx.setLineDash([4, 4]);
       poly(
@@ -2554,13 +2395,7 @@ function drawBuildGhost() {
   const valid = ghostStatus().valid;
   ctx.save();
   ctx.globalAlpha = 0.55;
-  drawFactionBuilding(
-    pos.x,
-    pos.y,
-    player,
-    option.kind === 'depot' ? 3 : Sim.BUILDINGS[player].findIndex((b) => b.id === option.id),
-    option.kind === 'depot' ? 0.95 : 0.65,
-  );
+  paintBuilding(option.kind === 'depot' ? 'depot' : option.id, player, pos.x, pos.y, { ghost: true });
   ctx.globalAlpha = 1;
   ctx.lineWidth = 3;
   ctx.setLineDash([4, 3]);
