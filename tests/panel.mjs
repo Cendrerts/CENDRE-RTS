@@ -1,5 +1,6 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
-import { depotOptions, paginateActions, panelModel } from '../public/game/panel.js';
+import { paginateActions, panelModel } from '../public/game/panel.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { command, view } from '../lib/match.mjs';
 
@@ -21,7 +22,7 @@ for (const player of [0, 1]) {
   state.rubies[player] = 9999;
   for (const [index, building] of Sim.BUILDINGS[player].entries()) {
     const slot = state.slots[player][index];
-    command(state, player, { kind: 'construct', type: building.id, baseId: slot.baseId, slotId: slot.id });
+    startNearbyConstruction(state, player, { kind: 'construct', type: building.id, baseId: slot.baseId, slotId: slot.id });
     const context = { slotId: slot.id };
     const chantier = panelModel(state, player, empty, context);
     assert.equal(chantier.mode, 'construction');
@@ -43,13 +44,9 @@ for (const player of [0, 1]) {
   }
 
   state.explored[player].fill(1);
-  const options = depotOptions(state, player);
-  assert.ok(options.length > 6);
-  assert.deepEqual(paginateActions(options).flat(), options);
-  assert.ok(options.find(({ index }) => index === 2).reason);
-  Object.assign(worker, { x: state.mines[2].x, y: state.mines[2].y });
-  assert.equal(depotOptions(state, player).find(({ index }) => index === 2).reason, null);
-  command(state, player, { kind: 'build', index: 2 });
+  const mineOrder = { kind: 'build', workerId: worker.id, index: 2 };
+  assert.equal(Sim.buildOrderBlockReason(state, player, mineOrder), null);
+  startNearbyConstruction(state, player, { kind: 'build', index: 2 });
   const depot = { baseId: 'mine_2', mine: 2 };
   assert.equal(panelModel(state, player, empty, depot).mode, 'construction');
   Sim.tick(state, Sim.RULES.depotConstructionTime + 1);

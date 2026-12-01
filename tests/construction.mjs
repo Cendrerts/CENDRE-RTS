@@ -1,3 +1,4 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { command, pack, unpack, view } from '../lib/match.mjs';
 import { createAI } from '../public/game/ai.js';
@@ -15,7 +16,7 @@ for (const team of [0, 1]) {
     const slot = state.slots[team][0];
     const place = { kind: 'construct', type, slotId: slot.id };
     const cancel = { kind: 'cancelConstruction', slotId: slot.id };
-    command(state, team, place);
+    startNearbyConstruction(state, team, place);
     assert.equal(slot.batiment.readyAt, 12 + duration);
     assert.equal(state.rubies[team], 1000 - cost);
     assert.equal(unpack(pack(state)).slots[team][0].batiment.readyAt, slot.batiment.readyAt);
@@ -39,7 +40,7 @@ for (const team of [0, 1]) {
     assert.equal(slot.occupe, false);
     assert.equal(slot.batiment, null);
     assert.throws(() => command(state, team, cancel), /Chantier indisponible/);
-    command(state, team, place);
+    startNearbyConstruction(state, team, place);
     state.time = slot.batiment.readyAt - 0.001;
     assert.equal(Sim.canRecruit(state, team, unit, slot.id), false);
     state.time = slot.batiment.readyAt;
@@ -50,7 +51,7 @@ for (const team of [0, 1]) {
 
     assert(Sim.recruit(state, unit, team, slot.id));
     const otherSlot = state.slots[team][1];
-    command(state, team, { ...place, slotId: otherSlot.id });
+    startNearbyConstruction(state, team, { ...place, slotId: otherSlot.id });
     assert.equal(Sim.recruitBlockReason(state, team, unit, otherSlot.id), 'construction');
     assert(Sim.recruit(state, unit, team));
     assert.equal(state.queues[team].at(-1).producerId, slot.id);

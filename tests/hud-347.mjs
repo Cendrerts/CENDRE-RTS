@@ -38,9 +38,12 @@ for (const team of [0, 1]) {
     };
 
     Sim.spawn(state, 'commis', team, mine);
-    if (server) command(state, team, { kind: 'build', index: 2 });
-    else assert(Sim.build(state, team, 2));
+    state.explored[team].fill(1);
+    const build = { kind: 'build', index: 2, workerId: state.units.at(-1).id };
+    if (server) command(state, team, build);
+    else assert.equal(Sim.issueBuildOrder(state, team, build), null);
     refuse(secondary);
+    Sim.tick(state, 0.05);
     Sim.tick(state, Sim.RULES.depotConstructionTime + 0.1);
     state.units = [];
     const { cost, production, hp } = Sim.stats('hero', team, state);

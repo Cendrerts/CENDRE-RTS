@@ -10,23 +10,6 @@ export function paginateActions(items, capacity = 6) {
   return pages;
 }
 
-export function depotOptions(state, player) {
-  return state.mines.flatMap((mine, index) => {
-    if (index < 2) return [];
-    const cell = Math.floor(mine.y / Sim.CELL) * Sim.COLS + Math.floor(mine.x / Sim.CELL);
-    if (!Sim.visibleAt(state, player, mine.x, mine.y) && !state.explored[player]?.[cell]) return [];
-    if (mine.depot && mine.owner != null) return [];
-    const nearby = state.units.filter((unit) => Math.hypot(unit.x - mine.x, unit.y - mine.y) < 95);
-    const cost = Sim.RULES.mineCost;
-    let reason = null;
-    if (state.winner !== null) reason = 'La partie est terminée.';
-    else if (state.rubies[player] < cost) reason = `${cost} rubis nécessaires.`;
-    else if (!nearby.some((unit) => unit.team === player)) reason = 'Approchez une unité de la mine.';
-    else if (nearby.some((unit) => unit.team !== player)) reason = 'Mine contestée.';
-    return [{ index, name: mine.name, cost, reason }];
-  });
-}
-
 export function panelModel(state, player, selection, context = {}) {
   const faction = Sim.factionIndex(state, player);
   const units = state.units.filter((unit) => unit.team === player && unit.hp > 0 && selection.has(unit.id));

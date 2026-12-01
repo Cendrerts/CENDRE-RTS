@@ -185,11 +185,23 @@ function jouer(joueur, equipe, attaquer, aleatoire) {
   const budget = structuredClone({ ...joueur.etat, units: joueur.unitesPourOrdres });
   const batiment = Sim.buildingsFor(budget, equipe)[0];
   const slot = budget.slots[equipe].find(({ occupe }) => !occupe);
-  if (slot && budget.rubies[equipe] >= batiment.cost &&
+  const ouvriersDisponibles = budget.units.filter(({ team, type, hp }) =>
+    team === equipe && type === 'commis' && hp > 0);
+  // Garder les rubis nécessaires jusqu’à l’arrivée du constructeur.
+  const enRoute = ouvriersDisponibles.some((ouvrier) => ouvrier.buildOrder);
+  if (enRoute) budget.rubies[equipe] -= batiment.cost;
+  const ouvriersInactifs = ouvriersDisponibles.filter((ouvrier) => !ouvrier.harvest && !ouvrier.buildOrder);
+  if (ouvriersInactifs.length) {
+    envoyer({ kind: 'gather', index: equipe, ids: ouvriersInactifs.map((ouvrier) => ouvrier.id) });
+  }
+  if (slot && ouvriersDisponibles.length > 1 && budget.rubies[equipe] >= batiment.cost && !enRoute &&
       !budget.slots[equipe].some(({ batiment: construit }) => construit?.type === batiment.id)) {
-    const ordre = { kind: 'construct', type: batiment.id, baseId: slot.baseId, slotId: slot.id };
-    command(budget, equipe, ordre);
+    const ouvrier = ouvriersDisponibles.reduce((proche, candidat) =>
+      Math.hypot(candidat.x - slot.x, candidat.y - slot.y) < Math.hypot(proche.x - slot.x, proche.y - slot.y)
+        ? candidat : proche);
+    const ordre = { kind: 'construct', workerId: ouvrier.id, type: batiment.id, baseId: slot.baseId, slotId: slot.id };
     envoyer(ordre);
+    budget.rubies[equipe] -= batiment.cost;
   }
   const objectifOuvriers = 6;
   const ouvriers = budget.units.filter(({ team, type }) => team === equipe && type === 'commis').length;

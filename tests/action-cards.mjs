@@ -1,3 +1,4 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { CendreSim as Sim } from '../public/game/sim.js';
@@ -56,7 +57,8 @@ for (const team of [0, 1]) {
   }
   for (const [order, cost] of upgrades) {
     const before = economy(state, team);
-    command(state, team, order);
+    if (order.kind === 'construct' || order.kind === 'build') startNearbyConstruction(state, team, order);
+    else command(state, team, order);
     assert.deepEqual(resourceChanges(before, economy(state, team)), [{ resource: 'rubies', amount: -cost }]);
   }
   if (team === 0) {

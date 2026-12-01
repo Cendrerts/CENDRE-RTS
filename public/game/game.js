@@ -3,7 +3,7 @@ import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } f
 import { trackResourceSpend } from './resource-feedback.js';
 import { iconSvg } from './icons.js';
 import { recruitToastText } from './production.js';
-import { depotOptions, paginateActions, panelModel } from './panel.js';
+import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
 import { bindAudioUnlock } from './audio-unlock.js';
 import { shouldAutoPause } from './auto-pause.js';
@@ -291,6 +291,8 @@ let patrolArmed = false;
 let queueArmed = false;
 let queueSelection = '';
 
+let observedBuildSession;
+let observedBuildFailure = 0;
 const observedTowerLosses = new Map();
 let observedCacheCollection;
 const knownBraises = new Map();
@@ -303,6 +305,16 @@ function visibleBraises() {
   return [...knownBraises.values()];
 }
 function updateUI() {
+  const buildSession = running ? net || state : null;
+  if (observedBuildSession !== buildSession) {
+    observedBuildSession = buildSession;
+    observedBuildFailure = 0;
+  }
+  const failure = state.buildFailures?.findLast((event) => event.team === player && state.time - event.time < 5);
+  if (running && failure?.id > observedBuildFailure) {
+    observedBuildFailure = failure.id;
+    notify('Construction annulée · ' + failure.reason);
+  }
   const collectedAt = state.cacheCollectedAt?.[player];
   if (observedCacheCollection !== undefined && collectedAt != null && collectedAt !== observedCacheCollection) {
     notify('Conserves récupérées : +10');
@@ -669,6 +681,7 @@ function applyFieldGesture(action) {
     return;
   }
   if (action.kind === 'select-box') {
+    if (buildGhost) return;
     fieldDoubleTap.reset();
     selectionBox = action;
     if (action.final) {
@@ -734,30 +747,8 @@ let tapFlash = null;
 function handleFieldTap(e, duration) {
   if (buildGhost || rallyArmed) fieldDoubleTap.reset();
   const p = world(e);
-  if (buildGhost?.option.id === 'depot') {
-    const sites = depotOptions(state, player)
-      .filter(({ index }) => Math.hypot(state.mines[index].x - p.x, state.mines[index].y - p.y) * scale <= 28);
-    sites.sort((first, second) => {
-      const a = state.mines[first.index];
-      const b = state.mines[second.index];
-      return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y);
-    });
-    buildGhost.mineIndex = sites[0]?.index;
-    notify(ghostStatus().message);
-    updateUI();
-    return;
-  }
   if (buildGhost) {
-    const slots = state.slots[player].filter((slot) => !slot.occupe &&
-      Math.hypot(slot.x - p.x, slot.y - p.y) * scale <= 22);
-    slots.sort((first, second) => Math.hypot(first.x - p.x, first.y - p.y) -
-      Math.hypot(second.x - p.x, second.y - p.y));
-    if (slots.length) {
-      buildGhost.slotId = slots[0].id;
-      buildGhost.context.baseId = slots[0].baseId;
-    }
-    notify(ghostStatus().message);
-    updateUI();
+    if (duration < 550) chooseBuildTarget(p);
     return;
   }
   const openedBuilding = openedRallyBuilding();
@@ -2360,53 +2351,60 @@ armyButton.onclick = () => {
 };
 $('#controlGroups').append(armyButton);
 
-function ghostStatus() {
-  if (!buildGhost) return { valid: false, message: 'Choisissez un bâtiment.' };
-  const { context, option, slotId } = buildGhost;
-  if (!running || paused || context.team !== player)
-    return { valid: false, message: 'Construction indisponible.' };
+const placementTapRadius = 22;
+
+function placementTargets() {
+  const { option, workerId } = buildGhost;
   if (option.id === 'depot') {
-    const site = depotOptions(state, player).find(({ index }) => index === buildGhost.mineIndex);
-    return {
-      valid: Boolean(site && !site.reason),
-      message: site?.reason || (site ? `Base · ${site.cost} rubis · Confirmez pour construire.`
-        : 'Touchez une mine libre près de vos unités.'),
-    };
+    return state.mines.slice(2).map((point, offset) => ({
+      point,
+      command: { kind: 'build', workerId, index: offset + 2 },
+    }));
   }
-  const reason = Sim.constructBlockReason(state, player, option.id, context.baseId, slotId);
-  if (reason || !slotId) {
-    return { valid: false, message: reason || 'Touchez un emplacement libre pour construire.' };
-  }
-  const cost = Sim.buildingsFor(state, player).find((building) => building.id === option.id)?.cost;
-  return {
-    valid: true,
-    message: `Fantôme · ${cost} rubis · Confirmez pour construire.`,
-  };
+  return state.slots[player].map((point) => ({
+    point,
+    command: { kind: 'construct', workerId, type: option.id, baseId: point.baseId, slotId: point.id },
+  }));
 }
+
+function chooseBuildTarget(point) {
+  const targets = placementTargets().filter(({ point: site }) =>
+    Math.hypot(site.x - point.x, site.y - point.y) * scale <= placementTapRadius);
+  targets.sort((first, second) => Math.hypot(first.point.x - point.x, first.point.y - point.y) -
+    Math.hypot(second.point.x - point.x, second.point.y - point.y));
+  const command = targets[0]?.command;
+  if (!command || Sim.buildOrderBlockReason(state, player, command)) return;
+  buildGhost = null;
+  submenu = null;
+  notify('');
+  panelCommand(command);
+}
+
 function drawBuildGhost() {
-  if (!buildGhost) return;
-  const { option, slotId } = buildGhost;
-  const pos = option.id === 'depot' ? state.mines[buildGhost.mineIndex]?.site
-    : state.slots[player].find((slot) => slot.id === slotId);
-  if (!pos) return;
-  const valid = ghostStatus().valid;
-  ctx.save();
-  ctx.globalAlpha = 0.55;
-  paintBuilding(option.id, player, pos.x, pos.y, { ghost: true });
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = 3;
-  ctx.setLineDash([4, 3]);
-  poly(
-    [
-      [pos.x - 29, pos.y],
-      [pos.x, pos.y - 16],
-      [pos.x + 29, pos.y],
-      [pos.x, pos.y + 16],
-    ],
-    valid ? '#8edba633' : '#ff645433',
-    valid ? '#9cebb4' : '#ff796c',
-  );
-  ctx.restore();
+  if (buildGhost) {
+    ctx.save();
+    ctx.lineWidth = 2 / scale;
+    ctx.strokeStyle = '#9cebb4';
+    ctx.setLineDash([4 / scale, 3 / scale]);
+    for (const { point, command } of placementTargets()) {
+      if (Sim.buildOrderBlockReason(state, player, command)) continue;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, placementTapRadius / scale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const unit of state.units) {
+    if (unit.team !== player || !unit.buildOrder) continue;
+    const order = unit.buildOrder;
+    const mine = order.kind === 'build' ? state.mines[order.index] : null;
+    const point = mine?.site ?? state.slots[player].find((slot) => slot.id === order.slotId);
+    if (!point) continue;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    paintBuilding(mine ? 'depot' : order.type, player, point.x, point.y, { ghost: true });
+    ctx.restore();
+  }
 }
 const mapHUD = document.createElement('section');
 mapHUD.id = 'mapHUD';
@@ -2421,6 +2419,17 @@ panelRoot.hidden = true;
 panelRoot.setAttribute('aria-labelledby', 'contextTitle');
 panelRoot.innerHTML = '<h2 id="contextTitle"></h2><div id="contextGrid"></div>';
 document.body.append(panelRoot);
+
+const cancelPlacement = document.createElement('button');
+cancelPlacement.id = 'cancelPlacement';
+cancelPlacement.type = 'button';
+cancelPlacement.textContent = 'Annuler';
+cancelPlacement.hidden = true;
+cancelPlacement.onclick = () => {
+  buildGhost = null;
+  notify('');
+  openSubmenu('Construire');
+};
 
 const identity = document.createElement('section');
 identity.id = 'contextIdentity';
@@ -2463,6 +2472,7 @@ const individual = initIndividualSelection(identity, {
     updateUI();
   },
 });
+document.body.append(cancelPlacement);
 
 const actionCard = document.createElement('div');
 actionCard.id = 'actionCard';
@@ -2598,20 +2608,25 @@ function panelCommand(command) {
     requestRecruit(command);
     return;
   }
-  const reason = command.kind === 'upgradeMain'
-    ? Sim.upgradeMainBlockReason(state, player)
-    : command.kind === 'construct'
-      ? Sim.constructBlockReason(state, player, command.type, command.baseId, command.slotId)
-      : null;
+  if (['construct', 'build', 'cancelBuildOrder'].includes(command.kind)) {
+    if (net) {
+      sendCommand(command);
+    } else {
+      const reason = command.kind === 'cancelBuildOrder'
+        ? Sim.cancelBuildOrder(state, player, command.workerId)
+        : Sim.issueBuildOrder(state, player, command);
+      if (reason) notify(reason);
+    }
+    updateUI();
+    return;
+  }
+  const reason = command.kind === 'upgradeMain' ? Sim.upgradeMainBlockReason(state, player) : null;
   if (reason) notify(reason);
   else if (net) sendCommand(command);
   else if (command.kind === 'upgradeMain') trackResourceSpend(state, player, () => Sim.upgradeMain(state, player));
   else if (command.kind === 'setRally') Sim.setRally(state, player, command);
   else if (command.kind === 'setScavenge')
     Sim.setScavenge(state, player, command.ids, command.enabled);
-  else if (command.kind === 'construct')
-    trackResourceSpend(state, player, () => Sim.construct(state, player, command.type, command.baseId, command.slotId));
-  else if (command.kind === 'build') trackResourceSpend(state, player, () => Sim.build(state, player, command.index));
   else if (command.kind === 'cancelConstruction')
     Sim.cancelConstruction(state, player, command.slotId);
   else if (command.kind === 'cancelProduction')
@@ -2730,33 +2745,32 @@ function buildingPages(model) {
   return pages;
 }
 
-function buildControls() {
+function buildControls(model) {
+  const worker = model.units.find((unit) => unit.type === 'commis');
+  if (!worker) return [];
+  const startPlacement = (option, instruction) => {
+    buildGhost = { option, workerId: worker.id };
+    openSubmenu('Placement');
+    notify(instruction);
+  };
   const items = Sim.buildingsFor(state, player).map((building) => control(
     ({ garde_manger: 'G.-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
-      niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id], () => {
-      buildGhost = {
-        context: { team: player },
-        option: building,
-        slotId: null,
-      };
-      openSubmenu('Placement');
-      notify('Touchez un emplacement libre sur la carte.');
-    }, {
+      niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id],
+    () => startPlacement(building, 'Touchez un emplacement libre sur la carte.'), {
       id: 'build-' + building.id,
       art: buildingPortrait(building.id),
       card: { name: building.name, cost: { rubies: building.cost },
-        duration: `${building.constructionTime} s`, effect: 'Choisissez un emplacement libre et confirmez la construction.' },
+        duration: `${building.constructionTime} s`, effect: 'L’ouvrier commence le chantier et paie en arrivant.' },
       reason: Sim.constructBlockReason(state, player, building.id),
     },
   ));
-  items.push(control('Base', () => {
-    buildGhost = { context: { team: player }, option: { id: 'depot', name: 'Base secondaire' } };
-    openSubmenu('Placement');
-    notify('Touchez une mine libre près de vos unités.');
-  }, {
-    id: 'build-depot', art: buildingPortrait('depot'),
-    card: { name: 'Base', cost: { rubies: Sim.RULES.mineCost }, duration: `${Sim.RULES.depotConstructionTime} s`,
-      effect: 'Choisissez une mine libre près de vos unités, puis confirmez.' },
+  const cost = Sim.RULES.mineCost;
+  items.push(control('Base', () => startPlacement({ id: 'depot' }, 'Touchez une mine libre déjà explorée.'), {
+    id: 'build-depot',
+    art: buildingPortrait('depot'),
+    card: { name: 'Base', cost: { rubies: cost }, duration: `${Sim.RULES.depotConstructionTime} s`,
+      effect: 'L’ouvrier commence le chantier et paie en arrivant à la mine.' },
+    reason: state.rubies[player] < cost ? `${cost} rubis nécessaires.` : null,
   }));
   return items;
 }
@@ -2840,9 +2854,17 @@ function unitPages(model) {
       { id: 'scavengeAction', art: iconSvg('scavenge'),
         card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' }, pressed: active === rats.length || (active ? 'mixed' : false) }));
   }
+  const builders = model.units.filter((unit) => unit.buildOrder);
+  const workerActions = [build];
+  if (builders.length) {
+    const actions = workerOnly ? workerActions : extra;
+    actions.unshift(control('Annuler', () => {
+      for (const worker of builders) panelCommand({ kind: 'cancelBuildOrder', workerId: worker.id });
+    }, { id: 'cancelBuildOrder', card: { name: 'Annuler le trajet de construction' } }));
+  }
   const orders = page('', controls);
   orders.layout = 'army-orders';
-  const pages = workerOnly ? [page('Ouvrier', [build]), orders] : [orders];
+  const pages = workerOnly ? [page('Ouvrier', workerActions), orders] : [orders];
   if (hero && Sim.isRats(state, player)) {
     pages.push(page('Capacités', [order('Curée', { kind: 'kingFeast' }, {
       id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
@@ -2881,22 +2903,7 @@ function unitPages(model) {
 
 function submenuPages(model) {
   if (submenu === 'Construire') {
-    return [page('Construire', buildControls())];
-  }
-  if (submenu === 'Placement' && buildGhost) {
-    const status = ghostStatus();
-    return [page('Placement', [control('Confirmer', () => {
-      if (!ghostStatus().valid) return;
-      const { context, option, slotId, mineIndex } = buildGhost;
-      buildGhost = null;
-      submenu = 'Construire';
-      panelCommand(option.id === 'depot' ? { kind: 'build', index: mineIndex }
-        : { kind: 'construct', type: option.id, baseId: context.baseId, slotId });
-    }, {
-      art: buildingPortrait(buildGhost.option.id),
-      reason: status.valid ? null : status.message,
-      card: { name: buildGhost.option.name, effect: 'Touchez un emplacement, puis confirmez.' },
-    })])];
+    return [page('Construire', buildControls(model))];
   }
   if (submenu === 'Outils') {
     const idle = Sim.idleWorkers(state, player).length;
@@ -3046,6 +3053,7 @@ function renderContextPanel() {
       identity.hidden = true;
       individual.refresh([], '');
       panelRoot.hidden = true;
+      cancelPlacement.hidden = true;
     }
     return;
   }
@@ -3067,6 +3075,14 @@ function renderContextPanel() {
     quantity = 1;
     selectionScope = scope;
     buildGhost = null;
+  }
+  cancelPlacement.hidden = paused || !buildGhost;
+  if (buildGhost) {
+    mapHUD.hidden = true;
+    identity.hidden = true;
+    panelRoot.hidden = true;
+    touchUI.stop();
+    return;
   }
   mapHUD.hidden = !running;
   attackButton.hidden = !recentAttack();
@@ -3098,7 +3114,7 @@ function renderContextPanel() {
   const items = [...active.items];
   if (submenu) items.unshift(control('Retour', () => {
     buildGhost = null;
-    openSubmenu(submenu === 'Placement' ? 'Construire' : null);
+    openSubmenu(null);
   }));
   if (!submenu && index > 0 && active.layout !== 'army-orders') {
     items.push(control('Retour', () => {

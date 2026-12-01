@@ -5,7 +5,7 @@ export const resourceLabels = {
   conserves: 'Conserves',
 };
 
-export const spendingCommands = new Set(['recruit', 'construct', 'build', 'cookDish', 'fieldKitchen', 'upgradeMain']);
+export const spendingCommands = new Set(['recruit', 'cookDish', 'fieldKitchen', 'upgradeMain']);
 
 const resources = Object.keys(resourceLabels);
 

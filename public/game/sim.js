@@ -6,6 +6,7 @@ import {
   isDepotUnderConstruction,
   ensureSlots as syncSlots,
 } from './slots.js';
+import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
 const W = 4000;
@@ -1478,6 +1479,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   units.forEach((u, index) => {
     const destination = destinations[index % destinations.length];
     cancelDevour(u);
+    clearBuildOrder(u);
     if (queue === true) {
       u.orderQueue ??= [];
       if (u.orderQueue.length >= 8) return;
@@ -1506,6 +1508,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   });
 }
 function resetUnitOrder(unit, target, retreat, attackDestination) {
+  clearBuildOrder(unit);
   unit.orderQueue = [];
   unit.queueActive = false;
   unit.followId = null;
@@ -1585,6 +1588,7 @@ function hold(s, team, ids) {
   for (const unit of s.units) {
     if (unit.team !== team || !(unit.hp > 0) || !selectedIds.has(unit.id)) continue;
     cancelDevour(unit);
+    clearBuildOrder(unit);
     unit.orderQueue = [];
     unit.queueActive = false;
     unit.patrol = null;
@@ -1707,19 +1711,25 @@ function patrol(s, ids, x, y) {
   }
 }
 
+function mineBuildBlockReason(s, team, index) {
+  if (s.winner !== null) return 'La partie est terminée.';
+  const mine = s.mines[index];
+  if (!Number.isInteger(index) || !mine) return 'Mine indisponible.';
+  if ((mine.owner === team && index < 2) || (mine.depot && mine.owner !== null)) {
+    return 'Mine déjà occupée.';
+  }
+  if (!(s.rubies[team] >= RULES.mineCost)) return `${RULES.mineCost} rubis nécessaires.`;
+  if (s.units.some((unit) => unit.hp > 0 && unit.team !== team &&
+      Math.hypot(unit.x - mine.x, unit.y - mine.y) < 95)) return 'Mine contestée.';
+  return null;
+}
+
 function build(s, team, index) {
+  if (mineBuildBlockReason(s, team, index)) return false;
   const m = s.mines[index];
-  if (
-    s.winner !== null ||
-    !Number.isInteger(index) ||
-    !m ||
-    (m.owner === team && (index < 2 || m.depot)) ||
-    (m.depot && m.owner !== null && m.owner !== team) ||
-    s.rubies[team] < RULES.mineCost ||
-    !s.units.some((u) => u.team === team && Math.hypot(u.x - m.x, u.y - m.y) < 95) ||
-    s.units.some((u) => u.team !== team && Math.hypot(u.x - m.x, u.y - m.y) < 95)
-  )
+  if (!s.units.some((u) => u.hp > 0 && u.team === team && Math.hypot(u.x - m.x, u.y - m.y) < 95)) {
     return false;
+  }
   s.rubies[team] -= RULES.mineCost;
   m.owner = team;
   if (index >= 2) {
@@ -1732,6 +1742,104 @@ function build(s, team, index) {
   visibility(s);
   return true;
 }
+function builderFor(s, team, workerId) {
+  if (!Number.isSafeInteger(workerId)) return null;
+  return s.units.find((unit) => unit.id === workerId && unit.team === team &&
+    unit.type === 'commis' && unit.hp > 0);
+}
+
+function buildOrderTarget(s, team, order) {
+  if (order.kind === 'build') {
+    if (!Number.isInteger(order.index) || order.index < 2) return null;
+    const mine = s.mines[order.index];
+    if (!mine) return null;
+    const cell = Math.floor(mine.y / CELL) * COLS + Math.floor(mine.x / CELL);
+    return s.explored[team]?.[cell] || visibleAt(s, team, mine.x, mine.y) ? mine : null;
+  }
+  if (typeof order.slotId !== 'string' || !order.slotId) return null;
+  return s.slots[team].find((slot) => slot.id === order.slotId &&
+    (order.baseId === undefined || order.baseId === slot.baseId));
+}
+
+function buildOrderBlockReason(s, team, order) {
+  if (!builderFor(s, team, order.workerId)) return 'Sélectionnez un ouvrier à vous.';
+  return buildTargetBlockReason(s, team, order);
+}
+
+function buildTargetBlockReason(s, team, order) {
+  const target = buildOrderTarget(s, team, order);
+  if (!target) return order.kind === 'build' ? 'Mine indisponible.' : 'Emplacement indisponible.';
+  return order.kind === 'build'
+    ? mineBuildBlockReason(s, team, order.index)
+    : constructBlockReason(s, team, order.type, target.baseId, target.id);
+}
+
+function inBuildRange(unit, target, kind) {
+  return Math.hypot(unit.x - target.x, unit.y - target.y) < (kind === 'build' ? 95 : 24);
+}
+
+function issueBuildOrder(s, team, command) {
+  const reason = buildOrderBlockReason(s, team, command);
+  if (reason) return reason;
+  const unit = builderFor(s, team, command.workerId);
+  const target = buildOrderTarget(s, team, command);
+  const path = inBuildRange(unit, target, command.kind) ? [] : route(unit.x, unit.y, target.x, target.y);
+  if (!inBuildRange(path.at(-1) ?? unit, target, command.kind)) return 'Trajet impossible vers le chantier.';
+
+  cancelDevour(unit);
+  resetUnitOrder(unit, null, true, null);
+  unit.path = path;
+  unit.buildOrder = command.kind === 'build'
+    ? { kind: 'build', index: command.index }
+    : { kind: 'construct', type: command.type, baseId: target.baseId, slotId: target.id };
+  return null;
+}
+
+function clearBuildOrder(unit) {
+  if (!unit.buildOrder) return;
+  delete unit.buildOrder;
+  unit.path = [];
+  unit.retreat = false;
+  unit.stuck = null;
+}
+
+function cancelBuildOrder(s, team, workerId) {
+  const unit = builderFor(s, team, workerId);
+  if (!unit?.buildOrder) return 'Aucun ordre de construction à annuler.';
+  clearBuildOrder(unit);
+  return null;
+}
+
+function finishBuildOrder(s, unit, reason = null) {
+  const order = unit.buildOrder;
+  clearBuildOrder(unit);
+  if (!reason) {
+    const started = trackResourceSpend(s, unit.team, () => order.kind === 'build'
+      ? build(s, unit.team, order.index)
+      : construct(s, unit.team, order.type, order.baseId, order.slotId));
+    if (started) return;
+    reason = 'Chantier indisponible.';
+  }
+  s.buildFailures ??= [];
+  const id = (s.buildFailures.at(-1)?.id ?? 0) + 1;
+  s.buildFailures.push({ id, team: unit.team, time: s.time, reason });
+  if (s.buildFailures.length > 24) s.buildFailures.shift();
+}
+
+function checkBuildArrival(s, unit) {
+  if (unit.hp <= 0) {
+    finishBuildOrder(s, unit, 'Ouvrier mort en route.');
+    return;
+  }
+  const order = unit.buildOrder;
+  const target = buildOrderTarget(s, unit.team, order);
+  if (target && inBuildRange(unit, target, order.kind)) {
+    finishBuildOrder(s, unit, buildTargetBlockReason(s, unit.team, order));
+  } else if (!target || !unit.path.length) {
+    finishBuildOrder(s, unit, target ? 'Trajet impossible vers le chantier.' : buildTargetBlockReason(s, unit.team, order));
+  }
+}
+
 function visibleAt(s, t, x, y) {
   let cx = Math.floor(x / CELL),
     cy = Math.floor(y / CELL);
@@ -2080,7 +2188,7 @@ function tick(s, dt) {
           if (Math.hypot(point.x - u.x, point.y - u.y) >= 0.01) break;
           u.path.shift();
         }
-        if (!u.path.length && !u.orderQueue?.length) u.retreat = false;
+        if (!u.buildOrder && !u.path.length && !u.orderQueue?.length) u.retreat = false;
       }
     }
   }
@@ -2088,6 +2196,10 @@ function tick(s, dt) {
     if (camp.respawnAt === null && !s.monsters.some((monster) => monster.camp === camp.name && monster.hp > 0)) {
       camp.respawnAt = s.time + (camp.respawnDelay ?? 120);
     }
+  }
+  if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
+  for (const unit of s.units) {
+    if (unit.buildOrder) checkBuildArrival(s, unit);
   }
   separate(s.units, fighting, dt);
   for (const u of s.units) {
@@ -2100,14 +2212,22 @@ function tick(s, dt) {
     } else {
       u.stuck.elapsed += dt;
       if (u.stuck.elapsed > 1) {
+        if (u.buildOrder && u.stuck.retried) {
+          finishBuildOrder(s, u, 'Trajet impossible vers le chantier.');
+          continue;
+        }
         const destination = u.path.at(-1);
         u.path = route(u.x, u.y, destination.x, destination.y);
-        if (!u.path.length) u.path = [destination];
-        u.stuck = null;
+        if (u.buildOrder) {
+          if (!u.path.length) finishBuildOrder(s, u, 'Trajet impossible vers le chantier.');
+          else u.stuck = { x: u.x, y: u.y, elapsed: 0, retried: true };
+        } else {
+          if (!u.path.length) u.path = [destination];
+          u.stuck = null;
+        }
       }
     }
   }
-  if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
   s.units = s.units.filter((u) => u.hp > 0);
   pantriesTick(s, dt, fighting);
   s.shots = s.shots.filter((p) => (p.life -= dt) > 0);
@@ -2246,7 +2366,7 @@ export function idleWorkers(s, team) {
   return s.units.filter((unit) =>
     unit.team === team && unit.type === 'commis' && unit.hp > 0 &&
     (s.idleWorkerIds ? s.idleWorkerIds.includes(unit.id) :
-      !unit.harvest && !unit.path.length && !unit.manual && !unit.patrol &&
+      !unit.buildOrder && !unit.harvest && !unit.path.length && !unit.manual && !unit.patrol &&
       !unit.followId && !unit.target && !unit.autoTargetId && !unit.hold &&
       !unit.attackDestination),
   ).sort((a, b) => a.id - b.id);
@@ -2317,6 +2437,7 @@ function approachMine(s, u) {
   u.path.push(destination);
 }
 function assignHarvest(s, u, index) {
+  clearBuildOrder(u);
   u.manual = null;
   u.patrol = null;
   u.followId = null;
@@ -2584,6 +2705,9 @@ export const CendreSim = {
   ensureSlots,
   construct,
   constructBlockReason,
+  buildOrderBlockReason,
+  issueBuildOrder,
+  cancelBuildOrder,
   constructionTierReason,
   nextMainLevel,
   upgradeMain,
@@ -2640,6 +2764,7 @@ function steer(s, ids, dx, dy) {
   for (const u of s.units)
     if (ids.includes(u.id)) {
       cancelDevour(u);
+      clearBuildOrder(u);
       u.orderQueue = [];
       u.queueActive = false;
       u.followId = null;

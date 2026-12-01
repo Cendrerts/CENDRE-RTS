@@ -1,0 +1,2990 @@
+{
+  "insets": {
+    "left": 28,
+    "right": 28,
+    "top": 12,
+    "bottom": 20
+  },
+  "states": {
+    "844x390-vide": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.9299311125288614,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-batiment": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8124259478672986,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 518,
+          "y": 275,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 294,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "recruit-commis",
+          "x": 523,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "heroAction",
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "recruitQuantity",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 437,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        82,
+        156,
+        8,
+        82,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-ouvrier": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8551407370275854,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-armee": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8401024577712967,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n4 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 616,
+          "y": 274,
+          "width": 200,
+          "height": 96
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Patrouille",
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "queueOrders",
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Repli",
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "contextNext",
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Stop",
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Tenir",
+          "x": 668,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Ralliement",
+          "x": 720,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Attaquer",
+          "x": 772,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        8,
+        8,
+        60,
+        8,
+        8,
+        8,
+        8,
+        8,
+        60,
+        112,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-construire": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8315959563738,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 616,
+          "y": 260,
+          "width": 200,
+          "height": 110
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Retour",
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-garde_manger",
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-boucherie",
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-ecole_brigade",
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-depot",
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        8,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-appui-long": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.7590020810548062,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 616,
+          "y": 260,
+          "width": 200,
+          "height": 110
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        },
+        {
+          "id": "actionCard",
+          "x": 546,
+          "y": 163,
+          "width": 270,
+          "height": 88.5
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Retour",
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-garde_manger",
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-boucherie",
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-ecole_brigade",
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-depot",
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        8,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-emplacement": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.9324856485424072,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 279.5390625,
+          "y": 61,
+          "width": 284.921875,
+          "height": 28.09375
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 728,
+          "y": 326,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 728,
+          "y": 326,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-en-route": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.833783342447442,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 592,
+          "y": 275,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "cancelBuildOrder",
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        82,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-chantier": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8551407370275854,
+      "hud": [
+        {
+          "id": " 400\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-refus": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8308073501132618,
+      "hud": [
+        {
+          "id": " 0\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:02",
+          "x": 28,
+          "y": 18,
+          "width": 247.265625,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 270.5859375,
+          "y": 61,
+          "width": 302.828125,
+          "height": 28.09375
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-base-emplacement": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.9351408284060183,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 295.09375,
+          "y": 61,
+          "width": 253.8125,
+          "height": 28.09375
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 728,
+          "y": 326,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 728,
+          "y": 326,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "844x390-base": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390
+      },
+      "bitmap": {
+        "width": 844,
+        "height": 390
+      },
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mapVisible": 0.8551407370275854,
+      "hud": [
+        {
+          "id": " 380\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "id": "contextIdentity",
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-vide": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.9077906046976512,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-batiment": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.7655237381309346,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 357,
+          "y": 264,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 202,
+          "y": 287.5,
+          "width": 147,
+          "height": 67.5
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "recruit-commis",
+          "x": 362,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "heroAction",
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "recruitQuantity",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 300,
+          "y": 299.25,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        78,
+        148,
+        8,
+        78,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-ouvrier": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.8146771614192904,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-armee": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.7913768115942029,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n4 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 439,
+          "y": 261.25,
+          "width": 200,
+          "height": 93.75
+        },
+        {
+          "id": "contextIdentity",
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Patrouille",
+          "x": 439,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "queueOrders",
+          "x": 491,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Repli",
+          "x": 543,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "contextNext",
+          "x": 595,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Stop",
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Tenir",
+          "x": 491,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Ralliement",
+          "x": 543,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Attaquer",
+          "x": 595,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        5.75,
+        8,
+        60,
+        5.75,
+        8,
+        5.75,
+        5.75,
+        8,
+        60,
+        112,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-construire": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.7783833083458271,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 439,
+          "y": 245,
+          "width": 200,
+          "height": 110
+        },
+        {
+          "id": "contextIdentity",
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Retour",
+          "x": 439,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-garde_manger",
+          "x": 491,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-boucherie",
+          "x": 543,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-ecole_brigade",
+          "x": 595,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-depot",
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        8,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-appui-long": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.6828510744627686,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 439,
+          "y": 245,
+          "width": 200,
+          "height": 110
+        },
+        {
+          "id": "contextIdentity",
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        },
+        {
+          "id": "actionCard",
+          "x": 369,
+          "y": 148,
+          "width": 270,
+          "height": 88.5
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Retour",
+          "x": 439,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-garde_manger",
+          "x": 491,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-boucherie",
+          "x": 543,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-ecole_brigade",
+          "x": 595,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "build-depot",
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        60,
+        112,
+        8,
+        8,
+        60,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-emplacement": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.9111523281328086,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 191.0390625,
+          "y": 61,
+          "width": 284.921875,
+          "height": 28.09375
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 551,
+          "y": 311,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 551,
+          "y": 311,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-en-route": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.7892098950524737,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 427,
+          "y": 264,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 214.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "cancelBuildOrder",
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 357.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        78,
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-chantier": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.8146771614192904,
+      "hud": [
+        {
+          "id": " 400\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-refus": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.782654862022114,
+      "hud": [
+        {
+          "id": " 0\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:02",
+          "x": 28,
+          "y": 18,
+          "width": 247.265625,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 182.0859375,
+          "y": 61,
+          "width": 302.828125,
+          "height": 28.09375
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-base-emplacement": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.9146464970639681,
+      "hud": [
+        {
+          "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "toast",
+          "x": 206.59375,
+          "y": 61,
+          "width": 253.8125,
+          "height": 28.09375
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 551,
+          "y": 311,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "cancelPlacement",
+          "x": 551,
+          "y": 311,
+          "width": 88,
+          "height": 44
+        }
+      ],
+      "gaps": [],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    },
+    "667x375-base": {
+      "canvas": {
+        "id": "field",
+        "x": 0,
+        "y": 0,
+        "width": 667,
+        "height": 375
+      },
+      "bitmap": {
+        "width": 667,
+        "height": 375
+      },
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "mapVisible": 0.8146771614192904,
+      "hud": [
+        {
+          "id": " 380\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "contextPanel",
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "id": "contextIdentity",
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "targets": [
+        {
+          "id": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "id": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "id": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "overlaps": [],
+      "targetOverlaps": [],
+      "overflow": [],
+      "scroll": [
+        0,
+        0
+      ]
+    }
+  }
+}
