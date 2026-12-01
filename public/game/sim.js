@@ -2,7 +2,7 @@
 import {
   BUILDINGS,
   MAIN_LEVELS,
-  baseSites,
+  baseSites as sideBaseSites,
   isDepotUnderConstruction,
   ensureSlots as syncSlots,
 } from './slots.js';
@@ -43,12 +43,38 @@ const GOINFRE = {
   name: 'Goinfre des Cendres',
 };
 const NEUTRAL_STATS = { sanglier: BOAR, lezard: LIZARD, goinfre: GOINFRE };
-function unitLimit(team) {
-  return (team === 1 ? RatsGout : BrigadeCuisine).unitLimit;
+const DEFAULT_FACTIONS = ['cuistots', 'rats'];
+function validFactions(factions) {
+  return Array.isArray(factions) && factions.length === 2 &&
+    DEFAULT_FACTIONS.includes(factions[0]) && DEFAULT_FACTIONS.includes(factions[1]);
 }
-function stats(type, team) {
+function factionOf(state, team) {
+  return (state?.factions ?? DEFAULT_FACTIONS)[team];
+}
+function isCooks(state, team) {
+  return factionOf(state, team) === 'cuistots';
+}
+function isRats(state, team) {
+  return factionOf(state, team) === 'rats';
+}
+function factionIndex(state, team) {
+  return DEFAULT_FACTIONS.indexOf(factionOf(state, team));
+}
+function factionConfig(state, team) {
+  return isRats(state, team) ? RatsGout : BrigadeCuisine;
+}
+// The optional state keeps existing callers on the default faction assignment.
+function unitLimit(team, state) {
+  return factionConfig(state, team).unitLimit;
+}
+function stats(type, team, state) {
   if (team === NEUTRAL) return NEUTRAL_STATS[type] ?? BOAR;
-  return team === 1 ? RatsGout.unites[type] : TYPES[type];
+  return factionConfig(state, team).unites[type];
+}
+function baseSites(state, team) {
+  const sites = sideBaseSites(state, team);
+  sites[0].name = MAIN_LEVELS[(state.bases[team].niveau ?? 1) - 1].names[factionIndex(state, team)];
+  return sites;
 }
 function neutralReward(type) {
   switch (type) {
@@ -294,13 +320,13 @@ function braisesTick(s, dt) {
       foyer.holder = holder;
       // A dead defender cannot keep cooking until the end of a long step.
       const survival = military.filter((unit) => unit.team === holder)
-        .reduce((longest, unit) => Math.max(longest, unit.team === 0 ? Infinity : unit.hp / 2), 0);
+        .reduce((longest, unit) => Math.max(longest, isCooks(s, unit.team) ? Infinity : unit.hp / 2), 0);
       while (foyer.nextTickAt !== null && foyer.nextTickAt <= Math.min(end, cursor + survival) + 1e-9) {
-        s.ingredients[holder].epices += holder === 0 ? 3 : 6;
+        s.ingredients[holder].epices += isCooks(s, holder) ? 3 : 6;
         foyer.nextTickAt += 5;
       }
       for (const unit of nearby) {
-        if (unit.team !== 0) applyDamage(s, unit, 2 * (end - cursor));
+        if (!isCooks(s, unit.team)) applyDamage(s, unit, 2 * (end - cursor));
       }
       if (holder !== NEUTRAL && !nearby.some((unit) => unit.team === holder && unit.type !== 'commis' && unit.hp > 0)) {
         foyer.holder = NEUTRAL;
@@ -443,8 +469,10 @@ function pantriesTick(s, dt, fighting) {
     }
   }
 }
-function create() {
+function create({ factions = DEFAULT_FACTIONS } = {}) {
+  if (!validFactions(factions)) throw new TypeError('Deux factions valides sont nécessaires.');
   let s = {
+    factions: [...factions],
     matchCounters: [emptyMatchCounters(), emptyMatchCounters()],
     queues: [[], []],
     controlGroups: [[], [], [], []],
@@ -651,8 +679,8 @@ function spawn(s, type, team, origin = null) {
     team,
     x: (i % COLS) * CELL + 10,
     y: Math.floor(i / COLS) * CELL + 10,
-    hp: stats(type, team).hp,
-    max: stats(type, team).hp,
+    hp: stats(type, team, s).hp,
+    max: stats(type, team, s).hp,
     cool: 0,
     path: [],
     target: null,
@@ -700,7 +728,7 @@ function applyDamage(s, target, damage, attacker = null) {
   }
   target.hp -= damage;
   if (damage > 0) {
-    if (isMilitaryRat(target)) target.lastDamageAt = s.time;
+    if (isMilitaryRat(s, target)) target.lastDamageAt = s.time;
     if (target.devour?.automatic || target.devour?.startedAt != null) cancelDevour(target);
   }
   if (wasAlive && target.hp <= 0 && !target.base && !target.structure && target.type !== 'commis' && target.type !== 'lezard') {
@@ -737,9 +765,10 @@ function initStructure(entity, structure, id, team, max) {
 
 function removeFieldKitchen(s, team) {
   s.fieldKitchens[team] = null;
-  if (s.ragout.at === 'campagne') s.ragout.readyAt = null;
-  if (s.roti.at === 'campagne') s.roti.readyAt = null;
-  if (s.banquet.at === 'campagne') s.banquet.readyAt = null;
+  const kitchen = abilityState(s, team);
+  for (const dish of COOKS_DISHES) {
+    if (kitchen[dish].at === 'campagne') kitchen[dish].readyAt = null;
+  }
 }
 
 function destroyStructure(s, target) {
@@ -772,6 +801,7 @@ function destroyStructure(s, target) {
 
 // Shared migration for saved solo states and persisted server matches.
 function migrateState(s) {
+  s.factions ??= [...DEFAULT_FACTIONS];
   // Ancienne clé de sauvegarde, retirée du schéma courant.
   const legacyProgressKey = 'hero' + 'Progress';
   const hadHeroProgress = Object.hasOwn(s, legacyProgressKey);
@@ -782,7 +812,7 @@ function migrateState(s) {
     delete unit['level'];
     delete unit['xp'];
     if (unit.type === 'hero') {
-      unit.max = stats('hero', unit.team).hp;
+      unit.max = stats('hero', unit.team, s).hp;
       unit.hp = Math.min(unit.hp, unit.max);
     }
   }
@@ -806,17 +836,13 @@ function migrateState(s) {
     for (const timers of s.pantryTimers ?? []) timers.raidTime = {};
   }
   s.pantryTimers ??= createPantryTimers(s.time);
-  s.ragout ??= { readyAt: null, expiresAt: 0 };
-  s.ragout.at ??= 'tour';
-  s.ragout.x ??= s.bases[0].x;
-  s.ragout.y ??= s.bases[0].y;
   s.fieldKitchens ??= [null, null];
-  s.fieldKitchenReadyAt ??= 0;
-  s.festin ??= { readyAt: null };
-  s.roti ??= { readyAt: null };
-  s.bouillon ??= { readyAt: null };
-  s.banquet ??= { readyAt: null };
-  s.peste ??= { readyAt: null };
+  const factions = s.factions;
+  migrateCooking(s, s.bases[Math.max(0, factions.indexOf('cuistots'))]);
+  if (factions[0] === factions[1]) {
+    s.mirrorAbilities ??= {};
+    migrateCooking(s.mirrorAbilities, s.bases[1]);
+  }
   s.monsterId ??= 0;
   s.monsters ??= [];
   s.corpses ??= [];
@@ -850,25 +876,43 @@ const RAGOUT_REASONS = {
   ingredients: 'Viande insuffisante : 40 nécessaires.',
   ended: 'La partie est terminée.',
 };
-function festinFreePlaces(s) {
-  return populationCap(s, 1) - populationUsed(s, 1);
+// The first team of each faction keeps the historical top-level ability fields.
+function abilityState(s, team) {
+  return team === 1 && factionOf(s, 0) === factionOf(s, 1) ? s.mirrorAbilities : s;
+}
+function migrateCooking(kitchen, base) {
+  kitchen.ragout ??= { readyAt: null, expiresAt: 0 };
+  kitchen.ragout.at ??= 'tour';
+  kitchen.ragout.x ??= base.x;
+  kitchen.ragout.y ??= base.y;
+  kitchen.fieldKitchenReadyAt ??= 0;
+  for (const dish of DISHES_WITHOUT_RAGOUT) {
+    kitchen[dish] ??= { readyAt: null };
+  }
+}
+function festinFreePlaces(s, team) {
+  return populationCap(s, team) - populationUsed(s, team);
 }
 const FIELD_KITCHEN_COST = 60;
+const FIELD_KITCHEN_COOLDOWN = 60;
+const RAGOUT_COOKING_TIME = 20;
+const RAGOUT_EFFECT_TIME = 45;
+const FESTIN_COOKING_TIME = 15;
 const RAGOUT_RADIUS = 350;
 
 function fieldKitchen(s, team) {
-  if (team !== 0) return { ok: false, reason: 'Seuls les Cuistots ont un Grand Chef.' };
+  if (!isCooks(s, team)) return { ok: false, reason: 'Seuls les Cuistots ont un Grand Chef.' };
   if (s.winner !== null) return { ok: false, reason: RAGOUT_REASONS.ended };
   const chef = s.units.find((unit) => unit.team === team && unit.type === 'hero' && unit.hp > 0);
   if (!chef) return { ok: false, reason: 'Aucun Grand Chef vivant.' };
   const cell = nearest(chef.x, chef.y);
   const x = (cell % COLS + 0.5) * CELL;
   const y = (Math.floor(cell / COLS) + 0.5) * CELL;
-  const enemyBase = s.bases[1];
+  const enemyBase = s.bases[1 - team];
   if (Math.hypot(x - enemyBase.x, y - enemyBase.y) <= 600) {
     return { ok: false, reason: 'Trop près de la base adverse.' };
   }
-  const remaining = Math.ceil((s.fieldKitchenReadyAt ?? 0) - s.time - 1e-9);
+  const remaining = Math.ceil((abilityState(s, team)?.fieldKitchenReadyAt ?? 0) - s.time - 1e-9);
   if (remaining > 0) {
     return { ok: false, reason: `Cuisine de campagne disponible dans ${remaining} s.` };
   }
@@ -882,43 +926,44 @@ function fieldKitchen(s, team) {
     team, structure: 'fieldKitchen', structureId: s.time,
   };
   s.fieldKitchens[team] = kitchen;
-  s.fieldKitchenReadyAt = s.time + 60;
+  abilityState(s, team).fieldKitchenReadyAt = s.time + FIELD_KITCHEN_COOLDOWN;
   s.rubies[team] -= FIELD_KITCHEN_COST;
   return { ok: true, reason: null };
 }
 
 const COMBINED_DISHES = {
-  roti: { team: 0, level: 2, duration: 20, effect: 40, name: 'Rôti aux épices' },
-  bouillon: { team: 1, level: 2, duration: 15, effect: 20, name: 'Bouillon de la Décharge' },
-  banquet: { team: 0, level: 3, duration: 30, effect: 30, conserves: 15, name: 'Grand Banquet' },
-  peste: { team: 1, level: 3, duration: 25, effect: 30, conserves: 15, name: 'Marmite de la Peste' },
+  roti: { faction: 'cuistots', level: 2, duration: 20, effect: 40, name: 'Rôti aux épices' },
+  bouillon: { faction: 'rats', level: 2, duration: 15, effect: 20, name: 'Bouillon de la Décharge' },
+  banquet: { faction: 'cuistots', level: 3, duration: 30, effect: 30, conserves: 15, name: 'Grand Banquet' },
+  peste: { faction: 'rats', level: 3, duration: 25, effect: 30, conserves: 15, name: 'Marmite de la Peste' },
 };
 const COMBINED_DISH_COST = { viande: 30, epices: 20 };
 
 function cookDishBlockReason(s, team, dish = 'ragout', { at } = {}) {
   if (typeof dish !== 'string') return 'Plat inconnu.';
+  const kitchen = abilityState(s, team);
   if (dish === 'festin') {
-    if (team !== 1) return 'Seuls les Rats-Goût peuvent préparer le Festin.';
+    if (!isRats(s, team)) return 'Seuls les Rats-Goût peuvent préparer le Festin.';
     if (s.winner !== null) return RAGOUT_REASONS.ended;
-    if (!(s.bases[1]?.hp > 0)) return 'Grande Décharge indisponible.';
-    if (festinFreePlaces(s) < 4) return 'Population insuffisante : 4 places libres nécessaires.';
-    if (s.festin?.readyAt != null) return 'Festin déjà en préparation.';
+    if (!(s.bases[team]?.hp > 0)) return 'Grande Décharge indisponible.';
+    if (festinFreePlaces(s, team) < 4) return 'Population insuffisante : 4 places libres nécessaires.';
+    if (kitchen?.festin?.readyAt != null) return 'Festin déjà en préparation.';
     if ((s.ingredients?.[team]?.viande || 0) < 40) return RAGOUT_REASONS.ingredients;
     return null;
   }
   if (Object.hasOwn(COMBINED_DISHES, dish)) {
     const recipe = COMBINED_DISHES[dish];
-    if (team !== recipe.team) {
-      const faction = recipe.team === 0 ? 'Cuistots-Furieux' : 'Rats-Goût';
+    if (factionOf(s, team) !== recipe.faction) {
+      const faction = recipe.faction === 'cuistots' ? 'Cuistots-Furieux' : 'Rats-Goût';
       const article = dish === 'peste' ? 'la' : 'le';
       return `Seuls les ${faction} peuvent préparer ${article} ${recipe.name}.`;
     }
     if (s.winner !== null) return RAGOUT_REASONS.ended;
     const base = s.bases[team];
-    if (!(base?.hp > 0)) return team === 0 ? RAGOUT_REASONS.tower : 'Grande Décharge indisponible.';
+    if (!(base?.hp > 0)) return isCooks(s, team) ? RAGOUT_REASONS.tower : 'Grande Décharge indisponible.';
     if ((base.niveau ?? 1) < recipe.level) return `Tour de niveau ${recipe.level} nécessaire.`;
-    if (recipe.team === 0 && at === 'campagne' && !s.fieldKitchens?.[team]) return 'Aucune cuisine de campagne.';
-    if (s[dish]?.readyAt != null) return `${recipe.name} déjà en préparation.`;
+    if (recipe.faction === 'cuistots' && at === 'campagne' && !s.fieldKitchens?.[team]) return 'Aucune cuisine de campagne.';
+    if (kitchen?.[dish]?.readyAt != null) return `${recipe.name} déjà en préparation.`;
     const ingredients = s.ingredients?.[team];
     if ((ingredients?.viande ?? 0) < COMBINED_DISH_COST.viande) return 'Viande insuffisante : 30 nécessaires.';
     if ((ingredients?.epices ?? 0) < COMBINED_DISH_COST.epices) return 'Épices insuffisantes : 20 nécessaires.';
@@ -928,12 +973,12 @@ function cookDishBlockReason(s, team, dish = 'ragout', { at } = {}) {
     return null;
   }
   if (dish !== 'ragout') return 'Plat inconnu.';
-  if (team !== 0) return RAGOUT_REASONS.faction;
+  if (!isCooks(s, team)) return RAGOUT_REASONS.faction;
   if (s.winner !== null) return RAGOUT_REASONS.ended;
   if (at === 'campagne') {
     if (!s.fieldKitchens?.[team]) return 'Aucune cuisine de campagne.';
   } else if (!(s.bases[team]?.hp > 0)) return RAGOUT_REASONS.tower;
-  if (s.ragout?.readyAt != null) return RAGOUT_REASONS.cooking;
+  if (kitchen?.ragout?.readyAt != null) return RAGOUT_REASONS.cooking;
   if ((s.ingredients?.[team]?.viande || 0) < 40) return RAGOUT_REASONS.ingredients;
   return null;
 }
@@ -941,22 +986,23 @@ function cookDish(s, team, dish = 'ragout', { at = 'tour' } = {}) {
   const reason = cookDishBlockReason(s, team, dish, { at });
   if (reason) return { ok: false, reason };
   migrateState(s);
+  const kitchen = abilityState(s, team);
   if (Object.hasOwn(COMBINED_DISHES, dish)) {
     const recipe = COMBINED_DISHES[dish];
-    const location = recipe.team === 0 && at === 'campagne' ? s.fieldKitchens[team] : s.bases[team];
+    const location = recipe.faction === 'cuistots' && at === 'campagne' ? s.fieldKitchens[team] : s.bases[team];
     s.ingredients[team].viande -= COMBINED_DISH_COST.viande;
     s.ingredients[team].epices -= COMBINED_DISH_COST.epices;
     if (recipe.conserves) s.ingredients[team].conserves -= recipe.conserves;
-    s[dish] = { readyAt: s.time + recipe.duration, x: location.x, y: location.y };
-    if (location === s.fieldKitchens[team]) s[dish].at = 'campagne';
+    kitchen[dish] = { readyAt: s.time + recipe.duration, x: location.x, y: location.y };
+    if (location === s.fieldKitchens[team]) kitchen[dish].at = 'campagne';
     return { ok: true, reason: null };
   }
   s.ingredients[team].viande -= 40;
-  if (dish === 'festin') s.festin.readyAt = s.time + 15;
+  if (dish === 'festin') kitchen.festin.readyAt = s.time + FESTIN_COOKING_TIME;
   else {
     const location = at === 'campagne' ? s.fieldKitchens[team] : s.bases[team];
-    Object.assign(s.ragout, {
-      readyAt: s.time + 20,
+    Object.assign(kitchen.ragout, {
+      readyAt: s.time + RAGOUT_COOKING_TIME,
       at: at === 'campagne' ? 'campagne' : 'tour',
       x: location.x,
       y: location.y,
@@ -964,31 +1010,36 @@ function cookDish(s, team, dish = 'ragout', { at = 'tour' } = {}) {
   }
   return { ok: true, reason: null };
 }
+const COOKS_DISHES = ['ragout', 'roti', 'banquet'];
+const RATS_DISHES = ['festin', 'bouillon', 'peste'];
+const DISHES_WITHOUT_RAGOUT = [...COOKS_DISHES.slice(1), ...RATS_DISHES];
 function fumets(s) {
   const active = [];
-  const dishes = [['ragout', 0], ['festin', 1], ['roti', 0], ['bouillon', 1], ['banquet', 0], ['peste', 1]];
-  for (const [dish, team] of dishes) {
-    const cooking = s[dish];
-    if (cooking?.readyAt == null) continue;
-    const campaign = cooking.at === 'campagne';
-    const { x, y } = cooking.x == null ? s.bases[team] : cooking;
-    if (active.some((fumet) => fumet.team === team && fumet.x === x && fumet.y === y &&
-        fumet.at === (campaign ? 'campagne' : undefined))) continue;
-    active.push(campaign ? { team, x, y, at: 'campagne' } : { team, x, y });
+  for (const team of [0, 1]) {
+    const kitchen = abilityState(s, team);
+    const dishes = isCooks(s, team) ? COOKS_DISHES : RATS_DISHES;
+    for (const dish of dishes) {
+      const cooking = kitchen?.[dish];
+      if (cooking?.readyAt == null) continue;
+      const campaign = cooking.at === 'campagne';
+      const { x, y } = cooking.x == null ? s.bases[team] : cooking;
+      if (active.some((fumet) => fumet.team === team && fumet.x === x && fumet.y === y &&
+          fumet.at === (campaign ? 'campagne' : undefined))) continue;
+      active.push(campaign ? { team, x, y, at: 'campagne' } : { team, x, y });
+    }
   }
   return active.sort((first, second) =>
     first.team - second.team || first.x - second.x || first.y - second.y ||
     Number(Boolean(first.at)) - Number(Boolean(second.at)));
 }
-function finishCombinedDish(s, dish, dt) {
-  const cooking = s[dish];
+function finishCombinedDish(s, team, dish, cooking, dt) {
   if (cooking.readyAt == null || s.time + 1e-9 < cooking.readyAt) return;
   const readyAt = cooking.readyAt;
   cooking.readyAt = null;
   const recipe = COMBINED_DISHES[dish];
-  if (!(s.bases[recipe.team].hp > 0)) return;
+  if (!(s.bases[team].hp > 0)) return;
   for (const unit of s.units) {
-    if (unit.team !== recipe.team || unit.type === 'commis' || unit.hp <= 0 ||
+    if (unit.team !== team || unit.type === 'commis' || unit.hp <= 0 ||
         Math.hypot(unit.x - cooking.x, unit.y - cooking.y) > RAGOUT_RADIUS) continue;
     if (dish === 'roti') {
       unit.rotiUntil = readyAt + recipe.effect;
@@ -1011,20 +1062,20 @@ function healFromBouillon(unit, start, end) {
   if (seconds > 0) unit.hp = Math.min(unit.max, unit.hp + 3 * seconds);
 }
 function movementSpeed(s, unit) {
-  const speed = stats(unit.type, unit.team).speed;
+  const speed = stats(unit.type, unit.team, s).speed;
   return unit.rotiUntil > s.time + 1e-9 ? speed * 1.2 : speed;
 }
-function festinTick(s) {
-  if (s.festin.readyAt === null || s.time + 1e-9 < s.festin.readyAt) return;
-  s.festin.readyAt = null;
-  if (!(s.bases[1]?.hp > 0)) return;
-  const count = Math.max(0, Math.min(4, festinFreePlaces(s)));
+function festinTick(s, team, cooking) {
+  if (cooking.readyAt === null || s.time + 1e-9 < cooking.readyAt) return;
+  cooking.readyAt = null;
+  if (!(s.bases[team]?.hp > 0)) return;
+  const count = Math.max(0, Math.min(4, festinFreePlaces(s, team)));
   for (let index = 0; index < count; index++) {
-    spawn(s, 'knight', 1, { ...s.bases[1], id: 'main_1' });
+    spawn(s, 'knight', team, { ...s.bases[team], id: 'main_' + team });
   }
 }
 function ragoutActive(s, unit) {
-  return unit.team === 0 && unit.type !== 'commis' && unit.hp > 0 &&
+  return isCooks(s, unit.team) && unit.type !== 'commis' && unit.hp > 0 &&
     (unit.ragoutUntil || 0) > s.time + 1e-9;
 }
 const dishEffectNames = ['ragout', 'roti', 'bouillon', 'banquet', 'peste'];
@@ -1050,14 +1101,14 @@ function dishDamageMultiplier(s, unit) {
     hero.team === unit.team && hero.hp > 0 && Math.hypot(hero.x - unit.x, hero.y - unit.y) < 250);
   return chefNearby ? 1.25 : 1.15;
 }
-function ragoutTick(s) {
-  if (s.ragout.readyAt === null || s.time + 1e-9 < s.ragout.readyAt) return;
-  s.ragout.expiresAt = s.ragout.readyAt + 45;
-  s.ragout.readyAt = null;
+function ragoutTick(s, team, cooking) {
+  if (cooking.readyAt === null || s.time + 1e-9 < cooking.readyAt) return;
+  cooking.expiresAt = cooking.readyAt + RAGOUT_EFFECT_TIME;
+  cooking.readyAt = null;
   for (const unit of s.units) {
-    if (unit.team === 0 && unit.type !== 'commis' && unit.hp > 0 &&
-        Math.hypot(unit.x - s.ragout.x, unit.y - s.ragout.y) <= RAGOUT_RADIUS) {
-      unit.ragoutUntil = s.ragout.expiresAt;
+    if (unit.team === team && unit.type !== 'commis' && unit.hp > 0 &&
+        Math.hypot(unit.x - cooking.x, unit.y - cooking.y) <= RAGOUT_RADIUS) {
+      unit.ragoutUntil = cooking.expiresAt;
     }
   }
 }
@@ -1105,7 +1156,7 @@ function availableSlot(s, team, baseId, slotId) {
 }
 function constructBlockReason(s, team, type, baseId, slotId = null) {
   if (s.winner !== null) return 'La partie est terminée.';
-  const building = BUILDINGS[team]?.find((item) => item.id === type);
+  const building = BUILDINGS[factionIndex(s, team)]?.find((item) => item.id === type);
   if (!building) return 'Type de bâtiment inconnu.';
   const tierReason = constructionTierReason(s, team, building);
   if (tierReason) return tierReason;
@@ -1146,7 +1197,7 @@ function constructionPending(s, building, tolerance = 0) {
 function construct(s, team, type, baseId, slotId = null) {
   ensureSlots(s);
   if (constructBlockReason(s, team, type, baseId, slotId)) return false;
-  const cfg = BUILDINGS[team].find((building) => building.id === type);
+  const cfg = BUILDINGS[factionIndex(s, team)].find((building) => building.id === type);
   const slot = availableSlot(s, team, baseId, slotId);
   s.rubies[team] -= cfg.cost;
   slot.occupe = true;
@@ -1176,7 +1227,7 @@ function cancelConstruction(s, team, slotId) {
   }
   const slot = ensureSlots(s)[team]?.find((item) => item.id === slotId);
   if (!isUnderConstruction(s, slot)) return false;
-  const building = BUILDINGS[team].find((item) => item.id === slot.batiment.type);
+  const building = BUILDINGS[factionIndex(s, team)].find((item) => item.id === slot.batiment.type);
   if (!building) return false;
   s.rubies[team] += building.cost;
   releaseSlot(slot);
@@ -1194,14 +1245,14 @@ function producers(s, team, type) {
       .map((base) => ({ ...base, unit: type }));
   }
   if (type === 'commis') return baseSites(s, team).map((b) => ({ ...b, name: b.name, unit: type }));
-  const cfg = BUILDINGS[team]?.find((b) => b.unit === type);
+  const cfg = BUILDINGS[factionIndex(s, team)]?.find((b) => b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
     .filter((p) => p.occupe && p.batiment.type === cfg.id && !isUnderConstruction(s, p))
     .map((p) => ({ id: p.id, x: p.x, y: p.y, team, baseId: p.baseId, name: cfg.name, unit: type }));
 }
 export function populationCap(state, team) {
-  return unitLimit(team);
+  return unitLimit(team, state);
 }
 export function populationUsed(state, team) {
   const units = state.units.filter((unit) => unit.team === team);
@@ -1215,11 +1266,11 @@ function heroBlockReason(state, team) {
 }
 export function canRecruit(s, team, type, producerId = null) {
   s.queues ??= [[], []];
-  if (s.winner !== null || !Object.hasOwn(TYPES, type)) return false;
+  if (s.winner !== null || !Object.hasOwn(factionConfig(s, team).unites, type)) return false;
   ensureSlots(s);
   const queue = s.queues[team];
   if (type === 'hero' && heroBlockReason(s, team)) return false;
-  return s.rubies[team] >= stats(type, team).cost &&
+  return s.rubies[team] >= stats(type, team, s).cost &&
     populationUsed(s, team) + (type === 'hero' ? 3 : 1) <= populationCap(s, team) &&
     producers(s, team, type).some((producer) =>
       (!producerId || producer.id === producerId) &&
@@ -1231,7 +1282,7 @@ export function recruitBlockReason(state, team, type, producerId = null) {
   if (canRecruit(snapshot, team, type, producerId)) return null;
   const queue = snapshot.queues[team];
   const population = populationUsed(snapshot, team);
-  const config = BUILDINGS[team]?.find((building) => building.unit === type);
+  const config = BUILDINGS[factionIndex(snapshot, team)]?.find((building) => building.unit === type);
   if (config && snapshot.slots?.[team]?.some((slot) =>
     (!producerId || slot.id === producerId) && slot.batiment?.type === config.id &&
     isUnderConstruction(snapshot, slot)) &&
@@ -1244,7 +1295,8 @@ export function recruitBlockReason(state, team, type, producerId = null) {
   if (!buildings.length) return 'producer';
   if (buildings.every((producer) =>
     queue.filter((job) => job.producerId === producer.id).length >= 8)) return 'queues';
-  if (Object.hasOwn(TYPES, type) && snapshot.rubies[team] < stats(type, team).cost) return 'rubies';
+  if (Object.hasOwn(factionConfig(snapshot, team).unites, type) &&
+      snapshot.rubies[team] < stats(type, team, snapshot).cost) return 'rubies';
   return 'producer';
 }
 export function leastLoadedProducer(state, team, candidates) {
@@ -1259,7 +1311,7 @@ export function leastLoadedProducer(state, team, candidates) {
 
 function recruit(s, type, team, producerId = null) {
   if (!canRecruit(s, team, type, producerId)) return false;
-  const cfg = stats(type, team);
+  const cfg = stats(type, team, s);
   const q = s.queues[team];
   const options = producers(s, team, type).filter((producer) =>
     (!producerId || producer.id === producerId) &&
@@ -1282,7 +1334,7 @@ function cancelProduction(s, team, producerId, jobId) {
   const index = queue?.findIndex((job) => job.id === jobId) ?? -1;
   const job = queue?.[index];
   if (s.winner !== null || !job || job.producerId !== producerId) return false;
-  s.rubies[team] += stats(job.type, team).cost;
+  s.rubies[team] += stats(job.type, team, s).cost;
   queue.splice(index, 1);
   return true;
 }
@@ -1291,7 +1343,7 @@ function productionTick(s, dt) {
   ensureSlots(s);
   for (let t = 0; t < 2; t++) {
     const q = s.queues[t],
-      available = Object.keys(TYPES).flatMap((type) => producers(s, t, type));
+      available = Object.keys(factionConfig(s, t).unites).flatMap((type) => producers(s, t, type));
     for (let i = q.length - 1; i >= 0; i--) {
       const job = q[i];
       if (!Number.isInteger(job.id)) {
@@ -1303,7 +1355,7 @@ function productionTick(s, dt) {
         if (p) job.producerId = p.id;
       }
       if (!available.some((p) => p.id === job.producerId && p.unit === job.type)) {
-        s.rubies[t] += stats(job.type, t).cost;
+        s.rubies[t] += stats(job.type, t, s).cost;
         q.splice(i, 1);
       }
     }
@@ -1475,14 +1527,14 @@ const SCAVENGE_RADIUS = 180;
 const SCAVENGE_DANGER_RADIUS = 220;
 const SCAVENGE_DAMAGE_DELAY = 3;
 
-function isMilitaryRat(unit) {
-  return unit.team === 1 && !unit.base && !unit.structure && targetPriority(unit) === 1;
+function isMilitaryRat(s, unit) {
+  return isRats(s, unit.team) && !unit.base && !unit.structure && targetPriority(s, unit) === 1;
 }
 function setScavenge(s, team, ids, enabled) {
-  if (team !== 1 || s.winner !== null || typeof enabled !== 'boolean') return;
+  if (!isRats(s, team) || s.winner !== null || typeof enabled !== 'boolean') return;
   const selectedIds = new Set(ids);
   for (const unit of s.units) {
-    if (!isMilitaryRat(unit) || unit.hp <= 0 || !selectedIds.has(unit.id)) continue;
+    if (unit.team !== team || !isMilitaryRat(s, unit) || unit.hp <= 0 || !selectedIds.has(unit.id)) continue;
     if (enabled) delete unit.scavengeDisabled;
     else {
       unit.scavengeDisabled = true;
@@ -1492,7 +1544,7 @@ function setScavenge(s, team, ids, enabled) {
 }
 function scavengeThreat(s, rat) {
   return s.units.some((enemy) => enemy.team !== rat.team && enemy.hp > 0 &&
-    targetPriority(enemy) === 1 && distanceSquared(rat, enemy) < SCAVENGE_DANGER_RADIUS ** 2);
+    targetPriority(s, enemy) === 1 && distanceSquared(rat, enemy) < SCAVENGE_DANGER_RADIUS ** 2);
 }
 function scavenge(s, rat) {
   if (rat.scavengeDisabled || rat.devour || rat.hold || rat.path.length || rat.target ||
@@ -1537,7 +1589,7 @@ function devour(s, team, ids, corpseId) {
   order(s, units.map((unit) => unit.id), corpse.x, corpse.y);
   const reservedBy = s.units.find((unit) => unit.hp > 0 && unit.devour?.corpseId === corpseId);
   if (reservedBy && !reservedBy.devour.automatic) return false;
-  const eater = units.filter((unit) => unit.team === 1 && unit.type !== 'commis')
+  const eater = units.filter((unit) => isRats(s, unit.team) && unit.type !== 'commis')
     .sort((a, b) => Math.hypot(a.x - corpse.x, a.y - corpse.y) - Math.hypot(b.x - corpse.x, b.y - corpse.y) || a.id - b.id)[0];
   if (!eater) return false;
   const companions = units.filter((unit) => unit !== eater).map((unit) => unit.id);
@@ -1561,10 +1613,10 @@ function nearestTo(origin) {
 }
 function kingFeastPlan(s, team) {
   if (s.winner !== null) return { reason: 'La partie est terminée.' };
-  if (team !== 1) return { reason: 'Seuls les Rats-Goût ont la Curée.' };
+  if (!isRats(s, team)) return { reason: 'Seuls les Rats-Goût ont la Curée.' };
   const king = s.units.find((unit) => unit.team === team && unit.type === 'hero' && unit.hp > 0);
   if (!king) return { reason: 'Roi-Rat absent.' };
-  const remaining = Math.ceil((s.kingFeastReadyAt ?? 0) - s.time - 1e-9);
+  const remaining = Math.ceil((abilityState(s, team)?.kingFeastReadyAt ?? 0) - s.time - 1e-9);
   if (remaining > 0) return { reason: `Curée prête dans ${remaining} s.` };
   const inRange = (item) => distanceSquared(king, item) <= KING_FEAST_RADIUS ** 2;
   const reserved = new Set(s.units.filter((unit) => unit.hp > 0 && unit.devour)
@@ -1590,7 +1642,7 @@ function kingFeast(s, team) {
     resetUnitOrder(eater, null, true, null);
     startDevour(eater, corpse);
   }
-  s.kingFeastReadyAt = s.time + KING_FEAST_COOLDOWN;
+  abilityState(s, team).kingFeastReadyAt = s.time + KING_FEAST_COOLDOWN;
   return { ok: true };
 }
 function devourTick(s, unit, dt) {
@@ -1604,7 +1656,7 @@ function devourTick(s, unit, dt) {
       unit.path = [];
       unit.devour.startedAt = s.time;
     } else {
-      let remaining = stats(unit.type, unit.team).speed * dt;
+      let remaining = stats(unit.type, unit.team, s).speed * dt;
       while (remaining > 0 && unit.path.length) {
         const point = unit.path[0];
         const distance = Math.hypot(point.x - unit.x, point.y - unit.y);
@@ -1690,7 +1742,7 @@ function visibility(s) {
       ...baseSites(s, t).map((b) => ({ ...b, vision: 180 })),
       ...s.units
         .filter((u) => u.team === t)
-        .map((u) => ({ x: u.x, y: u.y, vision: stats(u.type, u.team).vision })),
+        .map((u) => ({ x: u.x, y: u.y, vision: stats(u.type, u.team, s).vision })),
       ...s.mines.filter((m) => m.owner === t).map((m) => ({ ...m, vision: 105 })),
       ...s.watchtowers.filter((tower) => tower.owner === t).map((tower) => ({ ...tower, vision: RULES.towerVision })),
       // Keep the owner’s pantry and its immediate raiding perimeter visible.
@@ -1732,9 +1784,9 @@ function pushDamageEvent(s, event) {
   }
 }
 // Workers can defend themselves but are not combat threats.
-function targetPriority(entity) {
+function targetPriority(s, entity) {
   if (entity.base || entity.structure || !entity.type) return 3;
-  if (entity.type === 'commis' || !(stats(entity.type, entity.team).damage > 0)) return 2;
+  if (entity.type === 'commis' || !(stats(entity.type, entity.team, s).damage > 0)) return 2;
   return 1;
 }
 function targetKey(entity) {
@@ -1751,9 +1803,9 @@ function automaticTarget(s, unit, range, structures, retaliating = false) {
     if (candidate.team === unit.team || candidate.hp <= 0) continue;
     const distanceSquared = (candidate.x - unit.x) ** 2 + (candidate.y - unit.y) ** 2;
     if (distanceSquared > range * range || !canSee(s, unit.team, candidate)) continue;
-    const candidatePriority = targetPriority(candidate);
+    const candidatePriority = targetPriority(s, candidate);
     if (retaliating && (candidatePriority !== 1 || candidate.lastAttackTargetId !== unit.id ||
-        s.time - candidate.lastAttackAt > stats(candidate.type, candidate.team).rate + 0.1)) continue;
+        s.time - candidate.lastAttackAt > stats(candidate.type, candidate.team, s).rate + 0.1)) continue;
     if (candidatePriority > priority) continue;
     if (candidatePriority < priority) {
       candidates.length = 0;
@@ -1795,12 +1847,18 @@ function tick(s, dt) {
     completedDepot = true;
   }
   if (completedDepot) ensureSlots(s);
-  ragoutTick(s);
-  festinTick(s);
-  finishCombinedDish(s, 'roti', dt);
-  finishCombinedDish(s, 'bouillon', dt);
-  finishCombinedDish(s, 'banquet', dt);
-  finishCombinedDish(s, 'peste', dt);
+  for (const team of [0, 1]) {
+    const kitchen = abilityState(s, team);
+    if (isCooks(s, team)) {
+      ragoutTick(s, team, kitchen.ragout);
+      finishCombinedDish(s, team, 'roti', kitchen.roti, dt);
+      finishCombinedDish(s, team, 'banquet', kitchen.banquet, dt);
+    } else {
+      festinTick(s, team, kitchen.festin);
+      finishCombinedDish(s, team, 'bouillon', kitchen.bouillon, dt);
+      finishCombinedDish(s, team, 'peste', kitchen.peste, dt);
+    }
+  }
   s.corpses = s.corpses.filter((corpse) => corpse.expiresAt > s.time + 1e-9);
   s.devourEvents = s.devourEvents.filter((event) => s.time - event.time < 1.5);
   s.damageEvents = (s.damageEvents || []).filter((event) => s.time - event.time < 5).slice(-24);
@@ -1834,7 +1892,7 @@ function tick(s, dt) {
     }
     if (u.hp <= 0) continue;
     if (u.devour?.automatic && scavengeThreat(s, u)) cancelDevour(u);
-    if (s.corpses.length && isMilitaryRat(u)) scavenge(s, u);
+    if (s.corpses.length && isMilitaryRat(s, u)) scavenge(s, u);
     if (u.devour) {
       devourTick(s, u, dt);
       if (u.devour?.startedAt != null) fighting.add(u.id);
@@ -1859,7 +1917,7 @@ function tick(s, dt) {
         u.repath = 0.3;
       }
     }
-    let cfg = stats(u.type, u.team),
+    let cfg = stats(u.type, u.team, s),
       target = u.target;
     // Allow the initial approach; abandon a target that escapes both the waypoint and pursuit range.
     const activeWaypoint = u.queueActive ? u.orderQueue?.[0] : null;
@@ -1884,16 +1942,16 @@ function tick(s, dt) {
         target = null;
         if (u.chasing) u.path = [];
       }
-      if (target && targetPriority(target) === 3) {
+      if (target && targetPriority(s, target) === 3) {
         const enemy = automaticTarget(s, u, cfg.range, structures);
-        if (enemy && targetPriority(enemy) < 3) {
+        if (enemy && targetPriority(s, enemy) < 3) {
           target = enemy;
           u.repath = 0;
         }
       }
       if (!target) {
         target = automaticTarget(s, u, cfg.range + 75, structures);
-        if (target && targetPriority(target) < 3 && Math.hypot(target.x - u.x, target.y - u.y) > cfg.range) {
+        if (target && targetPriority(s, target) < 3 && Math.hypot(target.x - u.x, target.y - u.y) > cfg.range) {
           const nearby = automaticTarget(s, u, cfg.range, structures);
           if (nearby?.structure) target = nearby;
         }
@@ -1901,8 +1959,8 @@ function tick(s, dt) {
         (!target.structure || Math.hypot(target.x - u.x, target.y - u.y) > cfg.range) &&
         s.time - (u.lastRetargetAt ?? -Infinity) >= 0.5
       ) {
-        const threat = targetPriority(target) > 1 ? automaticTarget(s, u, cfg.range + 75, structures) : null;
-        let attacker = threat && targetPriority(threat) === 1 ? threat : null;
+        const threat = targetPriority(s, target) > 1 ? automaticTarget(s, u, cfg.range + 75, structures) : null;
+        let attacker = threat && targetPriority(s, threat) === 1 ? threat : null;
         if (!attacker && Math.hypot(target.x - u.x, target.y - u.y) > cfg.range) {
           attacker = automaticTarget(s, u, cfg.range, structures, true);
         }
@@ -1940,7 +1998,7 @@ function tick(s, dt) {
     // Garder la cible de l’ordre pendant que l’unité riposte à portée.
     if (target?.structure && target === u.target) {
       const enemy = automaticTarget(s, u, cfg.range, structures);
-      if (enemy && targetPriority(enemy) < 3) target = enemy;
+      if (enemy && targetPriority(s, enemy) < 3) target = enemy;
     }
     let d = target ? Math.hypot(target.x - u.x, target.y - u.y) : Infinity;
     if (target && d <= cfg.range + (target.base ? 45 : 0) && !u.retreat) {
@@ -2449,6 +2507,7 @@ function restore(texte) {
     }
 
     const state = objects[0];
+    if (Object.hasOwn(state, 'factions') && !validFactions(state.factions)) return null;
     if (!Object.hasOwn(state, 'caches')) state.caches = createCaches();
     const collections = [
       'units', 'monsters', 'bases', 'mines', 'slots', 'camps', 'corpses', 'watchtowers',
@@ -2521,6 +2580,9 @@ export const CendreSim = {
   TYPES,
   RULES,
   stats,
+  factionOf,
+  isCooks,
+  isRats,
   neutralReward,
   walk,
   lanes,
