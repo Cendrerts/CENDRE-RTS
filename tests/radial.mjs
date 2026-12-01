@@ -1,7 +1,8 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { quadrant } from '../public/game/radial.js';
 import { CendreSim as S } from '../public/game/sim.js';
-import { command, pack, unpack } from '../lib/match.mjs';
+import { pack, unpack } from '../lib/match.mjs';
 assert.equal(quadrant(10, 10), null);
 assert.equal(quadrant(50, -50), 'economy');
 assert.equal(quadrant(50, 50), 'military');
@@ -18,14 +19,14 @@ for (const team of [0, 1]) {
     before = pack(s);
   const ghost = { type, slotId: target.id, baseId: target.baseId };
   assert.equal(pack(s), before);
-  command(s, team, { kind: 'construct', ...ghost });
+  startNearbyConstruction(s, team, { kind: 'construct', ...ghost });
   assert(slots[5].occupe);
   assert(!slots[0].occupe);
   assert.equal(s.rubies[team], rubies - S.BUILDINGS[team][0].cost);
-  assert.throws(() => command(s, team, { kind: 'construct', ...ghost }));
+  assert.throws(() => startNearbyConstruction(s, team, { kind: 'construct', ...ghost }));
   assert(!slots[0].occupe);
   assert.throws(() =>
-    command(s, 1 - team, {
+    startNearbyConstruction(s, 1 - team, {
       kind: 'construct',
       type: S.BUILDINGS[1 - team][0].id,
       baseId: target.baseId,
@@ -33,10 +34,10 @@ for (const team of [0, 1]) {
     }),
   );
   assert.throws(() =>
-    command(s, team, { kind: 'construct', type, baseId: 'missing', slotId: slots[4].id }),
+    startNearbyConstruction(s, team, { kind: 'construct', type, baseId: 'missing', slotId: slots[4].id }),
   );
   assert.throws(() =>
-    command(s, team, { kind: 'construct', type, baseId: target.baseId, slotId: 'missing' }),
+    startNearbyConstruction(s, team, { kind: 'construct', type, baseId: target.baseId, slotId: 'missing' }),
   );
   assert(unpack(pack(s)).slots[team][5].occupe);
 }

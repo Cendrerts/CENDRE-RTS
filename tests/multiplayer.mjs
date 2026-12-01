@@ -23,12 +23,17 @@ const db = {
     };
   },
 };
-const fund = (code, amount) => {
+const prepareBuilder = (code, amount) => {
   const row = JSON.parse(sql.prepare('SELECT data FROM matches WHERE code=?').get(code).data);
   const state = unpack(row.state);
   state.rubies[0] += amount;
+  const worker = state.units.find((unit) => unit.team === 0);
+  const slot = state.slots[0][0];
+  Object.assign(worker, { x: slot.x, y: slot.y });
+  const order = { kind: 'construct', type: 'garde_manger', slotId: slot.id, workerId: worker.id };
   row.state = pack(state);
   sql.prepare('UPDATE matches SET data=? WHERE code=?').run(JSON.stringify(row), code);
+  return order;
 };
 const now = 100000,
   a = await handle(db, { action: 'create', team: 0 }, now),
@@ -71,19 +76,21 @@ let s = read(),
   enemyPath = enemy.path;
 await sync(a, { seq: 3, command: { kind: 'move', ids: [enemy.id], x: 800, y: 400 } });
 assert.deepEqual(read().units.find((u) => u.id === enemy.id).path, enemyPath);
-fund(a.code, 100);
+const construct = prepareBuilder(a.code, 100);
 r = await sync(a, {
   seq: 4,
-  command: { kind: 'construct', type: 'garde_manger', baseId: 'main_0' },
+  command: construct,
 });
 assert(!r.error);
-r = await sync(a, { seq: 5, command: { kind: 'recruit', type: 'knight' } });
+assert(r.state.units[0].buildOrder);
+assert(r.state.slots[0].every((slot) => !slot.occupe));
+r = await sync(a, { seq: 5, command: { kind: 'recruit', type: 'knight' } }, now + 4100);
 assert(r.error);
 assert.equal(r.state.queues[0].length, 1);
 const chantier = r.state.slots[0].find((slot) => slot.occupe);
-assert.equal(chantier.batiment.readyAt, r.state.time + 20);
+assert.ok(Math.abs(chantier.batiment.readyAt - (r.state.time + 20)) < 0.1);
 const paidBalance = r.state.rubies[0];
-r = await sync(a, { seq: 6, command: { kind: 'cancelConstruction', slotId: chantier.id } });
+r = await sync(a, { seq: 6, command: { kind: 'cancelConstruction', slotId: chantier.id } }, now + 4100);
 assert(!r.error);
 assert.equal(r.state.rubies[0], paidBalance + 100);
 assert(r.state.slots[0].every((slot) => !slot.occupe));
@@ -154,19 +161,20 @@ assert.equal(cr.state.queues[1].length, 0);
 // Multiple commands processed in one transaction, in order, without duplicate spend.
 const ba = await handle(db, { action: 'create', team: 0 }, now),
   bb = await handle(db, { action: 'join', code: ba.code }, now + 10);
-fund(ba.code, 100);
+const batchConstruct = prepareBuilder(ba.code, 100);
 const batch = [
-  { seq: 1, command: { kind: 'construct', type: 'garde_manger', baseId: 'main_0' } },
+  { seq: 1, command: batchConstruct },
   { seq: 2, command: { kind: 'recruit', type: 'knight' } },
   { seq: 3, command: { kind: 'recruit', type: 'commis' } },
 ];
 const batchInput = { action: 'sync', code: ba.code, token: ba.token, commands: batch };
 const first = await handle(db, batchInput, now + 4000);
-assert.match(first.error, /Bâtiment en construction/);
+assert.match(first.error, /Recrutement impossible/);
 assert.equal(first.ack, 3);
-assert.equal(first.state.rubies[0], 60);
+assert.equal(first.state.rubies[0], 160);
+assert(first.state.units[0].buildOrder);
 assert.deepEqual(first.state.queues[0].map((job) => job.type), ['commis']);
-const again = await handle(db, batchInput, now + 4000);
+const again = await handle(db, batchInput, now + 6500);
 assert.equal(again.state.rubies[0], 60);
 assert.equal(again.state.queues[0].length, 1);
 const rejected = await handle(
@@ -178,7 +186,7 @@ const rejected = await handle(
       { seq: 5, command: { kind: 'hold', ids: [first.state.units[0].id] } },
     ],
   },
-  now + 4000,
+  now + 6500,
 );
 assert(rejected.error);
 assert.equal(rejected.ack, 5);

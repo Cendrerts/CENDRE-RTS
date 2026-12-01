@@ -175,6 +175,26 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   padding: 4px;
 }
 
+#cancelPlacement {
+  position: fixed;
+  right: var(--hud-right);
+  bottom: var(--hud-bottom);
+  min-width: 88px;
+  min-height: 44px;
+  z-index: 25;
+  padding: 0 12px;
+  border: 1px solid var(--hud-line);
+  border-radius: 6px;
+  background: var(--hud-surface);
+  color: var(--hud-ink);
+  font: 700 14px Arial, sans-serif;
+}
+
+/* Keep the selection card inside the width assigned by the compact HUD. */
+#contextPanel + #selectionHUD {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 #contextPanel[data-page="Plats"] {
   border-color: #83c9b4;
   background: #10282ded;

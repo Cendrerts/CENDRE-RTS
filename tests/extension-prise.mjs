@@ -1,3 +1,4 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { command, pack, unpack, view } from '../lib/match.mjs';
 import { panelModel } from '../public/game/panel.js';
@@ -16,7 +17,7 @@ const builder = state.units.at(-1);
 Object.assign(builder, { x: mine.x, y: mine.y });
 const duration = Sim.RULES.depotConstructionTime;
 const initialRubies = state.rubies[0];
-command(state, 0, { kind: 'build', index: 2 });
+startNearbyConstruction(state, 0, { kind: 'build', index: 2 });
 assert.equal(mine.site.hp, 400);
 assert.equal(mine.site.readyAt, state.time + duration);
 assert.equal(state.rubies[0], initialRubies - Sim.RULES.mineCost);

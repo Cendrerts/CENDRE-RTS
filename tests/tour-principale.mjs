@@ -1,3 +1,4 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { command, pack, unpack, view } from '../lib/match.mjs';
 import { createAI } from '../public/game/ai.js';
@@ -17,7 +18,7 @@ for (const team of [0, 1]) {
   assert.equal(panel().structure.niveau, 1);
   assert.equal(panel().upgrade.name, team ? 'Grande Décharge' : 'Brasserie');
   const tierReason = /Tour principale de niveau 2 requise .*rang 3/;
-  assert.throws(() => command(state, team, archer), tierReason);
+  assert.throws(() => startNearbyConstruction(state, team, archer), tierReason);
   assert.match(Sim.constructBlockReason(state, team, archer.type, mainId), tierReason);
   assert.throws(() => command(state, team, upgrade), /250 rubis nécessaires/);
 
@@ -27,7 +28,7 @@ for (const team of [0, 1]) {
   assert.equal(base.readyAt, 45);
   assert.throws(() => command(state, team, upgrade), /déjà en cours/);
   assert.equal(state.rubies[team], 750);
-  assert.throws(() => command(state, team, archer), tierReason);
+  assert.throws(() => startNearbyConstruction(state, team, archer), tierReason);
   assert.equal(unpack(pack(state)).bases[team].readyAt, 45);
   assert.equal(Sim.restore(Sim.serialize(state)).bases[team].readyAt, 45);
   assert.equal(view(state, team).bases[team].niveau, 1);
@@ -47,8 +48,8 @@ for (const team of [0, 1]) {
   Sim.tick(state, 0.1);
   assert.equal(base.niveau, 2);
   assert.equal(base.readyAt, undefined);
-  command(state, team, archer);
-  assert.throws(() => command(state, team, mage), /niveau 3 requise .*rang 4/);
+  startNearbyConstruction(state, team, archer);
+  assert.throws(() => startNearbyConstruction(state, team, mage), /niveau 3 requise .*rang 4/);
 
   state.rubies[team] = 450;
   command(state, team, upgrade);
@@ -64,7 +65,7 @@ for (const team of [0, 1]) {
   assert.equal(panel().upgrade, undefined);
   assert.throws(() => command(state, team, upgrade), /Niveau maximal/);
   state.rubies[team] = 200;
-  command(state, team, mage);
+  startNearbyConstruction(state, team, mage);
 }
 
 // Une ancienne sauvegarde peut avoir un bâtiment avancé avant toute montée.

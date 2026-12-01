@@ -1,6 +1,7 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { CendreSim as S } from '../public/game/sim.js';
-import { pack, unpack, view, command } from '../lib/match.mjs';
+import { pack, unpack, view } from '../lib/match.mjs';
 const place = (u, x, y) => {
   const c = S.nearest(x, y);
   u.x = (c % S.COLS) * 20 + 10;
@@ -26,7 +27,7 @@ function trip(withDepot, team, index) {
   place(u, m.x, m.y);
   s.rubies[team] = 500;
   if (withDepot) {
-    command(s, team, { kind: 'build', index });
+    startNearbyConstruction(s, team, { kind: 'build', index });
     assert(m.depot);
     assert.equal(s.rubies[team], 380);
     assert(!S.build(s, team, index));

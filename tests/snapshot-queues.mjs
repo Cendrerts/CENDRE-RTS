@@ -1,3 +1,4 @@
+import { startNearbyConstruction } from './support/construction.mjs';
 import assert from 'node:assert/strict';
 import { command, pack, view } from '../lib/match.mjs';
 import { RealtimeClient } from '../public/game/realtime.js';
@@ -69,7 +70,7 @@ checkSnapshot(true);
 await connected;
 checkSnapshot(false);
 match.sim.rubies[0] = 1000;
-command(match.sim, 0, { kind: 'construct', type: Sim.BUILDINGS[0][0].id });
+startNearbyConstruction(match.sim, 0, { kind: 'construct', type: Sim.BUILDINGS[0][0].id });
 match.sim.time = match.sim.slots[0][0].batiment.readyAt;
 const kitchen = Sim.producers(match.sim, 0, 'knight')[0];
 for (let index = 0; index < 3; index++) {
