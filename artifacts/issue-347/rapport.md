@@ -21,12 +21,10 @@ La recette arme aussi un placement de base, le ralliement d’un bâtiment, puis
 | Cible × | 44 × 44 px CSS | 44 × 44 px CSS |
 | Chevauchements avec les autres cibles, chevron compris | 0 | 0 |
 | Carte visible, Commis avant / après | 84,9 % / 92,0 % | 80,7 % / 89,5 % |
-| Carte visible, minimum des parcours de fermeture | 80,7 % | 73,1 % |
-| Carte visible, minimum de la recette complète avec infobulles | 74,3 % | 66,2 % |
+| Carte visible, minimum des parcours de fermeture | 80,7 % | 73,2 % |
+| Carte visible, minimum de la recette complète avec infobulles | 77,1 % | 70,1 % |
 
 La part de carte visible est calculée sur l’union des rectangles du HUD, bandeau compris. [Mesures de fermeture](mesures-fermeture.json)
-
-Les captures et mesures suivantes documentent la version précédente du HUD. Le parcours complet a été rejoué avec le bouton de fermeture.
 
 ## Dix captures demandées
 
@@ -57,22 +55,21 @@ Les captures et mesures suivantes documentent la version précédente du HUD. Le
 
 ## Mesures et parcours
 
-Les 34 PNG proviennent de Chromium en mode tactile, aux deux tailles demandées. Le script mesure aussi la carte de recrutement du Chef de Brigade aux deux tailles. La part de carte visible est calculée à partir de l’union des rectangles du HUD. Les contrôles vérifient une part visible d’au moins 65 %, les cibles d’au moins 44 px, les jeux de 8 px dans les grilles compactes et entre les portraits, l’absence de chevauchement et de débordement du HUD, les limites des zones sûres et les libellés d’au moins 12 px. Les portraits se défilent à l’intérieur de leur rangée. [Mesures par état](mesures.json)
+Chromium en mode tactile a produit 54 PNG aux deux tailles demandées, dont 20 pour les parcours de fermeture. Le script mesure aussi la carte de recrutement du Chef de Brigade aux deux tailles. La part de carte visible est calculée à partir de l’union des rectangles du HUD. Les contrôles vérifient une part visible d’au moins 70 %, les cibles d’au moins 44 px, la hauteur maximale des grilles compactes et les écarts de 8 px entre les portraits, l’absence de chevauchement et de débordement du HUD, les limites des zones sûres et les libellés d’au moins 12 px. Les portraits se défilent à l’intérieur de leur rangée. [Mesures par état](mesures.json)
 
 | Mesure | 844 × 390 | 667 × 375 |
 | --- | --- | --- |
-| Ordres, 4 × 2 cases de 44 px | 96 px, 24,6 % de la hauteur | 96 px, 25,6 % |
+| Ordres, 4 × 2 cases de 44 px | 96 px, 24,6 % | 93,75 px, 25,0 % |
 | Construire, 4 colonnes de 44 px | 110 px, 28,2 % | 110 px, 29,3 % |
 | Sélection individuelle, 1 rangée de portraits de 44 px | 54 px, 13,8 % | 54 px, 14,4 % |
 | Minimap | 66 px, 16,9 % | 66 px, 17,6 % |
-| Carte visible, armée repliée | 85,0 % | 80,3 % |
-| Carte visible, armée ouverte | 81,0 % | 75,0 % |
-| Carte visible, ouvriers et portraits ouverts | 84,8 % | 80,5 % |
-| Carte visible, héros et Capacités avec portraits ouverts | 81,7 % | 76,8 % |
-| Carte visible, armée ouverte et zones sûres | 80,0 % | 73,9 % |
-| Minimum sur l’ensemble des captures (infobulle ouverte) | 75,3 % | 67,5 % |
+| Carte visible, armée repliée | 84,0 % | 79,1 % |
+| Carte visible, armée ouverte | 80,0 % | 73,9 % |
+| Carte visible, ouvriers et portraits ouverts | 83,8 % | 79,2 % |
+| Carte visible, héros et Capacités avec portraits ouverts | 80,7 % | 75,4 % |
+| Carte visible, armée ouverte et zones sûres | 78,9 % | 72,7 % |
 
-À 667 × 375, la grille d’ordres dépasse la limite de 25 % de **2,25 px**, soit **0,6 point**. Ses deux rangées de 44 px et leur écart de 8 px occupent 96 px. Le panneau a zéro marge interne et aucune bordure.
+L’écart vertical entre les deux rangées d’ordres passe de 8 px à 844 × 390 à 5,75 px à 667 × 375. Le panneau conserve ses cibles de 44 px et tient dans 25 % de la hauteur. Les huit infobulles sont mesurées avec les portraits ouverts.
 
 Les ordres suivent les rangées **Patr., Ench., Repli, Suite** et **Stop, Tenir, Rallier, Attaquer**. Le drapeau de ralliement du bâtiment occupe la même case que celui de l’armée, en deuxième rangée et troisième colonne. Les huit infobulles donnent le nom et l’effet de l’ordre. Les cartes de recrutement affichent **G. Chef** et **C. Brig.** sur une ligne, avec les noms complets accessibles.
 

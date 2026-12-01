@@ -280,12 +280,14 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
   const key = `${prefix}-${state}`;
   measurements[key] = geometry;
   const { width, height } = page.viewportSize();
-  assert.ok(geometry.mapShare >= 0.65, key);
+  assert.ok(geometry.mapShare >= 0.70, key + ' · carte visible : ' + geometry.mapShare);
   assert.deepEqual(geometry.intersections, [], key);
   assert.deepEqual(geometry.closeOverlaps, [], key);
   assert.deepEqual(geometry.overflow, [], key);
   assert.ok(geometry.targets.every((target) => target.width >= 44 && target.height >= 44), key);
-  assert.ok([...geometry.gaps, ...geometry.portraitGaps].every((gap) => gap >= 8), key);
+  assert.ok(geometry.portraitGaps.every((gap) => gap >= 8), key);
+  const rowGap = Math.max(0, Math.min(8, height / 4 - 88));
+  assert.ok(geometry.gaps.every((gap) => gap >= rowGap), key);
   assert.ok(geometry.fonts.every((font) => font >= 12), key);
   assert.ok(geometry.labels.every(({ lines, font, fits }) => lines === 1 && font >= 12 && fits), key);
   const box = (id) => geometry.boxes.find(({ key }) => key === id);
@@ -296,15 +298,15 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
     assert.equal(new Set(geometry.cells.map(({ x }) => x)).size, 4, key);
     assert.equal(new Set(geometry.cells.map(({ y }) => y)).size, 2, key);
     assert.ok(geometry.cells.every(({ width, height }) => width === 44 && height === 44), key);
-    assert.ok(geometry.gaps.every((gap) => gap === 8), key);
-    assert.equal(box('contextPanel').height, 96, key);
+    assert.equal(box('contextPanel').height, 88 + rowGap, key);
     geometry.panelHeightShare = box('contextPanel').height / height;
-    assert.ok(geometry.panelHeightShare <= 0.25 || (height === 375 && geometry.panelHeightShare === 0.256), key);
+    assert.ok(geometry.panelHeightShare <= 0.25, key);
   }
   if (state === 'construction' || state === 'construction-rats') {
     assert.equal(new Set(geometry.cells.map(({ x }) => x)).size, 4, key);
     assert.ok(geometry.cells.every(({ width, height }) => width === 44 && height === 44), key);
     assert.equal(box('contextPanel').height, 110, key);
+    assert.ok(geometry.gaps.every((gap) => gap === 8), key);
     geometry.panelHeightShare = box('contextPanel').height / height;
     assert.ok(geometry.panelHeightShare <= 0.30, key);
   }
@@ -578,7 +580,9 @@ async function run() {
       await tooltip.waitFor({ state: 'visible' });
       assert.equal(await tooltip.locator('strong').textContent(), name);
       assert.ok((await tooltip.locator('p:visible').textContent()).trim().length > 0);
-      if (name === 'Patrouille') await save('appui-long', { army: true, open: true });
+      await save(name === 'Patrouille' ? 'appui-long' : 'infobulle-' + name.toLowerCase(), {
+        army: true, open: true, png: name === 'Patrouille',
+      });
       await end();
     }
     assert.equal(await button('Patrouille').getAttribute('aria-pressed'), 'false');
@@ -663,6 +667,21 @@ try {
   await run();
 } finally {
   if (browser) await browser.close();
-  await writeFile(`${output}/mesures.json`, JSON.stringify({ results, measurements }, null, 2) + '\n');
   server.close();
+  const entries = Object.entries(measurements);
+  const closure = entries.filter(([key]) => key.includes('-fermer-'));
+  const scenarios = entries.filter(([key]) => !key.includes('-fermer-'));
+  const summary = {};
+  const minimum = (entries, prefix) => {
+    const match = entries.filter(([key]) => key.startsWith(prefix))
+      .sort(([, a], [, b]) => a.mapShare - b.mapShare)[0];
+    return match ? { scenario: match[0], mapShare: match[1].mapShare } : null;
+  };
+  for (const prefix of new Set(entries.map(([key]) => key.split('-')[0]))) {
+    summary[prefix] = { minimumOverall: minimum(entries, prefix), minimumClosure: minimum(closure, prefix) };
+  }
+  await writeFile(`${output}/mesures.json`,
+    JSON.stringify({ results, measurements: Object.fromEntries(scenarios) }, null, 2) + '\n');
+  await writeFile(`${output}/mesures-fermeture.json`,
+    JSON.stringify({ results, summary, measurements: Object.fromEntries(closure) }, null, 2) + '\n');
 }

@@ -2438,6 +2438,7 @@ function describeAction(button, card, refusal, activate) {
       note.textContent = reason;
       actionCard.append(note);
     }
+    actionCard.classList.toggle('army-order-tooltip', Boolean(button.closest('[data-layout="army-orders"]')));
     actionCardAnchor = button;
     button.setAttribute('aria-describedby', actionCard.id);
     actionCard.hidden = false;
@@ -2708,7 +2709,7 @@ function unitPages(model) {
       updateUI();
     }, {
       art: iconSvg('patrol'),
-      card: { name: 'Patrouille', effect: 'Touchez un point pour patrouiller entre la position actuelle et ce point.' },
+      card: { name: 'Patrouille', effect: 'Fait des allers-retours vers le point touché.' },
       pressed: patrolArmed,
     }),
     control('Ench.', () => {
@@ -2717,7 +2718,7 @@ function unitPages(model) {
     }, {
       id: 'queueOrders',
       art: iconSvg('queue'),
-      card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file au lieu de remplacer celui en cours.' },
+      card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file.' },
       pressed: queueArmed,
     }),
     control('Repli', () => {
@@ -2736,14 +2737,14 @@ function unitPages(model) {
       else Sim.stop(state, player, ids);
     }, {
       art: iconSvg('stop'),
-      card: { name: 'Stop', effect: 'Arrête les unités et efface leurs ordres en attente.' },
+      card: { name: 'Stop', effect: 'Arrête les unités et vide leur file d’ordres.' },
     }),
     control('Tenir', () => {
       armyRallySelection = null;
       $('#hold').click();
     }, {
       art: iconSvg('hold'),
-      card: { name: 'Tenir', effect: 'Garde la position et attaque les ennemis à portée.' },
+      card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
     }),
     control('Rallier', () => {
       armyRallySelection = armyRallySelection ? null : queueSelection;
@@ -2752,7 +2753,7 @@ function unitPages(model) {
       if (armyRallySelection) notify('Ralliement · Touchez le terrain');
     }, {
       art: iconSvg('rally'),
-      card: { name: 'Ralliement', effect: 'Touchez le terrain pour y déplacer les unités sélectionnées.' },
+      card: { name: 'Ralliement', effect: 'Déplace les unités vers le point touché.' },
       pressed: Boolean(armyRallySelection),
     }),
     control('Attaquer', () => {
@@ -2760,7 +2761,7 @@ function unitPages(model) {
       $('#attackAction').click();
     }, {
       art: iconSvg('crossedSwords'),
-      card: { name: 'Attaquer', effect: 'Touchez une destination. Les unités attaquent les ennemis rencontrés en chemin.' },
+      card: { name: 'Attaquer', effect: 'Avance en attaquant vers le point touché.' },
       pressed: attackMoveArmed,
     }),
   ];

@@ -7,7 +7,7 @@
     "844x390": {
       "minimumOverall": {
         "scenario": "844x390-appui-long",
-        "mapShare": 0.7429627688662048
+        "mapShare": 0.7712454619334063
       },
       "minimumClosure": {
         "scenario": "844x390-fermer-armee-avant",
@@ -17,11 +17,11 @@
     "667x375": {
       "minimumOverall": {
         "scenario": "667x375-appui-long",
-        "mapShare": 0.661743628185907
+        "mapShare": 0.700762243878061
       },
       "minimumClosure": {
         "scenario": "667x375-fermer-batiment-avant",
-        "mapShare": 0.7306610444777611
+        "mapShare": 0.7324601449275363
       }
     }
   },
@@ -89,7 +89,89 @@
       "closeOverlaps": [],
       "union": 49617.875,
       "mapShare": 0.8492590989184591,
+      "cells": [
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
         {
           "key": "closeSelection",
           "x": 469,
@@ -97,6 +179,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "844x390-fermer-recolte-apres": {
@@ -148,7 +240,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.9202905825268297,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "844x390-fermer-deplacement-avant": {
       "boxes": [
@@ -213,7 +347,89 @@
       "closeOverlaps": [],
       "union": 49617.875,
       "mapShare": 0.8492590989184591,
+      "cells": [
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
         {
           "key": "closeSelection",
           "x": 469,
@@ -221,6 +437,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "844x390-fermer-deplacement-apres": {
@@ -272,7 +498,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.9202905825268297,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "844x390-fermer-rats-avant": {
       "boxes": [
@@ -337,7 +605,89 @@
       "closeOverlaps": [],
       "union": 49617.875,
       "mapShare": 0.8492590989184591,
+      "cells": [
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
         {
           "key": "closeSelection",
           "x": 469,
@@ -345,6 +695,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "844x390-fermer-rats-apres": {
@@ -396,7 +756,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.9202905825268297,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "844x390-fermer-batiment-avant": {
       "boxes": [
@@ -461,7 +863,102 @@
       "closeOverlaps": [],
       "union": 62969.05810546875,
       "mapShare": 0.8086977211524221,
+      "cells": [
+        {
+          "x": 740,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 636,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 688,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "rallyAction",
+          "x": 740,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextPrevious",
+          "x": 636,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextNext",
+          "x": 688,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
         {
           "key": "closeSelection",
           "x": 469,
@@ -469,6 +966,15 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "844x390-fermer-batiment-apres": {
@@ -520,7 +1026,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.9202905825268297,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "844x390-fermer-armee-avant": {
       "boxes": [
@@ -592,7 +1140,217 @@
       "closeOverlaps": [],
       "union": 63467.181640625,
       "mapShare": 0.8071844038138747,
+      "cells": [
+        {
+          "x": 636,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 688,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 740,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 792,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 636,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 688,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 740,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 792,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraits": [
+        {
+          "x": 374,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 426,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "portraitGaps": [
+        8
+      ],
+      "labels": [
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Attaquer",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Patr.",
+          "x": 636,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "queueOrders",
+          "x": 688,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Repli",
+          "x": 740,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextNext",
+          "x": 792,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Stop",
+          "x": 636,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Tenir",
+          "x": 688,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Rallier",
+          "x": 740,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Attaquer",
+          "x": 792,
+          "y": 338,
+          "width": 44,
+          "height": 44
+        },
         {
           "key": "closeSelection",
           "x": 469,
@@ -606,7 +1364,30 @@
           "y": 329,
           "width": 141,
           "height": 52
+        },
+        {
+          "key": "",
+          "x": 374,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 426,
+          "y": 271,
+          "width": 44,
+          "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
       ],
       "panelHeightShare": 0.24615384615384617
     },
@@ -659,7 +1440,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.9202905825268297,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "667x375-fermer-recolte-avant": {
       "boxes": [
@@ -724,7 +1547,89 @@
       "closeOverlaps": [],
       "union": 48289.875,
       "mapShare": 0.8069370314842579,
+      "cells": [
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
         {
           "key": "closeSelection",
           "x": 380.5,
@@ -732,6 +1637,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "667x375-fermer-recolte-apres": {
@@ -783,7 +1698,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.8951038406577961,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "667x375-fermer-deplacement-avant": {
       "boxes": [
@@ -848,7 +1805,89 @@
       "closeOverlaps": [],
       "union": 48289.875,
       "mapShare": 0.8069370314842579,
+      "cells": [
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
         {
           "key": "closeSelection",
           "x": 380.5,
@@ -856,6 +1895,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "667x375-fermer-deplacement-apres": {
@@ -907,7 +1956,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.8951038406577961,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "667x375-fermer-rats-avant": {
       "boxes": [
@@ -972,7 +2063,89 @@
       "closeOverlaps": [],
       "union": 48289.875,
       "mapShare": 0.8069370314842579,
+      "cells": [
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
         {
           "key": "closeSelection",
           "x": 380.5,
@@ -980,6 +2153,16 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "667x375-fermer-rats-apres": {
@@ -1031,7 +2214,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.8951038406577961,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "667x375-fermer-batiment-avant": {
       "boxes": [
@@ -1080,9 +2305,9 @@
         {
           "key": "contextPanel",
           "x": 459,
-          "y": 271,
+          "y": 273.25,
           "width": 200,
-          "height": 96
+          "height": 93.75
         },
         {
           "key": "contextIdentity",
@@ -1094,9 +2319,104 @@
       ],
       "intersections": [],
       "closeOverlaps": [],
-      "union": 67368.40625,
-      "mapShare": 0.7306610444777611,
+      "union": 66918.40625,
+      "mapShare": 0.7324601449275363,
+      "cells": [
+        {
+          "x": 563,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 459,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 511,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "rallyAction",
+          "x": 563,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextPrevious",
+          "x": 459,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextNext",
+          "x": 511,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
         {
           "key": "closeSelection",
           "x": 366,
@@ -1104,6 +2424,15 @@
           "width": 44,
           "height": 44
         }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
       ]
     },
     "667x375-fermer-batiment-apres": {
@@ -1155,7 +2484,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.8951038406577961,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     },
     "667x375-fermer-armee-avant": {
       "boxes": [
@@ -1204,9 +2575,9 @@
         {
           "key": "contextPanel",
           "x": 459,
-          "y": 271,
+          "y": 273.25,
           "width": 200,
-          "height": 96
+          "height": 93.75
         },
         {
           "key": "contextIdentity",
@@ -1225,9 +2596,219 @@
       ],
       "intersections": [],
       "closeOverlaps": [],
-      "union": 63467.181640625,
-      "mapShare": 0.7462581443653173,
+      "union": 63017.181640625,
+      "mapShare": 0.7480572448150924,
+      "cells": [
+        {
+          "x": 459,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 511,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 563,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 615,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 459,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 511,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 563,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 615,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        5.75,
+        8,
+        8,
+        8
+      ],
+      "portraits": [
+        {
+          "x": 283,
+          "y": 256,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 335,
+          "y": 256,
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "portraitGaps": [
+        8
+      ],
+      "labels": [
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Attaquer",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
       "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Patr.",
+          "x": 459,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "queueOrders",
+          "x": 511,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Repli",
+          "x": 563,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "contextNext",
+          "x": 615,
+          "y": 273.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Stop",
+          "x": 459,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Tenir",
+          "x": 511,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Rallier",
+          "x": 563,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "Attaquer",
+          "x": 615,
+          "y": 323,
+          "width": 44,
+          "height": 44
+        },
         {
           "key": "closeSelection",
           "x": 378,
@@ -1241,9 +2822,32 @@
           "y": 314,
           "width": 141,
           "height": 52
+        },
+        {
+          "key": "",
+          "x": 283,
+          "y": 256,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 335,
+          "y": 256,
+          "width": 44,
+          "height": 44
         }
       ],
-      "panelHeightShare": 0.256
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
+      ],
+      "panelHeightShare": 0.25
     },
     "667x375-fermer-armee-apres": {
       "boxes": [
@@ -1294,7 +2898,49 @@
       "closeOverlaps": [],
       "union": 26237.15185546875,
       "mapShare": 0.8951038406577961,
-      "targets": []
+      "cells": [],
+      "gaps": [],
+      "portraits": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14
+      ]
     }
   }
 }

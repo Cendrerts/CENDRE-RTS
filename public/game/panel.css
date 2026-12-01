@@ -411,6 +411,21 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   grid-template-columns: repeat(4, var(--hud-compact-cell));
 }
 
+#contextPanel:is([data-layout="army-orders"], [data-layout="building-rally"]) #contextGrid {
+  row-gap: clamp(0px, calc(25dvh - 2 * var(--hud-compact-cell)), var(--hud-gap));
+}
+
+#actionCard.army-order-tooltip {
+  width: min(190px, calc(100vw - var(--hud-left) - var(--hud-right)));
+  padding: 2px 6px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+#actionCard.army-order-tooltip p {
+  margin-top: 2px;
+}
+
 #contextPanel[data-layout="army-orders"] #contextGrid button,
 #contextPanel[data-layout="building-rally"] #contextGrid button,
 #contextPanel[data-page="Construire"] #contextGrid button {
