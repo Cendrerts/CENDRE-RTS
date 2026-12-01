@@ -28,6 +28,13 @@ for (const file of ['game.js', 'radial.js']) {
   }
 }
 for (const category of CATEGORIES) assert(category.icon.startsWith('<svg'));
+const scavengeButton = read('game.js').match(
+  /scavenge\.id = 'scavengeAction';\s*scavenge\.innerHTML = iconSvg\('scavenge'\) \+ '([^']+)';/,
+);
+assert(scavengeButton, 'Le bouton Charognard doit utiliser le registre SVG');
+const scavengeMarkup = iconSvg('scavenge') + scavengeButton[1];
+assert.match(scavengeMarkup, /^<svg\b[^>]*stroke-width="1\.8"/);
+assert(!forbidden.test(scavengeMarkup));
 for (const name of names) {
   const svg = iconSvg(name);
   assert(svg.startsWith('<svg'));

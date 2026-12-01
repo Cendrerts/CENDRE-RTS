@@ -29,7 +29,7 @@ assert(!Sim.recruit(state, 'commis', 0, 'mine_2'));
 assert(!state.slots[0].some((slot) => slot.baseId === 'mine_2'));
 
 const scale = 0.25;
-const bar = constructionBarBounds(mine.site, 3, scale, 0.95);
+const bar = constructionBarBounds(mine.site, scale, 'depot', 0);
 const tap = resolveTap(state, 0, new Set(), { x: mine.site.x, y: bar.y }, scale);
 assert.equal(tap.kind, 'radial');
 const panel = panelModel(state, 0, new Set(), tap.context);

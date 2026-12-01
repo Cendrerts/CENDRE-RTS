@@ -89,6 +89,18 @@ export function loadedScenario(sim) {
     tower.y = sim.H / 2 - 70;
     tower.owner = index;
   }
+  for (let team = 0; team < 2; team++) {
+    const x = sim.W / 2 + (team === 0 ? -150 : 150);
+    const y = sim.H / 2 + 80;
+    Object.assign(state.bases[team], { x, y });
+    Object.assign(state.pantries[team], { x, y: y - 95 });
+    const definitions = sim.BUILDINGS[team];
+    for (const [index, definition] of definitions.entries()) {
+      const slot = state.slots[team][index];
+      Object.assign(slot, { x: x + (index - 1) * 58, y: y + 66, occupe: true });
+      slot.batiment = { type: definition.id, team, x: slot.x, y: slot.y, hp: 600, max: 600 };
+    }
+  }
   state.ragout.expiresAt = state.time + 45;
   for (const unit of state.units) {
     if (unit.team === 0 && unit.type !== 'commis') {

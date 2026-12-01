@@ -231,9 +231,18 @@ function paintPavingMask(context, sim) {
     context.lineWidth = 104;
     context.stroke();
   }
-  for (const [x, y] of [mainLane[0], mainLane.at(-1)]) {
+  for (const [index, [x, y]] of [mainLane[0], mainLane.at(-1)].entries()) {
+    const direction = index === 0 ? 1 : -1;
     context.beginPath();
-    context.ellipse(x, y, 214, 164, 0, 0, Math.PI * 2);
+    for (let vertex = 0; vertex < 24; vertex++) {
+      const angle = vertex * Math.PI / 12;
+      const radius = 1 + 0.09 * Math.cos(5 * angle) + 0.06 * Math.sin(7 * angle);
+      context.lineTo(
+        x + direction * 200 * radius * Math.cos(angle),
+        y + direction * 145 * radius * Math.sin(angle),
+      );
+    }
+    context.closePath();
     context.fill();
   }
   for (const passage of sim.passages) {
@@ -317,7 +326,7 @@ function paintObstacles(context, earth, assets, sim) {
   }
 }
 
-function createSkirmishTerrain(assets, atlas, sim) {
+function createSkirmishTerrain(assets, sim) {
   const { W, H } = sim;
   const ground = raster(W, H);
   const earth = raster(W, H);
@@ -341,17 +350,6 @@ function createSkirmishTerrain(assets, atlas, sim) {
 
   // Apply all ground masks before restoring the neutral obstacle bed and drawing the sprites.
   paintObstacles(ground, earth.canvas, assets, sim);
-  function patch(sx, sy, sw, sh, x, y, width, height) {
-    ground.save();
-    ground.beginPath();
-    ground.ellipse(x, y, width / 2, height / 2, 0, 0, Math.PI * 2);
-    ground.clip();
-    ground.drawImage(atlas, sx, sy, sw, sh, x - width / 2, y - height / 2, width, height);
-    ground.restore();
-  }
-  patch(275, 555, 190, 180, 450, 1725, 190, 180);
-  patch(1135, 72, 250, 270, 3550, 400, 250, 270);
-  patch(466, 347, 100, 155, 1948, 941, 100, 155);
   for (const scratch of [earth, layer, pavingMask, ...zoneMasks]) {
     scratch.canvas.width = 0;
   }
@@ -360,16 +358,14 @@ function createSkirmishTerrain(assets, atlas, sim) {
 
 // The battlefield and minimap share one raster; collision comes from sim.js.
 export async function loadSkirmishTerrain(sim, terrain) {
-  const atlas = new Image();
-  atlas.src = new URL('./assets/terres-brulees.png', import.meta.url).href;
   const tiles = [...GROUND, ...HEDGES, ...ROCKS, ...PONDS].map(async (name) => {
     const image = new Image();
     image.src = new URL(`./assets/tuiles/${name}.png`, import.meta.url).href;
     await image.decode();
     return [name, image];
   });
-  const [entries] = await Promise.all([Promise.all(tiles), atlas.decode()]);
-  const canvas = createSkirmishTerrain(Object.fromEntries(entries), atlas, sim);
+  const entries = await Promise.all(tiles);
+  const canvas = createSkirmishTerrain(Object.fromEntries(entries), sim);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve));
   canvas.width = 0;
   if (!blob) throw new Error('Impossible de générer la texture du terrain.');

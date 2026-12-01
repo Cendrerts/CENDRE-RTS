@@ -13,6 +13,7 @@ function declaration(selector, property) {
   assert(values.length, `Règle manquante : ${selector} / ${property}`);
   return values.at(-1)[1].trim();
 }
+// Le SVG data-icon de Charognard utilise la règle commune du panneau.
 for (const selector of [
   '#contextPanel button svg[data-icon]',
   '.unit-panel button svg[data-icon]',
@@ -52,4 +53,8 @@ for (const selector of [
 }
 assert.equal(declaration("button svg[data-icon='selection']", 'stroke-width'), '2.2');
 assert(iconSvg('selection').includes('M3 10v4m18-4v4M10 3h4m-4 18h4'));
+assert.match(iconSvg('scavenge'), /^<svg data-icon="scavenge"/);
+const mixedScavenge = "#contextPanel #scavengeAction[aria-pressed='mixed']";
+assert.equal(declaration(mixedScavenge, 'border-style'), 'dashed');
+assert.equal(declaration(mixedScavenge, 'border-color'), declaration("#contextPanel button[aria-pressed='true']", 'border-color'));
 console.log('PASS: icônes 18/24 px, sélection renforcée et cibles tactiles ≥ 44 px.');
