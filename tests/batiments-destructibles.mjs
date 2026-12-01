@@ -97,7 +97,7 @@ for (const chantier of [false, true]) {
   assert.equal(worker.harvest, null);
   assert.deepEqual(worker.path, []);
   assert.deepEqual(state.queues[1], []);
-  assert.equal(state.rubies[1], before);
+  assert.equal(state.rubies[1], before + Sim.stats('commis', 1, state).cost);
   assert.equal(state.winner, null);
   assert(state.slots[1].includes(slot));
   worker.x = mine.x + 100;

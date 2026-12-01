@@ -25,24 +25,20 @@ Les PNG proviennent du canvas du jeu et de ses assets locaux. La recette déclen
 
 | Configuration | Taille | Carte visible minimum | Plus petite dimension d’une cible HUD | Gap minimum de grille | Hauteur maximale du panneau d’ordres |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Branche #350 | 844 × 390 | 72,00 % | 44 px | 8 px | 169 px |
-| Branche #350 | 667 × 375 | 65,36 % | 44 px | 8 px | 161 px |
-| Intégration locale #348 et #349 | 844 × 390 | 75,90 % | 44 px | 8 px | 110 px |
-| Intégration locale #348 et #349 | 667 × 375 | 68,29 % | 44 px | 8 px | 110 px |
+| Fusion avec le HUD v2 | 844 × 390 | 75,90 % | 44 px | 8 px | 110 px |
+| Fusion avec le HUD v2 | 667 × 375 | 68,29 % | 44 px | 5,75 px | 110 px |
 
-Annuler mesure 88 × 44 px aux deux tailles. Les rectangles du HUD mesuré restent dans les marges simulées sans chevauchement ni débordement. Le canvas couvre le viewport jusqu’aux quatre bords, sans défilement. Les mesures contiennent les rectangles, le bitmap, le viewport visuel et les écarts. [Mesures de la branche](mesures.json) · [Mesures après intégration locale](mesures-integration.json).
+Annuler mesure 88 × 44 px aux deux tailles. Le HUD v2 réduit l’écart vertical entre les rangées d’ordres à 5,75 px à 667 × 375. Les rectangles du HUD mesuré restent dans les marges simulées sans chevauchement ni débordement. Le canvas couvre le viewport jusqu’aux quatre bords, sans défilement. Les mesures contiennent les rectangles, le bitmap, le viewport visuel et les écarts. [Mesures de la fusion](mesures.json) · [Mesures de l’intégration locale précédente](mesures-integration.json).
 
 La recette vérifie également le tap sur l’ouvrier et le tap hors emplacement pendant le choix, puis Annuler. Elle exerce aussi le bouton d’annulation du trajet après l’envoi. Le scénario client multijoueur enregistre zéro commande pour ces actions et une commande au tap valide. Il vérifie que l’état local du joueur reste intact après l’envoi. Les tests Node vérifient le gestionnaire serveur, les snapshots et la persistance. [Recette Playwright](recette.mjs) · [Test de simulation](../../tests/construction-ouvrier.mjs).
 
 ## Tests automatisés
 
-`node scripts/tests-courts.mjs` a terminé avec 138 tests réussis. `node --check` passe sur chaque fichier JavaScript de `public/game/`. Les tests longs sont réservés au relecteur.
+`node scripts/tests-courts.mjs` a terminé avec 139 tests réussis. `node --check` passe sur chaque fichier JavaScript de `public/game/`. Les tests longs sont réservés au relecteur.
 
-## Dépendances avant fusion
+## Fusion du HUD v2
 
-- Rebaser ou intégrer la PR HUD #348 sur la base courante en préservant la sélection individuelle, la fermeture de sélection, les ordres compacts, la minimap et le recrutement des héros depuis les bases secondaires. Réconcilier ses conflits existants avec les factions miroir, notamment dans `game.js` et `panel.js`. Pour #350, conserver le nouveau parcours slot et mine dans `handleFieldTap`, le bouton **Annuler** du placement et la commande **Annuler** du trajet dans la page Ouvrier. Garder `#selectionHUD` immédiatement après `#contextPanel` pour les sélecteurs de disposition du HUD. [PR #348](https://github.com/Cendrerts/CENDRE-RTS/pull/348)
-- Intégrer la correction plein écran de la PR #351 liée au #349. Le bouton de placement utilise les variables de zones sûres du HUD. La simulation et la commande de construction sont indépendantes des dimensions du canvas. [Ticket #349](https://github.com/Cendrerts/CENDRE-RTS/issues/349) · [PR #351](https://github.com/Cendrerts/CENDRE-RTS/pull/351)
-- La recette a été rejouée dans une copie de travail isolée avec les deux dépendances et les changements de factions miroir de la base courante. À 667 × 375 avec marges simulées, la colonne du HUD compact doit pouvoir rétrécir pour que la fiche de sélection reste à côté des ordres. La règle `grid-template-columns: minmax(0, 1fr)` couvre ce cas. Dans la copie de travail, le test `hud-347.mjs` a été adapté à la commande de Base avec `workerId` et au démarrage au tick suivant. Ce changement de fixture est à conserver lors du rebase. [Placement intégré à 844 × 390](844x390-emplacement-integration.png) · [Placement intégré à 667 × 375](667x375-emplacement-integration.png)
+La branche intègre maintenant le HUD v2 de la PR #348. La grille d’ordres 4 × 2, la sélection centrée et le menu **Construire** compact cohabitent avec le placement direct sur un slot ou une mine. Le test de recrutement depuis une base secondaire passe par un ordre de construction donné à l’ouvrier.
 
 ## Recette sur téléphone
 

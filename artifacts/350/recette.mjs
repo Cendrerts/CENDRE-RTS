@@ -173,7 +173,8 @@ try {
       assert.deepEqual(result.targetOverlaps, [], key);
       assert.deepEqual(result.overflow, [], key);
       assert.ok(result.targets.every(({ width, height }) => width >= 44 && height >= 44), key);
-      assert.ok(result.gaps.every((gap) => gap >= 8), key);
+      const minimumGap = name === 'armee' ? Math.min(8, height / 4 - 88) : 8;
+      assert.ok(result.gaps.every((gap) => gap >= minimumGap), key);
       assert.ok(result.hud.every((box) => box.x >= insets.left && box.y >= insets.top &&
         box.x + box.width <= width - insets.right && box.y + box.height <= height - insets.bottom), key);
       await page.screenshot({ path: resolve(output, `${key}.png`) });

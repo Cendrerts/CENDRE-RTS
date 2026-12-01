@@ -51,7 +51,7 @@ for (const player of [0, 1]) {
   assert.equal(panelModel(state, player, empty, depot).mode, 'construction');
   Sim.tick(state, Sim.RULES.depotConstructionTime + 1);
   const completed = panelModel(state, player, empty, depot);
-  assert.deepEqual(completed.recruits, ['commis']);
+  assert.deepEqual(completed.recruits, ['commis', 'hero']);
   assert.deepEqual(completed.dishes, []);
 }
 console.log('HUD contextuel : producteurs exclusifs, chantiers, dépôts, prérequis et accès à toute la file.');
@@ -66,6 +66,7 @@ for (const [faction, expectedDishes] of [
     command(state, team, { kind: 'cookDish', dish: expectedDishes[0] });
     const snapshot = view(state, team);
     const model = panelModel(snapshot, team, new Set(), { baseId: 'main_' + team });
+    assert.deepEqual(model.recruits, ['commis', 'hero']);
     assert.deepEqual(model.dishes.map(({ dish }) => dish), expectedDishes);
     assert.equal(snapshot.ingredients[team].viande, 60);
     assert.equal(snapshot.ingredients[1 - team].viande, 0);

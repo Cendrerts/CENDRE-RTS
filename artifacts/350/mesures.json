@@ -22,13 +22,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.928764506622919,
+      "mapVisible": 0.9299311125288614,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -41,21 +41,21 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         }
@@ -71,14 +71,14 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         }
@@ -108,13 +108,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.8216095515858549,
+      "mapVisible": 0.8124259478672986,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -127,21 +127,21 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
@@ -154,10 +154,10 @@
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 294,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -171,14 +171,14 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
@@ -209,6 +209,13 @@
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 437,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
@@ -243,13 +250,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.754614777008142,
+      "mapVisible": 0.8551407370275854,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -262,37 +269,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 518,
-          "y": 201,
-          "width": 298,
-          "height": 169
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -306,79 +313,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 523,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Attaquer",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
           "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Patrouille",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "queueOrders",
-          "x": 523,
-          "y": 299,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Décrocher",
-          "x": 597,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
           "id": "contextNext",
-          "x": 671,
+          "x": 745,
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        82,
-        156,
-        8,
-        8,
-        82,
-        8,
-        8,
-        8,
-        8,
-        82,
         8
       ],
       "overlaps": [],
@@ -405,13 +373,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7926084578928181,
+      "mapVisible": 0.8401024577712967,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n4 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -424,37 +392,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 592,
-          "y": 201,
-          "width": 224,
-          "height": 169
+          "x": 616,
+          "y": 274,
+          "width": 200,
+          "height": 96
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -468,69 +436,97 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
-          "id": "Attaquer",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
-          "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
           "id": "Patrouille",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "queueOrders",
-          "x": 597,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
-          "id": "Décrocher",
-          "x": 671,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "id": "Repli",
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "contextNext",
-          "x": 745,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Stop",
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Tenir",
+          "x": 668,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Ralliement",
+          "x": 720,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Attaquer",
+          "x": 772,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        82,
+        60,
+        112,
+        8,
+        8,
+        60,
         8,
         8,
         8,
         8,
         8,
-        82,
+        60,
+        112,
+        8,
+        60,
         8
       ],
       "overlaps": [],
@@ -557,13 +553,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7926084578928181,
+      "mapVisible": 0.8315959563738,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -576,37 +572,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 592,
-          "y": 201,
-          "width": 224,
-          "height": 169
+          "x": 616,
+          "y": 260,
+          "width": 200,
+          "height": 110
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -620,59 +616,67 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Retour",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-garde_manger",
-          "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-boucherie",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-ecole_brigade",
-          "x": 597,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-depot",
-          "x": 671,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        82,
+        60,
+        112,
         8,
         8,
-        8,
+        60,
         8
       ],
       "overlaps": [],
@@ -699,13 +703,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7200145825738242,
+      "mapVisible": 0.7590020810548062,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -718,42 +722,42 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 592,
-          "y": 201,
-          "width": 224,
-          "height": 169
+          "x": 616,
+          "y": 260,
+          "width": 200,
+          "height": 110
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         },
         {
           "id": "actionCard",
           "x": 546,
-          "y": 104,
+          "y": 163,
           "width": 270,
           "height": 88.5
         }
@@ -769,59 +773,67 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Retour",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 616,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-garde_manger",
-          "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 668,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-boucherie",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
+          "x": 720,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-ecole_brigade",
-          "x": 597,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 772,
+          "y": 274,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-depot",
-          "x": 671,
-          "y": 299,
-          "width": 66,
-          "height": 66
+          "x": 616,
+          "y": 326,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        82,
+        60,
+        112,
         8,
         8,
-        8,
+        60,
         8
       ],
       "overlaps": [],
@@ -848,13 +860,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.9313190426364648,
+      "mapVisible": 0.9324856485424072,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -920,13 +932,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.754614777008142,
+      "mapVisible": 0.833783342447442,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -939,37 +951,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 518,
-          "y": 201,
-          "width": 298,
-          "height": 169
+          "x": 592,
+          "y": 275,
+          "width": 224,
+          "height": 95
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -983,77 +995,47 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "cancelBuildOrder",
-          "x": 523,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Construire",
           "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Attaquer",
-          "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Patrouille",
-          "x": 523,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
-          "id": "queueOrders",
-          "x": 597,
+          "id": "Construire",
+          "x": 671,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
           "id": "contextNext",
-          "x": 671,
+          "x": 745,
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        82,
-        156,
-        8,
-        8,
-        82,
-        8,
-        8,
-        8,
         8,
         82,
         8
@@ -1082,13 +1064,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7482197107789526,
+      "mapVisible": 0.8551407370275854,
       "hud": [
         {
-          "id": " 400−100 rubis\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
+          "id": " 400\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
           "x": 28,
           "y": 18,
-          "width": 340.609375,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1101,37 +1083,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 518,
-          "y": 201,
-          "width": 298,
-          "height": 169
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -1145,79 +1127,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 523,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Attaquer",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
           "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Patrouille",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "queueOrders",
-          "x": 523,
-          "y": 299,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Décrocher",
-          "x": 597,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
           "id": "contextNext",
-          "x": 671,
+          "x": 745,
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        82,
-        156,
-        8,
-        8,
-        82,
-        8,
-        8,
-        8,
-        8,
-        82,
         8
       ],
       "overlaps": [],
@@ -1244,13 +1187,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7302813900938183,
+      "mapVisible": 0.8308073501132618,
       "hud": [
         {
           "id": " 0\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:02",
           "x": 28,
           "y": 18,
-          "width": 259.265625,
+          "width": 247.265625,
           "height": 32
         },
         {
@@ -1270,37 +1213,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 518,
-          "y": 201,
-          "width": 298,
-          "height": 169
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -1314,79 +1257,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 523,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Attaquer",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
           "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Patrouille",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "queueOrders",
-          "x": 523,
-          "y": 299,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Décrocher",
-          "x": 597,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
           "id": "contextNext",
-          "x": 671,
+          "x": 745,
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        82,
-        156,
-        8,
-        8,
-        82,
-        8,
-        8,
-        8,
-        8,
-        82,
         8
       ],
       "overlaps": [],
@@ -1413,13 +1317,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.933974222500076,
+      "mapVisible": 0.9351408284060183,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1485,13 +1389,13 @@
         "width": 844,
         "height": 390
       },
-      "mapVisible": 0.7482197107789526,
+      "mapVisible": 0.8551407370275854,
       "hud": [
         {
-          "id": " 380−120 rubis\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
+          "id": " 380\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
           "x": 28,
           "y": 18,
-          "width": 340.609375,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1504,37 +1408,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 304,
+          "y": 52,
           "width": 120,
           "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 518,
-          "y": 201,
-          "width": 298,
-          "height": 169
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
         },
         {
           "id": "contextIdentity",
-          "x": 358,
-          "y": 324.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 326,
+          "y": 316,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -1548,79 +1452,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 200,
+          "y": 274,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 252,
+          "y": 326,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 523,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Attaquer",
-          "x": 597,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Tenir",
           "x": 671,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Patrouille",
-          "x": 745,
-          "y": 225,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "queueOrders",
-          "x": 523,
-          "y": 299,
-          "width": 66,
-          "height": 66
-        },
-        {
-          "id": "Décrocher",
-          "x": 597,
           "y": 299,
           "width": 66,
           "height": 66
         },
         {
           "id": "contextNext",
-          "x": 671,
+          "x": 745,
           "y": 299,
           "width": 66,
           "height": 66
+        },
+        {
+          "id": "closeSelection",
+          "x": 469,
+          "y": 321,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        82,
-        156,
-        8,
-        8,
-        82,
-        8,
-        8,
-        8,
-        8,
-        82,
         8
       ],
       "overlaps": [],
@@ -1647,13 +1512,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.9134666416791604,
+      "mapVisible": 0.9077906046976512,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1666,21 +1531,21 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         }
@@ -1696,14 +1561,14 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         }
@@ -1733,13 +1598,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.7830393553223388,
+      "mapVisible": 0.7655237381309346,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1752,21 +1617,21 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
@@ -1779,10 +1644,10 @@
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 202,
+          "y": 287.5,
+          "width": 147,
+          "height": 67.5
         }
       ],
       "targets": [
@@ -1796,14 +1661,14 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
@@ -1834,6 +1699,13 @@
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 300,
+          "y": 299.25,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
@@ -1868,13 +1740,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.7041188155922039,
+      "mapVisible": 0.8146771614192904,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -1887,37 +1759,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 357,
-          "y": 194,
-          "width": 282,
-          "height": 161
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -1931,79 +1803,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 362,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Attaquer",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
           "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Patrouille",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "queueOrders",
-          "x": 362,
-          "y": 288,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Décrocher",
-          "x": 432,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
           "id": "contextNext",
-          "x": 502,
+          "x": 572,
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        78,
-        148,
-        8,
-        8,
-        78,
-        8,
-        8,
-        8,
-        8,
-        78,
         8
       ],
       "overlaps": [],
@@ -2030,13 +1863,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.7491762868565717,
+      "mapVisible": 0.7913768115942029,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n4 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2049,37 +1882,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 427,
-          "y": 194,
-          "width": 212,
-          "height": 161
+          "x": 439,
+          "y": 261.25,
+          "width": 200,
+          "height": 93.75
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -2093,69 +1926,97 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
-          "id": "Attaquer",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
-          "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
           "id": "Patrouille",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 439,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "queueOrders",
-          "x": 432,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 491,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
         },
         {
-          "id": "Décrocher",
-          "x": 502,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "id": "Repli",
+          "x": 543,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "contextNext",
-          "x": 572,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 595,
+          "y": 261.25,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Stop",
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Tenir",
+          "x": 491,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Ralliement",
+          "x": 543,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "Attaquer",
+          "x": 595,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        78,
+        60,
+        112,
+        5.75,
         8,
+        60,
+        5.75,
         8,
+        5.75,
+        5.75,
         8,
+        60,
+        112,
         8,
-        8,
-        78,
+        60,
         8
       ],
       "overlaps": [],
@@ -2182,13 +2043,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.7491762868565717,
+      "mapVisible": 0.7783833083458271,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2201,37 +2062,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 427,
-          "y": 194,
-          "width": 212,
-          "height": 161
+          "x": 439,
+          "y": 245,
+          "width": 200,
+          "height": 110
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -2245,59 +2106,67 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Retour",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 439,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-garde_manger",
-          "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 491,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-boucherie",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 543,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-ecole_brigade",
-          "x": 432,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 595,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-depot",
-          "x": 502,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        78,
+        60,
+        112,
         8,
         8,
-        8,
+        60,
         8
       ],
       "overlaps": [],
@@ -2324,13 +2193,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.6536440529735132,
+      "mapVisible": 0.6828510744627686,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2343,42 +2212,42 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 427,
-          "y": 194,
-          "width": 212,
-          "height": 161
+          "x": 439,
+          "y": 245,
+          "width": 200,
+          "height": 110
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 220.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         },
         {
           "id": "actionCard",
           "x": 369,
-          "y": 97,
+          "y": 148,
           "width": 270,
           "height": 88.5
         }
@@ -2394,59 +2263,67 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Retour",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 439,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-garde_manger",
-          "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 491,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-boucherie",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
+          "x": 543,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-ecole_brigade",
-          "x": 432,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 595,
+          "y": 259,
+          "width": 44,
+          "height": 44
         },
         {
           "id": "build-depot",
-          "x": 502,
-          "y": 288,
-          "width": 62,
-          "height": 62
+          "x": 439,
+          "y": 311,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "id": "closeSelection",
+          "x": 363.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
         8,
-        78,
+        60,
+        112,
         8,
         8,
-        8,
+        60,
         8
       ],
       "overlaps": [],
@@ -2473,13 +2350,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.9096170957490005,
+      "mapVisible": 0.9111523281328086,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2545,13 +2422,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.7041188155922039,
+      "mapVisible": 0.7892098950524737,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2564,37 +2441,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 357,
-          "y": 194,
-          "width": 282,
-          "height": 161
+          "x": 427,
+          "y": 264,
+          "width": 212,
+          "height": 91
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 214.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -2608,77 +2485,47 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "cancelBuildOrder",
-          "x": 362,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Construire",
           "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Attaquer",
-          "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Patrouille",
-          "x": 362,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
-          "id": "queueOrders",
-          "x": 432,
+          "id": "Construire",
+          "x": 502,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
           "id": "contextNext",
-          "x": 502,
+          "x": 572,
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 357.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        78,
-        148,
-        8,
-        8,
-        78,
-        8,
-        8,
-        8,
         8,
         78,
         8
@@ -2707,13 +2554,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.6957030234882559,
+      "mapVisible": 0.8146771614192904,
       "hud": [
         {
-          "id": " 400−100 rubis\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
+          "id": " 400\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:03",
           "x": 28,
           "y": 18,
-          "width": 340.609375,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -2726,37 +2573,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 357,
-          "y": 194,
-          "width": 282,
-          "height": 161
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -2770,79 +2617,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 362,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Attaquer",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
           "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Patrouille",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "queueOrders",
-          "x": 362,
-          "y": 288,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Décrocher",
-          "x": 432,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
           "id": "contextNext",
-          "x": 502,
+          "x": 572,
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        78,
-        148,
-        8,
-        8,
-        78,
-        8,
-        8,
-        8,
-        8,
-        78,
         8
       ],
       "overlaps": [],
@@ -2869,13 +2677,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.6720965161950274,
+      "mapVisible": 0.782654862022114,
       "hud": [
         {
           "id": " 0\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:02",
           "x": 28,
           "y": 18,
-          "width": 259.265625,
+          "width": 247.265625,
           "height": 32
         },
         {
@@ -2895,37 +2703,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 357,
-          "y": 194,
-          "width": 282,
-          "height": 161
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -2939,79 +2747,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 362,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Attaquer",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
           "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Patrouille",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "queueOrders",
-          "x": 362,
-          "y": 288,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Décrocher",
-          "x": 432,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
           "id": "contextNext",
-          "x": 502,
+          "x": 572,
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        78,
-        148,
-        8,
-        8,
-        78,
-        8,
-        8,
-        8,
-        8,
-        78,
         8
       ],
       "overlaps": [],
@@ -3038,13 +2807,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.9131112646801599,
+      "mapVisible": 0.9146464970639681,
       "hud": [
         {
           "id": " 500\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:00",
           "x": 28,
           "y": 18,
-          "width": 274.828125,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -3110,13 +2879,13 @@
         "width": 667,
         "height": 375
       },
-      "mapVisible": 0.6957030234882559,
+      "mapVisible": 0.8146771614192904,
       "hud": [
         {
-          "id": " 380−120 rubis\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
+          "id": " 380\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n    \n  \n  0\n\n\n  \n    \n      \n      \n      \n    \n  \n  0\n\n\n1 / 3000:10",
           "x": 28,
           "y": 18,
-          "width": 340.609375,
+          "width": 262.828125,
           "height": 32
         },
         {
@@ -3129,37 +2898,37 @@
         {
           "id": "minimap",
           "x": 28,
-          "y": 297,
-          "width": 105.453125,
-          "height": 58
+          "y": 52,
+          "width": 120,
+          "height": 66
         },
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "contextPanel",
-          "x": 357,
-          "y": 194,
-          "width": 282,
-          "height": 161
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
         },
         {
           "id": "contextIdentity",
-          "x": 197,
-          "y": 309.203125,
-          "width": 152,
-          "height": 45.796875
+          "x": 237.5,
+          "y": 301,
+          "width": 192,
+          "height": 54
         }
       ],
       "targets": [
@@ -3173,79 +2942,40 @@
         {
           "id": "armySelect",
           "x": 28,
-          "y": 193,
+          "y": 259,
           "width": 57.234375,
           "height": 44
         },
         {
           "id": "Outils",
           "x": 28,
-          "y": 245,
+          "y": 311,
           "width": 51.796875,
           "height": 44
         },
         {
           "id": "Construire",
-          "x": 362,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Attaquer",
-          "x": 432,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Tenir",
           "x": 502,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Patrouille",
-          "x": 572,
-          "y": 218,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "queueOrders",
-          "x": 362,
-          "y": 288,
-          "width": 62,
-          "height": 62
-        },
-        {
-          "id": "Décrocher",
-          "x": 432,
           "y": 288,
           "width": 62,
           "height": 62
         },
         {
           "id": "contextNext",
-          "x": 502,
+          "x": 572,
           "y": 288,
           "width": 62,
           "height": 62
+        },
+        {
+          "id": "closeSelection",
+          "x": 380.5,
+          "y": 306,
+          "width": 44,
+          "height": 44
         }
       ],
       "gaps": [
-        8,
-        78,
-        148,
-        8,
-        8,
-        78,
-        8,
-        8,
-        8,
-        8,
-        78,
         8
       ],
       "overlaps": [],

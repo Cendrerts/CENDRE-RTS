@@ -8,6 +8,9 @@
   --hud-line: #ac915f;
   --hud-cell: 66px;
   --hud-gap: 8px;
+  --hud-map-width: 166px;
+  --hud-compact-cell: 44px;
+  --hud-compact-grid: calc(4 * var(--hud-compact-cell) + 3 * var(--hud-gap));
   --hud-grid: calc(4 * var(--hud-cell) + 3 * var(--hud-gap) + 10px);
 }
 
@@ -62,16 +65,18 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   bottom: var(--hud-bottom);
   display: grid;
   gap: 8px;
-  width: 166px;
+  width: var(--hud-map-width);
   pointer-events: none;
 }
 
 #mapHUD #minimap {
-  grid-row: 3;
-  position: static;
+  position: fixed;
+  top: calc(var(--hud-top) + 40px);
+  left: var(--hud-left);
   width: auto;
   height: min(66px, 22dvh);
   aspect-ratio: 20 / 11;
+  margin: 0;
   border: 1px solid var(--hud-line);
   pointer-events: auto;
 }
@@ -116,10 +121,38 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   max-width: 80px;
 }
 
-#contextIdentity {
-  right: calc(var(--hud-right) + var(--hud-grid) + 8px);
+#contextPanel:is([data-layout="army-orders"], [data-layout="building-rally"], [data-page="Construire"]) + #selectionHUD {
+  --selection-orders-width: var(--hud-compact-grid);
+}
+
+#contextPanel:has(#contextGrid > :last-child:nth-child(2)) + #selectionHUD {
+  --selection-orders-width: calc(2 * var(--hud-cell) + var(--hud-gap) + 10px);
+}
+
+#contextPanel:has(#contextGrid > :last-child:nth-child(3)) + #selectionHUD {
+  --selection-orders-width: calc(3 * var(--hud-cell) + 2 * var(--hud-gap) + 10px);
+}
+
+#selectionHUD {
+  --selection-start: calc(var(--hud-left) + var(--hud-map-width) + var(--hud-gap));
+  --selection-end: calc(var(--hud-right) + var(--selection-orders-width, var(--hud-grid)) + var(--hud-gap));
+  --selection-width: min(240px, calc(100% - var(--selection-start) - var(--selection-end)));
+  position: fixed;
+  z-index: 25;
+  left: clamp(var(--selection-start), calc(50% - var(--selection-width) / 2),
+    calc(100% - var(--selection-end) - var(--selection-width)));
+  width: var(--selection-width);
   bottom: var(--hud-bottom);
-  width: 152px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+#contextIdentity {
+  position: relative;
+  pointer-events: auto;
+  width: 192px;
+  max-width: 100%;
   max-height: 18dvh;
   display: flex;
   align-items: center;
@@ -155,6 +188,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   display: block;
   height: 5px;
   width: 84px;
+  max-width: 100%;
   accent-color: #71d6a4;
 }
 
@@ -328,10 +362,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   :root {
     --hud-cell: 62px;
   }
-
-  #mapHUD #minimap {
-    height: min(58px, 22dvh);
-  }
 }
 
 #contextGrid button[aria-pressed="mixed"] {
@@ -370,4 +400,176 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 .identity-details {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+#contextPanel[data-layout="army-orders"],
+#contextPanel[data-layout="building-rally"],
+#contextPanel[data-page="Construire"] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#contextPanel[data-page="Construire"] #contextTitle {
+  margin: 0 0 0 2px;
+  text-shadow: 0 1px 3px black;
+}
+
+#contextPanel[data-page="Construire"] .hud-art {
+  flex-basis: 16px;
+}
+
+#contextPanel[data-page="Construire"] .hud-art img,
+#contextPanel[data-page="Construire"] .hud-art svg {
+  height: 16px !important;
+  width: 16px !important;
+}
+
+#contextPanel[data-layout="army-orders"] #contextGrid,
+#contextPanel[data-layout="building-rally"] #contextGrid,
+#contextPanel[data-page="Construire"] #contextGrid {
+  grid-template-columns: repeat(4, var(--hud-compact-cell));
+}
+
+#contextPanel:is([data-layout="army-orders"], [data-layout="building-rally"]) #contextGrid {
+  row-gap: clamp(0px, calc(25dvh - 2 * var(--hud-compact-cell)), var(--hud-gap));
+}
+
+#actionCard.army-order-tooltip {
+  width: min(190px, calc(100vw - var(--hud-left) - var(--hud-right)));
+  padding: 2px 6px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+#actionCard.army-order-tooltip p {
+  margin-top: 2px;
+}
+
+#contextPanel[data-layout="army-orders"] #contextGrid button,
+#contextPanel[data-layout="building-rally"] #contextGrid button,
+#contextPanel[data-page="Construire"] #contextGrid button {
+  width: var(--hud-compact-cell);
+  height: var(--hud-compact-cell);
+  padding: 0;
+  font: 12px/1 Arial, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+#contextPanel[data-layout="army-orders"] #contextGrid button:last-child {
+  letter-spacing: -0.45px;
+}
+
+#contextPanel[data-layout="building-rally"] #rallyAction {
+  grid-row: 2;
+  grid-column: 3;
+}
+
+#contextPanel[data-layout="building-rally"] #contextGrid {
+  grid-template-rows: repeat(2, var(--hud-compact-cell));
+}
+
+#contextPanel[data-layout="building-rally"] #contextPrevious {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+#contextPanel[data-layout="building-rally"] #contextNext {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+#contextPanel[data-layout="building-rally"] #contextNext small {
+  display: none;
+}
+
+#closeSelection {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  font: 24px/1 Arial, sans-serif;
+  touch-action: none;
+}
+
+#contextIdentity:has(.individual-toggle) .identity-details {
+  margin-right: 12px;
+}
+
+#contextIdentity .individual-toggle {
+  position: absolute;
+  inset: 0 49px 0 0;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.individual-toggle::after {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--hud-ink);
+  border-bottom: 2px solid var(--hud-ink);
+  content: '';
+  transform: rotate(-135deg);
+}
+
+.individual-toggle[aria-expanded="true"]::after {
+  transform: rotate(45deg);
+}
+
+#individualSelection {
+  position: absolute;
+  bottom: calc(100% + var(--hud-gap));
+  width: max-content;
+  max-width: 100%;
+  justify-self: center;
+  pointer-events: auto;
+  max-height: 30dvh;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  padding: 4px;
+  border: 1px solid var(--hud-line);
+  border-radius: 6px;
+  background: var(--hud-surface);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#individualSelection button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  touch-action: pan-x;
+}
+
+#individualSelection button > svg {
+  width: 32px;
+  height: 30px;
+}
+
+#individualSelection progress {
+  width: 100%;
+  height: 5px;
+  accent-color: #71d6a4;
+}
+
+#contextGrid .hud-label {
+  white-space: nowrap;
 }
