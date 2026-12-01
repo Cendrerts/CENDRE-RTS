@@ -70,7 +70,8 @@ export function drawBuildingSprite(context, cache, images, shadow, type, team, x
   const image = images.get(art?.name);
   if (!image?.complete || !image.naturalWidth) return null;
   const { width, height, foot, crop } = art;
-  const sprite = cache.sprite(image, `building:${type}${empty ? ':empty' : ''}`, team, pixelScale, width, height, crop, empty);
+  const filter = empty ? 'grayscale(1) brightness(0.7)' : 'none';
+  const sprite = cache.sprite(image, `building:${type}`, team, pixelScale, width, height, crop, filter);
   const top = y + foot - height;
   context.drawImage(shadow, x - width * 0.56, y - foot * 1.2, width * 1.3, foot * 3.3);
   context.drawImage(sprite, x - width / 2, top, width, height);
