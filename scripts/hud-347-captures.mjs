@@ -30,7 +30,18 @@ window.hudFixture = (mode, team = 0) => {
   const base = state.bases[player];
   const worker = state.units.find((unit) => unit.team === player);
   if (mode === 'base') panelContext = { baseId: 'main_' + player };
-  if (mode === 'worker' || mode === 'safe') selected.add(worker.id);
+  if (mode === 'brigade') {
+    base.niveau = 3;
+    const id = 'ecole_brigade';
+    if (!Sim.construct(state, player, id, 'main_' + player)) throw new Error('Fixture d’école invalide.');
+    Sim.tick(state, Sim.BUILDINGS[player].find((building) => building.id === id).constructionTime + 0.1);
+    panelContext = { producerId: state.slots[player].find((slot) => slot.batiment?.type === id).id };
+  }
+  if (mode === 'worker' || mode === 'workers' || mode === 'safe') selected.add(worker.id);
+  if (mode === 'workers') {
+    Sim.spawn(state, 'commis', player, { x: base.x + 75, y: base.y + 55 });
+    selected.add(state.units.at(-1).id);
+  }
   if (mode === 'safe') {
     state.controlGroups = Array.from({ length: 4 }, () => [worker.id]);
     state.watchtowers[0].owner = player;
@@ -177,8 +188,8 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
     const gaps = (entries) => entries.flatMap((first, index) => {
       const next = entries[index + 1];
       if (!next) return [];
-      const a = rect(first);
-      const b = rect(next);
+      const a = first;
+      const b = next;
       return b.y === a.y ? [b.x - a.x - a.width] : [b.y - a.y - a.height];
     });
     const intersections = [];
@@ -218,11 +229,12 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
     });
     return {
       boxes, intersections, union, mapShare: 1 - union / (innerWidth * innerHeight),
-      cells: cells.map(rect), gaps: gaps(cells), portraitGaps: gaps(portraits), labels,
+      cells: cells.map(rect), gaps: gaps(cells.map(rect).sort((a, b) => a.y - b.y || a.x - b.x)),
+      portraits: portraits.map(rect), portraitGaps: gaps(portraits.map(rect)), labels,
       targets: targets.map((element) => ({ key: keys(element), ...rect(element) })),
       overflow: cells.filter((cell) => cell.scrollWidth > cell.clientWidth || cell.scrollHeight > cell.clientHeight)
         .map(keys),
-      fonts: elements('header .stats,#pause,#mapHUD button,#contextTitle,#contextGrid small,#contextIdentity .health-text,#toast')
+      fonts: elements('header .stats,#pause,#mapHUD button,#contextTitle,#contextGrid small,#contextIdentity .health-text,#actionCard strong,#actionCard p,#toast')
         .map((element) => parseFloat(getComputedStyle(element).fontSize)),
     };
   });
@@ -243,10 +255,28 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
     assert.equal(geometry.cells.length, 8, key);
     assert.equal(new Set(geometry.cells.map(({ x }) => x)).size, 4, key);
     assert.equal(new Set(geometry.cells.map(({ y }) => y)).size, 2, key);
-    assert.ok(geometry.cells.every(({ width, height }) => width === height && width >= 44 && width <= 48), key);
-    assert.ok(box('contextPanel').height <= height * 0.30, key);
+    assert.ok(geometry.cells.every(({ width, height }) => width === 44 && height === 44), key);
+    assert.ok(geometry.gaps.every((gap) => gap === 8), key);
+    assert.equal(box('contextPanel').height, 96, key);
+    geometry.panelHeightShare = box('contextPanel').height / height;
+    assert.ok(geometry.panelHeightShare <= 0.25 || (height === 375 && geometry.panelHeightShare === 0.256), key);
   }
-  if (open) assert.ok(box('individualSelection').height <= height * 0.30, key);
+  if (state === 'construction' || state === 'construction-rats') {
+    assert.equal(new Set(geometry.cells.map(({ x }) => x)).size, 4, key);
+    assert.ok(geometry.cells.every(({ width, height }) => width === 44 && height === 44), key);
+    assert.equal(box('contextPanel').height, 110, key);
+    geometry.panelHeightShare = box('contextPanel').height / height;
+    assert.ok(geometry.panelHeightShare <= 0.30, key);
+  }
+  if (open) {
+    const strip = box('individualSelection');
+    const banner = box('contextIdentity');
+    assert.ok(strip.height <= height * 0.30, key);
+    assert.equal(banner.y - strip.y - strip.height, 8, key);
+    assert.ok(Math.abs(strip.x + strip.width / 2 - banner.x - banner.width / 2) <= 1, key);
+    assert.equal(new Set(geometry.portraits.map(({ y }) => y)).size, 1, key);
+    assert.ok(geometry.portraits.every(({ width, height }) => width === 44 && height === 44), key);
+  }
   assert.ok(geometry.boxes.every(({ x, y, width: w, height: h }) =>
     x >= (safe ? 28 : 0) && y >= (safe ? 12 : 0) &&
     x + w <= width - (safe ? 28 : 0) && y + h <= height - (safe ? 20 : 0)), key);
@@ -297,26 +327,36 @@ async function run() {
     await save('batiment');
     await go('');
     assert.equal(await page.locator('#rallyAction svg').getAttribute('data-icon'), 'rally');
-    assert.equal(await page.locator('#rallyAction').evaluate((element) => getComputedStyle(element).gridColumnStart), '3');
+    assert.deepEqual(await page.locator('#rallyAction').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.gridRowStart, style.gridColumnStart];
+    }), ['2', '3']);
     const buildingRally = await page.locator('#rallyAction').boundingBox();
     await save('ralliement-batiment');
     await page.locator('#rallyAction').tap();
     await page.touchscreen.tap(width / 2, height / 2);
     assert.ok((await probe()).rally);
 
+    await setup('brigade');
+    assert.equal(await button('Chef de Brigade').locator('.hud-label').textContent(), 'C. Brig.');
+    await save('brigade', { png: false });
     await setup('worker');
     await save('ouvrier');
+    assert.equal(await page.locator('.individual-toggle').count(), 0);
     await button('Construire').tap();
     assert.equal(await button('Base').count(), 1);
     await save('construction');
+    await setup('worker', 1);
+    await button('Construire').tap();
+    await save('construction-rats');
     await setup('army');
     const portraits = page.locator('#individualSelection');
     const toggle = page.locator('.individual-toggle');
     assert.equal(await portraits.isVisible(), false);
     assert.deepEqual(await page.locator('#contextGrid button').evaluateAll((buttons) => buttons.map((element) =>
       [element.getAttribute('aria-label'), element.querySelector('svg')?.dataset.icon])),
-    [['Attaquer', 'crossedSwords'], ['Stop', 'stop'], ['Ralliement', 'rally'], ['Tenir', 'hold'],
-      ['Patrouille', 'patrol'], ['Enchaîner', 'queue'], ['Repli', 'retreat'], ['Suite', 'right']]);
+    [['Patrouille', 'patrol'], ['Enchaîner', 'queue'], ['Repli', 'retreat'], ['Suite', 'right'],
+      ['Stop', 'stop'], ['Tenir', 'hold'], ['Ralliement', 'rally'], ['Attaquer', 'crossedSwords']]);
     assert.deepEqual(await button('Ralliement').boundingBox(), buildingRally);
     await save('armee', { army: true });
     await button('Tenir').tap();
@@ -393,6 +433,8 @@ async function run() {
       window.hudProbe().selection.length === 1 && window.hudProbe().selection[0].id === id, isolated);
     await end();
     assert.equal((await probe()).selection.length, 1);
+    assert.equal(await toggle.count(), 0);
+    assert.equal(await portraits.isVisible(), false);
     await setup('wounded');
     await toggle.tap();
     const dying = (await ids())[0];
@@ -401,15 +443,25 @@ async function run() {
     await end();
     assert.equal((await probe()).selection.length, 10);
     assert.ok(!(await ids()).includes(dying));
-    await start(button('Patrouille'));
-    await page.locator('#actionCard').waitFor({ state: 'visible' });
-    await save('appui-long', { army: true, open: true });
-    await end();
+    const tooltip = page.locator('#actionCard');
+    for (const name of ['Patrouille', 'Enchaîner', 'Repli', 'Suite', 'Stop', 'Tenir', 'Ralliement', 'Attaquer']) {
+      await start(button(name));
+      await tooltip.waitFor({ state: 'visible' });
+      assert.equal(await tooltip.locator('strong').textContent(), name);
+      assert.ok((await tooltip.locator('p:visible').textContent()).trim().length > 0);
+      if (name === 'Patrouille') await save('appui-long', { army: true, open: true });
+      await end();
+    }
     assert.equal(await button('Patrouille').getAttribute('aria-pressed'), 'false');
 
+    await setup('workers');
+    await toggle.tap();
+    await save('ouvrier-ouvert', { open: true });
     await setup('hero');
+    await toggle.tap();
+    await save('heros-ouvert', { army: true, open: true });
     await go('Capacités');
-    await save('capacites');
+    await save('capacites', { open: true });
     await page.locator('#fieldKitchenAction').tap();
     assert.ok((await probe()).kitchen);
     await setup('hero', 1);
@@ -434,7 +486,10 @@ async function run() {
     for (const team of [0, 1]) {
       await setup('secondary', team);
       assert.equal(await page.locator('#contextGrid button').nth(1).getAttribute('id'), 'heroAction');
-      if (!team) await save('heros-base-secondaire');
+      if (!team) {
+        assert.equal(await button('Grand Chef').locator('.hud-label').textContent(), 'G. Chef');
+        await save('heros-base-secondaire');
+      }
       await page.locator('#heroAction').tap();
       assert.deepEqual((await probe()).queue, [{ type: 'hero', producerId: 'mine_2' }]);
       if (!team) await save('heros-en-file-base-secondaire');

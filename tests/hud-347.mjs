@@ -38,7 +38,8 @@ for (const team of [0, 1]) {
     };
 
     Sim.spawn(state, 'commis', team, mine);
-    assert(Sim.build(state, team, 2));
+    if (server) command(state, team, { kind: 'build', index: 2 });
+    else assert(Sim.build(state, team, 2));
     refuse(secondary);
     Sim.tick(state, Sim.RULES.depotConstructionTime + 0.1);
     state.units = [];
@@ -77,5 +78,38 @@ for (const team of [0, 1]) {
     assert.deepEqual(hero.orderQueue, []);
     assert.equal(hero.followId, null);
     assert.equal(hero.hold, false);
+
+    state.units = [];
+    assert(recruit(main, 'commis'));
+    assert(recruit(secondary));
+    assert(recruit(secondary, 'commis'));
+    refuse(main);
+    const mainJobs = state.queues[team].filter(({ producerId }) => producerId === main);
+    const balanceBeforeDestruction = state.rubies[team];
+    const workerCost = Sim.stats('commis', team, state).cost;
+    const target = mine.site;
+    target.hp = 1;
+    const attackerTeam = 1 - team;
+    Sim.spawn(state, 'knight', attackerTeam, { x: target.x + 10, y: target.y });
+    const attacker = state.units.at(-1);
+    Object.assign(attacker, { x: target.x + 10, y: target.y });
+    Sim.visibility(state);
+    const ids = [attacker.id];
+    if (server) {
+      command(state, attackerTeam, {
+        kind: 'attack', ids, x: target.x, y: target.y, target: Sim.targetReference(target),
+      });
+      assert.equal(attacker.target, target);
+    } else {
+      Sim.order(state, ids, target.x, target.y, target);
+    }
+    Sim.tick(state, 0.05);
+    assert.equal(mine.depot, false);
+    assert.equal(state.rubies[team], balanceBeforeDestruction + cost + workerCost);
+    assert.deepEqual(state.queues[team], mainJobs);
+    assert(Sim.canRecruit(state, team, 'hero', main));
+    Sim.tick(state, 0.05);
+    assert.equal(state.rubies[team], balanceBeforeDestruction + cost + workerCost);
+    assert(recruit(main));
   }
 }

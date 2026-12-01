@@ -12,7 +12,7 @@ export function initIndividualSelection(identity, api) {
   panel.id = 'individualSelection';
   panel.setAttribute('aria-label', 'Sélection individuelle');
   panel.hidden = true;
-  document.body.append(panel);
+  identity.after(panel);
 
   let units = [];
   let scope;
@@ -91,7 +91,8 @@ export function initIndividualSelection(identity, api) {
       scope = nextScope;
     }
     units = nextUnits;
-    if (!units.length) {
+    if (units.length < 2) {
+      setOpen(false);
       toggle.remove();
       portraits.clear();
       panel.replaceChildren();

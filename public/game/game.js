@@ -2364,7 +2364,10 @@ const identity = document.createElement('section');
 identity.id = 'contextIdentity';
 identity.hidden = true;
 identity.setAttribute('aria-label', 'Sélection');
-document.body.append(identity);
+const selectionHUD = document.createElement('div');
+selectionHUD.id = 'selectionHUD';
+selectionHUD.append(identity);
+document.body.append(selectionHUD);
 const individual = initIndividualSelection(identity, {
   portrait: portraitFor,
   label: (unit) => unitLabel(unit.type, 1, player),
@@ -2566,7 +2569,7 @@ function recruitReasonText(snapshot, type, reason) {
 function recruitControls(model) {
   const captions = player
     ? { commis: 'Essuyeur', hero: 'Roi-Rat', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
-    : { commis: 'Commis', hero: 'Chef', knight: 'Garde', archer: 'Boucher', mage: 'Brigade' };
+    : { commis: 'Commis', hero: 'G. Chef', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
   const items = model.recruits.map((type) => {
     const stats = Sim.stats(type, player, state);
     const ids = model.producers.map((producer) => producer.id);
@@ -2643,7 +2646,7 @@ function buildingPages(model) {
 
 function buildControls() {
   const items = Sim.BUILDINGS[player].map((building) => control(
-    ({ garde_manger: 'Garde-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
+    ({ garde_manger: 'G.-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
       niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id], () => {
       buildGhost = {
         context: { team: player },
@@ -2674,10 +2677,33 @@ function buildControls() {
 
 function unitPages(model) {
   const controls = [
-    control('Attaq.', () => {
+    control('Patr.', () => {
       armyRallySelection = null;
-      $('#attackAction').click();
-    }, { art: iconSvg('crossedSwords'), card: { name: 'Attaquer' }, pressed: attackMoveArmed }),
+      patrolArmed = !patrolArmed;
+      attackMoveArmed = false;
+      notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
+      updateUI();
+    }, {
+      art: iconSvg('patrol'),
+      card: { name: 'Patrouille', effect: 'Touchez un point pour patrouiller entre la position actuelle et ce point.' },
+      pressed: patrolArmed,
+    }),
+    control('Ench.', () => {
+      queueArmed = !queueArmed;
+      updateUI();
+    }, {
+      id: 'queueOrders',
+      art: iconSvg('queue'),
+      card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file au lieu de remplacer celui en cours.' },
+      pressed: queueArmed,
+    }),
+    control('Repli', () => {
+      armyRallySelection = null;
+      $('#retreat').click();
+    }, {
+      art: iconSvg('retreat'),
+      card: { name: 'Repli', effect: 'Ordonne un déplacement sans riposte.' },
+    }),
     control('Stop', () => {
       armyRallySelection = null;
       attackMoveArmed = false;
@@ -2685,34 +2711,34 @@ function unitPages(model) {
       const ids = [...selected];
       if (net) sendCommand({ kind: 'stop', ids });
       else Sim.stop(state, player, ids);
-    }, { art: iconSvg('stop') }),
+    }, {
+      art: iconSvg('stop'),
+      card: { name: 'Stop', effect: 'Arrête les unités et efface leurs ordres en attente.' },
+    }),
+    control('Tenir', () => {
+      armyRallySelection = null;
+      $('#hold').click();
+    }, {
+      art: iconSvg('hold'),
+      card: { name: 'Tenir', effect: 'Garde la position et attaque les ennemis à portée.' },
+    }),
     control('Rallier', () => {
       armyRallySelection = armyRallySelection ? null : queueSelection;
       attackMoveArmed = false;
       patrolArmed = false;
       if (armyRallySelection) notify('Ralliement · Touchez le terrain');
-    }, { art: iconSvg('rally'), card: { name: 'Ralliement' }, pressed: Boolean(armyRallySelection) }),
-    control('Tenir', () => {
-      armyRallySelection = null;
-      $('#hold').click();
-    }, { art: iconSvg('hold') }),
-    control('Patr.', () => {
-      armyRallySelection = null;
-      patrolArmed = !patrolArmed;
-      attackMoveArmed = false;
-      notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
-      updateUI();
-    }, { art: iconSvg('patrol'), card: { name: 'Patrouille' }, pressed: patrolArmed }),
-    control('Ench.', () => {
-      queueArmed = !queueArmed;
-      updateUI();
-    }, { id: 'queueOrders', art: iconSvg('queue'), card: { name: 'Enchaîner' }, pressed: queueArmed }),
-    control('Repli', () => {
-      armyRallySelection = null;
-      $('#retreat').click();
     }, {
-      art: iconSvg('retreat'),
-      card: { name: 'Repli', effect: 'Ordonne un déplacement sans riposte.' },
+      art: iconSvg('rally'),
+      card: { name: 'Ralliement', effect: 'Touchez le terrain pour y déplacer les unités sélectionnées.' },
+      pressed: Boolean(armyRallySelection),
+    }),
+    control('Attaquer', () => {
+      armyRallySelection = null;
+      $('#attackAction').click();
+    }, {
+      art: iconSvg('crossedSwords'),
+      card: { name: 'Attaquer', effect: 'Touchez une destination. Les unités attaquent les ennemis rencontrés en chemin.' },
+      pressed: attackMoveArmed,
     }),
   ];
   const hero = model.counts.some(({ type }) => type === 'hero');
@@ -2997,7 +3023,10 @@ function renderContextPanel() {
   if (activePages.length > 1) {
     const next = activePages[(index + 1) % activePages.length];
     const label = active.layout !== 'army-orders' && next.title === 'Capacités' ? 'Capacités' : 'Suite';
-    items.push(control(label, () => {
+    const effect = next.title && active.layout === 'army-orders'
+      ? `Ouvre la page « ${next.title} ».`
+      : next.title || 'Ouvre la page suivante.';
+    const nextControl = control(label, () => {
       if (submenu) subpage = (index + 1) % activePages.length;
       else pageIndex = (index + 1) % activePages.length;
       updateUI();
@@ -3007,8 +3036,10 @@ function renderContextPanel() {
       detail: active.layout || next.title === label ? undefined
         : next.title === active.title ? `${(index + 1) % activePages.length + 1}/${activePages.length}`
           : next.title === 'Améliorations' ? 'Amélior.' : next.title,
-      card: { name: label, effect: next.title || 'Ouvre la page suivante.' },
-    }));
+      card: { name: label, effect },
+    });
+    if (active.layout === 'army-orders') items.splice(3, 0, nextControl);
+    else items.push(nextControl);
   }
   const signature = JSON.stringify([scope, index, paused, active.title, items.map((item) => ({
     ...item, progress: item.progress === undefined ? null : true,
