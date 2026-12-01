@@ -49,10 +49,42 @@ body:not(.base-open) #baseDock{display:none}
  #baseDock button[data-unit],#baseDock #buildingChoices button,#baseDock #build{min-height:48px;padding:8px 12px}
 }
 
-/* Mobile viewport: bitmap and camera use the actual canvas rectangle. */
-html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
-body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#field{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;touch-action:none}
+/* Give fixed HUD elements and the canvas the same viewport containing block. */
+:root {
+  --game-css-height: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --game-css-height: 100dvh;
+  }
+}
+html, body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: #080e14;
+}
+html {
+  width: var(--game-visible-width, 100%);
+  height: var(--game-visible-height, var(--game-css-height));
+}
+body {
+  width: 100%;
+  height: 100%;
+  contain: layout paint;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
 #minimap,#touchControls{touch-action:none}
 .tray-content,.intro{touch-action:pan-y}
 input,select,textarea{font-size:16px!important}
@@ -283,4 +315,14 @@ body.large-interface{--control:100px;--deck-height:102px;--deck-width:430px}body
 #cameraShortcuts button:disabled {
   color: #b1b4b4;
   border-color: #737b7b;
+}
+
+/* Keep dialog content inside the same safe area as the in-game HUD. */
+#veil, #pauseMenu {
+  padding: max(12px, var(--hud-top)) max(12px, var(--hud-right))
+    max(12px, var(--hud-bottom)) max(12px, var(--hud-left));
+}
+#veil .intro, .pause-panel {
+  max-height: 100%;
+  max-width: 100%;
 }

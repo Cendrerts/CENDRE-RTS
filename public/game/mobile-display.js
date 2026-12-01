@@ -1,3 +1,14 @@
+// At native scale, reconcile the CSS fallback with what the browser exposes.
+export function syncVisibleViewport(style, viewport) {
+  if (viewport?.scale === 1 && viewport.width > 0 && viewport.height > 0) {
+    style.setProperty('--game-visible-width', `${viewport.width}px`);
+    style.setProperty('--game-visible-height', `${viewport.height}px`);
+  } else {
+    style.removeProperty('--game-visible-width');
+    style.removeProperty('--game-visible-height');
+  }
+}
+
 // Native browser gestures stay separate from the game's pointer controls.
 export function installMobileDisplay({ canvas, onResize, onCancel }) {
   const portrait = matchMedia('(orientation: portrait)');
@@ -47,6 +58,7 @@ export function installMobileDisplay({ canvas, onResize, onCancel }) {
   }
   function refresh() {
     frame = 0;
+    syncVisibleViewport(document.documentElement.style, window.visualViewport);
     onResize();
   }
   function schedule() {

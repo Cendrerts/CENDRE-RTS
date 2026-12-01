@@ -46,6 +46,7 @@ yarn-error.log*
 
 # Captures et mesures produites par les agents
 /artifacts/*
+!/artifacts/issue-349/
 !/artifacts/issue-43/
 /artifacts/issue-43/*
 !/artifacts/issue-43/ralliement-844x390.png
