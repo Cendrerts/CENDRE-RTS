@@ -186,3 +186,18 @@ assert(rejected.state.units[0].hold);
 console.log(
   'PASS: ordered command batches, deduplication, spend-once, error isolation and acknowledgement.',
 );
+
+const mirrorFactions = ['rats', 'rats'];
+const mirrorHost = await handle(db, { action: 'create', factions: mirrorFactions }, now);
+await handle(db, { action: 'join', code: mirrorHost.code }, now + 10);
+const mirrorSnapshot = await handle(db, {
+  action: 'sync',
+  code: mirrorHost.code,
+  token: mirrorHost.token,
+}, now + 4000);
+assert.deepEqual(mirrorSnapshot.state.factions, mirrorFactions);
+assert.equal(mirrorSnapshot.state.festin.readyAt, null);
+await assert.rejects(
+  handle(db, { action: 'create', factions: ['rats'] }, now),
+  (error) => error.status === 400,
+);
