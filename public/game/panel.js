@@ -73,8 +73,8 @@ export function panelModel(state, player, selection, context = {}) {
     model.name = producers.length > 1 && model.art
       ? `${producers.length} ${unitLabel(model.art, producers.length, faction)}` : producers[0].name;
     model.recruits = [...new Set(producers.map((producer) => producer.unit))];
+    if (model.recruits.includes('commis')) model.recruits.push('hero');
     if (main) {
-      model.recruits.push('hero');
       model.dishes = dishOptions[faction];
       const next = Sim.nextMainLevel(state, player);
       if (next) {

@@ -776,27 +776,29 @@ function destroyStructure(s, target) {
     removeFieldKitchen(s, target.team);
     return;
   }
-  let producerId;
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
-    producerId = slot.id;
     releaseSlot(slot);
-  } else {
-    const mine = s.mines[target.structureId];
-    producerId = 'mine_' + target.structureId;
-    mine.owner = null;
-    mine.depot = false;
-    mine.site = { x: target.x, y: target.y };
-    for (const slot of s.slots[target.team]) {
-      if (slot.occupe && slot.baseId === producerId) slot.detached = true;
-    }
-    for (const unit of s.units) {
-      if (unit.harvest?.mine !== target.structureId) continue;
-      unit.harvest = null;
-      unit.path = [];
-    }
+    s.queues[target.team] = s.queues[target.team].filter((job) => job.producerId !== slot.id);
+    return;
   }
-  s.queues[target.team] = s.queues[target.team].filter((job) => job.producerId !== producerId);
+  const mine = s.mines[target.structureId];
+  const producerId = 'mine_' + target.structureId;
+  mine.owner = null;
+  mine.depot = false;
+  mine.site = { x: target.x, y: target.y };
+  for (const slot of s.slots[target.team]) {
+    if (slot.occupe && slot.baseId === producerId) slot.detached = true;
+  }
+  for (const unit of s.units) {
+    if (unit.harvest?.mine !== target.structureId) continue;
+    unit.harvest = null;
+    unit.path = [];
+  }
+  const queue = s.queues[target.team];
+  for (let index = queue.length - 1; index >= 0; index--) {
+    if (queue[index].producerId === producerId) refundProductionJob(s, target.team, index);
+  }
 }
 
 // Shared migration for saved solo states and persisted server matches.
@@ -1243,12 +1245,9 @@ function releaseSlot(slot) {
   delete slot.rally;
 }
 function producers(s, team, type) {
-  if (type === 'hero') {
-    return baseSites(s, team)
-      .filter((base) => base.id === 'main_' + team)
-      .map((base) => ({ ...base, unit: type }));
+  if (type === 'hero' || type === 'commis') {
+    return baseSites(s, team).map((base) => ({ ...base, unit: type }));
   }
-  if (type === 'commis') return baseSites(s, team).map((b) => ({ ...b, name: b.name, unit: type }));
   const cfg = buildingsFor(s, team)?.find((b) => b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
@@ -1332,14 +1331,18 @@ function recruit(s, type, team, producerId = null) {
   });
   return true;
 }
+function refundProductionJob(s, team, index) {
+  const [job] = s.queues[team].splice(index, 1);
+  s.rubies[team] += stats(job.type, team, s).cost;
+}
+
 function cancelProduction(s, team, producerId, jobId) {
   if (!Number.isInteger(jobId)) return false;
   const queue = s.queues?.[team];
   const index = queue?.findIndex((job) => job.id === jobId) ?? -1;
   const job = queue?.[index];
   if (s.winner !== null || !job || job.producerId !== producerId) return false;
-  s.rubies[team] += stats(job.type, team, s).cost;
-  queue.splice(index, 1);
+  refundProductionJob(s, team, index);
   return true;
 }
 function productionTick(s, dt) {
@@ -1359,8 +1362,7 @@ function productionTick(s, dt) {
         if (p) job.producerId = p.id;
       }
       if (!available.some((p) => p.id === job.producerId && p.unit === job.type)) {
-        s.rubies[t] += stats(job.type, t, s).cost;
-        q.splice(i, 1);
+        refundProductionJob(s, t, i);
       }
     }
     const uniqueProducers = available.filter((producer, index) =>
@@ -1567,6 +1569,15 @@ function scavenge(s, rat) {
     rat.devour = { corpseId: corpse.id, startedAt: null, automatic: true };
     rat.path = path;
     return;
+  }
+}
+function stop(s, team, ids) {
+  const selectedIds = new Set(ids);
+  for (const unit of s.units) {
+    if (unit.team !== team || !(unit.hp > 0) || !selectedIds.has(unit.id)) continue;
+    cancelDevour(unit);
+    resetUnitOrder(unit, null, false, null);
+    unit.path = [];
   }
 }
 function hold(s, team, ids) {
@@ -2546,6 +2557,7 @@ export const CendreSim = {
   kingFeastBlockReason,
   cancelDevour,
   hold,
+  stop,
   cookDish,
   abilityState,
   fumets,
