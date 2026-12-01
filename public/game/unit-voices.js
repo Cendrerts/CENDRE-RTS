@@ -1,3 +1,4 @@
+import { CendreSim as Sim } from './sim.js';
 // These are HTTP asset URLs, not paths to the player's desktop.
 import { sharedAudio } from './audio-unlock.js';
 export const UNIT_VOICE_FILES = Object.freeze({
@@ -124,9 +125,10 @@ export class UnitVoices {
 }
 
 // The live engine uses commis/mage for both factions. Rats must stay silent.
-export function selectionVoice(units, player) {
+export function selectionVoice(units, player, state) {
   const types = { commis: 'commis_unit', mage: 'chef_de_brigade' };
-  const unit = units.find((u) => u.team === player && u.team === 0 && Object.hasOwn(types, u.type));
+  if (!Sim.isCooks(state, player)) return null;
+  const unit = units.find((u) => u.team === player && Object.hasOwn(types, u.type));
   return unit ? { instanceId: unit.id, unitType: types[unit.type] } : null;
 }
 

@@ -79,3 +79,7 @@ assert.equal(await orders.acknowledge({ instanceId: 2, unitType: 'commis_unit' }
 assert(await orders.acknowledge({ instanceId: 3, unitType: 'chef_de_brigade' }));
 orders.lastPlayed.set('order:commis_unit', performance.now() - 1501);
 assert(await orders.acknowledge({ unitType: 'commis_unit' }));
+
+const worker = { id: 9, team: 1, type: 'commis' };
+assert.equal(selectionVoice([worker], 1, { factions: ['cuistots', 'cuistots'] }).unitType, 'commis_unit');
+assert.equal(selectionVoice([{ ...worker, team: 0 }], 0, { factions: ['rats', 'rats'] }), null);

@@ -112,7 +112,7 @@ export function groupToastText(index, count) {
 }
 
 export function buildingsOfType(state, player, type, bounds) {
-  const config = Sim.BUILDINGS[player].find((building) => building.id === type);
+  const config = Sim.buildingsFor(state, player).find((building) => building.id === type);
   if (!config) return [];
   return Sim.producers(state, player, config.unit).filter((building) =>
     building.x >= bounds.minX && building.x <= bounds.maxX &&

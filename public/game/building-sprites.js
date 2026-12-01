@@ -28,19 +28,19 @@ const SHARED_ART = {
   cache: sprite('cache-conserves', 62, 10, 253, 130, [63, 0, 253, 130]),
 };
 
-export function buildingArt(type, team) {
-  return SHARED_ART[type] ?? FACTION_ART[team]?.[type];
+export function buildingArt(type, faction) {
+  return SHARED_ART[type] ?? FACTION_ART[faction]?.[type];
 }
 
-export function buildingSpriteBounds(target, type, team = target.team) {
-  const { width, height, foot } = buildingArt(type, team);
+export function buildingSpriteBounds(target, type, faction = target.team) {
+  const { width, height, foot } = buildingArt(type, faction);
   return { x: target.x - width / 2, y: target.y + foot - height, width, height };
 }
 
 export function loadBuildingImages(createImage) {
   const names = new Map(Object.values(SHARED_ART).map(({ name }) => [name, 'objets']));
-  for (const teamArt of FACTION_ART) {
-    for (const [type, { name }] of Object.entries(teamArt)) {
+  for (const factionArt of FACTION_ART) {
+    for (const [type, { name }] of Object.entries(factionArt)) {
       names.set(name, type === 'base' ? 'tuiles' : 'objets');
     }
   }
@@ -65,13 +65,13 @@ export function createContactShadow(canvas) {
   return canvas;
 }
 
-export function drawBuildingSprite(context, cache, images, shadow, type, team, x, y, pixelScale, empty = false) {
-  const art = buildingArt(type, team);
+export function drawBuildingSprite(context, cache, images, shadow, type, team, x, y, pixelScale, empty = false, faction = team) {
+  const art = buildingArt(type, faction);
   const image = images.get(art?.name);
   if (!image?.complete || !image.naturalWidth) return null;
   const { width, height, foot, crop } = art;
   const filter = empty ? 'grayscale(1) brightness(0.7)' : 'none';
-  const sprite = cache.sprite(image, `building:${type}`, team, pixelScale, width, height, crop, filter);
+  const sprite = cache.sprite(image, `building:${type}`, team, pixelScale, width, height, crop, filter, faction);
   const top = y + foot - height;
   context.drawImage(shadow, x - width * 0.56, y - foot * 1.2, width * 1.3, foot * 3.3);
   context.drawImage(sprite, x - width / 2, top, width, height);

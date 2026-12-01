@@ -1,4 +1,4 @@
-import { TEAM_COLORS } from './unit-overlays.js';
+const FACTION_COLORS = ['#74b9ff', '#b6ed63'];
 
 // Shared button icons: no font or external asset required.
 const paths = {
@@ -42,7 +42,7 @@ export function iconSvg(name) {
     const elements = name === 'ratsgout'
       ? `<g ${outline}><circle cx="7.5" cy="6.5" r="3.6" vector-effect="non-scaling-stroke"/><path d="${paths[name]}" vector-effect="non-scaling-stroke"/><circle cx="14" cy="11.3" r="1.2" fill="#111719" stroke="none"/><circle cx="21.8" cy="13" r="1" fill="#111719" stroke="none"/><path d="M19 14.5 23 16M18.5 15.5l3 2.5" fill="none" vector-effect="non-scaling-stroke"/><path d="M10 19.5V18h4v1.5Z" vector-effect="non-scaling-stroke"/><ellipse cx="12" cy="21" rx="10" ry="1.5" vector-effect="non-scaling-stroke"/></g>`
       : `<path ${outline} d="${paths[name]}"/>`;
-    return `<svg data-icon="${name}" width="32" height="32" viewBox="0 0 24 24" fill="${TEAM_COLORS[faction]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="width:32px;height:32px;vertical-align:middle;pointer-events:none">${elements}</svg>`;
+    return `<svg data-icon="${name}" width="32" height="32" viewBox="0 0 24 24" fill="${FACTION_COLORS[faction]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="width:32px;height:32px;vertical-align:middle;pointer-events:none">${elements}</svg>`;
   }
   return `<svg data-icon="${name}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="width:1em;height:1em;vertical-align:-0.125em;pointer-events:none"><path d="${paths[name]}"/></svg>`;
 }

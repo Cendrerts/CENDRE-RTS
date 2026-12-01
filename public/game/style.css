@@ -108,3 +108,18 @@ footer{border-top:3px ridge #626963;background:linear-gradient(#202a2a,#0c1319);
   vertical-align: middle;
   white-space: nowrap;
 }
+
+.opponent-faction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#opponentFaction {
+  min-height: 44px;
+}
+#veil.invitation .opponent-faction,
+#veil.match-ended .opponent-faction {
+  display: none;
+}

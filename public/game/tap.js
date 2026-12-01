@@ -12,8 +12,8 @@ export function neutralInfoText(monster) {
 }
 
 // Include the ownership mark in the painted building's touch target.
-function buildingHitbox(target, type, scale, team = target.team) {
-  const bounds = buildingSpriteBounds(target, type, team);
+function buildingHitbox(target, type, scale, faction = target.team) {
+  const bounds = buildingSpriteBounds(target, type, faction);
   bounds.height += 10;
   if (type === 'base') {
     // Keep the tower's established upper touch area, including room for its bar.
@@ -29,8 +29,8 @@ function buildingHitbox(target, type, scale, team = target.team) {
   return bounds;
 }
 
-export function constructionBarBounds(slot, scale, type = slot.batiment?.type, team = slot.team) {
-  const { y } = buildingSpriteBounds(slot, type, team);
+export function constructionBarBounds(slot, scale, type = slot.batiment?.type, faction = slot.team) {
+  const { y } = buildingSpriteBounds(slot, type, faction);
   return { x: slot.x - 24 / scale, y: y - 13 / scale, width: 48 / scale, height: 9 / scale };
 }
 
@@ -54,7 +54,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
   );
   const workers = selected.filter((unit) => unit.type === 'commis');
   const combat = selected.some((unit) => unit.type !== 'commis');
-  const ratMilitary = player === 1 && combat;
+  const ratMilitary = Sim.isRats(state, player) && combat;
   const candidates = [];
   const priorities = workers.length
     ? ['mine', 'unit', 'enemy', 'building', 'slot']
@@ -129,15 +129,15 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     const action = base.team === player
       ? { kind: 'radial', context: { baseId: 'main_' + player } }
       : selected.length ? { kind: 'attack', target: base } : { kind: 'none' };
-    add(base, combat && !workers.length && base.team !== player ? 'enemy' : 'building', 0, action, buildingHitbox(base, 'base', scale));
+    add(base, combat && !workers.length && base.team !== player ? 'enemy' : 'building', 0, action, buildingHitbox(base, 'base', scale, Sim.factionIndex(state, base.team)));
   }
   for (const slot of state.slots?.[player] || []) {
     const action = slot.occupe
       ? { kind: 'production', id: slot.id }
       : { kind: 'radial', context: { baseId: slot.baseId, slotId: slot.id } };
-    const bounds = slot.occupe ? buildingHitbox(slot, slot.batiment?.type ?? 'depot', scale) : null;
+    const bounds = slot.occupe ? buildingHitbox(slot, slot.batiment?.type ?? 'depot', scale, Sim.factionIndex(state, player)) : null;
     if (Sim.isUnderConstruction(state, slot)) {
-      const bar = constructionBarBounds(slot, scale);
+      const bar = constructionBarBounds(slot, scale, slot.batiment.type, Sim.factionIndex(state, player));
       const width = Math.max(bounds.width, bar.width);
       const top = bar.y;
       bounds.x = slot.x - width / 2;
@@ -153,7 +153,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
   for (const slot of state.slots?.[enemy] || []) {
     if (!slot.occupe || !slot.batiment || !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
     const action = selected.length ? { kind: 'attack', target: slot.batiment } : { kind: 'none' };
-    const bounds = buildingHitbox(slot, slot.batiment.type, scale);
+    const bounds = buildingHitbox(slot, slot.batiment.type, scale, Sim.factionIndex(state, enemy));
     add(slot, 'building', 22, action, bounds, true);
   }
   state.mines.forEach((mine, index) => {
@@ -169,9 +169,9 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
         ? { kind: 'attack', target: mine.site }
         : { kind: 'enemyBase', index }
       : { kind: 'radial', context: { baseId: mine.depot ? 'mine_' + index : null, mine: index } };
-    const bounds = mine.depot ? buildingHitbox(mine.site, 'depot', scale, mine.owner) : null;
+    const bounds = mine.depot ? buildingHitbox(mine.site, 'depot', scale, Sim.factionIndex(state, mine.owner)) : null;
     if (Sim.isDepotUnderConstruction(mine)) {
-      const bar = constructionBarBounds(mine.site, scale, 'depot', mine.owner);
+      const bar = constructionBarBounds(mine.site, scale, 'depot', Sim.factionIndex(state, mine.owner));
       const width = Math.max(bounds.width, bar.width);
       add(mine.site, 'building', 0, siteAction, {
         x: mine.site.x - width / 2,

@@ -19,7 +19,7 @@ export function minimapPoint(x, y, width, height, worldWidth, worldHeight) {
   return { x: x * width / worldWidth, y: y * height / worldHeight };
 }
 
-export function drawMinimap(ctx, { terrain, fog, units, mines, camps = [], bases = [], watchtowers = [], caches = [], braises = [], pantries = [], fieldKitchens = [], camera, player, worldWidth, worldHeight }) {
+export function drawMinimap(ctx, { terrain, fog, units, mines, camps = [], bases = [], watchtowers = [], caches = [], braises = [], pantries = [], fieldKitchens = [], camera, worldWidth, worldHeight }) {
   const { width, height } = ctx.canvas;
   const point = (x, y) => minimapPoint(x, y, width, height, worldWidth, worldHeight);
   ctx.save();
@@ -82,7 +82,7 @@ export function drawMinimap(ctx, { terrain, fog, units, mines, camps = [], bases
   }
   for (const base of bases) {
     const position = point(base.x, base.y);
-    ctx.fillStyle = base.team === player ? '#65ff97' : '#ff4545';
+    ctx.fillStyle = TEAM_COLORS[base.team];
     ctx.fillRect(position.x - 3, position.y - 3, 6, 6);
     ctx.strokeStyle = '#fff2bd';
     ctx.lineWidth = 1;
@@ -90,7 +90,7 @@ export function drawMinimap(ctx, { terrain, fog, units, mines, camps = [], bases
   }
   for (const unit of units) {
     const position = point(unit.x, unit.y);
-    ctx.fillStyle = unit.team === player ? '#65ff97' : '#ff4545';
+    ctx.fillStyle = TEAM_COLORS[unit.team];
     ctx.fillRect(position.x - 1.5, position.y - 1.5, 3, 3);
   }
   for (const pantry of [...pantries, ...fieldKitchens]) {

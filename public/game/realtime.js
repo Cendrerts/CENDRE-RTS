@@ -51,7 +51,10 @@ export class RealtimeClient {
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     url.searchParams.delete('token');
     for (const [key, value] of Object.entries(this.parameters)) {
-      if (key !== 'token') url.searchParams.set(key, key === 'code' ? normalizeRoomCode(value) : value);
+      if (key === 'token') continue;
+      if (key === 'code') url.searchParams.set(key, normalizeRoomCode(value));
+      else if (key === 'factions' && Array.isArray(value)) url.searchParams.set(key, value.join('-'));
+      else url.searchParams.set(key, value);
     }
     try {
       this.socket = new this.Socket(url.href);

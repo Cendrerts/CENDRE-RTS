@@ -59,8 +59,8 @@ export const fieldKitchenCard = {
   effect: 'Pose une cuisine près du Grand Chef, loin de la base adverse. Les plats préparés sur place sont servis aux militaires proches.',
 };
 
-export function rankCard(upgrade, team) {
-  const unlockedDishes = dishOptions[team].filter(({ dish }) => values.combined[dish]?.level === upgrade.rank - 1);
+export function rankCard(upgrade, faction) {
+  const unlockedDishes = dishOptions[faction].filter(({ dish }) => values.combined[dish]?.level === upgrade.rank - 1);
   const dishes = unlockedDishes.map(({ name }) => name).join(' et ');
   return {
     name: upgrade.name,

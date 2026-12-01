@@ -416,3 +416,19 @@ assert.deepEqual(pong(sender), measuredPong);
 assert.deepEqual(pong(sender), emptyPong);
 assert.deepEqual(pong(peer), measuredPong);
 assert.deepEqual(pong(peer), emptyPong);
+
+const mirrorClock = new Clock();
+const mirrorContext = context();
+const mirrorMatch = new Match(mirrorContext, {}, mirrorClock);
+await mirrorMatch.ready;
+const mirrorHost = await mirrorMatch.authenticate(url('action=create&factions=cuistots-cuistots'));
+const mirrorGuest = await mirrorMatch.authenticate(url('action=join&factions=rats-rats'));
+assert.equal(mirrorHost.team, 0);
+assert.equal(mirrorGuest.team, 1);
+for (const team of [mirrorHost.team, mirrorGuest.team]) {
+  const socket = new Socket();
+  socket.serializeAttachment({ team, closed: false });
+  mirrorMatch.snapshot(socket);
+  const snapshot = socket.messages.find((message) => message.type === 'snapshot');
+  assert.deepEqual(snapshot.state.factions, ['cuistots', 'cuistots']);
+}

@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { iconSvg } from '../public/game/icons.js';
-import { TEAM_COLORS } from '../public/game/unit-overlays.js';
 
 const gameDirectory = new URL('../public/game/', import.meta.url);
 const html = readFileSync(new URL('index.html', gameDirectory), 'utf8');
-const factions = [['chooseHuman', 'cuistots'], ['chooseGhost', 'ratsgout']];
-for (const [team, [buttonId, name]] of factions.entries()) {
+const factions = [['chooseHuman', 'cuistots', '#74b9ff'], ['chooseGhost', 'ratsgout', '#b6ed63']];
+for (const [buttonId, name, color] of factions) {
   const svg = iconSvg(name);
   const button = html.match(new RegExp(`<button id="${buttonId}"[^>]*>([\\s\\S]*?)</button>`));
   assert(button, `Bouton absent : ${buttonId}`);
@@ -14,7 +13,7 @@ for (const [team, [buttonId, name]] of factions.entries()) {
   assert(svg.includes('viewBox="0 0 24 24"'));
   assert(svg.includes('width="32" height="32"'));
   assert(svg.includes('width:32px;height:32px'));
-  assert(svg.includes(`fill="${TEAM_COLORS[team]}"`));
+  assert(svg.includes(`fill="${color}"`));
   assert(svg.includes('stroke="#111719" stroke-width="1.5" vector-effect="non-scaling-stroke"'));
   assert(!/gradient/i.test(svg));
   if (name === 'ratsgout') {
