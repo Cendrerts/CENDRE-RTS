@@ -1,5 +1,5 @@
 // Coordinates use world units; scale converts them to CSS screen pixels.
-export const TEAM_COLORS = ['#74b9ff', '#b6ed63'];
+export const TEAM_COLORS = ['#74b9ff', '#ff5353'];
 export const HEALTH_BAR_TOP_OFFSET = 8;
 
 export function healthBarBounds(x, headY, scale, width = 24, height = 4) {
@@ -11,22 +11,32 @@ export function healthBarBounds(x, headY, scale, width = 24, height = 4) {
   };
 }
 
-export function drawHealthBar(ctx, unit, x, headY, scale, player, selected, width = 24, height = 4) {
+export function drawHealthBar(ctx, unit, x, headY, scale, selected, width = 24, height = 4) {
   if (unit.hp >= unit.max && !selected) return;
   const bounds = healthBarBounds(x, headY, scale, width, height);
   const fraction = Math.max(0, Math.min(1, unit.hp / unit.max));
   ctx.save();
   ctx.fillStyle = '#091215';
   ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
-  ctx.fillStyle = unit.team === player ? '#51e078' : '#ff5353';
+  ctx.fillStyle = TEAM_COLORS[unit.team] ?? '#ff5353';
   ctx.fillRect(bounds.x, bounds.y, bounds.width * fraction, bounds.height);
   ctx.restore();
 }
 
-export function unitFeet(x, y, size, team) {
+export function unitFeet(x, y, size, faction) {
   // Feet in the SVG viewBoxes: cooks 69/72, rats 73/80.
-  const footRatio = team === 1 ? 73 / 80 : 69 / 72;
+  const footRatio = faction === 1 ? 73 / 80 : 69 / 72;
   return { x, y: y - size + 5 + size * 1.125 * footRatio };
+}
+
+export function drawTeamMarker(ctx, feet, scale, team) {
+  ctx.beginPath();
+  ctx.ellipse(feet.x, feet.y, 6 / scale, 3 / scale, 0, 0, Math.PI * 2);
+  ctx.lineWidth = 2 / scale;
+  ctx.strokeStyle = '#091215';
+  ctx.stroke();
+  ctx.fillStyle = TEAM_COLORS[team];
+  ctx.fill();
 }
 
 export function selectionRing(ctx, feet, size, scale, team) {

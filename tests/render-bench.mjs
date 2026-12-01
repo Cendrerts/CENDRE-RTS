@@ -31,6 +31,7 @@ assert(draws > initial, 'Camera movement invalidates terrain');
 const sprite = cache.sprite(image, 'knight', 0, 1, 46, 52);
 assert.equal(cache.sprite(image, 'knight', 0, 1, 46, 52), sprite);
 assert.notEqual(cache.sprite(image, 'knight', 1, 1, 46, 52), sprite);
+assert.notEqual(cache.sprite(image, 'knight', 0, 1, 46, 52, undefined, 'none', 1), sprite);
 assert.notEqual(cache.sprite(image, 'knight', 0, 2, 46, 52), sprite);
 assert.equal(cache.sprite({ complete: false }, 'mage', 0, 2, 49, 55), null);
 const visible = new Uint8Array([0, 1]);

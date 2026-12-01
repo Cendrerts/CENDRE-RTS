@@ -24,12 +24,12 @@ import { NetworkMotion, pollDelay } from './network-motion.js';
 import { RealtimeClient, RealtimeMotion, normalizeRoomCode, networkQuality } from './realtime.js';
 import { decodeSnapshotFog } from './snapshot-fog.js';
 let realtime = null;
-import { ratSVG, ratSprites } from './rats.js';
-import { cookSVG, cookSprites } from './cooks.js';
+import { ratSVG } from './rats.js';
+import { cookSVG } from './cooks.js';
 import { drawMinimap, exploredCamps } from './minimap.js';
 import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
-import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine, MINE_SPRITE_URL } from './unit-overlays.js';
+import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, drawTeamMarker, selectionRing, unitFeet, drawCargoRuby, drawMine, MINE_SPRITE_URL } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
@@ -98,10 +98,18 @@ let fumetBouillonReadyAt;
 let fumetBanquetReadyAt;
 let fumetPesteReadyAt;
 const refreshResourceFeedback = initResourceFeedback(document);
+const unitSprites = [cookSVG, ratSVG].map((portrait) =>
+  TEAM_COLORS.map((color) => Object.fromEntries(['commis', 'knight', 'archer', 'mage'].map((type) => {
+    const image = new Image();
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(type, color));
+    return [type, image];
+  }))),
+);
+const factionNames = { cuistots: 'Cuistots-Furieux', rats: 'Rats-Goût' };
 let state = Sim.create(),
   selected = new Set(),
   player = 0,
-  chosen = 0,
+  chosenFaction = 'cuistots',
   running = false,
   paused = false,
   last = 0,
@@ -130,9 +138,12 @@ let settings = readSettings();
 const voices = new UnitVoices({ volume: settings.voiceVolume });
 let ambience = null;
 function updateAmbience() {
-  ambience?.updateCamera(
+  if (!ambience) return;
+  const base = Sim.isCooks(state, player) ? state.bases[player] : state.bases[1 - player];
+  ambience.basePosition = base;
+  ambience.updateCamera(
     { x: cameraX, y: cameraY },
-    running && !paused && !document.hidden && state.bases[0].hp > 0,
+    running && !paused && !document.hidden && Sim.isCooks(state, base.team) && base.hp > 0,
   );
 }
 function unlockAmbience() {
@@ -158,14 +169,14 @@ document.addEventListener('visibilitychange', updateAmbience);
 addEventListener('pagehide', () => ambience?.updateCamera({ x: cameraX, y: cameraY }, false));
 function playSelectionVoice(units) {
   if (!running || paused) return;
-  const voice = selectionVoice(units, player);
+  const voice = selectionVoice(units, player, state);
   if (voice) void voices.select(voice);
 }
 function showOrderFeedback(action, point, ids) {
   const feedback = orderFeedback(action);
   if (!feedback || !ids.length) return;
   marker = { ...feedback, ...point, started: performance.now(), targetId: action.target?.id, base: action.target?.base };
-  const voice = selectionVoice(state.units.filter((unit) => ids.includes(unit.id)), player);
+  const voice = selectionVoice(state.units.filter((unit) => ids.includes(unit.id)), player, state);
   if (voice) void voices.acknowledge(voice);
   vibrateOrder(settings.vibration);
 }
@@ -182,7 +193,7 @@ let viewWidth = canvas.clientWidth,
 function portraitFor(type) {
   if (type === 'fieldKitchen') return iconSvg('ragout');
   const portraitType = type === 'hero' ? 'knight' : type;
-  return player ? ratSVG(portraitType) : cookSVG(portraitType);
+  return Sim.isRats(state, player) ? ratSVG(portraitType) : cookSVG(portraitType);
 }
 function setupPortraits() {
   voices.reset();
@@ -262,7 +273,7 @@ function selectType(t, scope = 'all') {
     selected.size
       ? selected.size +
           ' ' +
-          unitLabel(t, selected.size, player) +
+          unitLabel(t, selected.size, Sim.factionIndex(state, player)) +
           ' · ' +
           (scope === 'all' ? 'Toute la carte' : 'Vue actuelle')
       : groups.total.length
@@ -324,12 +335,15 @@ function updateUI() {
   controlGroupsUI?.refresh();
 }
 
-$('#chooseHuman').onclick = () => choose(0);
-$('#chooseGhost').onclick = () => choose(1);
-function choose(t) {
-  chosen = t;
-  $('#chooseHuman').setAttribute('aria-pressed', String(t === 0));
-  $('#chooseGhost').setAttribute('aria-pressed', String(t === 1));
+$('#chooseHuman').onclick = () => chooseFaction('cuistots');
+$('#chooseGhost').onclick = () => chooseFaction('rats');
+function menuFactions() {
+  return [chosenFaction, $('#opponentFaction').value];
+}
+function chooseFaction(faction) {
+  chosenFaction = faction;
+  $('#chooseHuman').setAttribute('aria-pressed', String(faction === 'cuistots'));
+  $('#chooseGhost').setAttribute('aria-pressed', String(faction === 'rats'));
 }
 const welcomeTitle = $('#modalTitle').textContent;
 const welcomeText = $('#modalText').textContent;
@@ -379,13 +393,13 @@ $('#start').onclick = async () => {
     return;
   }
   discardSoloSave();
-  const newState = Sim.create();
+  const newState = Sim.create({ factions: menuFactions() });
   beginSolo({
     state: newState,
-    player: chosen,
+    player: 0,
     difficulty: $('#aiDifficulty').value,
-    cameraX: newState.bases[chosen].x,
-    cameraY: newState.bases[chosen].y,
+    cameraX: newState.bases[0].x,
+    cameraY: newState.bases[0].y,
     zoom: 2.6,
   }, false);
 };
@@ -1017,7 +1031,11 @@ function finish() {
   const caption = table.createCaption();
   caption.textContent = 'Durée : ' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
   const header = table.createTHead().insertRow();
-  for (const label of ['Statistiques', 'Vous', 'Adversaire']) {
+  for (const label of [
+    'Statistiques',
+    'Vous · ' + factionNames[Sim.factionOf(state, player)],
+    'Adversaire · ' + factionNames[Sim.factionOf(state, 1 - player)],
+  ]) {
     const cell = document.createElement('th');
     cell.scope = 'col';
     cell.textContent = label;
@@ -1185,11 +1203,12 @@ function bar(x, y, hp, max, w = 30, height = 4, color = hp / max > 0.35 ? '#91bf
   ctx.fillRect(x - w / 2, y, w * Math.max(0, hp / max), height);
 }
 function paintBuilding(type, team, x, y, { empty = false, ghost = false } = {}) {
+  const faction = Sim.factionIndex(state, team);
   const top = drawBuildingSprite(ctx, renderCache, buildingImages, buildingShadow,
-    type, team, x, y, scale * canvas.width / viewWidth, empty);
+    type, team, x, y, scale * canvas.width / viewWidth, empty, faction);
   if (top === null || ghost || !TEAM_COLORS[team]) return top;
 
-  const foot = y + buildingArt(type, team).foot;
+  const foot = y + buildingArt(type, faction).foot;
   const halfWidth = 8 / scale;
   const halfHeight = 4.5 / scale;
   ctx.beginPath();
@@ -1265,8 +1284,8 @@ function drawDishIcons(unit, x, headY) {
   ctx.restore();
 }
 function unit(u) {
-  if (u.type === 'hero' && u.team === 0 && u.team === player && u.hp > 0 &&
-      (state.ragout?.expiresAt || 0) > state.time + 1e-9) {
+  if (u.type === 'hero' && Sim.isCooks(state, u.team) && u.team === player && u.hp > 0 &&
+      (Sim.abilityState(state, u.team)?.ragout?.expiresAt || 0) > state.time + 1e-9) {
     ctx.save();
     ctx.globalAlpha = 0.3;
     ctx.strokeStyle = TEAM_COLORS[u.team];
@@ -1295,6 +1314,7 @@ function drawFog() {
 }
 function activeFumets() {
   if (net) return state.fumets ?? noFumets;
+  if (state.mirrorAbilities) return Sim.fumets(state);
   const ragoutReadyAt = state.ragout?.readyAt;
   const hasFestin = state.festin?.readyAt != null;
   const rotiReadyAt = state.roti?.readyAt;
@@ -1321,7 +1341,7 @@ function drawFumets(fumets, now) {
   for (let index = 0; index < fumets.length; index++) {
     const { x, y, team } = fumets[index];
     const campaign = fumets[index].at === 'campagne';
-    const roofY = y - (campaign ? 29 : team === 0 ? 80 : 178);
+    const roofY = y - (campaign ? 29 : Sim.isCooks(state, team) ? 80 : 178);
     for (let puff = 0; puff < 5; puff++) {
       const phase = (now / 2200 + puff / 5) % 1;
       const width = (24 + phase * 28) / scale;
@@ -1341,8 +1361,9 @@ function visibleFieldKitchens() {
 function drawFieldKitchens() {
   for (const kitchen of visibleFieldKitchens()) {
     const { x, y, hp, maxHp, team } = kitchen;
+    const recipes = Sim.abilityState(state, player);
     const readyAt = team === player
-      ? [state.ragout, state.roti, state.banquet].find((dish) => dish?.at === 'campagne' && dish.readyAt != null)?.readyAt
+      ? [recipes.ragout, recipes.roti, recipes.banquet].find((dish) => dish?.at === 'campagne' && dish.readyAt != null)?.readyAt
       : null;
     const cooking = readyAt != null;
     ctx.save();
@@ -1359,7 +1380,7 @@ function drawFieldKitchens() {
     }
     const top = paintBuilding('fieldKitchen', team, x, y);
     if (panelContext.fieldKitchenId === kitchen.structureId && team === player) {
-      const { width, foot } = buildingArt('fieldKitchen', team);
+      const { width, foot } = buildingArt('fieldKitchen');
       drawBuildingSelection(x, y, width, foot);
     }
     ctx.restore();
@@ -1390,7 +1411,6 @@ function drawMini(fumets, now, caches) {
     mines: state.mines.filter((mine) => state.explored[player][Math.floor(mine.y / CELL) * COLS + Math.floor(mine.x / CELL)]),
     bases: state.bases.filter((base) => Sim.canSee(state, player, base)),
     camera: { x: -ox / scale, y: -oy / scale, width: viewWidth / scale, height: viewHeight / scale },
-    player,
     worldWidth: W,
     worldHeight: H,
   });
@@ -1444,7 +1464,7 @@ function draw() {
   }
   for (let m of state.mines) {
     if (state.mines[selectedMine] !== m || !Sim.visibleAt(state, player, m.x, m.y)) continue;
-    ctx.strokeStyle = m.owner === player ? '#aac9f5' : (m.owner === -1 || m.owner === null) ? '#d6b579' : '#6ee2ba';
+    ctx.strokeStyle = TEAM_COLORS[m.owner] ?? '#d6b579';
     ctx.lineWidth = 1 / scale;
     ctx.beginPath();
     ctx.ellipse(m.x, m.y, 42, 22, 0, 0, 7);
@@ -1537,7 +1557,7 @@ function draw() {
   }
   for (let s of state.shots)
     if (Sim.visibleAt(state, player, s.x, s.y) && Sim.visibleAt(state, player, s.tx, s.ty))
-      line(s.x, s.y, s.tx, s.ty, s.team ? '#8ef1ce' : '#ffd388', 2);
+      line(s.x, s.y, s.tx, s.ty, TEAM_COLORS[s.team] ?? '#ffd388', 2);
   drawFog();
   drawFieldKitchens();
   drawRally();
@@ -1683,7 +1703,7 @@ function persistRoom() {
 function lobbyControls(connected) {
   if (connected) $('#veil').classList.remove('invitation');
   $('#lobby').hidden = !connected;
-  for (const id of ['start', 'createRoom', 'joinRoom', 'chooseHuman', 'chooseGhost', 'roomInput'])
+  for (const id of ['start', 'createRoom', 'joinRoom', 'chooseHuman', 'chooseGhost', 'opponentFaction', 'roomInput'])
     $('#' + id).disabled = connected;
   $('#leaveMatch').hidden = true;
   $('#netBadge').hidden = !connected;
@@ -1726,7 +1746,13 @@ function showSnapshot(data) {
     disconnected: 'Adversaire déconnecté – ' + data.disconnectCountdown + ' s',
     ended: 'Duel terminé',
   };
-  $('#roomStatus').textContent = labels[data.status] || 'Connexion…';
+  let lobbyStatus = labels[data.status] || 'Connexion…';
+  if (data.state && ['waiting', 'countdown'].includes(data.status)) {
+    const blue = factionNames[Sim.factionOf(state, 0)];
+    const red = factionNames[Sim.factionOf(state, 1)];
+    lobbyStatus += ` ${blue} (bleu) / ${red} (rouge)`;
+  }
+  $('#roomStatus').textContent = lobbyStatus;
   $('#netBadge').textContent =
     (labels[data.status] || 'Connexion…') +
     (data.status === 'playing' ? ' · ' + Math.round(lastRtt) + ' ms' : '');
@@ -1871,7 +1897,7 @@ async function enterRoom(action) {
   try {
     const parameters = {
       action,
-      team: chosen,
+      ...(action === 'create' ? { factions: menuFactions() } : {}),
       code: normalizeRoomCode($('#roomInput').value),
     };
     let data;
@@ -1965,11 +1991,13 @@ function drawCook(u) {
       ? Math.sin(state.time * 3 + u.id) * 3
       : Math.sin(state.time * 8 + u.id) * (u.path?.length || net ? 1 : 0);
   ellipse(x, y + 4, size * 0.28, 6, '#06100d77');
-  const feet = unitFeet(x, y, size, u.team);
+  const faction = Sim.factionIndex(state, u.team);
+  const feet = unitFeet(x, y, size, faction);
   if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team);
-  const img = (u.team === 1 ? ratSprites : cookSprites)[u.type === 'hero' ? 'knight' : u.type];
-  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125);
+  const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
+  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, 'none', faction);
   if (sprite) ctx.drawImage(sprite, x - size / 2, y - size + 5 + bob, size, size * 1.125);
+  drawTeamMarker(ctx, feet, scale, u.team);
   const headY = y - size + bob;
   if (u.type === 'hero') {
     ctx.save();
@@ -1982,7 +2010,7 @@ function drawCook(u) {
   }
   if (u.devour?.startedAt != null) bar(x, headY - 16, state.time - u.devour.startedAt, u.type === 'hero' ? 3 : 4, 44);
   drawCargoRuby(ctx, x, headY, scale, u);
-  drawHealthBar(ctx, u, x, headY, scale, player, selected.has(u.id));
+  drawHealthBar(ctx, u, x, headY, scale, selected.has(u.id));
   drawDishIcons(u, x, headY);
 }
 
@@ -2031,13 +2059,13 @@ function drawRally() {
   for (const building of buildings) {
     const structure = Sim.rallyBuilding(state, player, building.id);
     const type = structure?.base ? 'base' : structure?.batiment?.type ?? 'depot';
-    const art = buildingArt(type, player);
+    const art = buildingArt(type, Sim.factionIndex(state, player));
     if (art) drawBuildingSelection(building.x, building.y, art.width, art.foot);
   }
   if (panelContext.slotId) {
     const slot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
     if (slot?.occupe) {
-      const { width, foot } = buildingArt(slot.batiment.type, player);
+      const { width, foot } = buildingArt(slot.batiment.type, Sim.factionIndex(state, player));
       drawBuildingSelection(slot.x, slot.y, width, foot);
     }
   }
@@ -2128,14 +2156,14 @@ function drawConstructionBars() {
   for (const slot of state.slots.flat()) {
     if (!Sim.isUnderConstruction(state, slot)) continue;
     if (slot.team !== player && !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
-    const buildings = Sim.BUILDINGS[slot.team];
+    const buildings = Sim.buildingsFor(state, slot.team);
     const index = buildings.findIndex((building) => building.id === slot.batiment.type);
     if (index < 0) continue;
-    drawConstructionProgress(constructionBarBounds(slot, scale), slot.batiment.readyAt, buildings[index].constructionTime);
+    drawConstructionProgress(constructionBarBounds(slot, scale, slot.batiment.type, Sim.factionIndex(state, slot.team)), slot.batiment.readyAt, buildings[index].constructionTime);
   }
   for (const mine of state.mines) {
     if (!Sim.isDepotUnderConstruction(mine) || !Sim.canSee(state, player, mine.site)) continue;
-    drawConstructionProgress(constructionBarBounds(mine.site, scale, 'depot', mine.owner), mine.site.readyAt, Sim.RULES.depotConstructionTime);
+    drawConstructionProgress(constructionBarBounds(mine.site, scale, 'depot', Sim.factionIndex(state, mine.owner)), mine.site.readyAt, Sim.RULES.depotConstructionTime);
   }
 }
 
@@ -2154,11 +2182,14 @@ function drawConstructionProgress({ x, y, width, height }, readyAt, duration) {
 function drawBuildingHealthBars() {
   for (const base of state.bases) {
     if (!buildingNearViewport(base) || !Sim.canSee(state, player, base)) continue;
-    const head = buildingSpriteBounds(base, 'base').y;
-    drawHealthBar(ctx, base, base.x, head, scale, player, true, 60, 9);
-    const dish = base.team === 1 ? state.festin : state.ragout;
+    const head = buildingSpriteBounds(base, 'base', Sim.factionIndex(state, base.team)).y;
+    drawHealthBar(ctx, base, base.x, head, scale, true, 60, 9);
+    if (net && base.team !== player) continue;
+    const recipes = Sim.abilityState(state, base.team);
+    const rats = Sim.isRats(state, base.team);
+    const dish = rats ? recipes.festin : recipes.ragout;
     if (dish?.readyAt != null && dish.at !== 'campagne') {
-      const duration = base.team === 1 ? 15 : 20;
+      const duration = rats ? 15 : 20;
       bar(base.x, head - 25 / scale, duration - (dish.readyAt - state.time), duration, 60 / scale, 9 / scale);
     }
   }
@@ -2166,17 +2197,17 @@ function drawBuildingHealthBars() {
     if (!slot.occupe || !buildingNearViewport(slot)) continue;
     if (slot.team !== player && !Sim.visibleAt(state, player, slot.x, slot.y)) continue;
     const head = Sim.isUnderConstruction(state, slot)
-      ? constructionBarBounds(slot, scale).y
-      : buildingSpriteBounds(slot, slot.batiment.type).y;
+      ? constructionBarBounds(slot, scale, slot.batiment.type, Sim.factionIndex(state, slot.team)).y
+      : buildingSpriteBounds(slot, slot.batiment.type, Sim.factionIndex(state, slot.team)).y;
     const selected = panelContext.producerId === slot.id || panelContext.producerIds?.includes(slot.id);
-    drawHealthBar(ctx, slot.batiment, slot.x, head, scale, player, selected, 44, 9);
+    drawHealthBar(ctx, slot.batiment, slot.x, head, scale, selected, 44, 9);
   }
   for (const mine of state.mines) {
     if (!mine.depot || !Sim.visibleAt(state, player, mine.site.x, mine.site.y)) continue;
     const head = Sim.isDepotUnderConstruction(mine)
-      ? constructionBarBounds(mine.site, scale, 'depot', mine.owner).y
-      : buildingSpriteBounds(mine.site, 'depot', mine.owner).y;
-    drawHealthBar(ctx, mine.site, mine.site.x, head, scale, player, false, 44, 9);
+      ? constructionBarBounds(mine.site, scale, 'depot', Sim.factionIndex(state, mine.owner)).y
+      : buildingSpriteBounds(mine.site, 'depot', Sim.factionIndex(state, mine.owner)).y;
+    drawHealthBar(ctx, mine.site, mine.site.x, head, scale, false, 44, 9);
   }
 }
 
@@ -2316,7 +2347,7 @@ function ghostStatus() {
   if (reason || !slotId) {
     return { valid: false, message: reason || 'Touchez un emplacement libre pour construire.' };
   }
-  const cost = Sim.BUILDINGS[player].find((building) => building.id === option.id)?.cost;
+  const cost = Sim.buildingsFor(state, player).find((building) => building.id === option.id)?.cost;
   return {
     valid: true,
     message: `Fantôme · ${cost} rubis · Confirmez pour construire.`,
@@ -2532,7 +2563,7 @@ function openSubmenu(name) {
 }
 
 function buildingPortrait(type) {
-  const art = buildingArt(type, player);
+  const art = buildingArt(type, Sim.factionIndex(state, player));
   const image = buildingImages.get(art?.name);
   return image ? `<img src="${image.src}" alt="">` : '';
 }
@@ -2583,7 +2614,7 @@ function buildingPages(model) {
   if (model.dishes.length) {
     const at = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
     pages.push(page('Plats', model.dishes.map((card) => {
-      const recipe = state[card.dish];
+      const recipe = Sim.abilityState(state, player)[card.dish];
       const remaining = recipe?.at === at || (at === 'tour' && !recipe?.at)
         ? Math.max(0, (recipe?.readyAt ?? 0) - state.time) : 0;
       const duration = parseInt(card.duration, 10);
@@ -2600,7 +2631,7 @@ function buildingPages(model) {
     pages.push(page('Améliorations', [order('Améliorer', { kind: 'upgradeMain' }, {
       id: 'mainUpgradeAction',
       art: buildingPortrait('base'),
-      card: upgrade ? rankCard(upgrade, player) : { name: 'Améliorer', effect: 'Tous les rangs sont débloqués.' },
+      card: upgrade ? rankCard(upgrade, Sim.factionIndex(state, player)) : { name: 'Améliorer', effect: 'Tous les rangs sont débloqués.' },
       reason: Sim.upgradeMainBlockReason(state, player),
       progress: upgrade?.readyAt != null
         ? upgrade.duration - Math.max(0, upgrade.readyAt - state.time) : undefined,
@@ -2631,7 +2662,7 @@ function buildingPages(model) {
 }
 
 function buildControls() {
-  const items = Sim.BUILDINGS[player].map((building) => control(
+  const items = Sim.buildingsFor(state, player).map((building) => control(
     ({ garde_manger: 'Garde-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
       niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id], () => {
       buildGhost = {
@@ -2676,7 +2707,7 @@ function unitPages(model) {
   if (model.counts.some(({ type }) => type === 'commis')) {
     controls.unshift(control('Construire', () => openSubmenu('Construire'), { art: iconSvg('build') }));
   }
-  const rats = player === 1 ? model.units.filter((unit) => unit.type !== 'commis') : [];
+  const rats = Sim.isRats(state, player) ? model.units.filter((unit) => unit.type !== 'commis') : [];
   if (rats.length) {
     const active = rats.filter((unit) => !unit.scavengeDisabled).length;
     controls.push(order('Charogn.', { kind: 'setScavenge', ids: [...selected], enabled: active !== rats.length },
@@ -2684,13 +2715,13 @@ function unitPages(model) {
         card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' }, pressed: active === rats.length || (active ? 'mixed' : false) }));
   }
   const pages = paginateActions(controls).map((items) => page('Ordres', items));
-  if (hero && player === 1) {
+  if (hero && Sim.isRats(state, player)) {
     pages.push(page('Capacités', [order('Curée', { kind: 'kingFeast' }, {
       id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
       reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
     })]));
   }
-  if (hero && player === 0) {
+  if (hero && Sim.isCooks(state, player)) {
     pages.push(page('Capacités', [order('Campagne', { kind: 'fieldKitchen' }, {
       id: 'fieldKitchenAction', art: buildingPortrait('fieldKitchen'),
       card: fieldKitchenCard, reason: fieldKitchenReason(),
@@ -2702,13 +2733,13 @@ function unitPages(model) {
       fieldDoubleTap.reset();
       selected = filterSelection(selected, state.units, type);
       updateUI();
-    }, { art: portraitFor(type), card: { name: unitLabel(type, count, player), effect: 'Ne garde que ce type dans la sélection.' } }));
+    }, { art: portraitFor(type), card: { name: unitLabel(type, count, Sim.factionIndex(state, player)), effect: 'Ne garde que ce type dans la sélection.' } }));
     for (const items of paginateActions(filters)) pages.push(page('Filtres', items));
     const removals = model.counts.map(({ type, count }) => control('-' + count, () => {
       fieldDoubleTap.reset();
       selected = filterSelection(selected, state.units, type, true);
       updateUI();
-    }, { art: portraitFor(type), card: { name: 'Retirer · ' + unitLabel(type, count, player), effect: 'Retire ce type de la sélection.' } }));
+    }, { art: portraitFor(type), card: { name: 'Retirer · ' + unitLabel(type, count, Sim.factionIndex(state, player)), effect: 'Retire ce type de la sélection.' } }));
     for (const items of paginateActions(removals)) pages.push(page('Retirer', items));
   }
   pages.push(page('Groupes', Array.from({ length: 4 }, (_, index) => control('Groupe ' + (index + 1), () => {
@@ -2918,7 +2949,7 @@ function renderContextPanel() {
   const pages = model.mode === 'units' ? unitPages(model) : buildingPages(model);
   if (model.mode === 'construction') {
     const time = model.art === 'depot' ? Sim.RULES.depotConstructionTime
-      : Sim.BUILDINGS[player].find(({ id }) => id === model.art).constructionTime;
+      : Sim.buildingsFor(state, player).find(({ id }) => id === model.art).constructionTime;
     pages.push(page('Chantier', [order('Annuler', { kind: 'cancelConstruction', slotId: model.slotId }, {
       art: buildingPortrait(model.art), duration: time,
       progress: time - Math.max(0, model.structure.readyAt - state.time),

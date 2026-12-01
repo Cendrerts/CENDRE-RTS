@@ -27,13 +27,13 @@ export function createRenderCache(createCanvas) {
       }
       return terrain;
     },
-    sprite(image, type, team, scale, width, height, crop, filter = 'none') {
+    sprite(image, type, team, scale, width, height, crop, filter = 'none', faction = team) {
       if (!image?.complete || !image.naturalWidth) return null;
       if (spriteScale !== scale) {
         sprites.clear();
         spriteScale = scale;
       }
-      const key = `${team}:${type}:${filter}`;
+      const key = `${faction}:${team}:${type}:${filter}`;
       if (!sprites.has(key)) {
         const sprite = createCanvas();
         sprite.width = Math.max(1, Math.ceil(width * scale));

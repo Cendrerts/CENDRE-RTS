@@ -61,7 +61,8 @@ class Socket {
 let rtt;
 const statuses = [];
 const client = new RealtimeClient({ Socket, clock, onStatus: (status) => statuses.push(status), now: () => clock.time, onRtt: (value) => { rtt = value; } });
-const connected = client.connect({ action: 'create', team: 0 });
+const connected = client.connect({ action: 'create', factions: ['rats', 'rats'] });
+assert.equal(new URL(sockets.at(-1).url).searchParams.get('factions'), 'rats-rats');
 clock.advance(1);
 await connected;
 client.command({ kind: 'hold', ids: [1] }, 1);

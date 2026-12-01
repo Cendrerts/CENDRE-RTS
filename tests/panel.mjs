@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { depotOptions, paginateActions, panelModel } from '../public/game/panel.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
-import { command } from '../lib/match.mjs';
+import { command, view } from '../lib/match.mjs';
 
 for (const player of [0, 1]) {
   const state = Sim.create();
@@ -58,3 +58,21 @@ for (const player of [0, 1]) {
   assert.deepEqual(completed.dishes, []);
 }
 console.log('HUD contextuel : producteurs exclusifs, chantiers, dépôts, prérequis et accès à toute la file.');
+
+for (const [faction, expectedDishes] of [
+  ['cuistots', ['ragout', 'roti', 'banquet']],
+  ['rats', ['festin', 'bouillon', 'peste']],
+]) {
+  const state = Sim.create({ factions: [faction, faction] });
+  for (const team of [0, 1]) {
+    state.ingredients[team].viande = 100;
+    command(state, team, { kind: 'cookDish', dish: expectedDishes[0] });
+    const snapshot = view(state, team);
+    const model = panelModel(snapshot, team, new Set(), { baseId: 'main_' + team });
+    assert.deepEqual(model.dishes.map(({ dish }) => dish), expectedDishes);
+    assert.equal(snapshot.ingredients[team].viande, 60);
+    assert.equal(snapshot.ingredients[1 - team].viande, 0);
+    assert.match(Sim.cookDishBlockReason(snapshot, team, expectedDishes[0]), /déjà/);
+    assert.equal(model.upgrade.name, Sim.nextMainLevel(state, team).names[Sim.factionIndex(state, team)]);
+  }
+}

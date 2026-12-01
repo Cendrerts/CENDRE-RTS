@@ -28,6 +28,7 @@ export function depotOptions(state, player) {
 }
 
 export function panelModel(state, player, selection, context = {}) {
+  const faction = Sim.factionIndex(state, player);
   const units = state.units.filter((unit) => unit.team === player && unit.hp > 0 && selection.has(unit.id));
   const baseId = context.baseId || context.producerId || context.producerIds?.[0];
   const producerIds = context.producerIds || [baseId];
@@ -51,13 +52,13 @@ export function panelModel(state, player, selection, context = {}) {
     model.slotId = depot ? 'mine_' + mineIndex : slot.id;
     model.art = depot ? 'depot' : slot.batiment.type;
     model.structure = depot || slot.batiment;
-    model.name = depot ? `Dépôt · ${mine.name}` : unitLabel(model.art, 1, player);
+    model.name = depot ? `Dépôt · ${mine.name}` : unitLabel(model.art, 1, faction);
   } else if (kitchen && kitchen.structureId === context.fieldKitchenId) {
     model.mode = 'fieldKitchen';
     model.structure = kitchen;
     model.art = 'fieldKitchen';
     model.name = 'Cuisine de campagne';
-    model.dishes = dishOptions[player];
+    model.dishes = dishOptions[faction];
   } else if (producers.length) {
     model.mode = 'producer';
     const productionSlots = slots.filter((item) => producers.some((producer) => producer.id === item.id));
@@ -70,15 +71,15 @@ export function panelModel(state, player, selection, context = {}) {
     }
     model.art = main ? 'base' : depot ? 'depot' : productionSlots[0]?.batiment.type;
     model.name = producers.length > 1 && model.art
-      ? `${producers.length} ${unitLabel(model.art, producers.length, player)}` : producers[0].name;
+      ? `${producers.length} ${unitLabel(model.art, producers.length, faction)}` : producers[0].name;
     model.recruits = [...new Set(producers.map((producer) => producer.unit))];
     if (main) {
       model.recruits.push('hero');
-      model.dishes = dishOptions[player];
+      model.dishes = dishOptions[faction];
       const next = Sim.nextMainLevel(state, player);
       if (next) {
         model.upgrade = {
-          name: next.names[player],
+          name: next.names[faction],
           cost: next.cost,
           duration: next.constructionTime,
           rank: (state.bases[player].niveau ?? 1) + 2,
@@ -89,7 +90,7 @@ export function panelModel(state, player, selection, context = {}) {
     }
   } else if (units.length) {
     model.mode = 'units';
-    model.name = counts.length > 1 ? `${units.length} unités` : unitLabel(counts[0].type, units.length, player);
+    model.name = counts.length > 1 ? `${units.length} unités` : unitLabel(counts[0].type, units.length, faction);
     model.type = counts[0].type;
   }
   return model;

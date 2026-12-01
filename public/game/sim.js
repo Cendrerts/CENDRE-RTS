@@ -877,8 +877,9 @@ const RAGOUT_REASONS = {
   ended: 'La partie est terminée.',
 };
 // The first team of each faction keeps the historical top-level ability fields.
+// Network snapshots also put the receiving team's own abilities at the top level.
 function abilityState(s, team) {
-  return team === 1 && factionOf(s, 0) === factionOf(s, 1) ? s.mirrorAbilities : s;
+  return team === 1 && factionOf(s, 0) === factionOf(s, 1) ? (s.mirrorAbilities ?? s) : s;
 }
 function migrateCooking(kitchen, base) {
   kitchen.ragout ??= { readyAt: null, expiresAt: 0 };
@@ -2586,6 +2587,7 @@ export const CendreSim = {
   RULES,
   stats,
   factionOf,
+  factionIndex,
   validFactions,
   isCooks,
   isRats,
