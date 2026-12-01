@@ -21,10 +21,12 @@ export function panelModel(state, player, selection, context = {}) {
   const producer = producers[0];
   const slot = state.slots?.[player]?.find((item) => item.id === context.slotId);
   const construction = Sim.isUnderConstruction(state, slot) ? slot : null;
+  const mine = state.mines[context.mine];
+  const depotConstruction = mine?.owner === player && Sim.isDepotUnderConstruction(mine);
   const kitchen = state.fieldKitchens?.[player];
   const kitchenSelected = kitchen && kitchen.structureId === context.fieldKitchenId;
   const mode =
-    construction
+    construction || depotConstruction
       ? 'construction'
       : context.baseId || context.slotId || context.bases
         ? 'base'
@@ -122,6 +124,12 @@ export function panelModel(state, player, selection, context = {}) {
     left.name = Sim.BUILDINGS[player].find((building) => building.id === construction.batiment.type).name;
     left.status = `En construction · ${Math.ceil(construction.batiment.readyAt - state.time)} s restantes`;
   }
+  if (depotConstruction) {
+    left.name = `Dépôt · ${mine.name}`;
+    left.hp = mine.site.hp;
+    left.max = mine.site.max;
+    left.status = `En construction · ${Math.ceil(mine.site.readyAt - state.time)} s restantes`;
+  }
   if (mode === 'base' && activeTab !== 'production') {
     items = activeTab === 'bases'
       ? [
@@ -194,7 +202,7 @@ export function panelModel(state, player, selection, context = {}) {
     grid,
     tabs: mode === 'base' ? ['production', 'buildings', 'bases'] : [],
     activeTab,
-    slotId: context.slotId,
+    slotId: depotConstruction ? `mine_${context.mine}` : context.slotId,
     producerId: recruitmentProducer?.id,
     producerIds: producers.map((producer) => producer.id),
     actions: mode === 'units' ? ['hold', 'patrol', 'ability', 'disengage'] : [],

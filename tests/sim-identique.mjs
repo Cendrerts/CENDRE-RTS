@@ -97,9 +97,10 @@ try {
   // Comparer deux parties de la branche tant que main n'a pas les mêmes règles.
   const referenceHasD70 = Number.isFinite(slot.batiment.hp);
   const referenceHasD68 = typeof probe.ingredients[0]?.viande === 'number';
-  // Les caches peuvent changer les gains après 180 s.
+  // Les caches et la durée des chantiers d'extension changent le déroulement du duel.
+  const referenceHasTimedDepots = Reference.RULES.depotConstructionTime === Sim.RULES.depotConstructionTime;
   const sameRules = referenceHasD70 && referenceHasD68 && referenceHasCaches &&
-    referenceHasRestingSpacing && loadedReferenceSim === Reference;
+    referenceHasRestingSpacing && referenceHasTimedDepots && loadedReferenceSim === Reference;
   const secondSim = sameRules ? Reference : Sim;
   const secondAI = sameRules
     ? (await import(pathToFileURL(join(directory, 'ai.js')))).createAI

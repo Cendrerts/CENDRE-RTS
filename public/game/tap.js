@@ -17,8 +17,8 @@ export function buildingBounds(target, size = 1, main = false, team = target.tea
   return { x: target.x - 34 * size, y: target.y - top * size, width: 68 * size, height: (top + 18) * size };
 }
 
-export function constructionBarBounds(slot, kind, scale) {
-  const { y } = buildingBounds(slot, 0.65, false, slot.team, kind);
+export function constructionBarBounds(slot, kind, scale, size = 0.65) {
+  const { y } = buildingBounds(slot, size, false, slot.team, kind);
   return { x: slot.x - 24 / scale, y: y - 13 / scale, width: 48 / scale, height: 9 / scale };
 }
 
@@ -147,7 +147,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     add(slot, 'building', 22, action, buildingBounds(slot, 0.65, false, enemy, kind), true);
   }
   state.mines.forEach((mine, index) => {
-    const action = workers.length && mine.owner === player
+    const action = workers.length && mine.owner === player && !Sim.isDepotUnderConstruction(mine)
       ? { kind: 'gather', ids: workers.map((unit) => unit.id), index }
       : { kind: selected.length ? 'move' : 'mine', index };
     if (Sim.visibleAt(state, player, mine.x, mine.y)) {
@@ -159,8 +159,19 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
         ? { kind: 'attack', target: mine.site }
         : { kind: 'enemyBase', index }
       : { kind: 'radial', context: { baseId: mine.depot ? 'mine_' + index : null, mine: index } };
-    add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction,
-      mine.depot ? buildingBounds(mine.site, 0.95, false, mine.owner) : null);
+    const bounds = mine.depot ? buildingBounds(mine.site, 0.95, false, mine.owner) : null;
+    if (Sim.isDepotUnderConstruction(mine)) {
+      const bar = constructionBarBounds(mine.site, 3, scale, 0.95);
+      const width = Math.max(bounds.width, bar.width);
+      add(mine.site, 'building', 0, siteAction, {
+        x: mine.site.x - width / 2,
+        y: bar.y,
+        width,
+        height: Math.max(bounds.y + bounds.height - bar.y, 44 / scale),
+      }, true);
+    } else {
+      add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction, bounds);
+    }
   });
   if (!candidates.length) return { kind: selected.length ? 'move' : 'none' };
   const ownUnits = selected.length ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');

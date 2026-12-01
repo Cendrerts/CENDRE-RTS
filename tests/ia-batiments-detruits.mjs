@@ -89,6 +89,7 @@ for (const team of [0, 1]) {
     const mine = state.mines[index];
     const worker = placeUnit(state, 'commis', team, mine.x, mine.y);
     assert(Sim.build(state, team, index));
+    Sim.tick(state, Sim.RULES.depotConstructionTime);
     assert(Sim.gather(state, team, [worker.id], index));
     controller.update(state);
     const existing = new Set(state.units.map((unit) => unit.id));
@@ -99,7 +100,7 @@ for (const team of [0, 1]) {
     const destroyedAt = state.time;
     let reclaimedAt;
     run(state, controller, 60, () => {
-      if (mine.owner === team && mine.depot) reclaimedAt ??= state.time;
+      if (mine.owner === team && mine.depot && !Sim.isDepotUnderConstruction(mine)) reclaimedAt ??= state.time;
     });
     assert(reclaimedAt - destroyedAt < 60, `équipe ${team}, reprise du dépôt en moins de 60 s`);
     assert(state.units.some((unit) => unit.team === team && unit.type === config.unit && !existing.has(unit.id)));
@@ -111,6 +112,7 @@ for (const team of [0, 1]) {
     const mine = state.mines[index];
     const worker = placeUnit(state, 'commis', team, mine.x, mine.y);
     assert(Sim.build(state, team, index));
+    Sim.tick(state, Sim.RULES.depotConstructionTime);
     state.units = state.units.filter((unit) => unit !== worker && unit.type !== 'commis');
     let target = mine.site;
     if (kind === 'production') {

@@ -213,6 +213,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const veinGuarded = state.monsters.some((monster) => monster.camp === 'camp-veine' && monster.hp > 0);
       const canExpandTo = (mine) => (!mine.boost || !veinGuarded) && !remembered.get(mine.index)?.depot;
       const owned = mines.filter((mine) => mine.owner === team);
+      const operationalMines = owned.filter((mine) => !Sim.isDepotUnderConstruction(state.mines[mine.index]));
       const populationLimit = Sim.unitLimit?.(team) ?? 30;
       const saturated = Sim.populationUsed(state, team) >= populationLimit;
       // Snapshot before macro spending; the wave keeps this commitment after worker losses.
@@ -303,7 +304,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         const queued = state.queues[team].filter((job) => job.type === 'commis').length;
         if (workers.filter((worker) => reducedWorkerTarget || worker.id !== scout).length + queued < workerTarget && Sim.recruit(state, 'commis', team)) actions++;
         // Rebalance only surplus or idle workers, preserving harvest trips.
-        const assigned = new Map(owned.map((mine) => [mine.index, 0]));
+        const assigned = new Map(operationalMines.map((mine) => [mine.index, 0]));
         for (const worker of workers) {
           const index = worker.harvest?.mine;
           if (assigned.has(index)) assigned.set(index, assigned.get(index) + 1);
@@ -311,19 +312,20 @@ export function createAI(team, difficulty = 'normal', state = null) {
         for (const worker of workers) {
           if (worker.id === expedition?.worker || worker.id === scout || evacuated.has(worker.id)) continue;
           const index = worker.harvest?.mine;
-          const destination = owned.find((mine) => assigned.get(mine.index) < saturation(mine));
-          if (destination && (!assigned.has(index) || assigned.get(index) > saturation(owned.find((mine) => mine.index === index)))) {
+          const destination = operationalMines.find((mine) => assigned.get(mine.index) < saturation(mine));
+          if (destination && (!assigned.has(index) || assigned.get(index) > saturation(operationalMines.find((mine) => mine.index === index)))) {
             if (Sim.gather(state, team, [worker.id], destination.index)) actions++;
             assigned.set(destination.index, assigned.get(destination.index) + 1);
             if (assigned.has(index)) assigned.set(index, assigned.get(index) - 1);
           }
         }
-        const needsProductionSite = state.rubies[team] >= Sim.RULES.mineCost && state.slots[team].every((slot) => slot.occupe);
+        const pendingDepots = state.mines.filter((mine) => mine.owner === team && Sim.isDepotUnderConstruction(mine)).length;
+        const needsProductionSite = pendingDepots === 0 && state.rubies[team] >= Sim.RULES.mineCost && state.slots[team].every((slot) => slot.occupe);
         const lostMine = mines.find((mine) => canExpandTo(mine) && established.has(mine.index) &&
           state.mines[mine.index].owner === null &&
           !enemies.some((enemy) => distance(enemy, mine) < 95));
         const canExpand = (needsProductionSite || !brutal || !emergency && army.length >= (team ? 12 : 8)) &&
-          state.time >= settings.expansion && (needsProductionSite || owned.length < (state.time >= (brutal ? 240 : 300) ? 3 : 2));
+          state.time >= settings.expansion && (needsProductionSite || operationalMines.length + pendingDepots < (state.time >= (brutal ? 240 : 300) ? 3 : 2));
         if ((lostMine || canExpand) && !expedition && workers.length) {
           // Mine locations are public terrain; ownership is checked only after scouting.
           const natural = mines.filter((mine) => mine.index >= 2)
@@ -349,7 +351,6 @@ export function createAI(team, difficulty = 'normal', state = null) {
             actions++;
             established.add(mine.index);
             metrics.expansions.push(state.time);
-            Sim.gather(state, team, [worker.id], mine.index);
             expedition = null;
           } else if (!worker.path.length || worker.harvest) {
             Sim.order(state, [worker.id], mine.x, mine.y, null, true);
