@@ -1242,12 +1242,9 @@ function releaseSlot(slot) {
   delete slot.rally;
 }
 function producers(s, team, type) {
-  if (type === 'hero') {
-    return baseSites(s, team)
-      .filter((base) => base.id === 'main_' + team)
-      .map((base) => ({ ...base, unit: type }));
+  if (type === 'hero' || type === 'commis') {
+    return baseSites(s, team).map((base) => ({ ...base, unit: type }));
   }
-  if (type === 'commis') return baseSites(s, team).map((b) => ({ ...b, name: b.name, unit: type }));
   const cfg = buildingsFor(s, team)?.find((b) => b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
@@ -1566,6 +1563,15 @@ function scavenge(s, rat) {
     rat.devour = { corpseId: corpse.id, startedAt: null, automatic: true };
     rat.path = path;
     return;
+  }
+}
+function stop(s, team, ids) {
+  const selectedIds = new Set(ids);
+  for (const unit of s.units) {
+    if (unit.team !== team || !(unit.hp > 0) || !selectedIds.has(unit.id)) continue;
+    cancelDevour(unit);
+    resetUnitOrder(unit, null, false, null);
+    unit.path = [];
   }
 }
 function hold(s, team, ids) {
@@ -2545,6 +2551,7 @@ export const CendreSim = {
   kingFeastBlockReason,
   cancelDevour,
   hold,
+  stop,
   cookDish,
   abilityState,
   fumets,

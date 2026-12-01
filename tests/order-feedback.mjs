@@ -47,6 +47,7 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
     world: () => point,
     buildGhost: null,
     rallyArmed: null,
+    armyRallySelection: null,
     fieldDoubleTap: createFieldDoubleTap(),
     openedRallyBuilding: () => null,
     isEmptyTap: () => false,

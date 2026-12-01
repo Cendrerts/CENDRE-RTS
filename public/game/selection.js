@@ -146,7 +146,7 @@ export function buildingSelectionVisuals(state, player, panelContext) {
 }
 
 export function selectedRecruitCommand(state, player, type, ids) {
-  const producers = selectedProducers(state, player, ids).filter((producer) => producer.unit === type);
+  const producers = selectedProducers(state, player, ids).filter((producer) => producer.unit === (type === 'hero' ? 'commis' : type));
   const producer = Sim.leastLoadedProducer(state, player, producers);
   return { kind: 'recruit', type, producerId: producer?.id || ids[0] };
 }

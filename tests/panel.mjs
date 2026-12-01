@@ -54,7 +54,7 @@ for (const player of [0, 1]) {
   assert.equal(panelModel(state, player, empty, depot).mode, 'construction');
   Sim.tick(state, Sim.RULES.depotConstructionTime + 1);
   const completed = panelModel(state, player, empty, depot);
-  assert.deepEqual(completed.recruits, ['commis']);
+  assert.deepEqual(completed.recruits, ['commis', 'hero']);
   assert.deepEqual(completed.dishes, []);
 }
 console.log('HUD contextuel : producteurs exclusifs, chantiers, dépôts, prérequis et accès à toute la file.');

@@ -1,0 +1,6594 @@
+{
+  "results": [
+    "Chromium 844x390 · géométrie et parcours OK",
+    "Chromium 667x375 · géométrie et parcours OK"
+  ],
+  "measurements": {
+    "844x390-vide": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "union": 23063.875,
+      "mapShare": 0.9299311125288614,
+      "cells": [],
+      "gaps": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14
+      ]
+    },
+    "844x390-batiment": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 58335,
+      "mapShare": 0.8227761574917973,
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "heroAction",
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "844x390-ralliement-batiment": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 618,
+          "y": 272,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 54005,
+      "mapShare": 0.8359308542957832,
+      "cells": [
+        {
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "rallyAction",
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextPrevious",
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-ouvrier": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 686,
+          "y": 287,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 44275,
+      "mapShare": 0.8654909466520841,
+      "cells": [
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-construction": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 67881,
+      "mapShare": 0.7937750637987605,
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Garde-m.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Bouch.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "École",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Base",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Retour",
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "build-garde_manger",
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "build-boucherie",
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "build-ecole_brigade",
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "build-depot",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "844x390-armee": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 618,
+          "y": 272,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 54005,
+      "mapShare": 0.8359308542957832,
+      "cells": [
+        {
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-armee-ouverte": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 618,
+          "y": 272,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 578,
+          "y": 206,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 69218.5,
+      "mapShare": 0.7897116903633491,
+      "cells": [
+        {
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 583,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 639,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 695,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 751,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 807,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 863,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 919,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 975,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1031,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1087,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1143,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-armee-defilee": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 618,
+          "y": 272,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 578,
+          "y": 206,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 69218.5,
+      "mapShare": 0.7897116903633491,
+      "cells": [
+        {
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 273,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 329,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 385,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 441,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 497,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 553,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 609,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 665,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 721,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 777,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 833,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-appui-long": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 618,
+          "y": 272,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 578,
+          "y": 206,
+          "width": 258,
+          "height": 58
+        },
+        {
+          "key": "actionCard",
+          "x": 511,
+          "y": 158,
+          "width": 270,
+          "height": 39.5
+        }
+      ],
+      "intersections": [],
+      "union": 79883.5,
+      "mapShare": 0.7573110341475271,
+      "cells": [
+        {
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 623,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 677,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 731,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 785,
+          "y": 277,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "action-card-pressed",
+          "x": 623,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 677,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 731,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 785,
+          "y": 331,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 583,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 639,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 695,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 751,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 807,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 863,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 919,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 975,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1031,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1087,
+          "y": 211,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-capacites": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.609375,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 287,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 51554,
+      "mapShare": 0.8433770810548061,
+      "cells": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Camp.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "fieldKitchenAction",
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextPrevious",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "individual-toggle",
+          "x": 379,
+          "y": 337.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12
+      ]
+    },
+    "844x390-heros-base-secondaire": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 322.203125,
+          "width": 152,
+          "height": 59.796875
+        }
+      ],
+      "intersections": [],
+      "union": 60463,
+      "mapShare": 0.8163112164296998,
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "heroAction",
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "844x390-heros-en-file-base-secondaire": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 311.8125,
+          "width": 152,
+          "height": 70.1875
+        }
+      ],
+      "intersections": [],
+      "union": 62042.375,
+      "mapShare": 0.8115130179851744,
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "heroAction",
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "844x390-zones-sures": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 28,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "21+",
+          "x": 80,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "31+",
+          "x": 132,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "41+",
+          "x": 28,
+          "y": 222,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 222,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 274,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Tour",
+          "x": 87.796875,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 326,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 666,
+          "y": 275,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 358,
+          "y": 324.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 57475,
+      "mapShare": 0.8253888686353141,
+      "cells": [
+        {
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 28,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "21+",
+          "x": 80,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "31+",
+          "x": 132,
+          "y": 170,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "41+",
+          "x": 28,
+          "y": 222,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 222,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 274,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Tour",
+          "x": 87.796875,
+          "y": 274,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 326,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "contextNext",
+          "x": 745,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "key": "individual-toggle",
+          "x": 359,
+          "y": 325.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        12
+      ]
+    },
+    "844x390-zones-sures-armee-ouverte": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 87.796875,
+          "y": 326,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 598,
+          "y": 260,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 358,
+          "y": 324.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 558,
+          "y": 194,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 72738.5,
+      "mapShare": 0.7790178028922105,
+      "cells": [
+        {
+          "x": 603,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 657,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 711,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 765,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 603,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 657,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 711,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 765,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 28,
+          "y": 274,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 326,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 87.796875,
+          "y": 326,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 603,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 657,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 711,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 765,
+          "y": 265,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 603,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 657,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 711,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 765,
+          "y": 319,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 359,
+          "y": 325.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 563,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 619,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 675,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 731,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 787,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 843,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 899,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 955,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1011,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1067,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 1123,
+          "y": 199,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-vide": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "union": 23063.875,
+      "mapShare": 0.9077906046976512,
+      "cells": [],
+      "gaps": [],
+      "portraitGaps": [],
+      "labels": [],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14
+      ]
+    },
+    "667x375-batiment": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 55687,
+      "mapShare": 0.7773633183408296,
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "heroAction",
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "667x375-ralliement-batiment": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 441,
+          "y": 257,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 54005,
+      "mapShare": 0.784087956021989,
+      "cells": [
+        {
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "rallyAction",
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextPrevious",
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-ouvrier": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 517,
+          "y": 276,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 42947,
+      "mapShare": 0.8282978510744627,
+      "cells": [
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-construction": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 64157,
+      "mapShare": 0.7435002498750625,
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Garde-m.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Bouch.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "École",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Base",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Retour",
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "build-garde_manger",
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "build-boucherie",
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "build-ecole_brigade",
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "build-depot",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "667x375-armee": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 441,
+          "y": 257,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 54005,
+      "mapShare": 0.784087956021989,
+      "cells": [
+        {
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-armee-ouverte": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 441,
+          "y": 257,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 401,
+          "y": 191,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 69218.5,
+      "mapShare": 0.7232643678160919,
+      "cells": [
+        {
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 406,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 462,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 518,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 574,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 630,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 686,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 742,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 798,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 854,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 910,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 966,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-armee-defilee": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 441,
+          "y": 257,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 401,
+          "y": 191,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 69218.5,
+      "mapShare": 0.7232643678160919,
+      "cells": [
+        {
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 95,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 151,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 207,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 263,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 319,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 375,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 431,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 487,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 543,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 599,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 655,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-appui-long": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 441,
+          "y": 257,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 401,
+          "y": 191,
+          "width": 258,
+          "height": 58
+        },
+        {
+          "key": "actionCard",
+          "x": 334,
+          "y": 143,
+          "width": 270,
+          "height": 39.5
+        }
+      ],
+      "intersections": [],
+      "union": 79883.5,
+      "mapShare": 0.6806256871564218,
+      "cells": [
+        {
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 446,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 500,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 554,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 608,
+          "y": 262,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "action-card-pressed",
+          "x": 446,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 500,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 554,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 608,
+          "y": 316,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 406,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 462,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 518,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 574,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 630,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 686,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 742,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 798,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 854,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 910,
+          "y": 196,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-capacites": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 270.609375,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 276,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 49566,
+      "mapShare": 0.8018350824587706,
+      "cells": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Camp.",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Retour",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "fieldKitchenAction",
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextPrevious",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "individual-toggle",
+          "x": 218,
+          "y": 322.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12
+      ]
+    },
+    "667x375-heros-base-secondaire": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 307.203125,
+          "width": 152,
+          "height": 59.796875
+        }
+      ],
+      "intersections": [],
+      "union": 57815,
+      "mapShare": 0.768855572213893,
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "heroAction",
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "667x375-heros-en-file-base-secondaire": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 299.5,
+          "width": 152,
+          "height": 67.5
+        }
+      ],
+      "intersections": [],
+      "union": 58985.875,
+      "mapShare": 0.7641744127936032,
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Commis",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Chef",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Quantité",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "recruit-commis",
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "heroAction",
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "recruitQuantity",
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "667x375-zones-sures": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 28,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "21+",
+          "x": 80,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "31+",
+          "x": 132,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "41+",
+          "x": 28,
+          "y": 207,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 207,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 259,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Tour",
+          "x": 87.796875,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 311,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 497,
+          "y": 264,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 197,
+          "y": 309.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ],
+      "intersections": [],
+      "union": 56147,
+      "mapShare": 0.7755242378810595,
+      "cells": [
+        {
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "gaps": [
+        8
+      ],
+      "portraitGaps": [],
+      "labels": [
+        {
+          "text": "Construire",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 14,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 28,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "21+",
+          "x": 80,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "31+",
+          "x": 132,
+          "y": 155,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "41+",
+          "x": 28,
+          "y": 207,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 207,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 259,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "Tour",
+          "x": 87.796875,
+          "y": 259,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 311,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "Construire",
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "contextNext",
+          "x": 572,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "key": "individual-toggle",
+          "x": 198,
+          "y": 310.203125,
+          "width": 150,
+          "height": 44
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        12
+      ]
+    },
+    "667x375-zones-sures-armee-ouverte": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 270.625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 87.796875,
+          "y": 311,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 421,
+          "y": 245,
+          "width": 218,
+          "height": 110
+        },
+        {
+          "key": "contextIdentity",
+          "x": 197,
+          "y": 309.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "individualSelection",
+          "x": 381,
+          "y": 179,
+          "width": 258,
+          "height": 58
+        }
+      ],
+      "intersections": [],
+      "union": 72738.5,
+      "mapShare": 0.7091914042978511,
+      "cells": [
+        {
+          "x": 426,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 480,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 534,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 588,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 426,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 480,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 534,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "x": 588,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        }
+      ],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "portraitGaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "labels": [
+        {
+          "text": "Attaq.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Stop",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Rallier",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Tenir",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Patr.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Ench.",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Repli",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        },
+        {
+          "text": "Suite",
+          "lines": 1,
+          "font": 12,
+          "fits": true
+        }
+      ],
+      "targets": [
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 52,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 28,
+          "y": 259,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 28,
+          "y": 311,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 87.796875,
+          "y": 311,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "Attaq.",
+          "x": 426,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Stop",
+          "x": 480,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Rallier",
+          "x": 534,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Tenir",
+          "x": 588,
+          "y": 250,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Patr.",
+          "x": 426,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "queueOrders",
+          "x": 480,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "Repli",
+          "x": 534,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "contextNext",
+          "x": 588,
+          "y": 304,
+          "width": 46,
+          "height": 46
+        },
+        {
+          "key": "individual-toggle",
+          "x": 198,
+          "y": 310.203125,
+          "width": 150,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 386,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 442,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 498,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 554,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 610,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 666,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 722,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 778,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 834,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 890,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "key": "",
+          "x": 946,
+          "y": 184,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "overflow": [],
+      "fonts": [
+        14,
+        16,
+        14,
+        14,
+        14,
+        12
+      ]
+    }
+  }
+}
