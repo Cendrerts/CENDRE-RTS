@@ -2,6 +2,32 @@
 
 Les PNG proviennent du jeu et de son canvas dans Chromium tactile émulé. Le [script de recette](../../scripts/hud-347-captures.mjs) reprend le serveur de fichiers, les fixtures et les mesures de #342. Il prépare les sélections et fige le temps entre les actions pour stabiliser les captures. Les commandes, la récolte, le rendu et les boutons testés utilisent les fonctions du jeu.
 
+## Fermeture du bandeau de sélection
+
+| Parcours | 844 × 390 | 667 × 375 |
+| --- | --- | --- |
+| Commis en récolte | [Avant](844x390-fermer-recolte-avant.png) · [Après](844x390-fermer-recolte-apres.png) | [Avant](667x375-fermer-recolte-avant.png) · [Après](667x375-fermer-recolte-apres.png) |
+| Commis en déplacement, avec un ordre en file | [Avant](844x390-fermer-deplacement-avant.png) · [Après](844x390-fermer-deplacement-apres.png) | [Avant](667x375-fermer-deplacement-avant.png) · [Après](667x375-fermer-deplacement-apres.png) |
+| Rat-Essuyeur en déplacement | [Avant](844x390-fermer-rats-avant.png) · [Après](844x390-fermer-rats-apres.png) | [Avant](667x375-fermer-rats-avant.png) · [Après](667x375-fermer-rats-apres.png) |
+| Bâtiment avec ralliement armé | [Avant](844x390-fermer-batiment-avant.png) · [Après](844x390-fermer-batiment-apres.png) | [Avant](667x375-fermer-batiment-avant.png) · [Après](667x375-fermer-batiment-apres.png) |
+| Armée avec portraits ouverts | [Avant](844x390-fermer-armee-avant.png) · [Après](844x390-fermer-armee-apres.png) | [Avant](667x375-fermer-armee-avant.png) · [Après](667x375-fermer-armee-apres.png) |
+
+Aux deux tailles, la recette touche l’ouvrier sur la carte puis touche le bouton ×. Elle vérifie que la sélection est vide, que le bandeau, les ordres et les portraits sont masqués, et que le trajet, la récolte, la file et les groupes enregistrés restent identiques. Le journal du canvas et celui du transport de duel restent inchangés. Une nouvelle sélection suivie d’un tap sur le terrain émet exactement un ordre de déplacement pour l’ouvrier.
+
+La recette arme aussi un placement de base, le ralliement d’un bâtiment, puis Patrouille et Enchaîner sur une armée aux portraits ouverts. La fermeture désarme ces modes. Un test au clavier pendant une interaction au joystick vérifie que la fermeture ne génère aucun ordre d’arrêt.
+
+| Mesure | 844 × 390 | 667 × 375 |
+| --- | --- | --- |
+| Cible × | 44 × 44 px CSS | 44 × 44 px CSS |
+| Chevauchements avec les autres cibles, chevron compris | 0 | 0 |
+| Carte visible, Commis avant / après | 84,9 % / 92,0 % | 80,7 % / 89,5 % |
+| Carte visible, minimum des parcours de fermeture | 80,7 % | 73,1 % |
+| Carte visible, minimum de la recette complète avec infobulles | 74,3 % | 66,2 % |
+
+La part de carte visible est calculée sur l’union des rectangles du HUD, bandeau compris. [Mesures de fermeture](mesures-fermeture.json)
+
+Les captures et mesures suivantes documentent la version précédente du HUD. Le parcours complet a été rejoué avec le bouton de fermeture.
+
 ## Dix captures demandées
 
 | État | 844 × 390 | 667 × 375 |
@@ -58,7 +84,7 @@ Les ordres suivent les rangées **Patr., Ench., Repli, Suite** et **Stop, Tenir,
 
 ## À confirmer sur téléphone
 
-Tester sous Safari iOS et Chrome Android en paysage, avec les barres système et une encoche réelle. Vérifier la prise en main au pouce, le glissement sur les portraits, l’appui long sans menu système et le déplacement via la minimap. Les zones sûres de cette recette utilisent des marges CSS injectées de 28 px sur les côtés, 12 px en haut et 20 px en bas. Le parcours réseau du HUD utilise une commande capturée et rejouée sur le gestionnaire serveur local. Un duel de cette recette sur deux appareils reste à vérifier.
+Tester sous Safari iOS et Chrome Android en paysage, avec les barres système et une encoche réelle. Vérifier la fermeture au pouce à côté du chevron des portraits, la resélection et le tap sur le terrain, le glissement sur les portraits, l’appui long sans menu système et le déplacement via la minimap. Les zones sûres de cette recette utilisent des marges CSS injectées de 28 px sur les côtés, 12 px en haut et 20 px en bas. Le parcours réseau de fermeture observe les commandes à la sortie du client. Le parcours de recrutement rejoue une commande sur le gestionnaire serveur local. Un duel de cette recette sur deux appareils reste à vérifier.
 
 ## Suite du dépôt
 

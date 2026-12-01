@@ -151,7 +151,8 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 #contextIdentity {
   position: relative;
   pointer-events: auto;
-  width: 152px;
+  width: 192px;
+  max-width: 100%;
   max-height: 18dvh;
   display: flex;
   align-items: center;
@@ -187,6 +188,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   display: block;
   height: 5px;
   width: 84px;
+  max-width: 100%;
   accent-color: #71d6a4;
 }
 
@@ -447,14 +449,23 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   display: none;
 }
 
-#contextIdentity:has(.individual-toggle) {
-  min-height: 44px;
+#closeSelection {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  font: 24px/1 Arial, sans-serif;
+  touch-action: none;
+}
+
+#contextIdentity:has(.individual-toggle) .identity-details {
+  margin-right: 12px;
 }
 
 #contextIdentity .individual-toggle {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 49px 0 0;
   height: 100%;
   min-height: 44px;
   padding: 0;

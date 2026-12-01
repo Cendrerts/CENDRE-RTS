@@ -2364,6 +2364,29 @@ const identity = document.createElement('section');
 identity.id = 'contextIdentity';
 identity.hidden = true;
 identity.setAttribute('aria-label', 'Sélection');
+const closeSelection = document.createElement('button');
+closeSelection.type = 'button';
+closeSelection.id = 'closeSelection';
+closeSelection.setAttribute('aria-label', 'Fermer la sélection');
+closeSelection.title = 'Fermer la sélection';
+closeSelection.textContent = '×';
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove',
+  'touchend', 'touchcancel']) {
+  closeSelection.addEventListener(type, (event) => event.stopPropagation());
+}
+closeSelection.onclick = (event) => {
+  event.stopPropagation();
+  if (!running || paused) return;
+  attackMoveArmed = false;
+  patrolArmed = false;
+  queueArmed = false;
+  rallyArmed = null;
+  armyRallySelection = null;
+  submenu = null;
+  closeActionCard();
+  touchUI.cancel();
+  clearSelection();
+};
 const selectionHUD = document.createElement('div');
 selectionHUD.id = 'selectionHUD';
 selectionHUD.append(identity);
@@ -2872,7 +2895,7 @@ function renderIdentity(model) {
       if (model.queue.length > 5) queue.append('+' + (model.queue.length - 5));
       details.append(queue);
     }
-    identity.replaceChildren(icon, details);
+    identity.replaceChildren(icon, details, closeSelection);
   }
   identity.querySelector('.health-text').textContent = `${hp}/${max} PV`;
   const healthBar = identity.querySelector('progress');
@@ -3003,7 +3026,7 @@ function renderContextPanel() {
   if (submenu) subpage = index;
   else pageIndex = index;
   const active = activePages[index] || (submenu ? page(submenu, []) : null);
-  if (panelRoot.querySelector('.action-card-pressed')) return;
+  if (active && panelRoot.querySelector('.action-card-pressed')) return;
   panelRoot.hidden = !running || !active;
   if (!active) {
     touchUI.stop();

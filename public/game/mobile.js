@@ -7,17 +7,19 @@ export function initTouchUI(api) {
     elapsed = 0,
     moved = false,
     signature = '';
-  function stop() {
+  function release(notifySimulation) {
     if (!active) return;
-    const ids = active.ids;
+    const { id, ids } = active;
     active = null;
+    if (!notifySimulation && stick.hasPointerCapture(id)) stick.releasePointerCapture(id);
     vector = { x: 0, y: 0 };
     knob.style.transform = 'translate(-50%,-50%)';
     stick.classList.remove('active');
-    if (moved) {
-      api.steer(ids, 0, 0);
-      moved = false;
-    }
+    if (moved && notifySimulation) api.steer(ids, 0, 0);
+    moved = false;
+  }
+  function stop() {
+    release(true);
   }
   function refresh() {
     const game = api.get();
@@ -99,5 +101,5 @@ export function initTouchUI(api) {
     api.focusGroup();
   }
   refresh();
-  return { refresh, tick, stop };
+  return { refresh, tick, stop, cancel: () => release(false) };
 }

@@ -7,7 +7,7 @@ import { command as matchCommand } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const output = 'artifacts/issue-347';
+const output = process.env.HUD_CAPTURE_DIR || 'artifacts/issue-347';
 await mkdir(output, { recursive: true });
 const fixture = `
 window.hudFixture = (mode, team = 0) => {
@@ -99,6 +99,38 @@ window.hudDuel = () => {
   window.hudSent = sent;
 };
 window.hudDuelOrders = () => window.hudSent || [];
+window.hudWorkerActivity = (kind) => {
+  const worker = state.units.find((unit) => unit.team === player && unit.type === 'commis');
+  if (kind === 'recolte') Sim.gather(state, player, [worker.id], player);
+  else {
+    const mine = state.mines[player];
+    Sim.order(state, [worker.id], mine.x, mine.y);
+    Sim.order(state, [worker.id], mine.x + 40, mine.y, null, true, true);
+  }
+  state.controlGroups = [[worker.id], [], [], []];
+  updateUI();
+  return { id: worker.id, x: worker.x * scale + ox, y: worker.y * scale + oy };
+};
+window.hudCloseProbe = (id) => {
+  const worker = state.units.find((unit) => unit.id === id);
+  return structuredClone({
+    selection: [...selected],
+    context: panelContext,
+    modes: [attackMoveArmed, patrolArmed, queueArmed, rallyArmed, armyRallySelection, buildGhost, submenu],
+    activity: worker && {
+      path: worker.path, harvest: worker.harvest, cargo: worker.cargo, retreat: worker.retreat,
+      orderQueue: worker.orderQueue, queueActive: worker.queueActive, manual: worker.manual,
+    },
+    groups: state.controlGroups,
+    fieldEvents: window.hudFieldEvents,
+    sent: window.hudDuelOrders(),
+  });
+};
+window.hudFieldEvents = [];
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove',
+  'touchend', 'touchcancel', 'click']) {
+  canvas.addEventListener(type, () => window.hudFieldEvents.push(type));
+}
 window.hudTerrain = () => terrainReady;
 window.hudDestination = () => {
   for (let y = 90; y < 205; y += 20) {
@@ -184,7 +216,14 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
       .map((element) => ({ key: keys(element), ...rect(element) }));
     const cells = elements('#contextGrid button,#contextGrid #joystick');
     const portraits = elements('#individualSelection button');
-    const targets = elements('#pause,#minimap,#mapHUD button,#contextGrid button,#contextGrid #joystick,.individual-toggle,#individualSelection button');
+    const targets = elements('#pause,#minimap,#mapHUD button,#contextGrid button,#contextGrid #joystick,.individual-toggle,#individualSelection button,#closeSelection');
+    const close = elements('#closeSelection')[0];
+    const closeOverlaps = close ? targets.filter((target) => {
+      if (target === close) return false;
+      const a = close.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    }).map(keys) : [];
     const gaps = (entries) => entries.flatMap((first, index) => {
       const next = entries[index + 1];
       if (!next) return [];
@@ -228,7 +267,7 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
       };
     });
     return {
-      boxes, intersections, union, mapShare: 1 - union / (innerWidth * innerHeight),
+      boxes, intersections, closeOverlaps, union, mapShare: 1 - union / (innerWidth * innerHeight),
       cells: cells.map(rect), gaps: gaps(cells.map(rect).sort((a, b) => a.y - b.y || a.x - b.x)),
       portraits: portraits.map(rect), portraitGaps: gaps(portraits.map(rect)), labels,
       targets: targets.map((element) => ({ key: keys(element), ...rect(element) })),
@@ -243,6 +282,7 @@ async function capture(page, prefix, state, { safe = false, army = false, open =
   const { width, height } = page.viewportSize();
   assert.ok(geometry.mapShare >= 0.65, key);
   assert.deepEqual(geometry.intersections, [], key);
+  assert.deepEqual(geometry.closeOverlaps, [], key);
   assert.deepEqual(geometry.overflow, [], key);
   assert.ok(geometry.targets.every((target) => target.width >= 44 && target.height >= 44), key);
   assert.ok([...geometry.gaps, ...geometry.portraitGaps].every((gap) => gap >= 8), key);
@@ -317,6 +357,95 @@ async function run() {
     await page.waitForFunction(() => typeof window.hudFixture === 'function', undefined, { timeout: 30000 });
     await page.locator('#start').tap();
     await page.evaluate(() => window.hudTerrain());
+    const close = page.getByRole('button', { name: 'Fermer la sélection' });
+    const expectClosed = async () => {
+      assert.equal(await close.isVisible(), false);
+      for (const selector of ['#contextIdentity', '#contextPanel', '#individualSelection']) {
+        assert.equal(await page.locator(selector).isVisible(), false, selector);
+      }
+    };
+    for (const [kind, team] of [['recolte', 0], ['deplacement', 0], ['rats', 1]]) {
+      await setup('empty', team);
+      const worker = await page.evaluate((kind) => window.hudWorkerActivity(kind), kind);
+      const readClose = () => page.evaluate((id) => window.hudCloseProbe(id), worker.id);
+      await page.touchscreen.tap(worker.x, worker.y);
+      assert.equal(await page.locator('.individual-toggle').count(), 0);
+      assert.equal(await close.count(), 1);
+      await save(`fermer-${kind}-avant`);
+      if (kind === 'recolte') {
+        await button('Construire').tap();
+        await button('Base').tap();
+      }
+      await page.evaluate(() => window.hudDuel());
+      const before = await readClose();
+      assert.deepEqual(before.selection, [worker.id]);
+      assert.ok(before.activity.path.length > 0);
+      assert.ok(kind === 'recolte' ? before.activity.harvest : before.activity.orderQueue.length > 0);
+      if (kind === 'recolte') assert.equal(before.modes[5].option.id, 'depot');
+      await close.tap();
+      await expectClosed();
+      const after = await readClose();
+      assert.deepEqual(after, {
+        ...before, selection: [], context: {}, modes: [false, false, false, null, null, null, null],
+      });
+      await save(`fermer-${kind}-apres`);
+      await page.touchscreen.tap(worker.x, worker.y);
+      assert.deepEqual((await readClose()).selection, [worker.id]);
+      await tapGround();
+      assert.deepEqual((await readClose()).sent.map(({ kind, ids, queue }) => ({ kind, ids, queue })),
+        [{ kind: 'move', ids: [worker.id], queue: false }]);
+    }
+
+    await setup('base');
+    await go('');
+    await page.locator('#rallyAction').tap();
+    await page.evaluate(() => window.hudDuel());
+    assert.equal(await close.count(), 1);
+    await save('fermer-batiment-avant');
+    await close.tap();
+    await expectClosed();
+    const closedBuilding = await page.evaluate(() => window.hudCloseProbe());
+    assert.deepEqual(closedBuilding.context, {});
+    assert.deepEqual(closedBuilding.modes, [false, false, false, null, null, null, null]);
+    assert.deepEqual(closedBuilding.sent, []);
+    await save('fermer-batiment-apres');
+
+    await setup('army');
+    await page.locator('.individual-toggle').tap();
+    await button('Patrouille').tap();
+    await button('Enchaîner').tap();
+    await page.evaluate(() => window.hudDuel());
+    assert.equal(await close.count(), 1);
+    await save('fermer-armee-avant', { open: true, army: true });
+    await close.tap();
+    await expectClosed();
+    const closedArmy = await page.evaluate(() => window.hudCloseProbe());
+    assert.deepEqual(closedArmy.selection, []);
+    assert.deepEqual(closedArmy.modes, [false, false, false, null, null, null, null]);
+    assert.deepEqual(closedArmy.sent, []);
+    await save('fermer-armee-apres');
+
+    await setup('worker');
+    const joystickSetting = page.locator('#joystickEnabled');
+    const enableJoystick = (enabled) => joystickSetting.evaluate((checkbox, value) => {
+      checkbox.checked = value;
+      checkbox.dispatchEvent(new Event('input'));
+      checkbox.dispatchEvent(new Event('change'));
+    }, enabled);
+    await enableJoystick(true);
+    await go('Déplacement');
+    await page.evaluate(() => window.hudDuel());
+    const stick = await page.locator('#joystick').boundingBox();
+    await page.mouse.move(stick.x + stick.width * 0.75, stick.y + stick.height / 2);
+    await page.mouse.down();
+    await page.waitForFunction(() => window.hudDuelOrders().some(({ kind }) => kind === 'steer'));
+    const steering = await page.evaluate(() => window.hudDuelOrders());
+    await close.press('Enter');
+    await page.mouse.up();
+    await expectClosed();
+    assert.deepEqual(await page.evaluate(() => window.hudDuelOrders()), steering);
+    await enableJoystick(false);
+
     await setup('empty');
     await save('vide');
     const beforeCamera = await page.evaluate(() => window.hudCamera());

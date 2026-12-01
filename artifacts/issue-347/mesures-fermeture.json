@@ -1,0 +1,1300 @@
+{
+  "results": [
+    "Chromium 844x390 · géométrie et parcours OK",
+    "Chromium 667x375 · géométrie et parcours OK"
+  ],
+  "summary": {
+    "844x390": {
+      "minimumOverall": {
+        "scenario": "844x390-appui-long",
+        "mapShare": 0.7429627688662048
+      },
+      "minimumClosure": {
+        "scenario": "844x390-fermer-armee-avant",
+        "mapShare": 0.8071844038138747
+      }
+    },
+    "667x375": {
+      "minimumOverall": {
+        "scenario": "667x375-appui-long",
+        "mapShare": 0.661743628185907
+      },
+      "minimumClosure": {
+        "scenario": "667x375-fermer-batiment-avant",
+        "mapShare": 0.7306610444777611
+      }
+    }
+  },
+  "measurements": {
+    "844x390-fermer-recolte-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 686,
+          "y": 287,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 326,
+          "y": 328,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 49617.875,
+      "mapShare": 0.8492590989184591,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 469,
+          "y": 333,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "844x390-fermer-recolte-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 365.5234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.9202905825268297,
+      "targets": []
+    },
+    "844x390-fermer-deplacement-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 686,
+          "y": 287,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 326,
+          "y": 328,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 49617.875,
+      "mapShare": 0.8492590989184591,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 469,
+          "y": 333,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "844x390-fermer-deplacement-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 365.5234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.9202905825268297,
+      "targets": []
+    },
+    "844x390-fermer-rats-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 286,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 686,
+          "y": 287,
+          "width": 150,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 326,
+          "y": 328,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 49617.875,
+      "mapShare": 0.8492590989184591,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 469,
+          "y": 333,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "844x390-fermer-rats-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 365.5234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.9202905825268297,
+      "targets": []
+    },
+    "844x390-fermer-batiment-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 238.0234375,
+          "y": 57,
+          "width": 367.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 636,
+          "y": 286,
+          "width": 200,
+          "height": 96
+        },
+        {
+          "key": "contextIdentity",
+          "x": 326,
+          "y": 328,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 62969.05810546875,
+      "mapShare": 0.8086977211524221,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 469,
+          "y": 333,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "844x390-fermer-batiment-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 365.5234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.9202905825268297,
+      "targets": []
+    },
+    "844x390-fermer-armee-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 331.03125,
+          "y": 57,
+          "width": 181.9375,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 636,
+          "y": 286,
+          "width": 200,
+          "height": 96
+        },
+        {
+          "key": "contextIdentity",
+          "x": 326,
+          "y": 328,
+          "width": 192,
+          "height": 54
+        },
+        {
+          "key": "individualSelection",
+          "x": 369,
+          "y": 266,
+          "width": 106,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 63467.181640625,
+      "mapShare": 0.8071844038138747,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 469,
+          "y": 333,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "individual-toggle",
+          "x": 327,
+          "y": 329,
+          "width": 141,
+          "height": 52
+        }
+      ],
+      "panelHeightShare": 0.24615384615384617
+    },
+    "844x390-fermer-armee-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 365.5234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 286,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 338,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.9202905825268297,
+      "targets": []
+    },
+    "667x375-fermer-recolte-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 517,
+          "y": 276,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 237.5,
+          "y": 313,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 48289.875,
+      "mapShare": 0.8069370314842579,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 380.5,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "667x375-fermer-recolte-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 277.0234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.8951038406577961,
+      "targets": []
+    },
+    "667x375-fermer-deplacement-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 517,
+          "y": 276,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 237.5,
+          "y": 313,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 48289.875,
+      "mapShare": 0.8069370314842579,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 380.5,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "667x375-fermer-deplacement-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 277.0234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.8951038406577961,
+      "targets": []
+    },
+    "667x375-fermer-rats-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "11+",
+          "x": 8,
+          "y": 271,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 60,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 517,
+          "y": 276,
+          "width": 142,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 237.5,
+          "y": 313,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 48289.875,
+      "mapShare": 0.8069370314842579,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 380.5,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "667x375-fermer-rats-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 277.0234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.8951038406577961,
+      "targets": []
+    },
+    "667x375-fermer-batiment-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 166.75,
+          "y": 57,
+          "width": 333.5,
+          "height": 44.1875
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 459,
+          "y": 271,
+          "width": 200,
+          "height": 96
+        },
+        {
+          "key": "contextIdentity",
+          "x": 223,
+          "y": 313,
+          "width": 192,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 67368.40625,
+      "mapShare": 0.7306610444777611,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 366,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        }
+      ]
+    },
+    "667x375-fermer-batiment-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 277.0234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.8951038406577961,
+      "targets": []
+    },
+    "667x375-fermer-armee-avant": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 242.53125,
+          "y": 57,
+          "width": 181.9375,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 459,
+          "y": 271,
+          "width": 200,
+          "height": 96
+        },
+        {
+          "key": "contextIdentity",
+          "x": 235,
+          "y": 313,
+          "width": 192,
+          "height": 54
+        },
+        {
+          "key": "individualSelection",
+          "x": 278,
+          "y": 251,
+          "width": 106,
+          "height": 54
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 63467.181640625,
+      "mapShare": 0.7462581443653173,
+      "targets": [
+        {
+          "key": "closeSelection",
+          "x": 378,
+          "y": 318,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "individual-toggle",
+          "x": 236,
+          "y": 314,
+          "width": 141,
+          "height": 52
+        }
+      ],
+      "panelHeightShare": 0.256
+    },
+    "667x375-fermer-armee-apres": {
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 262.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "toast",
+          "x": 277.0234375,
+          "y": 57,
+          "width": 112.953125,
+          "height": 28.09375
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 48,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 271,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "Outils",
+          "x": 8,
+          "y": 323,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "intersections": [],
+      "closeOverlaps": [],
+      "union": 26237.15185546875,
+      "mapShare": 0.8951038406577961,
+      "targets": []
+    }
+  }
+}
