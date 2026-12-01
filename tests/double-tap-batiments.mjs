@@ -50,13 +50,12 @@ for (const player of [0, 1]) {
     command(state, player, { kind: 'setRally', buildingId: ids[1], x: 550, y: 500 });
     assert.equal(buildingSelectionVisuals(state, player, context).rallyFlags.length, 2);
     const model = panelModel(state, player, new Set(), { producerIds: ids });
-    assert.equal(model.left.count, 3);
-    assert.equal(model.left.name, buildingPlurals[player][Sim.BUILDINGS[player].indexOf(config)]);
-    assert.equal(model.grid[0][0].name, Sim.stats(config.unit, player).name);
+    assert.equal(model.producers.length, 3);
+    assert.equal(model.name, `3 ${buildingPlurals[player][Sim.BUILDINGS[player].indexOf(config)]}`);
     const singular = panelModel(state, player, new Set(), { producerIds: [ids[0]] });
-    assert.equal(singular.left.count, 1);
-    assert.equal(singular.left.name, config.name);
-    assert.equal(model.grid[0][0].type, config.unit);
+    assert.equal(singular.producers.length, 1);
+    assert.equal(singular.name, config.name);
+    assert.equal(model.recruits[0], config.unit);
     for (let index = 0; index < 5; index++) {
       command(state, player, selectedRecruitCommand(state, player, config.unit, ids));
     }

@@ -32,7 +32,7 @@ for (const team of [0, 1]) {
     assert.equal(productionButton().disabled, true);
     const panel = panelModel(state, team, new Set(), { slotId: slot.id });
     assert.equal(panel.mode, 'construction');
-    assert.match(panel.left.status, new RegExp(`${duration} s restantes`));
+    assert.equal(panel.structure.readyAt - state.time, duration);
 
     command(state, team, cancel);
     assert.equal(state.rubies[team], 1000);

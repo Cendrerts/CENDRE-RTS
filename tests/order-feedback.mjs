@@ -27,11 +27,11 @@ assert.deepEqual(vibrations, [8]);
 const source = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
 const show = source.slice(
   source.indexOf('function showOrderFeedback('),
-  source.indexOf('let radial = null,'),
+  source.indexOf('let buildGhost = null;'),
 );
 const handle = source.slice(
   source.indexOf('function handleFieldTap('),
-  source.indexOf("mini.addEventListener('pointerdown'"),
+  source.indexOf('let minimapGesture = null;'),
 );
 for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
   let respond;
@@ -45,7 +45,6 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
     scale: 1,
     performance: { now: () => 10 },
     world: () => point,
-    radial: null,
     buildGhost: null,
     rallyArmed: null,
     fieldDoubleTap: createFieldDoubleTap(),

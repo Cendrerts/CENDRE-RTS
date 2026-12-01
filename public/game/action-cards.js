@@ -77,9 +77,10 @@ export function costText(cost) {
 export function bindActionCard(button, show, hide, activate) {
   let press = null;
   let suppressClick = false;
-  const finish = (event) => {
+  const finish = (event, cancelled = false) => {
     if (press?.id !== event.pointerId) return;
     clearTimeout(press.timer);
+    suppressClick ||= cancelled;
     if (suppressClick) hide();
     press = null;
     button.classList.remove('action-card-pressed');
@@ -92,23 +93,28 @@ export function bindActionCard(button, show, hide, activate) {
     const timer = setTimeout(() => {
       suppressClick = true;
       if (button.isConnected && !button.disabled) show();
-    }, 400);
+    }, 450);
     press = { id, x, y, timer };
     button.classList.add('action-card-pressed');
   });
   button.addEventListener('pointermove', (event) => {
-    if (press?.id !== event.pointerId || suppressClick) return;
-    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) {
-      suppressClick = true;
-      clearTimeout(press.timer);
+    if (press?.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) finish(event, true);
+  });
+  button.addEventListener('pointerup', (event) => finish(event));
+  button.addEventListener('pointercancel', (event) => finish(event, true));
+  button.addEventListener('lostpointercapture', (event) => finish(event, true));
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+  button.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hide();
+    if (event.key === 'F1' || event.key === '?') {
+      event.preventDefault();
+      show();
     }
   });
-  button.addEventListener('pointerup', finish);
-  button.addEventListener('pointercancel', finish);
-  button.addEventListener('lostpointercapture', finish);
-  button.addEventListener('contextmenu', (event) => event.preventDefault());
-  button.onclick = () => {
-    if (!suppressClick) activate();
+  button.addEventListener('blur', hide);
+  button.onclick = (event) => {
+    if ((!suppressClick || event.detail === 0) && button.getAttribute('aria-disabled') !== 'true') activate();
     suppressClick = false;
   };
 }

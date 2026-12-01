@@ -53,3 +53,5 @@ yarn-error.log*
 !/artifacts/issue-64/
 /artifacts/issue-64/*
 !/artifacts/issue-64/enchainer-844x390.png
+
+!/artifacts/issue-342/

@@ -147,6 +147,7 @@ export function initControlGroups(api) {
     }
     buttons.forEach((button, index) => {
       const units = api.units(index);
+      if (api.hideEmpty) button.hidden = units.length === 0;
       button.classList.toggle('empty', units.length === 0);
       button.classList.toggle('can-assign', units.length === 0 && hasSelection());
       button.querySelector('b').textContent = units.length ? units.length : '';

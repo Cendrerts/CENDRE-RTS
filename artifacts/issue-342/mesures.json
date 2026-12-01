@@ -1,0 +1,6014 @@
+{
+  "results": [
+    "Chromium 844x390 · géométrie et parcours OK",
+    "Chromium 667x375 · géométrie et parcours OK",
+    "WebKit 844x390 · géométrie et parcours OK",
+    "WebKit 667x375 · géométrie et parcours OK"
+  ],
+  "measurements": {
+    "Chromium/844x390-vide": {
+      "coverage": 0.07123549337708106,
+      "intersections": [],
+      "gaps": [],
+      "cells": [],
+      "targets": [
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 0,
+      "minimap": 66,
+      "typography": [
+        14,
+        16
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ]
+    },
+    "Chromium/844x390-batiment": {
+      "coverage": 0.1783904484141451,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-plats": {
+      "coverage": 0.20739154210718191,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-ameliorations": {
+      "coverage": 0.1570330538340017,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 287,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-ordres": {
+      "coverage": 0.1570330538340017,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 287,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-ouvrier": {
+      "coverage": 0.24538522299185805,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 213,
+          "width": 298,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-construction": {
+      "coverage": 0.20739154210718191,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-armee": {
+      "coverage": 0.20739154210718191,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/844x390-appui-long": {
+      "coverage": 0.25275246080933284,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 259.265625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 336.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "actionCard",
+          "x": 441,
+          "y": 186,
+          "width": 270,
+          "height": 92.5
+        }
+      ]
+    },
+    "Chromium/844x390-zones-sures": {
+      "coverage": 0.285487301008628,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 523,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 745,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 523,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 523,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 745,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 523,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 132,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 148,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 148,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 200,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "x": 87.796875,
+          "y": 200,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 252,
+          "width": 80,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 304,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 80,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 132,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 148,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 148,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 200,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 87.796875,
+          "y": 200,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 252,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 518,
+          "y": 201,
+          "width": 298,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 358,
+          "y": 324.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-vide": {
+      "coverage": 0.08653335832083958,
+      "intersections": [],
+      "gaps": [],
+      "cells": [],
+      "targets": [
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 0,
+      "minimap": 58,
+      "typography": [
+        14,
+        16
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ]
+    },
+    "Chromium/667x375-batiment": {
+      "coverage": 0.21696064467766116,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-plats": {
+      "coverage": 0.2508237131434283,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-ameliorations": {
+      "coverage": 0.19149337831084456,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 276,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-ordres": {
+      "coverage": 0.19149337831084456,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 276,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-ouvrier": {
+      "coverage": 0.2958811844077961,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 206,
+          "width": 282,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-construction": {
+      "coverage": 0.2508237131434283,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-armee": {
+      "coverage": 0.2508237131434283,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "Chromium/667x375-appui-long": {
+      "coverage": 0.3148197151424288,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 259.265625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 321.203125,
+          "width": 152,
+          "height": 45.796875
+        },
+        {
+          "key": "actionCard",
+          "x": 278,
+          "y": 175,
+          "width": 270,
+          "height": 92.5
+        }
+      ]
+    },
+    "Chromium/667x375-zones-sures": {
+      "coverage": 0.3486547976011994,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 362,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 572,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 362,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 362,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 572,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 362,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 132,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 141,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 141,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 193,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "x": 87.796875,
+          "y": 193,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 245,
+          "width": 80,
+          "height": 44
+        }
+      ],
+      "identity": 45.796875,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 297,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 80,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 132,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 141,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 141,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 193,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 87.796875,
+          "y": 193,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 245,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 357,
+          "y": 194,
+          "width": 282,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 197,
+          "y": 309.203125,
+          "width": 152,
+          "height": 45.796875
+        }
+      ]
+    },
+    "WebKit/844x390-vide": {
+      "coverage": 0.07123549337708106,
+      "intersections": [],
+      "gaps": [],
+      "cells": [],
+      "targets": [
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 0,
+      "minimap": 66,
+      "typography": [
+        14,
+        16
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ]
+    },
+    "WebKit/844x390-batiment": {
+      "coverage": 0.1785275397982744,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-plats": {
+      "coverage": 0.2075286334913112,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-ameliorations": {
+      "coverage": 0.157170145218131,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 287,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-ordres": {
+      "coverage": 0.157170145218131,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 287,
+          "width": 224,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-ouvrier": {
+      "coverage": 0.24552231437598737,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 213,
+          "width": 298,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-construction": {
+      "coverage": 0.2075286334913112,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-armee": {
+      "coverage": 0.2075286334913112,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 617,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 237,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 612,
+          "y": 213,
+          "width": 224,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/844x390-appui-long": {
+      "coverage": 0.25288955219346215,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 543,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 617,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 691,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 765,
+          "y": 311,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 259.265625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 792,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 316,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 212,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 264,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 538,
+          "y": 287,
+          "width": 298,
+          "height": 95
+        },
+        {
+          "key": "contextIdentity",
+          "x": 378,
+          "y": 335.90625,
+          "width": 152,
+          "height": 46.09375
+        },
+        {
+          "key": "actionCard",
+          "x": 441,
+          "y": 186,
+          "width": 270,
+          "height": 92.5
+        }
+      ]
+    },
+    "WebKit/844x390-zones-sures": {
+      "coverage": 0.28562439239275733,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 523,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 745,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 523,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        }
+      ],
+      "targets": [
+        {
+          "x": 523,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 745,
+          "y": 225,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 523,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 597,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 671,
+          "y": 299,
+          "width": 66,
+          "height": 66
+        },
+        {
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 132,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 148,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 148,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 200,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "x": 87.796875,
+          "y": 200,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 252,
+          "width": 80,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 66,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 772,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 304,
+          "width": 120,
+          "height": 66
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 80,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 132,
+          "y": 96,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 148,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 148,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 200,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 87.796875,
+          "y": 200,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 252,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 518,
+          "y": 201,
+          "width": 298,
+          "height": 169
+        },
+        {
+          "key": "contextIdentity",
+          "x": 358,
+          "y": 323.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-vide": {
+      "coverage": 0.08653335832083958,
+      "intersections": [],
+      "gaps": [],
+      "cells": [],
+      "targets": [
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 0,
+      "minimap": 58,
+      "typography": [
+        14,
+        16
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ]
+    },
+    "WebKit/667x375-batiment": {
+      "coverage": 0.2171410544727636,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-plats": {
+      "coverage": 0.25100412293853075,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-ameliorations": {
+      "coverage": 0.191673788105947,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 276,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-ordres": {
+      "coverage": 0.191673788105947,
+      "intersections": [],
+      "gaps": [
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 276,
+          "width": 212,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-ouvrier": {
+      "coverage": 0.29606159420289857,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 206,
+          "width": 282,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-construction": {
+      "coverage": 0.25100412293853075,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-armee": {
+      "coverage": 0.25100412293853075,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 452,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 230,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 447,
+          "y": 206,
+          "width": 212,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    },
+    "WebKit/667x375-appui-long": {
+      "coverage": 0.3150001249375312,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 382,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 452,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 522,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 592,
+          "y": 300,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 8,
+          "y": 14,
+          "width": 259.265625,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 615,
+          "y": 8,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 8,
+          "y": 309,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "armySelect",
+          "x": 8,
+          "y": 205,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 8,
+          "y": 257,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 377,
+          "y": 276,
+          "width": 282,
+          "height": 91
+        },
+        {
+          "key": "contextIdentity",
+          "x": 217,
+          "y": 320.90625,
+          "width": 152,
+          "height": 46.09375
+        },
+        {
+          "key": "actionCard",
+          "x": 278,
+          "y": 175,
+          "width": 270,
+          "height": 92.5
+        }
+      ]
+    },
+    "WebKit/667x375-zones-sures": {
+      "coverage": 0.34883520739630186,
+      "intersections": [],
+      "gaps": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "cells": [
+        {
+          "x": 362,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 572,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 362,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        }
+      ],
+      "targets": [
+        {
+          "x": 362,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 572,
+          "y": 218,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 362,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 432,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 502,
+          "y": 288,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 132,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 141,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 80,
+          "y": 141,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 193,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "x": 87.796875,
+          "y": 193,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "x": 28,
+          "y": 245,
+          "width": 80,
+          "height": 44
+        }
+      ],
+      "identity": 46.09375,
+      "minimap": 58,
+      "typography": [
+        14,
+        16,
+        12
+      ],
+      "overflow": [],
+      "boxes": [
+        {
+          "key": "stats",
+          "x": 28,
+          "y": 18,
+          "width": 274.828125,
+          "height": 32
+        },
+        {
+          "key": "pause",
+          "x": 595,
+          "y": 12,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "minimap",
+          "x": 28,
+          "y": 297,
+          "width": 105.453125,
+          "height": 58
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 80,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 132,
+          "y": 89,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 141,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "armySelect",
+          "x": 80,
+          "y": 141,
+          "width": 57.234375,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 28,
+          "y": 193,
+          "width": 51.796875,
+          "height": 44
+        },
+        {
+          "key": "",
+          "x": 87.796875,
+          "y": 193,
+          "width": 44,
+          "height": 44
+        },
+        {
+          "key": "lastAttack",
+          "x": 28,
+          "y": 245,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "key": "contextPanel",
+          "x": 357,
+          "y": 194,
+          "width": 282,
+          "height": 161
+        },
+        {
+          "key": "contextIdentity",
+          "x": 197,
+          "y": 308.90625,
+          "width": 152,
+          "height": 46.09375
+        }
+      ]
+    }
+  }
+}

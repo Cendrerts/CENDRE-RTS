@@ -11,14 +11,14 @@ for (const team of [0, 1]) {
   const upgrade = { kind: 'upgradeMain' };
   const archer = { kind: 'construct', type: Sim.BUILDINGS[team][1].id };
   const mage = { kind: 'construct', type: Sim.BUILDINGS[team][2].id };
-  const panel = (tab) => panelModel(state, team, new Set(), { baseId: mainId, tab });
+  const panel = () => panelModel(state, team, new Set(), { baseId: mainId });
 
   assert.equal(base.niveau, 1);
-  assert.match(panel('production').left.status, /Niveau 1/);
-  assert.equal(panel('production').upgrade.name, team ? 'Grande Décharge' : 'Brasserie');
+  assert.equal(panel().structure.niveau, 1);
+  assert.equal(panel().upgrade.name, team ? 'Grande Décharge' : 'Brasserie');
   const tierReason = /Tour principale de niveau 2 requise .*rang 3/;
   assert.throws(() => command(state, team, archer), tierReason);
-  assert.match(panel('buildings').grid[0][1].prerequisite, tierReason);
+  assert.match(Sim.constructBlockReason(state, team, archer.type, mainId), tierReason);
   assert.throws(() => command(state, team, upgrade), /250 rubis nécessaires/);
 
   state.rubies[team] = 1000;
@@ -54,14 +54,14 @@ for (const team of [0, 1]) {
   command(state, team, upgrade);
   assert.equal(state.rubies[team], 0);
   assert.equal(base.readyAt, 105);
-  assert.equal(panel('production').upgrade.name, team ? 'Palais des Ordures' : 'Grand Restaurant');
+  assert.equal(panel().upgrade.name, team ? 'Palais des Ordures' : 'Grand Restaurant');
   Sim.tick(state, 59.9);
   assert.equal(base.niveau, 2);
   assert.equal(Sim.producers(state, team, 'archer').length, 1);
   Sim.tick(state, 0.1);
   assert.equal(base.niveau, 3);
   assert.equal(base.readyAt, undefined);
-  assert.equal(panel('production').upgrade, null);
+  assert.equal(panel().upgrade, undefined);
   assert.throws(() => command(state, team, upgrade), /Niveau maximal/);
   state.rubies[team] = 200;
   command(state, team, mage);
