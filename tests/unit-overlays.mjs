@@ -47,9 +47,9 @@ for (const scale of [0.25, 0.5, 1, 2, 4]) {
   assert.equal((bounds.x + bounds.width / 2) * scale, 150 * scale);
   assert.equal((90 - bounds.y) * scale, 8);
   const ctx = recordingContext();
-  drawHealthBar(ctx, { hp: 50, max: 100, team: 0 }, 150, 90, scale, 0, false);
+  drawHealthBar(ctx, { hp: 50, max: 100, team: 0 }, 150, 90, scale, false);
   assert.deepEqual(ctx.calls[0], ['fillRect', '#091215', bounds.x, bounds.y, bounds.width, bounds.height]);
-  assert.deepEqual(ctx.calls[1], ['fillRect', '#51e078', bounds.x, bounds.y, bounds.width / 2, bounds.height]);
+  assert.deepEqual(ctx.calls[1], ['fillRect', TEAM_COLORS[0], bounds.x, bounds.y, bounds.width / 2, bounds.height]);
   for (const team of [0, 1]) {
     const feet = unitFeet(150, 120, 46, team);
     assert.equal(feet.x, 150);
@@ -63,9 +63,9 @@ for (const scale of [0.25, 0.5, 1, 2, 4]) {
 }
 for (const selected of [false, true]) {
   const ctx = recordingContext();
-  drawHealthBar(ctx, { hp: 100, max: 100, team: 1 }, 0, 0, 1, 0, selected);
+  drawHealthBar(ctx, { hp: 100, max: 100, team: 1 }, 0, 0, 1, selected);
   assert.equal(ctx.calls.length, selected ? 2 : 0);
-  if (selected) assert.equal(ctx.calls[1][1], '#ff5353');
+  if (selected) assert.equal(ctx.calls[1][1], TEAM_COLORS[1]);
 }
 const ruby = recordingContext();
 drawCargoRuby(ruby, 50, 100, 2, { type: 'commis', cargo: 10 });
@@ -115,8 +115,8 @@ drawMinimap(mini, {
   worldWidth: 1680,
   worldHeight: 940,
 });
-assert.ok(mini.calls.some((call) => call[0] === 'fillRect' && call[1] === '#65ff97'));
-assert.ok(mini.calls.some((call) => call[0] === 'fillRect' && call[1] === '#ff4545'));
+assert.ok(mini.calls.some((call) => call[0] === 'fillRect' && call[1] === TEAM_COLORS[1]));
+assert.ok(mini.calls.some((call) => call[0] === 'fillRect' && call[1] === TEAM_COLORS[0]));
 assert.ok(mini.calls.some((call) => call[0] === 'fill' && call[1] === '#ffd477'));
 for (const color of ['#a0a0a0', ...TEAM_COLORS]) {
   assert(mini.calls.some((call) => call[0] === 'fill' && call[1] === color), 'Couleur du propriétaire de tour sur la mini-carte');

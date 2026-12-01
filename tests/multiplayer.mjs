@@ -189,7 +189,14 @@ console.log(
 
 const mirrorFactions = ['rats', 'rats'];
 const mirrorHost = await handle(db, { action: 'create', factions: mirrorFactions }, now);
-await handle(db, { action: 'join', code: mirrorHost.code }, now + 10);
+const mirrorGuest = await handle(db, {
+  action: 'join',
+  code: mirrorHost.code,
+  factions: ['cuistots', 'cuistots'],
+}, now + 10);
+assert.equal(mirrorHost.team, 0);
+assert.equal(mirrorGuest.team, 1);
+assert.deepEqual(mirrorGuest.state.factions, mirrorFactions);
 const mirrorSnapshot = await handle(db, {
   action: 'sync',
   code: mirrorHost.code,

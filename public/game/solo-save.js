@@ -4,7 +4,7 @@ import { CendreSim as Sim } from './sim.js';
 const SOLO_SAVE_KEY = 'cendre-solo-v1';
 
 export function soloSaveLabel({ state, player, difficulty }) {
-  const faction = player === 0 ? 'Cuistots' : 'Rats';
+  const faction = Sim.isCooks(state, player) ? 'Cuistots' : 'Rats';
   const difficultyLabel = difficulty[0].toUpperCase() + difficulty.slice(1);
   const elapsedSeconds = Math.round(state.time);
   const minutes = Math.floor(elapsedSeconds / 60);
