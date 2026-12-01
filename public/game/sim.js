@@ -1064,25 +1064,33 @@ function ragoutTick(s) {
 function ensureSlots(s) {
   migrateState(s);
   return syncSlots(s, (x, y, occupied, base) => {
-    let best = null,
-      d = Infinity;
-    for (let i = 0; i < walk.length; i++)
-      if (walk[i]) {
-        const px = (i % COLS) * CELL + 10,
-          py = Math.floor(i / COLS) * CELL + 10;
-        if (
-          occupied.some((p) => Math.hypot(p.x - px, p.y - py) < 36) ||
-          Math.hypot(base.x - px, base.y - py) < 48 ||
-          s.mines.some((m) => Math.hypot(m.x - px, m.y - py) < 32)
-        )
-          continue;
-        const dd = (px - x) ** 2 + (py - y) ** 2;
-        if (dd < d) {
-          d = dd;
+    for (let halfSide = 100; ; halfSide *= 2) {
+      const fullMap = halfSide >= Math.max(W, H);
+      const minCol = fullMap ? 0 : Math.max(0, Math.ceil((x - halfSide - 10) / CELL));
+      const maxCol = fullMap ? COLS - 1 : Math.min(COLS - 1, Math.floor((x + halfSide - 10) / CELL));
+      const minRow = fullMap ? 0 : Math.max(0, Math.ceil((y - halfSide - 10) / CELL));
+      const maxRow = fullMap ? ROWS - 1 : Math.min(ROWS - 1, Math.floor((y + halfSide - 10) / CELL));
+      let best = null;
+      let bestDistanceSquared = Infinity;
+      for (let row = minRow; row <= maxRow; row++) {
+        const py = row * CELL + 10;
+        for (let col = minCol; col <= maxCol; col++) {
+          if (!walk[row * COLS + col]) continue;
+          const px = col * CELL + 10;
+          const distanceSquared = (px - x) ** 2 + (py - y) ** 2;
+          if (!(distanceSquared < bestDistanceSquared)) continue;
+          if (
+            occupied.some((p) => Math.hypot(p.x - px, p.y - py) < 36) ||
+            Math.hypot(base.x - px, base.y - py) < 48 ||
+            s.mines.some((m) => Math.hypot(m.x - px, m.y - py) < 32)
+          ) continue;
+          bestDistanceSquared = distanceSquared;
           best = { x: px, y: py };
         }
       }
-    return best || { x, y };
+      // Every cell outside the square is farther away than its half-side.
+      if (bestDistanceSquared <= halfSide ** 2 || fullMap) return best || { x, y };
+    }
   });
 }
 function constructionTierReason(s, team, building) {
