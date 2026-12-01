@@ -32,6 +32,7 @@ import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
 import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
+import { monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 let soloAI = createAI(1);
@@ -54,6 +55,17 @@ if (debugDisplay) {
 let duelFrameMaxMs = 0;
 let preparedUnits = [];
 const terrain = new Image();
+const monsterSprites = new Map();
+const monsterPoses = new Map();
+for (const [type, file, width, shadowX, shadowY, shadowOffset] of [
+  ['sanglier', 'sanglier-des-cendres.png', 48, 23, 9, 3],
+  ['lezard', 'lezard-piment.png', 54, 25, 6, 2],
+  ['goinfre', 'goinfre-des-cendres.png', 80, 39, 12, 4],
+]) {
+  const image = new Image();
+  monsterSprites.set(type, { image, width, shadowX, shadowY, shadowOffset });
+  image.src = new URL('./assets/objets/' + file, import.meta.url).href;
+}
 const terrainReady = loadSkirmishTerrain(Sim, terrain);
 terrainReady.catch((error) => console.error('Chargement du terrain peint', error));
 const fog = document.createElement('canvas');
@@ -421,6 +433,7 @@ $('#start').onclick = async () => {
 function beginSolo(save, startPaused) {
   $('#veil').classList.remove('match-ended');
   state = save.state;
+  monsterPoses.clear();
   lastObservedAttack = null;
   observedTowerLosses.clear();
   observedCacheCollection = undefined;
@@ -1074,6 +1087,56 @@ function line(x, y, xx, yy, color, width = 2) {
   ctx.lineTo(xx, yy);
   ctx.stroke();
 }
+function monsterFacing(monster) {
+  const previous = monsterPoses.get(monster.id);
+  if (previous?.time === state.time) return previous.facing;
+
+  // Network snapshots hide the pursuit target but retain the last attack.
+  const attacked = monster.lastAttackAt !== undefined
+    && monster.lastAttackAt !== previous?.lastAttackAt
+    && state.time - monster.lastAttackAt <= Sim.stats(monster.type, monster.team).rate;
+  const target = attacked ? state.units.find((unit) => unit.id === monster.lastAttackTargetId) : null;
+  const targetOffsetX = target ? target.x - monster.x : 0;
+  const movementX = previous ? monster.x - previous.x : 0;
+  const facing = monsterSpriteFacing(previous?.facing ?? 1, movementX, targetOffsetX);
+  monsterPoses.set(monster.id, { x: monster.x, time: state.time, facing, lastAttackAt: monster.lastAttackAt });
+  return facing;
+}
+
+function drawMonsterSprite(monster) {
+  const facing = monsterFacing(monster);
+  const sprite = monsterSprites.get(monster.type);
+  if (!sprite?.image.complete || !sprite.image.naturalWidth) return false;
+
+  const { x, y } = monster;
+  const { image, shadowX, shadowY, shadowOffset } = sprite;
+  const { width, height } = monsterSpriteSize(sprite.width, image.naturalWidth, image.naturalHeight);
+  ellipse(x, y + shadowOffset, shadowX, shadowY, '#11171988');
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+  ctx.drawImage(image, -width / 2, -height, width, height);
+  ctx.restore();
+  return true;
+}
+
+function drawBoar(x, y) {
+  ellipse(x, y + 3, 23, 9, '#11171988');
+  ellipse(x, y - 13, 23, 14, '#796e62');
+  ellipse(x + 19, y - 10, 11, 9, '#9a8d7c');
+  ctx.fillStyle = '#4e4943';
+  ctx.fillRect(x - 15, y - 7, 6, 13);
+  ctx.fillRect(x + 7, y - 7, 6, 13);
+  ctx.fillStyle = '#eee0bf';
+  ctx.beginPath();
+  ctx.moveTo(x + 22, y - 7);
+  ctx.lineTo(x + 28, y - 19);
+  ctx.lineTo(x + 29, y - 5);
+  ctx.fill();
+  ctx.fillStyle = '#161719';
+  ctx.fillRect(x + 20, y - 15, 3, 3);
+}
+
 function drawLizard(x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -1578,25 +1641,10 @@ function draw() {
   for (const monster of state.monsters || []) {
     if (monster.hp <= 0 || !Sim.canSee(state, player, monster)) continue;
     const { x, y } = monster;
-    if (monster.type === 'lezard') {
-      drawLizard(x, y);
-    } else if (monster.type === 'goinfre') {
-      drawGoinfre(x, y);
-    } else {
-      ellipse(x, y + 3, 23, 9, '#11171988');
-      ellipse(x, y - 13, 23, 14, '#796e62');
-      ellipse(x + 19, y - 10, 11, 9, '#9a8d7c');
-      ctx.fillStyle = '#4e4943';
-      ctx.fillRect(x - 15, y - 7, 6, 13);
-      ctx.fillRect(x + 7, y - 7, 6, 13);
-      ctx.fillStyle = '#eee0bf';
-      ctx.beginPath();
-      ctx.moveTo(x + 22, y - 7);
-      ctx.lineTo(x + 28, y - 19);
-      ctx.lineTo(x + 29, y - 5);
-      ctx.fill();
-      ctx.fillStyle = '#161719';
-      ctx.fillRect(x + 20, y - 15, 3, 3);
+    if (!drawMonsterSprite(monster)) {
+      if (monster.type === 'lezard') drawLizard(x, y);
+      else if (monster.type === 'goinfre') drawGoinfre(x, y);
+      else drawBoar(x, y);
     }
     if (monster.type === 'goinfre') bar(x, y - 61, monster.hp, monster.max, 70);
     else bar(x, y - 35, monster.hp, monster.max, 44);
@@ -1765,6 +1813,7 @@ function lobbyControls(connected) {
   $('#netBadge').hidden = !connected;
 }
 function resetNetwork() {
+  monsterPoses.clear();
   lastObservedAttack = null;
   observedTowerLosses.clear();
   observedCacheCollection = undefined;
