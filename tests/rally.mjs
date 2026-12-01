@@ -124,6 +124,8 @@ function fixture() {
   worker.x = mine.x;
   worker.y = mine.y;
   assert(S.build(state, 0, 2));
+  assert(!S.rallyBuilding(state, 0, 'mine_2'));
+  S.tick(state, S.RULES.depotConstructionTime);
   command(state, 0, { kind: 'setRally', buildingId: 'mine_2', x: mine.x + 100, y: mine.y });
   assert(S.rallyBuilding(state, 0, 'mine_2').rally);
   mine.owner = 1;

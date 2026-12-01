@@ -7,6 +7,11 @@ import { resolve, extname } from 'node:path';
 import { instrumentDraw, validateDrawMetrics } from './render-bench-instrumentation.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve('.');
+const scenarios = ['combatScenario', 'hordeScenario', 'hordeFullDraw', 'loadedScenario'];
+const requestedScenario = process.argv.find((arg) => arg.startsWith('--scenario='))?.slice('--scenario='.length);
+if (requestedScenario !== undefined && !scenarios.includes(requestedScenario)) {
+  throw new Error(`Scénario de rendu inconnu : ${requestedScenario}`);
+}
 const mapBaseline = process.argv.includes('--map-baseline');
 const outputDirectory = process.env.BENCH_OUTPUT || 'artifacts/issue-17';
 const server = createServer(async (request, response) => {
@@ -38,14 +43,19 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => {
+    errors.push(error.message);
+    console.error(error);
+  });
   const origin = `http://127.0.0.1:${server.address().port}`;
   // Freeze only simulation time for matching screenshots; production code stays intact.
-  const baseline = process.argv.includes('--baseline');
+  const measureBaseline = process.argv.includes('--measure-baseline');
+  const baseline = measureBaseline || process.argv.includes('--baseline');
   const baselineRef = process.env.BASELINE_REF || 'HEAD';
   if (baseline) {
-    await page.route('**/game/terrain.js', async (route) => {
-      const body = execFileSync('git', ['show', `${baselineRef}:public/game/terrain.js`], { encoding: 'utf8' });
+    await page.route(/\/public\/game\/[^/]+\.js$/, async (route) => {
+      const filename = new URL(route.request().url()).pathname.slice(1);
+      const body = execFileSync('git', ['show', `${baselineRef}:${filename}`], { encoding: 'utf8' });
       await route.fulfill({ contentType: 'text/javascript', body });
     });
   }
@@ -60,6 +70,9 @@ window.loadedRenderBench = {
   terrainReady: () => terrain.complete && terrain.naturalWidth === W,
   async setup(scenario) {
     await terrainReady;
+    if (typeof buildingImages !== 'undefined') {
+      await Promise.all([...buildingImages.values()].map((image) => image.decode()));
+    }
     state = scenario;
     running = false;
     cameraX = Sim.W / 2;
@@ -87,7 +100,7 @@ window.loadedRenderBench = {
   await mkdir(outputDirectory, { recursive: true });
   await page.screenshot({ path: `${outputDirectory}/${baseline ? 'before' : 'after'}.png` });
   if (errors.length) throw new Error(errors.join('\n'));
-  if (!baseline) {
+  if (!baseline || measureBaseline) {
     await page.goto(origin + '/public/game/?debug=1');
     await page.waitForFunction(() => document.querySelector('output')?.textContent.includes('FPS'));
     await page.locator('#start').click();
@@ -101,10 +114,10 @@ window.loadedRenderBench = {
     await page.goto(origin + '/render-bench');
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    for (const scenarioName of ['combatScenario', 'hordeScenario', 'hordeFullDraw', 'loadedScenario']) {
+    for (const scenarioName of requestedScenario ? [requestedScenario] : scenarios) {
       if (scenarioName === 'loadedScenario' || scenarioName === 'hordeFullDraw') {
         await page.goto(origin + '/public/game/?render-bench');
-        await page.waitForFunction(() => window.loadedRenderBench);
+        await page.waitForFunction(() => Boolean(window.loadedRenderBench), undefined, { polling: 100 });
         await page.evaluate(() => document.fonts.ready);
       }
       const result = await page.evaluate(async (scenarioName) => {
@@ -194,10 +207,10 @@ window.loadedRenderBench = {
           p95Ratio: result.p95Ms / reference.p95Ms,
         };
         await writeFile(`${outputDirectory}/comparison-${filename}`, JSON.stringify(comparison, null, 2) + '\n');
-        console.log('Map comparison', comparison);
+        console.log('Comparison', comparison);
         regression = comparison.meanRatio > 1.1 || comparison.p95Ratio > 1.1;
       }
-      const absoluteBudgetExceeded = !mapBaseline && !process.env.BENCH_COMPARE &&
+      const absoluteBudgetExceeded = !measureBaseline && !mapBaseline && !process.env.BENCH_COMPARE &&
         (result.p95Ms >= 4 || result.maxMs >= maxBudget);
       if (result.startingUnits !== expectedUnits || result.units !== expectedUnits ||
           result.minVisibleUnits !== expectedUnits || result.damageDealt <= 0 ||

@@ -30,12 +30,14 @@ function trip(withDepot, team, index) {
     assert(m.depot);
     assert.equal(s.rubies[team], 380);
     assert(!S.build(s, team, index));
+    S.tick(s, S.RULES.depotConstructionTime);
   } else m.owner = team;
-  S.gather(s, team, [u.id], index);
+  assert(S.gather(s, team, [u.id], index));
+  const start = s.time;
   const initial = s.rubies[team];
   for (let n = 0; n < 2400 && s.rubies[team] === initial; n++) S.tick(s, 0.05);
   assert.equal(s.rubies[team] - initial, m.boost ? 20 : 10);
-  return s.time;
+  return s.time - start;
 }
 for (let team = 0; team < 2; team++)
   for (const i of [2, 3, 4, 5, 6, 7, 8]) {
@@ -49,8 +51,9 @@ for (let team = 0; team < 2; team++)
     u = s.units[0];
   s.rubies[0] = 500;
   place(u, s.mines[2].x, s.mines[2].y);
-  S.build(s, 0, 2);
-  S.gather(s, 0, [u.id], 2);
+  assert(S.build(s, 0, 2));
+  S.tick(s, S.RULES.depotConstructionTime);
+  assert(S.gather(s, 0, [u.id], 2));
   while (!u.cargo) S.tick(s, 0.05);
   assert.equal(u.harvest.depot, 2);
   s.mines[2].owner = 1;
