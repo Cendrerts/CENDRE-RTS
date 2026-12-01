@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
-const handlers = source.slice(source.indexOf('function closePauseMenu()'), source.indexOf("$('#zoomIn').onclick"));
+const handlers = source.slice(source.indexOf('function closePauseMenu()'), source.indexOf("$('#home').onclick"));
 for (const multiplayer of [false, true]) {
   const elements = new Map();
   const $ = (selector) => {
@@ -13,7 +13,7 @@ for (const multiplayer of [false, true]) {
   let stops = 0;
   const context = vm.createContext({
     $, running: true, paused: false, net: multiplayer ? {} : null,
-    touchUI: { stop() { stops++; } }, radial: { close() {} },
+    touchUI: { stop() { stops++; } },
     updateAmbience() {}, window: { addEventListener() {} },
     document: { addEventListener() {} },
   });

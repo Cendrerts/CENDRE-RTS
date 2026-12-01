@@ -28,8 +28,8 @@ for (const [faction, config] of [BrigadeCuisine, RatsGout].entries()) {
         max: 50,
       }));
       const model = panelModel(state, faction, new Set(state.units.map((unit) => unit.id)));
-      assert.equal(model.left.name, unitLabel(type, count, faction));
-      assert.equal(model.grid[0][0].name, unitLabel(type, count, faction));
+      assert.equal(model.name, unitLabel(type, count, faction));
+      assert.deepEqual(model.counts, [{ type, count }]);
     }
     for (const count of [0, 1, 2, 7]) {
       const state = Sim.create();

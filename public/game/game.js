@@ -1,20 +1,19 @@
-import { bindActionCard, costText, dishOptions, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
+import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
 import { initResourceFeedback, trackResourceSpend } from './resource-feedback.js';
 import { iconSvg } from './icons.js';
-import { initProduction, recruitToastText } from './production.js';
-import { panelModel, panelVisibility } from './panel.js';
+import { recruitToastText } from './production.js';
+import { depotOptions, paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
 import { bindAudioUnlock } from './audio-unlock.js';
 import { shouldAutoPause } from './auto-pause.js';
 import { clearSoloSave, readSoloSave, soloSaveLabel, writeSoloSave } from './solo-save.js';
 import { handleAbandonChoice } from './abandon-duel.js';
-import { minimapToWorld, clampCamera, attackDirection, groupAttackAlerts, latestTeamAttack, groupCenter, initCameraShortcuts } from './camera.js';
+import { minimapToWorld, clampCamera, attackDirection, groupAttackAlerts, latestTeamAttack, groupCenter } from './camera.js';
 'use strict';
 import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
 import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
-import { createRadialMenu } from './radial.js';
 import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommands, armyUnits, armyToastText, groupToastText, filterSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection } from './selection.js';
 import { createGestures } from './gestures.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
@@ -106,7 +105,7 @@ let state = Sim.create(),
   running = false,
   paused = false,
   last = 0,
-  toastTime = 0,
+  toastTimer = null,
   lastUI = 0,
   zoom = 2,
   cameraX = 480,
@@ -121,7 +120,6 @@ const portraitTap = createPortraitTap();
 const fieldDoubleTap = createFieldDoubleTap();
 let networkGroups = createControlGroups();
 let controlGroupsUI;
-let refreshCameraShortcuts;
 let lastObservedAttack = null;
 function controlGroups() {
   if (net) return networkGroups;
@@ -171,8 +169,7 @@ function showOrderFeedback(action, point, ids) {
   if (voice) void voices.acknowledge(voice);
   vibrateOrder(settings.vibration);
 }
-let radial = null,
-  buildGhost = null;
+let buildGhost = null;
 let touchUI = null;
 const gestures = createGestures();
 const fieldPointers = new Set();
@@ -180,33 +177,6 @@ let selectionBox = null;
 let holdIndicator = null;
 let viewWidth = canvas.clientWidth,
   viewHeight = canvas.clientHeight;
-function portrait(type) {
-  let body =
-    type === 'mage'
-      ? '<path d="M20 94L25 52 50 12 77 53 83 94Z" fill="#284b83" stroke="#c3a461" stroke-width="3"/><path d="M35 49L50 29 65 49 60 69 40 69Z" fill="#cdbda1"/><path d="M36 48L50 34 64 48 59 55 41 55Z" fill="#152735"/><path d="M42 71L50 86 59 71" fill="none" stroke="#dcbe76" stroke-width="3"/><path d="M79 94L79 31" stroke="#cba35d" stroke-width="5"/><circle cx="79" cy="28" r="7" fill="#f5d487"/>'
-      : '<path d="M8 94L15 63 35 53 66 53 87 65 94 94Z" fill="#36547a"/><path d="M10 67L29 55 37 68 28 83 8 79Z M69 56L89 66 93 79 72 83 63 67Z" fill="#9fafa9" stroke="#d6b46b" stroke-width="3"/><path d="M31 33L42 18 59 18 70 35 67 63 51 75 33 62Z" fill="#aebbb5" stroke="#e0c484" stroke-width="3"/><path d="M34 39L47 43 47 52 35 48Z M54 43L67 38 66 48 54 52Z" fill="#112032"/><path d="M50 22L50 72" stroke="#dcba71" stroke-width="4"/><path d="M32 82L49 74 67 82 70 100 30 100Z" fill="#274c83" stroke="#c2a05e" stroke-width="2"/>' +
-        (type === 'archer'
-          ? '<path d="M13 88L84 63 M65 49L84 81" stroke="#e0bf7e" stroke-width="5"/><path d="M62 48Q89 57 85 83" fill="none" stroke="#72593c" stroke-width="5"/>'
-          : '');
-  return (
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="p-' +
-    type +
-    '"><stop stop-color="#4a6265"/><stop offset="1" stop-color="#101c27"/></radialGradient></defs><rect width="100" height="100" fill="url(#p-' +
-    type +
-    ')"/>' +
-    body +
-    '</svg>'
-  );
-}
-function ghostPortrait(type) {
-  return (
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#102629"/><path d="M10 99L25 44 50 7 76 44 92 99 70 87 61 100 44 87 29 100Z" fill="#253e40" stroke="#5da68e" stroke-width="2"/><path d="M32 45L50 23 67 46 61 69 38 69Z" fill="#091719"/><path d="M38 48L46 51 M55 51L63 47" stroke="#8bffd2" stroke-width="4"/><path d="M80 94L82 19" stroke="#b0a07b" stroke-width="4"/>' +
-    (type === 'mage'
-      ? '<circle cx="82" cy="19" r="8" fill="#6fe6c2"/>'
-      : '<path d="M81 20Q56 4 27 28Q51 13 81 32" fill="#bed0c1"/>') +
-    '</svg>'
-  );
-}
 function portraitFor(type) {
   if (type === 'fieldKitchen') return iconSvg('ragout');
   const portraitType = type === 'hero' ? 'knight' : type;
@@ -258,8 +228,10 @@ installMobileDisplay({
   },
 });
 function notify(text) {
-  $('#toast').textContent = text;
-  toastTime = 5;
+  const toast = $('#toast');
+  toast.textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.textContent = ''; }, 2000);
 }
 function viewportUnits(t) {
   return unitsOfType(state.units, player, t, cameraBounds(ox, oy, scale, viewWidth, viewHeight));
@@ -301,11 +273,9 @@ let panelContext = {};
 let panelRoot = null;
 let panelSignature = '';
 let rallyArmed = null;
-let panelVisibilityState = {};
 let patrolArmed = false;
 let queueArmed = false;
 let queueSelection = '';
-let productionUI = null;
 
 const observedTowerLosses = new Map();
 let observedCacheCollection;
@@ -331,27 +301,12 @@ function updateUI() {
   observedBraisesCycle = braisesCycle;
   let army = state.units.filter((u) => u.team === player);
   selected = new Set([...selected].filter((id) => army.some((u) => u.id === id)));
-  const ragoutSeconds = Math.max(0, Math.ceil((state.ragout?.expiresAt || 0) - state.time));
   const stock = state.ingredients[player];
   for (const ingredient of ['viande', 'epices', 'conserves']) {
     $('#' + ingredient).textContent = Math.floor(stock[ingredient]);
   }
-  const dishStatus = $('#dishStatus');
-  let dishCountdown = '';
-  if (player === 0 && ragoutSeconds > 0) dishCountdown = dishOptions[0][0].name + ' ' + ragoutSeconds + ' s';
-  if (player === 1 && state.festin?.readyAt != null) {
-    dishCountdown = dishOptions[1][0].name + ' ' + Math.max(0, Math.ceil(state.festin.readyAt - state.time)) + ' s';
-  }
-  for (const { dish, name, shortName } of dishOptions[player].slice(1)) {
-    const readyAt = state[dish]?.readyAt;
-    if (readyAt == null) continue;
-    const seconds = Math.max(0, Math.ceil(readyAt - state.time - 1e-9));
-    dishCountdown = [dishCountdown, (shortName || name) + ' ' + seconds + ' s'].filter(Boolean).join(' · ');
-  }
-  dishStatus.textContent = dishCountdown;
-  dishStatus.hidden = !dishCountdown;
   $('#rubies').textContent = Math.floor(state.rubies[player]);
-  $('#population').textContent = Sim.populationUsed(state, player) + ' / ' + Sim.unitLimit(player);
+  $('#population').textContent = Sim.populationUsed(state, player) + ' / ' + Sim.populationCap(state, player);
   $('#clock').textContent =
     String(Math.floor(state.time / 60)).padStart(2, '0') +
     ':' +
@@ -362,14 +317,9 @@ function updateUI() {
     if (observedTowerLosses.has(key) && losses > observedTowerLosses.get(key)) notify('Tour de guet perdue');
     observedTowerLosses.set(key, losses);
   }
-  $('#towerStatus').textContent = `Tours : ${state.watchtowers.filter((tower) => tower.owner === player).length} / 2`;
   renderContextPanel();
-  productionUI?.refresh(state, player, running);
   touchUI?.refresh();
   controlGroupsUI?.refresh();
-  refreshCameraShortcuts?.();
-  radial?.refresh();
-
 }
 
 $('#chooseHuman').onclick = () => choose(0);
@@ -534,7 +484,6 @@ function closePauseMenu() {
 function openPauseMenu() {
   if (!running) return;
   touchUI?.stop();
-  radial?.close();
   $('#pauseMenu').hidden = false;
   $('#settingsPanel').hidden = true;
   $('#abandonActions').hidden = true;
@@ -632,14 +581,6 @@ window.addEventListener(
   },
   true,
 );
-$('#zoomIn').onclick = () => {
-  zoom = Math.min(3.5, zoom + 0.3);
-  layout();
-};
-$('#zoomOut').onclick = () => {
-  zoom = Math.max(1, zoom - 0.3);
-  layout();
-};
 $('#home').onclick = () => {
   cameraX = state.bases[player].x;
   cameraY = state.bases[player].y;
@@ -747,23 +688,23 @@ for (const [event, type] of Object.entries({
 }
 let tapFlash = null;
 function handleFieldTap(e, duration) {
-  if (buildGhost || radial?.isGhost || rallyArmed) fieldDoubleTap.reset();
-  let p = world(e);
-  if (buildGhost && !radial?.isGhost) {
-    const slot = state.slots[player].find((item) => !item.occupe && item.baseId === buildGhost.context.baseId && Math.hypot(item.x - p.x, item.y - p.y) < 30);
-    if (slot) {
-      panelCommand({ kind: 'construct', type: buildGhost.option.id, baseId: slot.baseId, slotId: slot.id });
-      buildGhost = null;
+  if (buildGhost || rallyArmed) fieldDoubleTap.reset();
+  const p = world(e);
+  if (buildGhost) {
+    const slots = state.slots[player].filter((slot) => !slot.occupe &&
+      Math.hypot(slot.x - p.x, slot.y - p.y) * scale <= 22);
+    slots.sort((first, second) => Math.hypot(first.x - p.x, first.y - p.y) -
+      Math.hypot(second.x - p.x, second.y - p.y));
+    if (slots.length) {
+      buildGhost.slotId = slots[0].id;
+      buildGhost.context.baseId = slots[0].baseId;
     }
-    return;
-  }
-  if (radial?.isGhost) {
-    pickGhostSlot(p);
+    notify(ghostStatus().message);
+    updateUI();
     return;
   }
   const openedBuilding = openedRallyBuilding();
-  if (openedBuilding && (rallyArmed === openedBuilding.id ||
-      (duration >= 550 && isEmptyTap(state, player, p, scale)))) {
+  if (openedBuilding && rallyArmed === openedBuilding.id) {
     let target = null;
     resolveTap(state, player, new Set(), p, scale, (candidate) => { target = candidate; });
     const command = { kind: 'setRally', buildingId: openedBuilding.id, x: p.x, y: p.y };
@@ -793,9 +734,17 @@ function handleFieldTap(e, duration) {
   if (!['select', 'production'].includes(action.kind)) fieldDoubleTap.reset();
   if (action.kind === 'radial') {
     if (action.context.mine !== undefined) selectedMine = action.context.mine;
+    const pendingSlot = state.slots[player].find((slot) => slot.id === action.context.slotId);
+    if (pendingSlot && !pendingSlot.occupe) {
+      notify('Sélectionnez un ouvrier, puis Construire.');
+      return;
+    }
+    if (!action.context.baseId) {
+      notify('Sélectionnez un ouvrier, puis Construire et Dépôts.');
+      return;
+    }
     selected.clear();
-    panelContext = { ...action.context, bases: !action.context.baseId };
-    panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
+    panelContext = action.context;
     updateUI();
     return;
   }
@@ -803,7 +752,6 @@ function handleFieldTap(e, duration) {
     selected.clear();
     selectedMine = null;
     panelContext = { fieldKitchenId: action.id };
-    panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
     updateUI();
     return;
   }
@@ -827,7 +775,6 @@ function handleFieldTap(e, duration) {
     if (Sim.isUnderConstruction(state, slot)) {
       fieldDoubleTap.reset();
       panelContext = { baseId: slot.baseId, slotId: slot.id };
-      panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
       updateUI();
       return;
     }
@@ -836,7 +783,6 @@ function handleFieldTap(e, duration) {
       ? buildingsOfType(state, player, slot.batiment.type, cameraBounds(ox, oy, scale, viewWidth, viewHeight))
       : [slot];
     panelContext = { producerId: action.id, producerIds: buildings.map((building) => building.id) };
-    panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
     updateUI();
     return;
   }
@@ -899,7 +845,7 @@ function handleFieldTap(e, duration) {
     patrolArmed = false;
     attackMoveArmed = false;
     $('#attackAction').setAttribute('aria-pressed', 'false');
-  } else notify('Sélectionnez vos unités avec les portraits en bas.');
+  } else if (action.kind === 'none') clearSelection();
 }
 let minimapGesture = null;
 function minimapPosition(e) {
@@ -1643,7 +1589,6 @@ function frame(t) {
       }
     }
     if (state.winner !== null) finish();
-    if (toastTime > 0 && (toastTime -= dt) <= 0) $('#toast').textContent = '';
   }
   lastUI += dt;
   if (lastUI > 0.15) {
@@ -2011,7 +1956,6 @@ function drawCook(u) {
 }
 
 function openedRallyBuilding() {
-  if (panelVisibilityState.collapsed) return null;
   const id = (panelContext.producerIds
     ? selectedProducers(state, player, panelContext.producerIds)[0]?.id
     : panelContext.producerId) || (!panelContext.slotId && panelContext.baseId);
@@ -2048,7 +1992,6 @@ function drawOrderQueues() {
 }
 
 function drawRally() {
-  if (panelVisibilityState.collapsed) return;
   const { buildings, rallyLines, rallyFlags } = buildingSelectionVisuals(state, player, panelContext);
   ctx.save();
   ctx.strokeStyle = TEAM_COLORS[player];
@@ -2277,6 +2220,7 @@ touchUI = initTouchUI({
 const selectionToggle = document.createElement('button');
 selectionToggle.id = 'selectionToggle';
 selectionToggle.innerHTML = iconSvg('selection') + ' Sélection';
+selectionToggle.hidden = true;
 selectionToggle.setAttribute('aria-pressed', 'false');
 selectionToggle.onclick = () => {
   const active = selectionToggle.getAttribute('aria-pressed') !== 'true';
@@ -2288,6 +2232,7 @@ selectionToggle.onclick = () => {
 };
 $('#touchControls').append(selectionToggle);
 controlGroupsUI = initControlGroups({
+  hideEmpty: true,
   enabled: () => running && !paused,
   units: (index) => groupUnits(controlGroups(), index, state.units, player),
   icon: portraitFor,
@@ -2331,43 +2276,11 @@ armyButton.onclick = () => {
 };
 $('#controlGroups').append(armyButton);
 
-function openRadial(e, context) {
-  radial.open(e.clientX, e.clientY, { ...context, team: player });
-}
-function pickGhostSlot(p) {
-  if (!buildGhost || buildGhost.option.kind === 'depot') return;
-  const slots = (state.slots[player] || []).filter((s) => s.baseId === buildGhost.context.baseId);
-  const slot = slots.find((s) => Math.hypot(s.x - p.x, s.y - p.y) < 30);
-  if (slot) buildGhost.slotId = slot.id;
-  else notify('Touchez un emplacement de cette base.');
-  radial.refresh();
-}
 function ghostStatus() {
   if (!buildGhost) return { valid: false, message: 'Choisissez un bâtiment.' };
   const { context, option, slotId } = buildGhost;
   if (!running || paused || context.team !== player)
     return { valid: false, message: 'Construction indisponible.' };
-  if (option.kind === 'depot') {
-    const m = state.mines[context.mine],
-      near =
-        m && state.units.some((u) => u.team === player && Math.hypot(u.x - m.x, u.y - m.y) < 95),
-      enemy =
-        m && state.units.some((u) => u.team !== player && Math.hypot(u.x - m.x, u.y - m.y) < 95);
-    const valid = !!m && !m.depot && state.rubies[player] >= 120 && near && !enemy;
-    return {
-      valid,
-      message:
-        !m || m.depot
-          ? 'Emplacement indisponible.'
-          : state.rubies[player] < 120
-            ? '120 rubis nécessaires.'
-            : !near
-              ? 'Approchez une unité de la mine.'
-              : enemy
-                ? 'Mine contestée.'
-                : 'Base secondaire · 120 rubis · Confirmez cet emplacement.',
-    };
-  }
   const reason = Sim.constructBlockReason(state, player, option.id, context.baseId, slotId);
   if (reason || !slotId) {
     return { valid: false, message: reason || 'Touchez un emplacement libre pour construire.' };
@@ -2380,16 +2293,13 @@ function ghostStatus() {
 }
 function drawBuildGhost() {
   if (!buildGhost) return;
-  const { context, option, slotId } = buildGhost;
-  const pos =
-    option.kind === 'depot'
-      ? state.mines[context.mine]?.site
-      : (state.slots[player] || []).find((s) => s.id === slotId);
+  const { option, slotId } = buildGhost;
+  const pos = state.slots[player].find((slot) => slot.id === slotId);
   if (!pos) return;
   const valid = ghostStatus().valid;
   ctx.save();
   ctx.globalAlpha = 0.55;
-  paintBuilding(option.kind === 'depot' ? 'depot' : option.id, player, pos.x, pos.y, { ghost: true });
+  paintBuilding(option.id, player, pos.x, pos.y, { ghost: true });
   ctx.globalAlpha = 1;
   ctx.lineWidth = 3;
   ctx.setLineDash([4, 3]);
@@ -2405,103 +2315,52 @@ function drawBuildGhost() {
   );
   ctx.restore();
 }
-radial = createRadialMenu({
-  onOpen: () => {
-    touchUI?.stop();
-  },
-  available: (c) =>
-    running &&
-    !paused &&
-    c.team === player &&
-    (!c.baseId || Sim.baseSites(state, player).some((b) => b.id === c.baseId)),
-  clearGhost: () => (buildGhost = null),
-  options: (c, category) => {
-    if (category === 'economy')
-      return c.baseId
-        ? [{ name: 'Production des unités', detail: 'Ouvrir', action: 'production' }]
-        : [
-            {
-              name: player ? 'Grande Décharge' : 'Cuisine Centrale',
-              detail: '120 rubis',
-              kind: 'depot',
-            },
-          ];
-    if (!c.baseId) return [];
-    return Sim.BUILDINGS[player]
-      .filter((b) =>
-        category === 'military'
-          ? ['knight', 'archer'].includes(b.unit)
-          : category === 'technology'
-            ? b.unit === 'mage'
-            : false,
-      )
-      .map((b) => ({ ...b, detail: b.cost + ' rubis', kind: 'building' }));
-  },
-  action: (c) => {
-    panelContext = { producerId: c.baseId || 'main_' + player };
-    panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
-    updateUI();
-  },
-  preview: (context, option) => {
-    buildGhost = {
-      context,
-      option,
-      slotId:
-        context.slotId ||
-        (state.slots[player] || []).find((s) => s.baseId === context.baseId && !s.occupe)?.id,
-    };
-  },
-  ghostStatus,
-  confirmPlacement: () => {
-    if (!ghostStatus().valid) return false;
-    const { context, option, slotId } = buildGhost;
-    if (net) {
-      const sent = sendCommand(
-        option.kind === 'depot'
-          ? { kind: 'build', index: context.mine }
-          : { kind: 'construct', type: option.id, baseId: context.baseId, slotId },
-      );
-      if (sent) notify('Construction envoyée au serveur');
-      return !!sent;
-    }
-    const ok = trackResourceSpend(state, player, () => option.kind === 'depot'
-      ? Sim.build(state, player, context.mine)
-      : Sim.construct(state, player, option.id, context.baseId, slotId));
-    notify(ok ? 'Construction lancée' : 'Construction impossible : emplacement indisponible.');
-    updateUI();
-    return ok;
-  },
-});
+const mapHUD = document.createElement('section');
+mapHUD.id = 'mapHUD';
+mapHUD.setAttribute('aria-label', 'Carte et groupes');
+mapHUD.innerHTML = '<div id="mapShortcuts"></div>';
+document.body.append(mapHUD);
+mapHUD.prepend($('#minimap'), $('#controlGroups'));
 
-// The contextual panel owns the visible controls.
 panelRoot = document.createElement('section');
 panelRoot.id = 'contextPanel';
-panelRoot.setAttribute('aria-label', 'Panneau contextuel');
-panelRoot.innerHTML =
-  '<div class="context-left"><div id="contextIdentity"></div><div id="contextGroups"></div></div><div class="context-center"><div id="contextTabs"></div><div id="contextGrid"></div></div><div id="contextActions"></div>';
+panelRoot.hidden = true;
+panelRoot.setAttribute('aria-labelledby', 'contextTitle');
+panelRoot.innerHTML = '<h2 id="contextTitle"></h2><div id="contextGrid"></div>';
 document.body.append(panelRoot);
-$('#contextGroups').append($('#controlGroups'), $('#all'));
-$('#combatActions').append($('#baseAction'), selectionToggle, $('#attackAction'));
+
+const identity = document.createElement('section');
+identity.id = 'contextIdentity';
+identity.hidden = true;
+identity.setAttribute('aria-label', 'Sélection');
+document.body.append(identity);
+
 const actionCard = document.createElement('div');
 actionCard.id = 'actionCard';
 actionCard.setAttribute('role', 'tooltip');
 actionCard.hidden = true;
 document.body.append(actionCard);
 
+let actionCardAnchor = null;
+
 function closeActionCard() {
   actionCard.hidden = true;
+  actionCardAnchor?.removeAttribute('aria-describedby');
+  actionCardAnchor = null;
 }
 
 document.addEventListener('pointerdown', closeActionCard, true);
 window.addEventListener('blur', closeActionCard);
 
 function describeAction(button, card, refusal, activate) {
+  button.setAttribute('aria-keyshortcuts', 'F1');
   bindActionCard(button, () => {
     const title = document.createElement('strong');
     title.textContent = card.name;
     const details = document.createElement('p');
     details.className = 'action-card-details';
-    details.textContent = costText(card.cost) + ' · ' + card.duration;
+    details.textContent = [card.cost && costText(card.cost), card.duration].filter(Boolean).join(' · ');
+    details.hidden = !details.textContent;
     const effect = document.createElement('p');
     effect.textContent = card.effect;
     actionCard.replaceChildren(title, details, effect);
@@ -2512,7 +2371,16 @@ function describeAction(button, card, refusal, activate) {
       note.textContent = reason;
       actionCard.append(note);
     }
+    actionCardAnchor = button;
+    button.setAttribute('aria-describedby', actionCard.id);
     actionCard.hidden = false;
+    const bounds = button.getBoundingClientRect();
+    const style = getComputedStyle(actionCard);
+    const min = parseFloat(style.marginLeft);
+    const max = innerWidth - parseFloat(style.marginRight) - actionCard.offsetWidth;
+    actionCard.style.left = `${Math.max(min, Math.min(max, bounds.left + (bounds.width - actionCard.offsetWidth) / 2)) - min}px`;
+    const top = Math.min(bounds.top, panelRoot.contains(button) ? panelRoot.getBoundingClientRect().top : bounds.top);
+    actionCard.style.top = `${Math.max(parseFloat(style.marginTop), top - actionCard.offsetHeight - 8) - parseFloat(style.marginTop)}px`;
   }, closeActionCard, activate);
 }
 
@@ -2521,13 +2389,7 @@ function fieldKitchenReason() {
   return Sim.fieldKitchen(structuredClone(state), player).reason;
 }
 
-const idleButton = document.createElement('button');
-idleButton.id = 'idleWorkers';
-idleButton.hidden = true;
-panelRoot.append(idleButton);
 let lastIdleWorkerId = null;
-let idlePressTimer = null;
-let idleLongPress = false;
 function selectIdleWorkers(all = false) {
   const workers = Sim.idleWorkers(state, player);
   if (!workers.length) return;
@@ -2542,70 +2404,9 @@ function selectIdleWorkers(all = false) {
   layout();
   updateUI();
 }
-idleButton.addEventListener('pointerdown', (event) => {
-  event.stopPropagation();
-  idleButton.setPointerCapture(event.pointerId);
-  idleLongPress = false;
-  idlePressTimer = setTimeout(() => {
-    idleLongPress = true;
-    selectIdleWorkers(true);
-  }, 550);
-});
-idleButton.addEventListener('pointerup', (event) => {
-  event.stopPropagation();
-  clearTimeout(idlePressTimer);
-  if (!idleLongPress) selectIdleWorkers();
-});
-idleButton.addEventListener('pointercancel', () => clearTimeout(idlePressTimer));
-idleButton.addEventListener('click', (event) => {
-  if (event.detail === 0) selectIdleWorkers();
-});
-idleButton.addEventListener('contextmenu', (event) => event.preventDefault());
-const panelChevron = document.createElement('button');
-panelChevron.id = 'panelChevron';
-panelChevron.setAttribute('aria-label', 'Replier le panneau');
-panelChevron.innerHTML = iconSvg('down');
-panelRoot.append(panelChevron);
-const panelTab = document.createElement('button');
-panelTab.id = 'panelTab';
-panelTab.setAttribute('aria-label', 'Ouvrir le panneau');
-panelTab.innerHTML = iconSvg('up');
-panelRoot.append(panelTab);
-function changePanelVisibility(event) {
-  panelVisibilityState = panelVisibility(panelVisibilityState, event);
-  updateUI();
-}
-panelChevron.onclick = () => changePanelVisibility('collapse');
-panelTab.onclick = () => changePanelVisibility('expand');
-let panelSwipe = null;
-let panelSwiped = false;
-panelRoot.addEventListener('pointerdown', (event) => {
-  panelSwiped = false;
-  panelSwipe = { x: event.clientX, y: event.clientY };
-});
-panelRoot.addEventListener('pointerup', (event) => {
-  if (
-    panelSwipe &&
-    event.clientY - panelSwipe.y > 35 &&
-    Math.abs(event.clientX - panelSwipe.x) < 60
-  ) {
-    panelSwiped = true;
-    changePanelVisibility('collapse');
-  }
-  panelSwipe = null;
-});
-panelRoot.addEventListener('click', (event) => {
-  if (!panelSwiped) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-}, true);
-panelRoot.addEventListener('pointercancel', () => {
-  panelSwipe = null;
-});
 $('#baseAction').onclick = () => {
   selected.clear();
   panelContext = { baseId: 'main_' + player };
-  panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
   cameraX = state.bases[player].x;
   cameraY = state.bases[player].y;
   layout();
@@ -2626,19 +2427,7 @@ function requestRecruit(command, count = 1, producerIds = null) {
     launched++;
   }
   if (reason) {
-    const population = Sim.populationUsed(preview, player);
-    const missing = Math.max(0, Sim.stats(command.type, player).cost - preview.rubies[player]);
-    const messages = {
-      population: `Population pleine (${population} / ${Sim.populationCap(preview, player)})`,
-      heroAlive: 'Héros déjà en vie',
-      heroQueued: 'Héros déjà en production',
-      queues: 'Files pleines',
-      rubies: `Rubis insuffisants : il manque ${missing}`,
-      producer: 'Aucun bâtiment pour cette unité',
-      construction: 'Bâtiment en construction',
-    };
-    notify(recruitToastText(launched, messages[reason]));
-    toastTime = 3;
+    notify(recruitToastText(launched, recruitReasonText(preview, command.type, reason)));
   }
   updateUI();
 }
@@ -2696,456 +2485,472 @@ function panelCommand(command) {
     Sim.cancelProduction(state, player, command.producerId, command.jobId);
   updateUI();
 }
+const control = (label, activate, options = {}) => ({ label, activate, ...options });
+const order = (label, command, options = {}) => control(label, () => panelCommand(command), options);
+const page = (title, items) => ({ title, items });
+let pageIndex = 0;
+let selectionScope = '';
+let quantity = 1;
+let submenu = null;
+let subpage = 0;
+
+function openSubmenu(name) {
+  submenu = name;
+  subpage = 0;
+  updateUI();
+}
+
+function buildingPortrait(type) {
+  const art = buildingArt(type, player);
+  const image = buildingImages.get(art?.name);
+  return image ? `<img src="${image.src}" alt="">` : '';
+}
+
+function recruitReasonText(snapshot, type, reason) {
+  const missing = Math.max(0, Sim.stats(type, player, snapshot).cost - snapshot.rubies[player]);
+  return {
+    population: `Population pleine (${Sim.populationUsed(snapshot, player)} / ${Sim.populationCap(snapshot, player)})`,
+    heroAlive: 'Héros déjà en vie',
+    heroQueued: 'Héros déjà en production',
+    queues: 'Files pleines',
+    rubies: `Rubis insuffisants · il manque ${missing}`,
+    producer: 'Aucun bâtiment pour cette unité',
+    construction: 'Bâtiment en construction',
+  }[reason] || null;
+}
+
+function recruitControls(model) {
+  const captions = player
+    ? { commis: 'Essuyeur', hero: 'Roi-Rat', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
+    : { commis: 'Commis', hero: 'Grand Chef', knight: 'Garde', archer: 'Boucher', mage: 'Brigade' };
+  const items = model.recruits.map((type) => {
+    const stats = Sim.stats(type, player, state);
+    const ids = model.producers.map((producer) => producer.id);
+    const { producerId } = type === 'hero'
+      ? { producerId: ids[0] }
+      : selectedRecruitCommand(state, player, type, ids);
+    const count = type === 'hero' ? 1 : quantity;
+    return control(captions[type], () => requestRecruit({ kind: 'recruit', type, producerId }, count,
+      type === 'hero' ? null : ids), {
+      id: type === 'hero' ? 'heroAction' : 'recruit-' + type,
+      art: portraitFor(type),
+      card: { name: stats.name, cost: { rubies: stats.cost }, duration: `${stats.production} s · ${stats.hp} PV`,
+        effect: count === 1 ? 'Recrute une unité.' : 'Recrute jusqu’à cinq unités selon les rubis et les places disponibles.' },
+      reason: recruitReasonText(state, type, Sim.recruitBlockReason(state, player, type, producerId)),
+    });
+  });
+  items.push(control('Quantité', () => {
+    quantity = quantity === 1 ? 5 : 1;
+    updateUI();
+  }, { detail: '×' + quantity, id: 'recruitQuantity' }));
+  return items;
+}
+
+function buildingPages(model) {
+  const pages = [];
+  if (model.recruits.length) pages.push(page('Unités', recruitControls(model)));
+  if (model.dishes.length) {
+    const at = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
+    pages.push(page('Plats', model.dishes.map((card) => {
+      const recipe = state[card.dish];
+      const remaining = recipe?.at === at || (at === 'tour' && !recipe?.at)
+        ? Math.max(0, (recipe?.readyAt ?? 0) - state.time) : 0;
+      const duration = parseInt(card.duration, 10);
+      return order(card.shortName || ({ banquet: 'Banquet', peste: 'Peste' }[card.dish]) || card.name,
+        { kind: 'cookDish', dish: card.dish, at }, {
+          id: card.dish + 'Action', art: iconSvg(card.icon), card,
+          reason: Sim.cookDishBlockReason(state, player, card.dish, { at }),
+          progress: remaining ? duration - remaining : undefined, duration,
+        });
+    })));
+  }
+  if (model.art === 'base') {
+    const upgrade = model.upgrade;
+    pages.push(page('Améliorations', [order('Améliorer', { kind: 'upgradeMain' }, {
+      id: 'mainUpgradeAction',
+      art: buildingPortrait('base'),
+      card: upgrade ? rankCard(upgrade, player) : { name: 'Améliorer', effect: 'Tous les rangs sont débloqués.' },
+      reason: Sim.upgradeMainBlockReason(state, player),
+      progress: upgrade?.readyAt != null
+        ? upgrade.duration - Math.max(0, upgrade.readyAt - state.time) : undefined,
+      duration: upgrade?.duration,
+    })]));
+  }
+  const opened = openedRallyBuilding();
+  if (opened) {
+    pages.push(page('Ordres', [control('Rallier', () => {
+      rallyArmed = rallyArmed === opened.id ? null : opened.id;
+      notify(rallyArmed ? 'Ralliement · Touchez le sol, une mine ou une unité alliée' : 'Ralliement annulé');
+      updateUI();
+    }, { id: 'rallyAction', art: iconSvg('rally'), pressed: rallyArmed === opened.id,
+      card: { name: 'Ralliement', effect: 'Touchez le sol, une mine ou une unité alliée.' } })]));
+  }
+  for (const jobs of paginateActions(model.queue)) {
+    pages.push(page('File', jobs.map((job) => order('Annuler', {
+      kind: 'cancelProduction', producerId: job.producerId, jobId: job.id,
+    }, {
+      id: 'job-' + job.id,
+      art: portraitFor(job.type),
+      card: { name: 'Annuler · ' + Sim.stats(job.type, player, state).name,
+        duration: `${job.total} s de production`, effect: 'Annule cette unité et rembourse les rubis.' },
+      progress: job.total - job.remaining, duration: job.total,
+    }))));
+  }
+  return pages;
+}
+
+function buildControls() {
+  const items = Sim.BUILDINGS[player].map((building) => control(
+    ({ garde_manger: 'Garde-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
+      niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id], () => {
+      buildGhost = {
+        context: { team: player },
+        option: building,
+        slotId: null,
+      };
+      openSubmenu('Placement');
+      notify('Touchez un emplacement libre sur la carte.');
+    }, {
+      id: 'build-' + building.id,
+      art: buildingPortrait(building.id),
+      card: { name: building.name, cost: { rubies: building.cost },
+        duration: `${building.constructionTime} s`, effect: 'Choisissez un emplacement libre et confirmez la construction.' },
+      reason: Sim.constructBlockReason(state, player, building.id),
+    },
+  ));
+  if (depotOptions(state, player).length) items.push(control('Dépôts', () => openSubmenu('Dépôts')));
+  return items;
+}
+
+function unitPages(model) {
+  const controls = [
+    control('Attaquer', () => $('#attackAction').click(), { art: iconSvg('rally'), pressed: attackMoveArmed }),
+    control('Tenir', () => $('#hold').click(), { art: iconSvg('hold') }),
+    control('Patrouille', () => {
+      patrolArmed = !patrolArmed;
+      attackMoveArmed = false;
+      notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
+      updateUI();
+    }, { art: iconSvg('patrol'), pressed: patrolArmed }),
+    control('Enchaîner', () => {
+      queueArmed = !queueArmed;
+      updateUI();
+    }, { id: 'queueOrders', art: iconSvg('queue'), pressed: queueArmed }),
+    control('Repli', () => $('#retreat').click(), {
+      art: iconSvg('retreat'),
+      card: { name: 'Décrocher', effect: 'Ordonne un déplacement sans riposte.' },
+    }),
+  ];
+  const hero = model.counts.some(({ type }) => type === 'hero');
+  if (model.counts.some(({ type }) => type === 'commis')) {
+    controls.unshift(control('Construire', () => openSubmenu('Construire'), { art: iconSvg('build') }));
+  }
+  const rats = player === 1 ? model.units.filter((unit) => unit.type !== 'commis') : [];
+  if (rats.length) {
+    const active = rats.filter((unit) => !unit.scavengeDisabled).length;
+    controls.push(order('Charogn.', { kind: 'setScavenge', ids: [...selected], enabled: active !== rats.length },
+      { id: 'scavengeAction', art: iconSvg('scavenge'),
+        card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' }, pressed: active === rats.length || (active ? 'mixed' : false) }));
+  }
+  const pages = paginateActions(controls).map((items) => page('Ordres', items));
+  if (hero && player === 1) {
+    pages.push(page('Capacités', [order('Curée', { kind: 'kingFeast' }, {
+      id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
+      reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
+    })]));
+  }
+  if (hero && player === 0) {
+    pages.push(page('Capacités', [order('Campagne', { kind: 'fieldKitchen' }, {
+      id: 'fieldKitchenAction', art: buildingPortrait('fieldKitchen'),
+      card: fieldKitchenCard, reason: fieldKitchenReason(),
+    })]));
+  }
+  if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
+  if (model.counts.length > 1) {
+    const filters = model.counts.map(({ type, count }) => control('×' + count, () => {
+      fieldDoubleTap.reset();
+      selected = filterSelection(selected, state.units, type);
+      updateUI();
+    }, { art: portraitFor(type), card: { name: unitLabel(type, count, player), effect: 'Ne garde que ce type dans la sélection.' } }));
+    for (const items of paginateActions(filters)) pages.push(page('Filtres', items));
+    const removals = model.counts.map(({ type, count }) => control('-' + count, () => {
+      fieldDoubleTap.reset();
+      selected = filterSelection(selected, state.units, type, true);
+      updateUI();
+    }, { art: portraitFor(type), card: { name: 'Retirer · ' + unitLabel(type, count, player), effect: 'Retire ce type de la sélection.' } }));
+    for (const items of paginateActions(removals)) pages.push(page('Retirer', items));
+  }
+  pages.push(page('Groupes', Array.from({ length: 4 }, (_, index) => control('Groupe ' + (index + 1), () => {
+    const units = assignGroup(controlGroups(), index, selected, state.units, player);
+    notify(groupToastText(index, units.length));
+    controlGroupsUI.refresh();
+  }))));
+  return pages;
+}
+
+function submenuPages(model) {
+  if (submenu === 'Construire') {
+    return [page('Construire', buildControls())];
+  }
+  if (submenu === 'Dépôts') {
+    return paginateActions(depotOptions(state, player).map((depot) =>
+      order('Site ' + (depot.index + 1), { kind: 'build', index: depot.index }, {
+        id: 'build-depot-' + depot.index, art: buildingPortrait('depot'), reason: depot.reason,
+        card: { name: depot.name, cost: { rubies: depot.cost }, duration: `${Sim.RULES.depotConstructionTime} s`,
+          effect: 'Établit un dépôt près de la mine.' },
+      })), 6).map((items) => page('Dépôts', items));
+  }
+  if (submenu === 'Placement' && buildGhost) {
+    const status = ghostStatus();
+    return [page('Placement', [control('Confirmer', () => {
+      if (!ghostStatus().valid) return;
+      const { context, option, slotId } = buildGhost;
+      buildGhost = null;
+      submenu = 'Construire';
+      panelCommand({ kind: 'construct', type: option.id, baseId: context.baseId, slotId });
+    }, {
+      art: buildingPortrait(buildGhost.option.id),
+      reason: status.valid ? null : status.message,
+      card: { name: buildGhost.option.name, effect: 'Touchez un emplacement, puis confirmez.' },
+    })])];
+  }
+  if (submenu === 'Outils') {
+    const idle = Sim.idleWorkers(state, player).length;
+    const tools = [
+      control('Base', () => $('#baseAction').click(), { art: buildingPortrait('base') }),
+      control('Rectangle', () => selectionToggle.click(), { art: iconSvg('selection'), pressed: selectionToggle.getAttribute('aria-pressed') }),
+      control('Tous', () => $('#all').click(), { card: { name: 'Toutes les unités', effect: 'Sélectionne aussi les ouvriers.' } }),
+    control('Plein écran', () => $('#fullscreen').click(), { art: iconSvg('fullscreen') }),
+    ];
+    if (idle) {
+      tools.push(control('Inactif', () => selectIdleWorkers(), { id: 'idleWorkers', detail: String(idle), art: iconSvg('build') }));
+      tools.push(control('Inactifs', () => selectIdleWorkers(true), { detail: 'Tous', art: iconSvg('build') }));
+    }
+    for (const site of Sim.baseSites(state, player).filter((site) => !site.base)) {
+      tools.push(control('Dépôt ' + (site.mine + 1), () => centerCamera(site), { art: buildingPortrait('depot') }));
+    }
+    return paginateActions(tools).map((items) => page('Outils', items));
+  }
+  return [];
+}
+
+function renderIdentity(model) {
+  identity.hidden = !running || model.mode === 'empty';
+  if (identity.hidden) {
+    identity.replaceChildren();
+    return;
+  }
+  const health = model.structure
+    ? [model.structure.hp, model.structure.max ?? model.structure.maxHp]
+    : model.units.reduce(([hp, max], unit) => [hp + unit.hp, max + unit.max], [0, 0]);
+  const [hp, max] = health.map(Math.ceil);
+  const level = model.art === 'base' ? ` · Niv. ${model.structure.niveau ?? 1}` : '';
+  const picture = model.art ? buildingPortrait(model.art) : portraitFor(model.type);
+  const signature = JSON.stringify([model.name, level, picture, model.queue.map(({ id }) => id)]);
+  if (identity.dataset.signature !== signature || !identity.children.length) {
+    identity.dataset.signature = signature;
+    const icon = document.createElement('span');
+    icon.className = 'identity-art';
+    icon.innerHTML = picture;
+    const details = document.createElement('div');
+    const label = document.createElement('strong');
+    label.textContent = model.name + level;
+    const life = document.createElement('span');
+    life.className = 'health-text';
+    const bar = document.createElement('progress');
+    bar.setAttribute('aria-label', 'Points de vie');
+    details.className = 'identity-details';
+    details.append(label, life, bar);
+    if (model.queue.length) {
+      const queue = document.createElement('div');
+      queue.className = 'identity-queue';
+      queue.setAttribute('aria-label', `File · ${model.queue.length} unités`);
+      for (const job of model.queue.slice(0, 5)) {
+        const entry = document.createElement('span');
+        entry.innerHTML = portraitFor(job.type);
+        queue.append(entry);
+      }
+      if (model.queue.length > 5) queue.append('+' + (model.queue.length - 5));
+      details.append(queue);
+    }
+    identity.replaceChildren(icon, details);
+  }
+  identity.querySelector('.health-text').textContent = `${hp}/${max} PV`;
+  const healthBar = identity.querySelector('progress');
+  healthBar.max = max || 1;
+  healthBar.value = hp;
+}
+
+function createHUDCard(item, scope) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  if (item.id) button.id = item.id;
+  const card = item.card || { name: item.label, effect: '' };
+  button.setAttribute('aria-label', card.name);
+  button.setAttribute('aria-disabled', String(Boolean(item.reason) || paused));
+  if (item.pressed !== undefined) button.setAttribute('aria-pressed', String(item.pressed));
+  if (item.art) {
+    const image = document.createElement('span');
+    image.className = 'hud-art';
+    image.setAttribute('aria-hidden', 'true');
+    image.innerHTML = item.art;
+    button.append(image);
+  }
+  const label = document.createElement('span');
+  label.className = 'hud-label';
+  label.textContent = item.label;
+  button.append(label);
+  if (item.detail || card.cost) {
+    const details = document.createElement('small');
+    if (item.detail) details.textContent = item.detail;
+    for (const [resource, amount] of Object.entries(card.cost || {})) {
+      const stock = resource === 'rubies' ? state.rubies[player] : state.ingredients[player][resource];
+      const cost = document.createElement('span');
+      cost.className = 'hud-cost';
+      if (resource === 'rubies') {
+        cost.append($('header [aria-label="Rubis"] svg').cloneNode(true));
+      } else {
+        cost.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#${resource}-icon"></use></svg>`;
+      }
+      cost.append(String(amount));
+      if (amount > stock) cost.classList.add('cost-missing');
+      details.append(cost);
+    }
+    if (details.textContent) button.append(details);
+  }
+  if (item.progress !== undefined) {
+    const progress = document.createElement('progress');
+    progress.max = item.duration;
+    progress.value = item.progress;
+    progress.setAttribute('aria-label', 'Progression');
+    button.append(progress);
+  }
+  describeAction(button, card, () => item.reason, () => {
+    if (!running || paused || (scope !== null && scope !== selectionScope)) return;
+    item.activate();
+    updateUI();
+  });
+  return button;
+}
+
+const shortcuts = $('#mapShortcuts');
+const toolsButton = createHUDCard(
+  control('Outils', () => openSubmenu(submenu === 'Outils' ? null : 'Outils')),
+  null,
+);
+const towerButton = document.createElement('button');
+towerButton.textContent = 'Tour';
+towerButton.onclick = () => {
+  const tower = state.watchtowers.find((candidate) => candidate.owner === player);
+  if (tower && !paused) centerCamera(tower);
+};
+const attackButton = document.createElement('button');
+attackButton.id = 'lastAttack';
+attackButton.textContent = 'Dernière attaque';
+attackButton.onclick = () => {
+  const attack = recentAttack();
+  if (attack && !paused) centerCamera(attack);
+};
+shortcuts.append(toolsButton, towerButton, attackButton);
+
 function renderContextPanel() {
-  if (!panelRoot) return;
-  const selectedDepot = state.mines[panelContext.mine];
-  if (selectedDepot && panelContext.baseId === 'mine_' + panelContext.mine &&
-      (!selectedDepot.depot || selectedDepot.owner !== player)) {
-    panelContext = { mine: panelContext.mine, bases: true };
+  if (!panelRoot || !running) {
+    if (panelRoot) {
+      mapHUD.hidden = true;
+      identity.hidden = true;
+      panelRoot.hidden = true;
+    }
+    return;
   }
   const selectedSlot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
   if (selectedSlot?.occupe && !Sim.isUnderConstruction(state, selectedSlot)) {
     panelContext = { producerId: selectedSlot.id };
   }
-  panelVisibilityState = panelVisibility(panelVisibilityState);
   if (rallyArmed && openedRallyBuilding()?.id !== rallyArmed) rallyArmed = null;
-  const selectionKey = [...selected].sort((a, b) => a - b).join(',');
+  const selectionKey = [...selected].sort((first, second) => first - second).join(',');
   if (selectionKey !== queueSelection || !selectionKey) queueArmed = false;
   queueSelection = selectionKey;
-  const model = panelModel(state, player, selected, {
-    ...panelContext,
-    width: innerWidth,
-    visibility: panelVisibilityState,
-  });
-  const idleCount = Sim.idleWorkers(state, player).length;
-  idleButton.hidden = idleCount === 0;
-  idleButton.innerHTML = iconSvg('build') + ` Ouvrier inactif · ${idleCount}`;
-  idleButton.setAttribute('aria-label', `Ouvrier inactif : ${idleCount}. Appui long : tous`);
-  panelRoot.dataset.collapsed = String(model.collapsed);
-  panelRoot.hidden = !running;
-  panelRoot.dataset.mode = model.mode;
-  for (const job of model.queue) {
-    const progress = panelRoot.querySelector(`[data-job-id="${job.id}"] progress`);
-    if (progress) progress.value = job.total - job.remaining;
+  const model = panelModel(state, player, selected, panelContext);
+  const scope = JSON.stringify([player, model.mode, panelContext, selectionKey]);
+  if (scope !== selectionScope) {
+    pageIndex = 0;
+    subpage = 0;
+    submenu = null;
+    quantity = 1;
+    selectionScope = scope;
+    buildGhost = null;
   }
-  const currentStatus = $('#contextIdentity .unit-status');
-  if (currentStatus) currentStatus.textContent = model.left.status;
-  const currentHealth = $('#contextIdentity progress');
-  if (currentHealth) currentHealth.value = model.left.hp;
-  const currentHealthText = $('#contextIdentity .health-text');
-  if (currentHealthText)
-    currentHealthText.textContent = `${Math.ceil(model.left.hp)}/${Math.ceil(model.left.max)}`;
-  const upgradeProgress = $('#mainUpgrade progress');
-  const upgradeRemaining = model.upgrade?.readyAt != null
-    ? Math.max(0, model.upgrade.readyAt - state.time)
-    : 0;
-  if (upgradeProgress && model.upgrade?.readyAt != null) {
-    upgradeProgress.value = model.upgrade.duration - upgradeRemaining;
-    $('#mainUpgrade small').textContent = `${Math.ceil(upgradeRemaining - 1e-9)} s restantes`;
-  }
-  const chefSelected = player === 0 && model.mode === 'units' && state.units.some((unit) =>
-    unit.team === player && unit.type === 'hero' && unit.hp > 0 && selected.has(unit.id));
-  const dishLocation = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
-  const dishReasons = dishOptions[player].map(({ dish }) =>
-    Sim.cookDishBlockReason(state, player, dish, { at: dishLocation }));
-  const kingSelected = player === 1 && model.mode === 'units' && state.units.some((unit) =>
-    unit.team === player && unit.type === 'hero' && unit.hp > 0 && selected.has(unit.id));
-  const selectedRats = player === 1 && model.mode === 'units'
-    ? state.units.filter((unit) => unit.team === player && unit.type !== 'commis' && unit.hp > 0 && selected.has(unit.id))
-    : [];
-  const enabledRats = selectedRats.filter((unit) => !unit.scavengeDisabled).length;
-  const scavengePressed = enabledRats === selectedRats.length ? 'true' : enabledRats ? 'mixed' : 'false';
-  const feastReason = kingSelected
-    ? net && Object.hasOwn(state, 'kingFeastReason')
-      ? state.kingFeastReason
-      : Sim.kingFeastBlockReason(state, player)
-    : null;
-  const feastRemaining = kingSelected
-    ? Math.max(0, Math.ceil((state.kingFeastReadyAt ?? 0) - state.time - 1e-9))
-    : 0;
-  const signature = JSON.stringify([model, paused, patrolArmed, rallyArmed, queueArmed, selectedRats.length, scavengePressed, kingSelected, feastReason, feastRemaining, chefSelected, dishLocation, dishReasons], (key, value) =>
-    ['remaining', 'hp', 'status'].includes(key) ? undefined : value,
-  );
-  if (signature === panelSignature) return;
-  if (!paused && panelRoot.querySelector('.action-card-pressed')) return;
-  closeActionCard();
-  panelSignature = signature;
-  const identity = $('#contextIdentity');
-  identity.replaceChildren();
-  const portrait = document.createElement('div');
-  portrait.innerHTML = portraitFor(model.left.type);
-  const label = document.createElement('div');
-  label.textContent = `${model.left.count > 1 ? model.left.count + ' ' : ''}${model.left.name}`;
-  const status = document.createElement('small');
-  status.className = 'unit-status';
-  status.textContent = model.left.status;
-  label.append(status);
-  if (['base', 'production', 'construction'].includes(model.mode)) {
-    portrait.textContent = model.mode === 'base' ? '⌂' : '⚒';
-    portrait.className = 'building-portrait';
-  }
-  if (model.mode !== 'construction') {
-    const health = document.createElement('progress');
-    health.max = model.left.max;
-    health.value = model.left.hp;
-    const healthText = document.createElement('small');
-    healthText.className = 'health-text';
-    healthText.textContent = `${Math.ceil(model.left.hp)}/${Math.ceil(model.left.max)}`;
-    portrait.append(health, healthText);
-  }
-  identity.append(portrait, label);
-  const tabs = $('#contextTabs');
-  tabs.replaceChildren();
-  for (const name of model.tabs) {
-    const button = document.createElement('button');
-    button.textContent = { production: 'Production', buildings: 'Bâtiments', bases: 'Bases' }[name];
-    button.setAttribute('aria-pressed', String(model.activeTab === name));
-    button.onclick = () => {
-      panelContext.tab = name;
-      panelContext.bases = name === 'bases';
-      panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
-      updateUI();
-    };
-    tabs.append(button);
-  }
-  const grid = $('#contextGrid');
-  grid.replaceChildren();
-  for (const item of model.mode === 'units' && model.grid[0]?.length === 1
-    ? []
-    : model.grid[0] || []) {
-    const button = document.createElement('button');
-    const icon = document.createElement('span');
-    icon.innerHTML = portraitFor(item.type || 'commis');
-    const caption = document.createElement('small');
-    caption.textContent = item.kind === 'filter' ? `×${item.count}` : item.shortName;
-    if (item.kind !== 'filter' && item.kind !== 'main') {
-      const cost = document.createElement('b');
-      cost.className = 'panel-cost';
-      cost.textContent = `${item.cost || 0} `;
-      cost.append(document.querySelector('header [aria-label="Rubis"] svg').cloneNode(true));
-      caption.append(cost);
-      if (item.production) {
-        const duration = document.createElement('small');
-        duration.textContent = `${item.production} s`;
-        caption.append(duration);
-      }
-    }
-    button.append(icon, caption);
-    if (item.locked) {
-      const lock = document.createElement('i');
-      lock.className = 'panel-lock';
-      lock.innerHTML = iconSvg('lock');
-      button.append(lock);
-    }
-    button.title = item.locked
-      ? item.prerequisite || 'Rubis insuffisants ou file pleine'
-      : item.name;
-    button.setAttribute('aria-label', button.title);
-    button.disabled = paused || (item.locked && !['recruit', 'building'].includes(item.kind));
-    if (item.locked && ['recruit', 'building'].includes(item.kind)) {
-      button.setAttribute('aria-disabled', 'true');
-      button.style.opacity = '0.45';
-    }
-    let timer;
-    let removed = false;
-    if (item.kind === 'filter') {
-      let pressOrigin;
-      button.onpointerdown = (event) => {
-        pressOrigin = { x: event.clientX, y: event.clientY };
-        removed = false;
-        button.setPointerCapture(event.pointerId);
-        timer = setTimeout(() => {
-          removed = true;
-          fieldDoubleTap.reset();
-          selected = filterSelection(selected, state.units, item.type, true);
-          updateUI();
-        }, 550);
-      };
-      button.onpointermove = (event) => {
-        if (
-          pressOrigin &&
-          Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y) > 12
-        ) {
-          removed = true;
-          clearTimeout(timer);
-        }
-      };
-      button.onpointerup = () => clearTimeout(timer);
-      button.onpointercancel = () => {
-        removed = true;
-        clearTimeout(timer);
-      };
-      button.onlostpointercapture = () => clearTimeout(timer);
-    }
-    if (item.kind === 'recruit') {
-      let origin = null;
-      button.onpointerdown = (event) => {
-        removed = false;
-        origin = { x: event.clientX, y: event.clientY };
-        button.setPointerCapture(event.pointerId);
-        timer = setTimeout(() => {
-          removed = true;
-          requestRecruit({ kind: 'recruit', type: item.type, producerId: model.producerId }, 5, model.producerIds);
-        }, 450);
-      };
-      button.onpointermove = (event) => {
-        if (origin && Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 12) {
-          removed = true;
-          clearTimeout(timer);
-        }
-      };
-      button.onpointerup = () => clearTimeout(timer);
-      button.onpointercancel = () => {
-        removed = true;
-        clearTimeout(timer);
-      };
-      button.onlostpointercapture = () => clearTimeout(timer);
-      button.oncontextmenu = (event) => event.preventDefault();
-    }
-    button.onclick = () => {
-      if (removed) return;
-      if (item.kind === 'filter') {
-        fieldDoubleTap.reset();
-        selected = filterSelection(selected, state.units, item.type);
-        updateUI();
-      } else if (item.kind === 'main') {
-        panelContext = { baseId: 'main_' + player };
-        panelVisibilityState = panelVisibility(panelVisibilityState, 'building');
-        updateUI();
-      } else if (item.kind === 'recruit') {
-        requestRecruit({ kind: 'recruit', type: item.type, producerId: model.producerId }, 1, model.producerIds);
-      } else if (item.kind === 'depot') {
-        panelCommand({ kind: 'build', index: item.index });
-      } else if (item.locked) {
-        notify(item.prerequisite);
-      } else if (panelContext.slotId) {
-        panelCommand({
-          kind: 'construct',
-          type: item.id,
-          baseId: panelContext.baseId,
-          slotId: panelContext.slotId,
-        });
-      } else {
-        buildGhost = {
-          context: { ...panelContext, team: player },
-          option: { ...item, kind: 'building' },
-          slotId: state.slots[player].find(
-            (slot) => !slot.occupe && slot.baseId === panelContext.baseId,
-          )?.id,
-        };
-        notify('Touchez un emplacement libre sur la carte pour construire.');
-      }
-    };
-    grid.append(button);
-  }
-  if (model.upgrade) {
-    const upgrade = model.upgrade;
-    const label = document.createElement('small');
-    if (upgrade.readyAt != null) {
-      const progressBox = document.createElement('div');
-      progressBox.id = 'mainUpgrade';
-      const title = document.createElement('b');
-      title.textContent = upgrade.name;
-      const progress = document.createElement('progress');
-      progress.max = upgrade.duration;
-      progress.value = upgrade.duration - upgradeRemaining;
-      progress.setAttribute('aria-label', `Montée vers ${upgrade.name}`);
-      label.textContent = `${Math.ceil(upgradeRemaining - 1e-9)} s restantes`;
-      progressBox.append(title, progress, label);
-      grid.append(progressBox);
-    } else {
-      const button = document.createElement('button');
-      button.id = 'mainUpgradeAction';
-      const card = rankCard(upgrade, player);
-      button.textContent = `Améliorer · ${card.name}`;
-      label.textContent = `${costText(card.cost)} · ${card.duration}`;
-      button.append(label);
-      button.disabled = paused;
-      button.setAttribute('aria-disabled', String(!!upgrade.reason));
-      button.title = upgrade.reason || card.effect;
-      describeAction(button, card, () => Sim.upgradeMainBlockReason(state, player),
-        () => panelCommand({ kind: 'upgradeMain' }));
-      grid.append(button);
-    }
-  }
-  const actions = $('#contextActions');
-  for (const id of ['retreat', 'hold']) {
-    const control = $('#' + id);
-    if (control) $('#squadTools').append(control);
-  }
-  actions.replaceChildren();
+  mapHUD.hidden = !running;
+  attackButton.hidden = !recentAttack();
+  towerButton.hidden = !state.watchtowers.some((tower) => tower.owner === player);
+  renderIdentity(model);
+  const pages = model.mode === 'units' ? unitPages(model) : buildingPages(model);
   if (model.mode === 'construction') {
-    const cancel = document.createElement('button');
-    cancel.textContent = 'Annuler';
-    cancel.disabled = paused;
-    cancel.onclick = () => panelCommand({ kind: 'cancelConstruction', slotId: model.slotId });
-    actions.append(cancel);
-  } else if (model.mode === 'units') {
-    const ability = document.createElement('button');
-    if (kingSelected) {
-      ability.id = 'kingFeastAction';
-      ability.innerHTML = iconSvg('curee') + ' ' + kingFeastCard.name +
-        (feastRemaining > 0 ? ` · ${feastRemaining} s` : '');
-      ability.setAttribute('aria-disabled', String(Boolean(feastReason)));
-      ability.disabled = paused;
-      ability.title = feastReason || kingFeastCard.effect;
-      describeAction(ability, kingFeastCard, () => net && Object.hasOwn(state, 'kingFeastReason')
-        ? state.kingFeastReason
-        : Sim.kingFeastBlockReason(state, player), () => panelCommand({ kind: 'kingFeast' }));
-    } else if (chefSelected) {
-      ability.id = 'fieldKitchenAction';
-      const card = fieldKitchenCard;
-      ability.textContent = `${card.name} · ${costText(card.cost)}`;
-      ability.title = card.effect;
-      ability.disabled = paused;
-      describeAction(ability, card, fieldKitchenReason, () => panelCommand({ kind: 'fieldKitchen' }));
-    } else {
-      ability.innerHTML = iconSvg('special') + ' Compétence spéciale';
-      ability.disabled = true;
-      ability.title = 'Aucune compétence disponible';
-    }
-    const patrol = document.createElement('button');
-    patrol.innerHTML = iconSvg('patrol') + ' Patrouiller';
-    patrol.setAttribute('aria-pressed', String(patrolArmed));
-    patrol.disabled = paused;
-    patrol.onclick = () => {
-      patrolArmed = !patrolArmed;
-      attackMoveArmed = false;
-      $('#attackAction').setAttribute('aria-pressed', 'false');
-      notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
+    const time = model.art === 'depot' ? Sim.RULES.depotConstructionTime
+      : Sim.BUILDINGS[player].find(({ id }) => id === model.art).constructionTime;
+    pages.push(page('Chantier', [order('Annuler', { kind: 'cancelConstruction', slotId: model.slotId }, {
+      art: buildingPortrait(model.art), duration: time,
+      progress: time - Math.max(0, model.structure.readyAt - state.time),
+      card: { name: 'Annuler le chantier', duration: `${time} s de construction`, effect: model.name },
+    })]));
+  }
+  const nested = submenuPages(model);
+  const activePages = submenu ? nested : pages;
+  const index = Math.min(submenu ? subpage : pageIndex, Math.max(0, activePages.length - 1));
+  if (submenu) subpage = index;
+  else pageIndex = index;
+  const active = activePages[index] || (submenu ? page(submenu, []) : null);
+  if (panelRoot.querySelector('.action-card-pressed')) return;
+  panelRoot.hidden = !running || !active;
+  if (!active) {
+    touchUI.stop();
+    return;
+  }
+  const items = [...active.items];
+  if (submenu) items.unshift(control('Retour', () => {
+    buildGhost = null;
+    openSubmenu(['Dépôts', 'Placement'].includes(submenu) ? 'Construire' : null);
+  }));
+  if (!submenu && index > 0) {
+    items.push(control('Retour', () => {
+      pageIndex = index - 1;
       updateUI();
-    };
-    $('#hold').innerHTML = iconSvg('hold') + ' <span>Tenir position</span>';
-    const queue = document.createElement('button');
-    queue.id = 'queueOrders';
-    queue.innerHTML = iconSvg('queue') + ' Enchaîner';
-    queue.style.minHeight = '44px';
-    queue.style.minWidth = '44px';
-    queue.setAttribute('aria-pressed', String(queueArmed));
-    queue.disabled = paused;
-    queue.onclick = () => {
-      queueArmed = !queueArmed;
+    }, { id: 'contextPrevious' }));
+  }
+  if (activePages.length > 1) {
+    const next = activePages[(index + 1) % activePages.length];
+    items.push(control('Suite', () => {
+      if (submenu) subpage = (index + 1) % activePages.length;
+      else pageIndex = (index + 1) % activePages.length;
       updateUI();
-    };
-    if (selectedRats.length) {
-      const scavenge = document.createElement('button');
-      scavenge.id = 'scavengeAction';
-      scavenge.innerHTML = iconSvg('scavenge') + ' Charognard';
-      scavenge.setAttribute('aria-pressed', scavengePressed);
-      scavenge.disabled = paused;
-      scavenge.onclick = () => panelCommand({
-        kind: 'setScavenge',
-        ids: [...selected],
-        enabled: scavengePressed !== 'true',
-      });
-      actions.append($('#hold'), patrol, ability, queue, scavenge, $('#retreat'));
-    } else {
-      actions.append($('#hold'), patrol, queue, ability, $('#retreat'));
+    }, {
+      id: 'contextNext',
+      detail: next.title === active.title ? `${(index + 1) % activePages.length + 1}/${activePages.length}`
+        : next.title === 'Améliorations' ? 'Amélior.' : next.title,
+      card: { name: 'Suite · ' + next.title, effect: 'Ouvre la page suivante.' },
+    }));
+  }
+  const signature = JSON.stringify([scope, index, paused, active.title, items.map((item) => ({
+    ...item, progress: item.progress === undefined ? null : true,
+    missing: Object.entries(item.card?.cost || {}).map(([resource, amount]) =>
+      amount > (resource === 'rubies' ? state.rubies[player] : state.ingredients[player][resource])),
+  }))]);
+  const grid = $('#contextGrid');
+  if (signature !== panelSignature) {
+    closeActionCard();
+    panelSignature = signature;
+    $('#contextTitle').textContent = active.title;
+    panelRoot.dataset.page = active.title;
+    const stick = $('#joystick');
+    if (grid.contains(stick)) {
+      touchUI.stop();
+      $('#touchControls').append(stick);
     }
-  } else {
-    const opened = openedRallyBuilding();
-    if (opened?.id === 'main_' + player || model.mode === 'fieldKitchen') {
-      for (const [index, card] of dishOptions[player].entries()) {
-        const { dish, name, icon, cost, effect } = card;
-        const dishButton = document.createElement('button');
-        dishButton.id = dish + 'Action';
-        dishButton.className = cost.epices ? 'dish-action combined-dish' : 'dish-action';
-        const costIcon = (ingredient) =>
-          `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#${ingredient}-icon"/></svg>`;
-        dishButton.innerHTML = (cost.epices ? '' : iconSvg(icon) + ' ') + name +
-          ` <span class="dish-cost">${Object.entries(cost).map(([ingredient, amount]) => costIcon(ingredient) + ' ' + amount).join(' ')}</span>`;
-        dishButton.setAttribute('aria-label', name + ' · ' + costText(cost));
-        const reason = dishReasons[index];
-        dishButton.disabled = paused;
-        dishButton.setAttribute('aria-disabled', String(Boolean(reason)));
-        dishButton.style.opacity = reason ? '0.5' : '1';
-        dishButton.title = reason || effect;
-        describeAction(dishButton, card,
-          () => Sim.cookDishBlockReason(state, player, dish, { at: dishLocation }),
-          () => panelCommand({ kind: 'cookDish', dish, at: dishLocation }));
-        actions.append(dishButton);
-      }
-    }
-    if (opened?.id === 'main_' + player) {
-      const heroButton = document.createElement('button');
-      heroButton.id = 'heroAction';
-      heroButton.textContent = Sim.stats('hero', player).name + ' · 150';
-      heroButton.style.minHeight = '44px';
-      heroButton.style.minWidth = '44px';
-      const heroReason = Sim.recruitBlockReason(state, player, 'hero', opened.id);
-      heroButton.setAttribute('aria-disabled', String(Boolean(heroReason)));
-      heroButton.style.opacity = heroReason ? '0.5' : '1';
-      heroButton.title = '35 s · Population 3';
-      heroButton.onclick = () => panelCommand({ kind: 'recruit', type: 'hero', producerId: opened.id });
-      actions.append(heroButton);
-    }
-    if (opened) {
-      const rally = document.createElement('button');
-      rally.id = 'rallyAction';
-      rally.innerHTML = iconSvg('rally') + ' Ralliement';
-      rally.style.minHeight = '44px';
-      rally.style.minWidth = '44px';
-      rally.setAttribute('aria-pressed', String(rallyArmed === opened.id));
-      rally.disabled = paused;
-      rally.onclick = () => {
-        rallyArmed = rallyArmed === opened.id ? null : opened.id;
-        notify(rallyArmed ? 'Ralliement · Touchez le sol, une mine ou une unité alliée' : 'Ralliement annulé');
-        updateUI();
-      };
-      actions.append(rally);
-    }
-    if (model.mode === 'base' && model.activeTab !== 'production') {
-      const close = document.createElement('button');
-      close.textContent = 'Retour carte';
-      close.onclick = clearSelection;
-      actions.append(close);
-    }
-    if (model.producerId && model.queue.length) {
-      const queueLabel = document.createElement('small');
-      queueLabel.className = 'queue-label';
-      queueLabel.textContent = `File ${model.queue.length}/${8 * Math.max(1, model.producerIds.length)}`;
-      actions.append(queueLabel);
-    }
-    for (let index = 0; index < model.queue.length; index++) {
-      const job = model.queue[index];
-      const button = document.createElement('button');
-      button.className = 'queue-cell';
-      button.disabled = !job || paused;
-      button.textContent = String(index + 1);
-      if (job) {
-        button.dataset.jobId = job.id;
-        button.title = Sim.stats(job.type, player).name + ' · Annuler et rembourser';
-        button.setAttribute('aria-label', button.title);
-        const icon = document.createElement('span');
-        icon.innerHTML = portraitFor(job.type);
-        button.prepend(icon);
-        const progress = document.createElement('progress');
-        progress.max = job.total;
-        progress.value = job.total - job.remaining;
-        button.append(progress);
-        button.onclick = () =>
-          panelCommand({
-            kind: 'cancelProduction',
-            producerId: job.producerId,
-            jobId: job.id,
-          });
-      }
-      actions.append(button);
-    }
+    grid.replaceChildren(...items.map((item) => item.joystick ? stick : createHUDCard(item, scope)));
+  }
+  for (const [position, item] of items.entries()) {
+    const progress = grid.children[position]?.querySelector('progress');
+    if (progress) progress.value = item.progress;
   }
 }
 renderContextPanel();
-
-productionUI = initProduction({
-  enabled: () => running && !paused,
-  command: panelCommand,
-  recruitBatch: requestRecruit,
-  vibrate: () => vibrateOrder(settings.vibration),
-});
-
-refreshCameraShortcuts = initCameraShortcuts({
-  enabled: () => running && !paused,
-  bases: () => Sim.baseSites(state, player).filter((base) => !base.base || base.hp > 0),
-  attack: recentAttack,
-  center: centerCamera,
-});

@@ -1,684 +1,353 @@
-#squadTools {
+:root {
+  --hud-left: max(8px, env(safe-area-inset-left));
+  --hud-right: max(8px, env(safe-area-inset-right));
+  --hud-top: max(8px, env(safe-area-inset-top));
+  --hud-bottom: max(8px, env(safe-area-inset-bottom));
+  --hud-ink: #fff0d4;
+  --hud-surface: #111b30ed;
+  --hud-line: #ac915f;
+  --hud-cell: 66px;
+  --hud-gap: 8px;
+  --hud-grid: calc(4 * var(--hud-cell) + 3 * var(--hud-gap) + 10px);
+}
+
+[hidden] {
   display: none !important;
 }
-#contextPanel {
+
+header {
+  padding: var(--hud-top) var(--hud-right) 0 var(--hud-left);
+  justify-content: space-between;
+  background: none;
+}
+
+header .stats, #pause, #mapHUD button, #contextPanel, #contextIdentity, #actionCard, #toast {
+  border: 1px solid var(--hud-line);
+  background: var(--hud-surface);
+  color: var(--hud-ink);
+  border-radius: 6px;
+}
+
+header .stats {
+  margin: 0;
+  padding: 5px 9px;
+  gap: 10px;
+  min-height: 32px;
+  font: 14px/1.1 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+header .stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTools, #touchControls > #joystick, #controlGroupHint {
+  display: none !important;
+}
+
+#mapHUD, #contextPanel, #contextIdentity, #actionCard {
   position: fixed;
   z-index: 25;
-  bottom: 4px;
-  left: max(4px, env(safe-area-inset-left));
-  width: max-content;
-  max-width: calc(100vw - 120px);
-  height: 112px;
-  box-sizing: border-box;
-  display: flex;
+  font: 14px/1.15 Arial, sans-serif;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#mapHUD {
+  left: var(--hud-left);
+  bottom: var(--hud-bottom);
+  display: grid;
   gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid #bca574;
-  border-radius: 12px;
-  background: #101d22d9;
-  backdrop-filter: blur(12px);
-  color: #f7e7c8;
+  width: 166px;
+  pointer-events: none;
 }
-#contextPanel[hidden] {
-  display: none;
-}
-#contextPanel button {
+
+#mapHUD #minimap {
+  grid-row: 3;
   position: static;
-  box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0;
-  padding: 2px 5px;
-  border-radius: 6px;
-  font-size: 11px;
-  touch-action: none;
-  transform: none;
-}
-#contextPanel button:disabled {
-  opacity: 0.5;
-}
-#contextPanel button[aria-pressed='true'] {
-  border-color: #e6c47e;
-  background: #3b3c30;
-}
-#contextPanel #scavengeAction[aria-pressed='mixed'] {
-  border-color: #e6c47e;
-  border-style: dashed;
-}
-#contextIdentity {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 98px;
-  width: 180px;
-  font-size: 13px;
-}
-#contextIdentity > div:first-child {
-  width: 76px;
-  flex-shrink: 0;
-  text-align: center;
-}
-#contextIdentity svg {
-  width: 70px;
-  height: 70px;
-  display: block;
-  margin: auto;
-}
-#contextIdentity small {
-  display: block;
-  font-size: 11px;
-}
-#contextIdentity progress {
-  display: block;
-  width: 72px;
-  height: 6px;
-  accent-color: #53c877;
-}
-#contextIdentity .building-portrait {
-  font-size: 54px;
-}
-#contextPanel #contextGroups {
-  position: absolute;
-  bottom: 116px;
-  left: 0;
-  display: flex;
-}
-#contextPanel #controlGroups {
-  position: static;
-  display: flex;
-  gap: var(--group-button-gap);
   width: auto;
-  padding: 0;
-  border: 0;
-  background: #101d22b0;
-  transform: none;
-  border-radius: 8px;
+  height: min(66px, 22dvh);
+  aspect-ratio: 20 / 11;
+  border: 1px solid var(--hud-line);
+  pointer-events: auto;
 }
-#contextPanel #controlGroups button {
-  width: var(--group-button-width);
-  height: 44px;
-}
-#contextPanel #controlGroups .group-icon,
-#contextPanel #controlGroups b,
-#contextGroups > #all {
-  display: none;
-}
-#contextPanel #controlGroups strong {
+
+#mapHUD #controlGroups, #mapShortcuts {
   position: static;
-  font-size: 16px;
-}
-#contextTabs {
-  display: flex;
-  gap: 4px;
-  height: 44px;
-}
-#contextTabs:empty {
-  display: none;
-}
-#contextGrid {
-  display: flex;
-  gap: 4px;
-  padding-top: 3px;
-}
-#contextGrid:empty {
-  display: none;
-}
-#contextGrid button {
-  position: relative;
-  width: 76px;
-  height: 48px;
-  line-height: 11px;
-}
-#contextGrid span {
-  display: none;
-}
-#contextGrid small {
-  display: block;
-  font-size: 10px;
-}
-#contextGrid small small {
-  display: none;
-}
-#contextGrid .panel-cost {
-  display: block;
-}
-#contextGrid .panel-cost svg {
-  width: 11px;
-  height: 11px;
-  vertical-align: middle;
-}
-#contextGrid svg {
-  width: 28px;
-  height: 28px;
-}
-.panel-lock {
-  position: absolute;
-  right: 0;
-  top: 0;
-  font-size: 9px;
-  font-style: normal;
-}
-#contextActions {
   display: flex;
   flex-wrap: wrap;
-  align-content: start;
-  gap: 4px;
-  max-width: 180px;
-}
-#contextPanel[data-mode='construction'] #contextActions {
-  align-content: center;
-}
-#contextActions:empty {
-  display: none;
-}
-#contextActions .queue-label {
-  width: 100%;
-  height: 12px;
-}
-#contextActions .queue-cell {
-  width: 44px;
-  height: 38px;
-  min-height: 44px;
-  font-size: 9px;
-}
-.queue-cell span {
-  display: none;
-}
-.queue-cell progress {
-  display: block;
-  width: 32px;
-  height: 6px;
-}
-#contextPanel[data-mode='units'] {
-  width: 520px;
-}
-#contextPanel[data-mode='units'] #contextActions {
-  display: grid;
-  grid-template-columns: 94px 94px 94px;
-  grid-auto-rows: 44px;
-  max-width: none;
-  gap: 6px;
-}
-#contextPanel[data-mode='units'] .context-center {
-  position: absolute;
-  left: 92px;
-  bottom: 8px;
-  max-width: 120px;
-}
-#contextPanel[data-mode='units'] #contextGrid {
-  gap: 1px;
-}
-#contextPanel[data-mode='units'] #contextGrid button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-#contextPanel[data-mode='units'] #contextGrid span {
-  display: block;
-  height: 27px;
-}
-#contextPanel[data-mode='units'] #contextGrid small {
-  font-size: 9px;
-  white-space: nowrap;
-}
-#contextPanel[data-mode='units']:has(#contextGrid button) #contextIdentity > div:last-child {
-  align-self: flex-start;
-  padding-top: 6px;
-}
-#contextPanel[data-mode='units']:has(#contextGrid button) #contextIdentity > div:last-child small {
-  display: none;
-}
-#contextPanel #retreat,
-#contextPanel #hold {
-  width: 94px;
-  height: 44px;
-  font-size: 12px;
-}
-#contextPanel #retreat span,
-#contextPanel #hold span {
-  display: inline;
-}
-#contextPanel #panelChevron {
-  position: absolute;
-  right: 0;
-  top: -32px;
-  width: 44px;
-  height: 44px;
-  background: #101d22d9;
-  z-index: 1;
-}
-#contextPanel #panelTab {
-  display: none;
-}
-#contextPanel[data-mode='empty'] {
-  width: 190px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  backdrop-filter: none;
-}
-#contextPanel[data-mode='empty'] #panelChevron {
-  display: none;
-}
-#contextPanel[data-mode='empty'] #contextIdentity,
-#contextPanel[data-mode='empty'] .context-center,
-#contextPanel[data-mode='empty'] #contextActions {
-  display: none;
-}
-#contextPanel[data-collapsed='true'] {
-  width: 44px;
-  height: 24px;
-  padding: 0;
-  bottom: 0;
-}
-#contextPanel[data-collapsed='true'] #contextIdentity,
-#contextPanel[data-collapsed='true'] .context-center,
-#contextPanel[data-collapsed='true'] #contextActions,
-#contextPanel[data-collapsed='true'] #panelChevron {
-  display: none;
-}
-#contextPanel[data-collapsed='true'] #contextGroups {
-  bottom: 48px;
-}
-#contextPanel[data-collapsed='true'] #panelTab {
-  display: block;
-  position: absolute;
-  bottom: 0;
-  width: 44px;
-  height: 24px;
-  min-height: 24px;
-}
-#panelTab::before {
-  content: '';
-  position: absolute;
-  inset: -20px 0 0;
-}
-#combatActions {
-  display: flex !important;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: 8px;
   gap: 8px;
-}
-#combatActions #attackAction {
-  width: 84px;
-  height: 84px;
-}
-#combatActions #baseAction {
-  width: 56px;
-  height: 56px;
-}
-#combatActions #selectionToggle {
-  position: static;
-  transform: none;
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 10px;
-}
-#joystick {
-  bottom: 172px !important;
-}
-#toast {
-  bottom: 174px;
-  left: 50%;
-  z-index: 26;
-  max-width: min(50%, calc(100% - 2 * (var(--minimap-left) + var(--camera-shortcuts-width) + 4px)));
-  transform: translateX(-50%);
-}
-#contextPanel[data-mode='base'] #contextGrid span,
-#contextPanel[data-mode='production'] #contextGrid span {
-  display: inline-block;
-  float: left;
-  width: 24px;
-  height: 28px;
-}
-#contextPanel[data-mode='units'] #contextGrid svg {
-  display: block;
-  margin: auto;
-  width: 25px;
-  height: 25px;
-}
-#contextActions:has(.queue-cell) {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 44px);
-  grid-auto-rows: 44px;
-  max-width: none;
-}
-#contextActions .queue-label {
-  position: absolute;
-  top: -24px;
-  right: 0;
+  min-width: 0;
   width: auto;
-  height: 18px;
-  background: #101d22d9;
-  padding: 2px 5px;
-  border-radius: 4px;
-}
-#contextActions:not(:has(.queue-cell)) .queue-label {
-  position: static;
-}
-#contextPanel[data-mode='base'] #contextGrid span,
-#contextPanel[data-mode='production'] #contextGrid span {
-  width: 24px;
-  height: 24px;
-}
-#contextPanel[data-mode='base'] #contextGrid span svg,
-#contextPanel[data-mode='production'] #contextGrid span svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-}
-#contextPanel[data-mode='base'] #contextGrid button {
-  width: 92px;
-}
-#contextPanel[data-mode='base'] #contextGrid small {
-  white-space: nowrap;
-}
-#contextPanel[data-mode='base'] #contextGrid button {
-  width: 104px;
-}
-#contextPanel:has(#contextGrid button:nth-child(6)) #contextIdentity {
-  width: 100px;
-}
-#contextPanel:has(#contextGrid button:nth-child(6)) #contextIdentity > div:first-child {
-  display: none;
-}
-#contextPanel:has(#contextGrid button:nth-child(6)) #contextGrid button {
-  width: 76px;
-}
-#contextPanel:has(#contextGrid button:nth-child(6)) #contextGrid span {
-  display: none;
-}
-#contextPanel[data-mode='units']:has(#contextGrid button:nth-child(3)) {
-  width: 600px;
-}
-#contextPanel[data-mode='units']:has(#contextGrid button:nth-child(3)) #contextIdentity {
-  width: 280px;
-}
-#contextPanel[data-mode='units']:has(#contextGrid button:nth-child(3)) .context-center {
-  max-width: 180px;
-}
-/* Keep all eight queued jobs reachable beside the rally control. */
-#contextActions:has(.queue-cell):has(#rallyAction) {
-  grid-template-columns: 80px repeat(4, 44px);
-}
-#contextActions:has(.queue-cell) #rallyAction {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  white-space: normal;
-}
-
-#controlGroups .group-add {
-  display: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  transform: none;
   pointer-events: none;
 }
-#contextPanel #controlGroups button.can-assign {
-  opacity: 1;
-}
-#contextPanel #controlGroups button.can-assign .group-add {
-  display: inline;
-  margin-left: 3px;
-  color: #e6c47e;
-  font: 18px/1 Arial;
-}
-#controlGroupHint {
-  position: fixed;
-  z-index: 26;
-  box-sizing: border-box;
-  width: 310px;
-  max-width: calc(100vw - 180px);
-  padding: 9px 12px;
-  border: 1px solid #bca574;
-  border-radius: 8px;
-  background: #101d22f5;
-  color: #f7e7c8;
-  font: 13px/1.4 Arial;
-  pointer-events: none;
-}
-#controlGroupHint[hidden] {
-  display: none;
-}
-#contextPanel #idleWorkers {
-  position: absolute;
-  left: 260px;
-  bottom: 116px;
-  width: 148px;
-  height: 44px;
-  background: #101d22ef;
-}
-#contextPanel #idleWorkers[hidden] {
-  display: none;
-}
-#contextPanel[data-collapsed='true'] #idleWorkers {
-  bottom: 48px;
-}
 
-#contextPanel #controlGroups #armySelect {
-  width: 60px;
-  background: #142229dc;
-}
-
-#contextPanel #queueOrders[aria-pressed='true'] {
-  background: #775522;
-  border: 2px solid #ffe3a1;
-  color: #fff4cf;
-}
-
-/* Override the shared SVG's inline 1em size without enlarging portraits. */
-#contextPanel button svg[data-icon],
-.unit-panel button svg[data-icon],
-#squadTools button svg[data-icon],
-#selectionToggle svg[data-icon],
-#idleWorkers svg[data-icon],
-.camera button svg[data-icon] {
-  width: 18px !important;
-  height: 18px !important;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-#combatActions button svg[data-icon],
-.actions button svg[data-icon],
-.army button svg[data-icon],
-#radialUI button svg[data-icon] {
-  width: 24px !important;
-  height: 24px !important;
-}
-button svg[data-icon='selection'] {
-  stroke-width: 2.2;
-}
-.unit-panel button,
-#squadTools button,
-#selectionToggle,
-#idleWorkers,
-.camera button,
-#combatActions button,
-#radialUI button {
+#mapHUD button, #mapHUD #controlGroups button {
+  position: relative;
   min-width: 44px;
   min-height: 44px;
+  width: auto;
+  height: 44px;
+  padding: 4px 7px;
+  transform: none;
+  font: 14px/1.05 Arial, sans-serif;
+  pointer-events: auto;
 }
-#contextPanel[data-mode='units'] #contextActions button {
+
+#mapHUD #controlGroups strong {
+  position: static;
+  font-size: 14px;
+}
+
+#mapHUD #controlGroups .group-icon, #mapHUD #controlGroups b, #mapHUD .group-add {
+  display: none;
+}
+
+#lastAttack {
+  max-width: 80px;
+}
+
+#contextIdentity {
+  right: calc(var(--hud-right) + var(--hud-grid) + 8px);
+  bottom: var(--hud-bottom);
+  width: 152px;
+  max-height: 18dvh;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+}
+
+#contextIdentity strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.identity-art {
+  flex: 0 0 30px;
+}
+
+#contextIdentity svg, #contextIdentity img {
+  display: block;
+  width: 100%;
+  max-height: 32px;
+  object-fit: contain;
+}
+
+#contextIdentity .health-text, .identity-queue {
+  font-size: 12px;
+}
+
+#contextIdentity progress {
+  display: block;
+  height: 5px;
+  width: 84px;
+  accent-color: #71d6a4;
+}
+
+.identity-queue {
+  display: flex;
+  align-items: center;
   gap: 2px;
 }
 
-#kingFeastAction[aria-disabled='true'] {
-  opacity: 0.65;
-}
-
-#contextActions:has(#heroAction) {
-  display: flex;
-  width: 230px;
-  max-width: 230px;
-  flex-shrink: 0;
-  max-height: 98px;
-  overflow-y: auto;
-}
-#contextActions:has(#heroAction) .queue-label {
-  position: static;
-}
-
-#contextPanel #contextGrid #mainUpgradeAction,
-#mainUpgrade {
-  box-sizing: border-box;
-  width: 164px;
-  min-height: 44px;
-  line-height: 1.3;
-}
-#mainUpgradeAction[aria-disabled='true'] {
-  opacity: 0.55;
-}
-#mainUpgrade {
-  padding: 2px 5px;
-  font-size: 11px;
-}
-#mainUpgrade progress {
-  display: block;
-  width: 100%;
-  accent-color: #e6c47e;
-}
-#contextPanel:has(#mainUpgradeAction, #mainUpgrade) #panelChevron {
-  right: 76px;
-}
-
-#contextPanel .combined-dish {
-  width: 122px;
-  line-height: 1.15;
-}
-#contextPanel .combined-dish .dish-cost {
-  display: flex;
-  justify-content: center;
-  margin-top: 2px;
-}
-
-#contextActions:has(#banquetAction, #pesteAction) {
-  width: 320px;
-  max-width: 320px;
-  flex-shrink: 0;
-}
-#contextActions:has(#banquetAction, #pesteAction) > .dish-action {
-  width: calc((100% - 8px) / 3);
-}
-#contextPanel:has(#banquetAction, #pesteAction) #panelChevron {
-  right: 76px;
-  top: -44px;
-}
-#contextPanel :is(#banquetAction, #pesteAction) .dish-cost svg {
+.identity-queue span {
   width: 14px;
-  flex-shrink: 0;
+  height: 14px;
 }
 
-.resource-feedback-active header .stats {
-  min-width: 0;
-  margin-top: 40px;
+#contextPanel {
+  right: var(--hud-right);
+  bottom: var(--hud-bottom);
+  padding: 4px;
 }
 
-.resource-feedback-active #dishStatus {
-  min-width: 0;
-  white-space: normal;
+#contextPanel[data-page="Plats"] {
+  border-color: #83c9b4;
+  background: #10282ded;
 }
 
-.resource-feedback-active header #pause,
-.resource-feedback-active header #netBadge {
-  align-self: flex-start;
-  flex-shrink: 0;
+#contextPanel[data-page="Plats"] button {
+  border-color: #83c9b4;
 }
 
-.resource-feedback-active #minimap,
-.resource-feedback-active #cameraShortcuts {
-  margin-top: 41px;
+#contextTitle {
+  margin: 0 0 5px 2px;
+  font: 700 14px/1 Arial, sans-serif;
 }
 
-.resource-feedback-active #towerStatus {
-  margin-top: 41px;
+#contextGrid {
+  display: grid;
+  grid-template-columns: repeat(4, var(--hud-cell));
+  gap: var(--hud-gap);
 }
 
-header [data-resource] {
+#contextGrid:has(> :last-child:nth-child(1)) {
+  grid-template-columns: var(--hud-cell);
+}
+
+#contextGrid:has(> :last-child:nth-child(2)) {
+  grid-template-columns: repeat(2, var(--hud-cell));
+}
+
+#contextGrid:has(> :last-child:nth-child(3)),
+#contextGrid:has(> :last-child:nth-child(5)),
+#contextGrid:has(> :last-child:nth-child(6)) {
+  grid-template-columns: repeat(3, var(--hud-cell));
+}
+
+#contextGrid button {
   position: relative;
-}
-
-.resource-feedback-active header [data-resource] {
-  display: inline-flex;
-  align-items: center;
+  width: var(--hud-cell);
+  height: var(--hud-cell);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 1px solid var(--hud-line);
+  background: #202d44ed;
+  color: var(--hud-ink);
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  min-width: 62px;
+  align-items: center;
+  font: 14px/1 Arial, sans-serif;
+  letter-spacing: -0.6px;
+  touch-action: none;
 }
 
-header [data-resource='rubies'] { --resource-color: #ff8ba2; }
-header [data-resource='viande'] { --resource-color: #ffad9d; }
-header [data-resource='epices'] { --resource-color: #ffd18c; }
-header [data-resource='conserves'] { --resource-color: #aee7e3; }
+#contextGrid button[aria-disabled="true"] {
+  color: #c2c4c9;
+  background: #242831;
+  border-color: #7d8290;
+}
 
-.resource-changes {
+#contextGrid button[aria-disabled="true"] .hud-art {
+  filter: grayscale(1);
+}
+
+#contextGrid button[aria-pressed="true"], #contextGrid button[aria-pressed="mixed"] {
+  border-color: #ffe2a2;
+  background: #454334;
+}
+
+.hud-art {
+  display: block;
+  flex: 0 1 24px;
+  min-height: 0;
+}
+
+.hud-art img, .hud-art svg {
+  display: block;
+  height: 24px !important;
+  max-height: 24px;
+  width: 24px !important;
+  object-fit: contain;
+}
+
+#contextGrid small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 3px;
+  font: 12px/1 Arial, sans-serif;
+}
+
+#contextGrid .cost-missing, .action-card-refusal {
+  color: #ff9f9d;
+}
+
+#contextGrid progress {
   position: absolute;
-  bottom: calc(100% + 5px);
-  left: 50%;
-  pointer-events: none;
-}
-
-.resource-change {
-  position: absolute;
-  bottom: calc(var(--row) * 18px);
-  left: 0;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: #101d22;
-  color: var(--resource-color);
-  font: 700 10px/12px Arial, sans-serif;
-  white-space: nowrap;
-  animation: resource-float 1s ease-out both;
-}
-
-@keyframes resource-float {
-  0% { transform: translate(-50%, 6px); }
-  25%, 70% { opacity: 1; }
-  100% { transform: translate(-50%, 0); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .resource-change { animation-name: resource-fade; }
-}
-
-@keyframes resource-fade {
-  0%, 70% { transform: translateX(-50%); opacity: 1; }
-  100% { transform: translateX(-50%); opacity: 0; }
-}
-
-#actionCard[hidden] {
-  display: none;
+  bottom: 1px;
+  left: 4px;
+  width: calc(100% - 8px);
+  height: 4px;
+  accent-color: #f4ce7e;
 }
 
 #actionCard {
-  display: block;
-  position: fixed;
-  z-index: 31;
-  top: calc(max(8px, env(safe-area-inset-top)) + 81px);
-  left: 50%;
-  width: min(360px, calc(100vw - 32px));
-  transform: translateX(-50%);
-  padding: 10px 13px;
-  border: 1px solid #bca574;
-  border-radius: 10px;
-  background: #101d22fa;
-  box-shadow: 0 4px 16px #0008;
-  color: #f7e7c8;
-  font: 13px/1.35 Arial, sans-serif;
+  z-index: 32;
+  width: min(270px, calc(100vw - var(--hud-left) - var(--hud-right)));
+  margin: var(--hud-top) var(--hud-right) var(--hud-bottom) var(--hud-left);
+  padding: 8px 10px;
+  line-height: 1.25;
   pointer-events: none;
 }
 
-#actionCard strong {
-  font-size: 15px;
-}
-
 #actionCard p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
+  font-size: 12px;
 }
 
-.action-card-details { color: #e1c58f; }
-.action-card-refusal { color: #ffad9d; }
+#toast, .base-open #toast {
+  z-index: 27;
+  top: calc(var(--hud-top) + 49px);
+  bottom: auto;
+  max-width: min(460px, 75vw);
+  font: 14px/1.15 Arial, sans-serif;
+}
+
+#toast:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --hud-cell: 62px;
+  }
+
+  #mapHUD #minimap {
+    height: min(58px, 22dvh);
+  }
+}
+
+#contextGrid button[aria-pressed="mixed"] {
+  border-style: dashed;
+}
+
+#contextGrid button svg[data-icon="selection"] {
+  stroke-width: 2.2;
+}
+
+#contextGrid #joystick {
+  position: relative;
+  inset: auto;
+  width: var(--hud-cell);
+  height: var(--hud-cell);
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+  border-radius: 6px;
+}
+
+#contextGrid #joystick small {
+  display: none;
+}
+
+#contextGrid .hud-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.hud-cost svg {
+  width: 11px;
+  height: 11px;
+}
+
+.identity-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
