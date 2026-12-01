@@ -1,0 +1,1582 @@
+{
+  "844x390": {
+    "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+    "inner": [
+      844,
+      390
+    ],
+    "dpr": 2,
+    "visual": {
+      "width": 844,
+      "height": 390,
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "html": {
+      "x": 0,
+      "y": 0,
+      "width": 844,
+      "height": 390
+    },
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 844,
+      "height": 390
+    },
+    "container": {
+      "x": 0,
+      "y": 0,
+      "width": 844,
+      "height": 390
+    },
+    "field": {
+      "x": 0,
+      "y": 0,
+      "width": 844,
+      "height": 390
+    },
+    "background": [
+      "rgb(8, 14, 20)",
+      "rgb(8, 14, 20)",
+      "rgba(0, 0, 0, 0)"
+    ],
+    "bitmap": [
+      1688,
+      780
+    ],
+    "pixels": [
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ]
+    ],
+    "scroll": [
+      0,
+      0,
+      844,
+      390
+    ],
+    "hud": [
+      {
+        "name": "stats",
+        "target": false,
+        "x": 28,
+        "y": 18,
+        "width": 274.828125,
+        "height": 32
+      },
+      {
+        "name": "pause",
+        "target": true,
+        "x": 772,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "minimap",
+        "target": true,
+        "x": 28,
+        "y": 304,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "target": true,
+        "x": 28,
+        "y": 200,
+        "width": 57.234375,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "target": true,
+        "x": 28,
+        "y": 252,
+        "width": 51.796875,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "target": true,
+        "x": 523,
+        "y": 225,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "Attaquer",
+        "target": true,
+        "x": 597,
+        "y": 225,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "Tenir",
+        "target": true,
+        "x": 671,
+        "y": 225,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "Patrouille",
+        "target": true,
+        "x": 745,
+        "y": 225,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "queueOrders",
+        "target": true,
+        "x": 523,
+        "y": 299,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "Décrocher",
+        "target": true,
+        "x": 597,
+        "y": 299,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "contextNext",
+        "target": true,
+        "x": 671,
+        "y": 299,
+        "width": 66,
+        "height": 66
+      },
+      {
+        "name": "contextIdentity",
+        "target": false,
+        "x": 358,
+        "y": 324.203125,
+        "width": 152,
+        "height": 45.796875
+      }
+    ],
+    "edgeTargets": [
+      "field",
+      "field",
+      "field",
+      "field"
+    ],
+    "unitTouch": {
+      "id": 1,
+      "x": 500.3714285714286,
+      "y": 234.19093904761894
+    },
+    "pinch": 3.5,
+    "resizes": [
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          844,
+          345
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 844,
+          "height": 345,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 345
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 345
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 345
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 345
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          1688,
+          690
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          844,
+          345
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 772,
+            "y": 12,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 259,
+            "width": 120,
+            "height": 66
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 155,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 207,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 523,
+            "y": 180,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 597,
+            "y": 180,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 671,
+            "y": 180,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 745,
+            "y": 180,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 523,
+            "y": 254,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 597,
+            "y": 254,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 671,
+            "y": 254,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": 358,
+            "y": 279.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "field",
+          "field",
+          "field",
+          "field"
+        ]
+      },
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          390,
+          844
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 390,
+          "height": 844,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          780,
+          1688
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 318,
+            "y": 12,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 766,
+            "width": 105.453125,
+            "height": 58
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 662,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 714,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 85,
+            "y": 687,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 155,
+            "y": 687,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 225,
+            "y": 687,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 295,
+            "y": 687,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 85,
+            "y": 757,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 155,
+            "y": 757,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 225,
+            "y": 757,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": -80,
+            "y": 778.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "orientation-guard",
+          "orientation-guard",
+          "orientation-guard",
+          "orientation-guard"
+        ]
+      },
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          844,
+          390
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 844,
+          "height": 390,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          1688,
+          780
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 772,
+            "y": 12,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 304,
+            "width": 120,
+            "height": 66
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 200,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 252,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 523,
+            "y": 225,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 597,
+            "y": 225,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 671,
+            "y": 225,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 745,
+            "y": 225,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 523,
+            "y": 299,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 597,
+            "y": 299,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 671,
+            "y": 299,
+            "width": 66,
+            "height": 66
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": 358,
+            "y": 324.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "field",
+          "field",
+          "field",
+          "field"
+        ]
+      }
+    ],
+    "dialogs": {
+      "#veil .intro": {
+        "x": 152,
+        "y": 12,
+        "width": 540,
+        "height": 358
+      },
+      ".pause-panel": {
+        "x": 202,
+        "y": 68,
+        "width": 440,
+        "height": 246
+      }
+    }
+  },
+  "667x375": {
+    "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+    "inner": [
+      667,
+      375
+    ],
+    "dpr": 2,
+    "visual": {
+      "width": 667,
+      "height": 375,
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "html": {
+      "x": 0,
+      "y": 0,
+      "width": 667,
+      "height": 375
+    },
+    "body": {
+      "x": 0,
+      "y": 0,
+      "width": 667,
+      "height": 375
+    },
+    "container": {
+      "x": 0,
+      "y": 0,
+      "width": 667,
+      "height": 375
+    },
+    "field": {
+      "x": 0,
+      "y": 0,
+      "width": 667,
+      "height": 375
+    },
+    "background": [
+      "rgb(8, 14, 20)",
+      "rgb(8, 14, 20)",
+      "rgba(0, 0, 0, 0)"
+    ],
+    "bitmap": [
+      1334,
+      750
+    ],
+    "pixels": [
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ],
+      [
+        8,
+        14,
+        20,
+        255
+      ]
+    ],
+    "scroll": [
+      0,
+      0,
+      667,
+      375
+    ],
+    "hud": [
+      {
+        "name": "stats",
+        "target": false,
+        "x": 28,
+        "y": 18,
+        "width": 274.828125,
+        "height": 32
+      },
+      {
+        "name": "pause",
+        "target": true,
+        "x": 595,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "minimap",
+        "target": true,
+        "x": 28,
+        "y": 297,
+        "width": 105.453125,
+        "height": 58
+      },
+      {
+        "name": "armySelect",
+        "target": true,
+        "x": 28,
+        "y": 193,
+        "width": 57.234375,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "target": true,
+        "x": 28,
+        "y": 245,
+        "width": 51.796875,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "target": true,
+        "x": 362,
+        "y": 218,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "Attaquer",
+        "target": true,
+        "x": 432,
+        "y": 218,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "Tenir",
+        "target": true,
+        "x": 502,
+        "y": 218,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "Patrouille",
+        "target": true,
+        "x": 572,
+        "y": 218,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "queueOrders",
+        "target": true,
+        "x": 362,
+        "y": 288,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "Décrocher",
+        "target": true,
+        "x": 432,
+        "y": 288,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "contextNext",
+        "target": true,
+        "x": 502,
+        "y": 288,
+        "width": 62,
+        "height": 62
+      },
+      {
+        "name": "contextIdentity",
+        "target": false,
+        "x": 197,
+        "y": 309.203125,
+        "width": 152,
+        "height": 45.796875
+      }
+    ],
+    "edgeTargets": [
+      "field",
+      "field",
+      "field",
+      "field"
+    ],
+    "unitTouch": {
+      "id": 1,
+      "x": 395.73404255319156,
+      "y": 219.65425531914912
+    },
+    "pinch": 3.5,
+    "resizes": [
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          667,
+          330
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 667,
+          "height": 330,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 330
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 330
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 330
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 330
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          1334,
+          660
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          667,
+          330
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 595,
+            "y": 12,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 252,
+            "width": 105.453125,
+            "height": 58
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 148,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 200,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 362,
+            "y": 173,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 432,
+            "y": 173,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 502,
+            "y": 173,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 572,
+            "y": 173,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 362,
+            "y": 243,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 432,
+            "y": 243,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 502,
+            "y": 243,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": 197,
+            "y": 264.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "field",
+          "field",
+          "field",
+          "field"
+        ]
+      },
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          375,
+          667
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 375,
+          "height": 667,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 375,
+          "height": 667
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 375,
+          "height": 667
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 375,
+          "height": 667
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 375,
+          "height": 667
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          750,
+          1334
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          375,
+          667
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 310.828125,
+            "y": 12,
+            "width": 36.171875,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 589,
+            "width": 105.453125,
+            "height": 58
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 485,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 537,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 70,
+            "y": 510,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 140,
+            "y": 510,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 210,
+            "y": 510,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 280,
+            "y": 510,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 70,
+            "y": 580,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 140,
+            "y": 580,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 210,
+            "y": 580,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": -95,
+            "y": 601.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "orientation-guard",
+          "orientation-guard",
+          "orientation-guard",
+          "orientation-guard"
+        ]
+      },
+      {
+        "viewportMeta": "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",
+        "inner": [
+          667,
+          375
+        ],
+        "dpr": 2,
+        "visual": {
+          "width": 667,
+          "height": 375,
+          "x": 0,
+          "y": 0,
+          "scale": 1
+        },
+        "html": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 375
+        },
+        "body": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 375
+        },
+        "container": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 375
+        },
+        "field": {
+          "x": 0,
+          "y": 0,
+          "width": 667,
+          "height": 375
+        },
+        "background": [
+          "rgb(8, 14, 20)",
+          "rgb(8, 14, 20)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "bitmap": [
+          1334,
+          750
+        ],
+        "pixels": [
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ],
+          [
+            8,
+            14,
+            20,
+            255
+          ]
+        ],
+        "scroll": [
+          0,
+          0,
+          667,
+          375
+        ],
+        "hud": [
+          {
+            "name": "stats",
+            "target": false,
+            "x": 28,
+            "y": 18,
+            "width": 274.828125,
+            "height": 32
+          },
+          {
+            "name": "pause",
+            "target": true,
+            "x": 595,
+            "y": 12,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "name": "minimap",
+            "target": true,
+            "x": 28,
+            "y": 297,
+            "width": 105.453125,
+            "height": 58
+          },
+          {
+            "name": "armySelect",
+            "target": true,
+            "x": 28,
+            "y": 193,
+            "width": 57.234375,
+            "height": 44
+          },
+          {
+            "name": "Outils",
+            "target": true,
+            "x": 28,
+            "y": 245,
+            "width": 51.796875,
+            "height": 44
+          },
+          {
+            "name": "Construire",
+            "target": true,
+            "x": 362,
+            "y": 218,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Attaquer",
+            "target": true,
+            "x": 432,
+            "y": 218,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Tenir",
+            "target": true,
+            "x": 502,
+            "y": 218,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Patrouille",
+            "target": true,
+            "x": 572,
+            "y": 218,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "queueOrders",
+            "target": true,
+            "x": 362,
+            "y": 288,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "Décrocher",
+            "target": true,
+            "x": 432,
+            "y": 288,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextNext",
+            "target": true,
+            "x": 502,
+            "y": 288,
+            "width": 62,
+            "height": 62
+          },
+          {
+            "name": "contextIdentity",
+            "target": false,
+            "x": 197,
+            "y": 309.203125,
+            "width": 152,
+            "height": 45.796875
+          }
+        ],
+        "edgeTargets": [
+          "field",
+          "field",
+          "field",
+          "field"
+        ]
+      }
+    ],
+    "dialogs": {
+      "#veil .intro": {
+        "x": 63.5,
+        "y": 12,
+        "width": 540,
+        "height": 343
+      },
+      ".pause-panel": {
+        "x": 113.5,
+        "y": 60.5,
+        "width": 440,
+        "height": 246
+      }
+    }
+  }
+}
