@@ -3148,7 +3148,7 @@ function renderContextPanel() {
     if (selectedRats.length) {
       const scavenge = document.createElement('button');
       scavenge.id = 'scavengeAction';
-      scavenge.textContent = 'Charognard';
+      scavenge.innerHTML = iconSvg('scavenge') + ' Charognard';
       scavenge.setAttribute('aria-pressed', scavengePressed);
       scavenge.disabled = paused;
       scavenge.onclick = () => panelCommand({
