@@ -30,9 +30,10 @@ import { cookSVG, cookSprites } from './cooks.js';
 import { drawMinimap, exploredCamps } from './minimap.js';
 import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
-import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine } from './unit-overlays.js';
+import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine, MINE_SPRITE_URL } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
+import { createBraisesRenderer } from './braises-render.js';
 import { monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
@@ -49,6 +50,9 @@ const canvas = document.querySelector('#field'),
 const renderCache = createRenderCache(() => document.createElement('canvas'));
 const buildingImages = loadBuildingImages(() => new Image());
 const buildingShadow = createContactShadow(document.createElement('canvas'));
+const drawBraises = createBraisesRenderer(buildingShadow);
+const mineImage = new Image();
+mineImage.src = MINE_SPRITE_URL;
 const debug = new URLSearchParams(location.search).get('debug') === '1';
 const debugDisplay = debug ? document.createElement('output') : null;
 if (debugDisplay) {
@@ -1450,36 +1454,16 @@ function draw() {
   ctx.translate(ox, oy);
   ctx.scale(scale, scale);
   drawExpansionSites();
+  const braisesNow = performance.now();
   for (const foyer of visibleBraises()) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(foyer.x, foyer.y, 150, 0, Math.PI * 2);
-    if (foyer.lit) {
-      const pulse = 0.30 + Math.sin(performance.now() / 450) * 0.06;
-      const glow = ctx.createRadialGradient(foyer.x, foyer.y, 0, foyer.x, foyer.y, 150);
-      glow.addColorStop(0, `rgba(255, 150, 40, ${pulse})`);
-      glow.addColorStop(1, 'rgba(200, 60, 10, 0.12)');
-      ctx.fillStyle = glow;
-      ctx.strokeStyle = foyer.holder === -1 ? '#ff8a1f' : TEAM_COLORS[foyer.holder];
-    } else {
-      ctx.fillStyle = '#292326';
-      ctx.strokeStyle = '#54484a';
-    }
-    ctx.fill();
-    ctx.lineWidth = (foyer.lit ? 4 : 3) / scale;
-    ctx.stroke();
-    if (foyer.lit) {
-      ctx.beginPath();
-      ctx.arc(foyer.x, foyer.y, 150 - 6 / scale, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffb347';
-      ctx.lineWidth = 2 / scale;
-      ctx.stroke();
-    }
-    ctx.restore();
+    drawBraises(ctx, foyer, scale, braisesNow);
   }
   for (const mine of state.mines) {
     const cellIndex = Math.floor(mine.y / CELL) * COLS + Math.floor(mine.x / CELL);
-    if (state.explored[player][cellIndex]) drawMine(ctx, mine, scale, performance.now() / 1000);
+    if (state.explored[player][cellIndex]) {
+      drawMine(ctx, mine, scale, performance.now() / 1000, renderCache, mineImage, buildingShadow,
+        scale * canvas.width / viewWidth);
+    }
   }
   for (let m of state.mines) {
     if (state.mines[selectedMine] !== m || !Sim.visibleAt(state, player, m.x, m.y)) continue;

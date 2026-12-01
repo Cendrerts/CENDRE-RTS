@@ -12,6 +12,32 @@ const GROUND = ['sol-terre', ...GROUND_ZONES.map(({ texture }) => texture), 'sol
 const HEDGES = ['haie-1', 'haie-2', 'haie-3'];
 const ROCKS = ['rocher-1', 'rocher-2', 'rocher-3'];
 const PONDS = ['mare-1', 'mare-2'];
+// Offsets from the Cuistots tower. The Rats use the opposite points.
+const BASE_ACCESSORIES = [
+  { dx: -154, dy: -70, size: 38, sprites: ['marmite', 'tuyau-coude'] },
+  { dx: -115, dy: -135, size: 30, sprites: ['caisse-1', 'caisse-2'] },
+  { dx: 86, dy: -135, size: 32, sprites: ['tonneau-1', 'tonneau-2'] },
+  { dx: 156, dy: -85, size: 26, sprites: ['lanterne', 'tuyau-droit'] },
+  { dx: -140, dy: 95, size: 32, sprites: ['caisse-2', 'caisse-1'] },
+  { dx: 70, dy: 130, size: 34, sprites: ['tonneau-2', 'tonneau-1'] },
+];
+
+export function terrainAccessories(sim, state) {
+  const { x: baseX, y: baseY } = state.bases[0];
+  const accessories = state.camps.map(({ name, x, y }) => ({
+    camp: name, x, y, size: 40, sprite: 'camp-bete',
+  }));
+
+  for (const { dx, dy, size, sprites } of BASE_ACCESSORIES) {
+    const x = baseX + dx;
+    const y = baseY + dy;
+    accessories.push(
+      { team: 0, x, y, size, sprite: sprites[0] },
+      { team: 1, x: sim.W - x, y: sim.H - y, size, sprite: sprites[1] },
+    );
+  }
+  return accessories;
+}
 
 function smoothstep(start, end, value) {
   const position = Math.max(0, Math.min(1, (value - start) / (end - start)));
@@ -326,7 +352,17 @@ function paintObstacles(context, earth, assets, sim) {
   }
 }
 
-function createSkirmishTerrain(assets, sim) {
+function paintAccessories(context, assets, accessories) {
+  for (const { x, y, size, sprite } of accessories) {
+    const image = assets[sprite];
+    const scale = size / Math.max(image.naturalWidth, image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    context.drawImage(image, x - width / 2, y - height / 2, width, height);
+  }
+}
+
+function createSkirmishTerrain(assets, sim, accessories) {
   const { W, H } = sim;
   const ground = raster(W, H);
   const earth = raster(W, H);
@@ -350,6 +386,7 @@ function createSkirmishTerrain(assets, sim) {
 
   // Apply all ground masks before restoring the neutral obstacle bed and drawing the sprites.
   paintObstacles(ground, earth.canvas, assets, sim);
+  paintAccessories(ground, assets, accessories);
   for (const scratch of [earth, layer, pavingMask, ...zoneMasks]) {
     scratch.canvas.width = 0;
   }
@@ -358,14 +395,16 @@ function createSkirmishTerrain(assets, sim) {
 
 // The battlefield and minimap share one raster; collision comes from sim.js.
 export async function loadSkirmishTerrain(sim, terrain) {
-  const tiles = [...GROUND, ...HEDGES, ...ROCKS, ...PONDS].map(async (name) => {
+  const accessories = terrainAccessories(sim, sim.create());
+  const accessoryTiles = new Set(accessories.map(({ sprite }) => sprite));
+  const tiles = [...GROUND, ...HEDGES, ...ROCKS, ...PONDS, ...accessoryTiles].map(async (name) => {
     const image = new Image();
     image.src = new URL(`./assets/tuiles/${name}.png`, import.meta.url).href;
     await image.decode();
     return [name, image];
   });
   const entries = await Promise.all(tiles);
-  const canvas = createSkirmishTerrain(Object.fromEntries(entries), sim);
+  const canvas = createSkirmishTerrain(Object.fromEntries(entries), sim, accessories);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve));
   canvas.width = 0;
   if (!blob) throw new Error('Impossible de générer la texture du terrain.');
