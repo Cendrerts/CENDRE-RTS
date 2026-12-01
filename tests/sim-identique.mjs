@@ -50,7 +50,12 @@ try {
   unlockAllRanks(referenceLoaded);
   unlockAllRanks(loaded);
   // Le scénario chargé s'arrête avant le premier remplissage à 180 s.
-  const initialCaches = { caches: Sim.create().caches, cacheCollectedAt: [null, null] };
+  // Les parties de référence créées avant #337 ont implicitement les factions par défaut.
+  const initialCaches = {
+    caches: Sim.create().caches,
+    cacheCollectedAt: [null, null],
+    factions: ['cuistots', 'rats'],
+  };
   const identical = (actual, expected, label) => {
     // Compare the entire serializable state, including visibility, events,
     // target references, positions, resources and winner, without rounding.

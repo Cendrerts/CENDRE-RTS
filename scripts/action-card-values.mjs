@@ -11,16 +11,18 @@ export async function actionCardValuesSource() {
   };
   const object = (name) => read(new RegExp(`const ${name} = ({[\\s\\S]*?});`), (literal) =>
     JSON.parse(literal.replace(/\b(\w+):/g, '"$1":').replaceAll("'", '"').replace(/,\s*}/g, '}')));
+  const combined = Object.fromEntries(Object.entries(object('COMBINED_DISHES'))
+    .map(([dish, { faction, ...recipe }]) => [dish, { team: faction === 'cuistots' ? 0 : 1, ...recipe }]));
   const values = {
-    combined: object('COMBINED_DISHES'),
+    combined,
     combinedCost: object('COMBINED_DISH_COST'),
     basicCost: read(/s\.ingredients\[team\]\.viande -= (\d+);/),
-    ragoutCooking: read(/Object\.assign\(s\.ragout,\s*{\s*readyAt: s\.time \+ (\d+)/),
-    ragoutEffect: read(/s\.ragout\.expiresAt = s\.ragout\.readyAt \+ (\d+)/),
+    ragoutCooking: read(/const RAGOUT_COOKING_TIME = (\d+)/),
+    ragoutEffect: read(/const RAGOUT_EFFECT_TIME = (\d+)/),
     ragoutDamage: read(/return chefNearby \? [\d.]+ : ([\d.]+);/),
     chefDamage: read(/return chefNearby \? ([\d.]+) : [\d.]+;/),
     chefRadius: read(/Math\.hypot\(hero\.x - unit\.x, hero\.y - unit\.y\) < (\d+)/),
-    festinCooking: read(/s\.festin\.readyAt = s\.time \+ (\d+)/),
+    festinCooking: read(/const FESTIN_COOKING_TIME = (\d+)/),
     festinCount: read(/Math\.min\((\d+), festinFreePlaces/),
     rotiSpeed: read(/unit\.rotiUntil > s\.time \+ 1e-9 \? speed \* ([\d.]+)/),
     bouillonHealing: read(/unit\.hp \+ ([\d.]+) \* seconds/),
@@ -28,7 +30,7 @@ export async function actionCardValuesSource() {
     pesteLeech: read(/const stolenHp = Math\.min\(target\.hp, damage\) \* ([\d.]+)/),
     feastRadius: read(/const KING_FEAST_RADIUS = (\d+)/),
     feastCooldown: read(/const KING_FEAST_COOLDOWN = (\d+)/),
-    kitchenCooldown: read(/s\.fieldKitchenReadyAt = s\.time \+ (\d+)/),
+    kitchenCooldown: read(/const FIELD_KITCHEN_COOLDOWN = (\d+)/),
   };
   return '// Généré depuis sim.js par node scripts/action-card-values.mjs.\n' +
     `export const actionCardValues = ${JSON.stringify(values, null, 2)};\n`;
