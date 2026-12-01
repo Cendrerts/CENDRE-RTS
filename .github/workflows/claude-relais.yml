@@ -1,0 +1,80 @@
+name: Claude relais
+
+# Claude dépose une consigne dans la branche claude-reviews, dans un fichier
+# consignes/pr-348.md (pour la PR #348) ou consignes/issue-349.md (pour l'issue #349).
+# Ce workflow la poste en commentaire /codex sur la PR ou l'issue visée, avec le jeton
+# du propriétaire (secret AUTOPILOT_TOKEN), seul compte dont les commentaires lancent Codex.
+# Un seul fichier par poussée : seul le dernier commit de la poussée est lu.
+
+on:
+  push:
+    branches: [claude-reviews]
+    paths: ['consignes/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-relais
+  cancel-in-progress: false
+
+jobs:
+  relais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Poster les consignes en commentaire /codex
+        env:
+          GH_TOKEN: ${{ secrets.AUTOPILOT_TOKEN }}
+          AFTER: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          : "${GH_TOKEN:?Configurer le secret AUTOPILOT_TOKEN}"
+          files=$(git diff-tree --root --no-commit-id --name-only --diff-filter=AM -r "$AFTER" -- 'consignes/*.md')
+          if [ -z "$files" ]; then
+            echo "Aucune consigne dans ce commit."
+            exit 0
+          fi
+          for file in $files; do
+            name=$(basename "$file" .md)
+            case "$name" in
+              pr-[0-9]*|issue-[0-9]*) number="${name#*-}" ;;
+              *)
+                echo "::warning::Nom de fichier ignoré : $file (attendu : pr-NUMERO.md ou issue-NUMERO.md)"
+                continue
+                ;;
+            esac
+            case "$number" in
+              *[!0-9]*)
+                echo "::warning::Numéro invalide dans $file"
+                continue
+                ;;
+            esac
+            state=$(gh api "repos/$REPOSITORY/issues/$number" --jq .state) || {
+              echo "::warning::#$number introuvable"
+              continue
+            }
+            if [ "$state" != "open" ]; then
+              echo "::warning::#$number n'est pas ouverte : consigne non postée."
+              continue
+            fi
+            body_file="$RUNNER_TEMP/consigne-$number.md"
+            if [ "$(head -c 6 "$file")" = "/codex" ]; then
+              cp "$file" "$body_file"
+            else
+              {
+                printf '/codex '
+                cat "$file"
+              } > "$body_file"
+            fi
+            if [ "$(wc -c < "$body_file")" -gt 60000 ]; then
+              echo "::warning::Consigne trop longue pour #$number (60000 caractères maximum)."
+              continue
+            fi
+            gh api "repos/$REPOSITORY/issues/$number/comments" -F body=@"$body_file" --silent
+            echo "Consigne postée sur #$number."
+          done
