@@ -6,6 +6,7 @@ import { createMatch, snapshot } from '../scripts/ia-diagnostic.mjs';
 
 for (const reversed of [false, true]) {
   const { state } = createMatch(1, reversed);
+  assert.deepEqual(state.factions, reversed ? ['rats', 'cuistots'] : ['cuistots', 'rats']);
   for (const team of [0, 1]) {
     const base = state.bases[team];
     for (const slot of state.slots[team]) {

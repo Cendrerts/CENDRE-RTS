@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,11 +16,6 @@ try {
   for (const file of files.filter((name) => name.endsWith('.js'))) {
     const source = execFileSync('git', ['show', `origin/main:${file}`]);
     await writeFile(join(directory, file.slice('public/game/'.length)), source);
-  }
-  // La même IA pilote les deux parties pour isoler les différences de simulation.
-  for (const file of ['ai.js', 'ai-config.js']) {
-    const source = await readFile(new URL(`../public/game/${file}`, import.meta.url));
-    await writeFile(join(directory, file), source);
   }
   await writeFile(join(directory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(directory, 'sim.js')));

@@ -1,9 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { command, digest, pack, view } from '../lib/match.mjs';
+import { command, createMatchState, digest, pack, view } from '../lib/match.mjs';
 import { RealtimeClient } from '../public/game/realtime.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
-import { BUILDINGS } from '../public/game/slots.js';
 import { Match } from '../server/match-do.js';
 import { Horloge } from './latence-duel.mjs';
 
@@ -13,7 +12,7 @@ const MINUTE = 60_000;
 const TICKS_PAR_SECONDE = 20;
 const GRAINE = 42;
 const CHAMPS_STABLES = [
-  'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
+  'factions', 'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
   'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason',
 ];
 
@@ -184,7 +183,7 @@ function jouer(joueur, equipe, attaquer, aleatoire) {
   };
   // Réserver les dépenses de la rafale sur une copie de la vue client.
   const budget = structuredClone({ ...joueur.etat, units: joueur.unitesPourOrdres });
-  const batiment = BUILDINGS[equipe][0];
+  const batiment = Sim.buildingsFor(budget, equipe)[0];
   const slot = budget.slots[equipe].find(({ occupe }) => !occupe);
   if (slot && budget.rubies[equipe] >= batiment.cost &&
       !budget.slots[equipe].some(({ batiment: construit }) => construit?.type === batiment.id)) {
@@ -254,7 +253,7 @@ function mesurer(receptions, debut, fin) {
   };
 }
 
-export async function mesurerDuelComplet(minutes = 10) {
+export async function mesurerDuelComplet(minutes = 10, { factions } = {}) {
   if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * MINUTE + DELAI)) {
     throw new Error('--minutes attend un entier strictement positif.');
   }
@@ -278,7 +277,7 @@ export async function mesurerDuelComplet(minutes = 10) {
     players: await Promise.all(joueurs.map(async ({ equipe, token }) => ({
       team: equipe, hash: await digest(token), seen: 0, seq: 0,
     }))),
-    state: pack(Sim.create()),
+    state: pack(createMatchState(factions)),
   };
   const match = new Match({
     storage: {
@@ -353,10 +352,20 @@ export async function mesurerDuelComplet(minutes = 10) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 2 || args[0] !== '--minutes' || !/^\d+$/.test(args[1]))) {
-      throw new Error('Usage : node scripts/duel-complet.mjs [--minutes N]');
+    let minutes;
+    let factions;
+    for (let index = 0; index < args.length; index += 2) {
+      const option = args[index];
+      const valeur = args[index + 1];
+      if (option === '--minutes' && /^\d+$/.test(valeur ?? '')) {
+        minutes = Number(valeur);
+      } else if (option === '--factions' && valeur) {
+        factions = valeur.split('-');
+      } else {
+        throw new Error('Usage : node scripts/duel-complet.mjs [--minutes N] [--factions cuistots-rats|rats-cuistots|cuistots-cuistots|rats-rats]');
+      }
     }
-    const { tableau, resume } = await mesurerDuelComplet(args.length ? Number(args[1]) : undefined);
+    const { tableau, resume } = await mesurerDuelComplet(minutes, { factions });
     console.log('Débit par client en octets/s de JSON reçu (moyenne et maximum sur 1 s glissante).');
     console.table(tableau);
     console.log(JSON.stringify(resume));
