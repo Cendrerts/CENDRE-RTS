@@ -30,7 +30,7 @@ import { cookSVG, cookSprites } from './cooks.js';
 import { drawMinimap, exploredCamps } from './minimap.js';
 import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
-import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine } from './unit-overlays.js';
+import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, selectionRing, unitFeet, drawCargoRuby, drawMine, MINE_SPRITE_URL } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
@@ -49,6 +49,8 @@ const canvas = document.querySelector('#field'),
 const renderCache = createRenderCache(() => document.createElement('canvas'));
 const buildingImages = loadBuildingImages(() => new Image());
 const buildingShadow = createContactShadow(document.createElement('canvas'));
+const mineImage = new Image();
+mineImage.src = MINE_SPRITE_URL;
 const debug = new URLSearchParams(location.search).get('debug') === '1';
 const debugDisplay = debug ? document.createElement('output') : null;
 if (debugDisplay) {
@@ -1479,7 +1481,10 @@ function draw() {
   }
   for (const mine of state.mines) {
     const cellIndex = Math.floor(mine.y / CELL) * COLS + Math.floor(mine.x / CELL);
-    if (state.explored[player][cellIndex]) drawMine(ctx, mine, scale, performance.now() / 1000);
+    if (state.explored[player][cellIndex]) {
+      drawMine(ctx, mine, scale, performance.now() / 1000, renderCache, mineImage, buildingShadow,
+        scale * canvas.width / viewWidth);
+    }
   }
   for (let m of state.mines) {
     if (state.mines[selectedMine] !== m || !Sim.visibleAt(state, player, m.x, m.y)) continue;

@@ -58,8 +58,22 @@ export function drawCargoRuby(ctx, x, headY, scale, unit) {
   ctx.restore();
 }
 
-// Crystal geometry is in world units: a normal cluster spans 26 × 34.
-export function drawMine(ctx, mine, scale, time = 0) {
+export const MINE_SPRITE_URL = new URL('./assets/tuiles/gisement-rubis.png', import.meta.url).href;
+
+export function drawMineSprite(ctx, cache, image, shadow, mine, pixelScale) {
+  if (!image?.complete || !image.naturalWidth) return false;
+  // Match the width of the original crystal cluster in world units.
+  const width = 26 * (mine.boost ? 1.3 : 1);
+  const height = width * image.naturalHeight / image.naturalWidth;
+  const type = mine.boost ? 'mine:rich' : 'mine';
+  const filter = mine.remaining <= 0 ? 'brightness(0.55)' : 'none';
+  const sprite = cache.sprite(image, type, -1, pixelScale, width, height, undefined, filter);
+  ctx.drawImage(shadow, mine.x - width * 0.65, mine.y - width * 0.2, width * 1.3, width * 0.4);
+  ctx.drawImage(sprite, mine.x - width / 2, mine.y - height, width, height);
+  return true;
+}
+
+export function drawMine(ctx, mine, scale, time = 0, cache, image, shadow, pixelScale) {
   const size = mine.boost ? 2.8 : 2;
   ctx.save();
   if (mine.boost) {
@@ -68,11 +82,17 @@ export function drawMine(ctx, mine, scale, time = 0) {
     ctx.ellipse(mine.x, mine.y - 4 * size, 16 * size, 12 * size, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  const painted = drawMineSprite(ctx, cache, image, shadow, mine, pixelScale);
   ctx.strokeStyle = TEAM_COLORS[mine.owner] ?? '#969ca5';
   ctx.lineWidth = 1.5 / scale;
   ctx.beginPath();
   ctx.ellipse(mine.x, mine.y + 2 * size, 11 * size, 4 * size, 0, 0, Math.PI * 2);
   ctx.stroke();
+  if (painted) {
+    ctx.restore();
+    return;
+  }
+  // Keep the original crystals while the painted sprite is loading.
   const crystals = [
     { x: -4, y: 0, width: 2.5, height: 9 },
     { x: 4, y: 0, width: 2.5, height: 11 },
