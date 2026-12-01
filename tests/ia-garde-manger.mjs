@@ -89,6 +89,52 @@ for (const [count, difficulty] of [[7, 'normal'], [8, 'facile']]) {
   assert(raiders.every((unit) => returningTo(unit, rally)), 'Le départ de la vague rappelle les deux pilleurs');
 }
 
+{
+  const { state, military, rally, ai, update, advance } = scenario(8, 'difficile');
+  state.time = 209.2;
+  update();
+  const raiders = military.filter((unit) => movingTo(unit, state.pantries[1]));
+  assert.equal(raiders.length, 2);
+  const crowd = military.filter((unit) => !raiders.includes(unit));
+  while (crowd.length < 20) {
+    Sim.spawn(state, 'knight', 0);
+    crowd.push(state.units.at(-1));
+  }
+  for (const [index, unit] of crowd.entries()) {
+    unit.x = rally.x + (index % 5 - 2) * 12;
+    unit.y = rally.y + (Math.floor(index / 5) - 1.5) * 12;
+  }
+  for (const [index, unit] of raiders.entries()) {
+    unit.x = rally.x + 190;
+    unit.y = rally.y + index * 24;
+  }
+  state.ingredients[0].conserves = 15;
+  advance(1, () => raiders.every((unit) => returningTo(unit, rally)));
+  assert(raiders.every((unit) => returningTo(unit, rally)), 'Les pilleurs rentrent vers les vingt unités au ralliement');
+  const returnStartedAt = state.time;
+  advance(30, () => ai.metrics.waves > 0);
+  assert(state.time - returnStartedAt < 30, 'Les pilleurs sont disponibles en moins de 30 s');
+  assert.equal(ai.metrics.waves, 1);
+  assert(raiders.every((unit) => !unit.retreat && unit.attackDestination &&
+    !movingTo(unit, state.pantries[1])), 'Les deux pilleurs repartent dans la vague');
+}
+
+{
+  const { state, military, rally, update, advance } = scenario(8);
+  const target = state.pantries[1];
+  target.stock = 0;
+  state.pantryTimers[1].refillAt = Infinity;
+  const raidStartedAt = state.time;
+  update();
+  const raiders = military.filter((unit) => movingTo(unit, target));
+  assert.equal(raiders.length, 2);
+  advance(50, () => raiders.every((unit) => returningTo(unit, rally)));
+  assert(state.time - raidStartedAt >= 45, 'Le raid dispose de 45 s pour rapporter des Conserves');
+  assert(state.time - raidStartedAt < 50, 'Un raid à vide est rappelé en moins de 50 s');
+  assert(raiders.every((unit) => returningTo(unit, rally)));
+  assert.equal(state.ingredients[0].conserves, 0);
+}
+
 const { state, military, rally, update, advance } = scenario(6);
 const pantry = state.pantries[0];
 pantry.stock = 40;

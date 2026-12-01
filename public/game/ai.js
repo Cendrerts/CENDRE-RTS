@@ -37,14 +37,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
   let nextPantryRaid = 0;
   let knownEnemyPantry = null;
   const pantryDefenders = new Set();
-  const returningFromPantry = new Set();
+  const returningFromPantry = new Map();
   let lastPantryAlert = -Infinity;
   const onPantryDuty = (id) => pantryRaid?.ids.has(id) ||
     pantryDefenders.has(id) || returningFromPantry.has(id);
   const returnFromPantry = (state, ids, rally) => {
     if (!ids.length) return 0;
     for (const id of ids) {
-      returningFromPantry.add(id);
+      returningFromPantry.set(id, state.time);
     }
     Sim.order(state, ids, rally.x, rally.y, null, true);
     return 1;
@@ -143,18 +143,22 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (difficulty !== 'facile' && !knownEnemyPantry && Sim.visibleAt(state, team, enemyPantry.x, enemyPantry.y)) {
         knownEnemyPantry = { x: enemyPantry.x, y: enemyPantry.y };
       }
-      for (const id of returningFromPantry) {
+      for (const [id, returnedAt] of returningFromPantry) {
         const unit = army.find((candidate) => candidate.id === id);
-        if (!unit || distance(unit, rally) < 60) {
+        if (!unit || distance(unit, rally) < 200 || !unit.path.length || state.time - returnedAt >= 30) {
           returningFromPantry.delete(id);
-        } else if (!unit.path.length) {
-          Sim.order(state, [id], rally.x, rally.y, null, true);
-          actions++;
         }
       }
-      if (pantryRaid && (army.filter((unit) => pantryRaid.ids.has(unit.id)).length < 2 ||
-        state.ingredients[team].conserves - pantryRaid.conserves >= 15)) {
-        actions += stopPantryRaid(state, army, rally);
+      if (pantryRaid) {
+        const conserves = state.ingredients[team].conserves;
+        if (conserves > pantryRaid.lastConserves) {
+          pantryRaid.lastGainAt = state.time;
+        }
+        pantryRaid.lastConserves = conserves;
+        if (army.filter((unit) => pantryRaid.ids.has(unit.id)).length < 2 ||
+          conserves - pantryRaid.initialConserves >= 15 || state.time - pantryRaid.lastGainAt >= 45) {
+          actions += stopPantryRaid(state, army, rally);
+        }
       }
       if (brazierMission) {
         const members = army.filter((unit) => brazierUnits.has(unit.id) && !returningBrazierUnits.has(unit.id));
@@ -863,7 +867,13 @@ export function createAI(team, difficulty = 'normal', state = null) {
           .sort((a, b) => distance(a, target) - distance(b, target)).slice(0, 2);
         if (members.length === 2) {
           const ids = members.map((unit) => unit.id);
-          pantryRaid = { ids: new Set(ids), conserves: state.ingredients[team].conserves };
+          const conserves = state.ingredients[team].conserves;
+          pantryRaid = {
+            ids: new Set(ids),
+            initialConserves: conserves,
+            lastConserves: conserves,
+            lastGainAt: state.time,
+          };
           Sim.order(state, ids, target.x, target.y, null, false);
           actions++;
         }
