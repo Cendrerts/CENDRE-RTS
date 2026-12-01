@@ -763,7 +763,7 @@ function handleFieldTap(e, duration) {
     let target = null;
     resolveTap(state, player, new Set(), p, scale, (candidate) => { target = candidate; });
     const command = { kind: 'setRally', buildingId: openedBuilding.id, x: p.x, y: p.y };
-    if (target?.category === 'mine' && target.target.owner === player) {
+    if (target?.category === 'mine' && target.target.owner === player && !Sim.isDepotUnderConstruction(target.target)) {
       command.mineIndex = state.mines.indexOf(target.target);
     } else if (target?.action.kind === 'select') {
       command.unitId = target.target.id;
@@ -2173,17 +2173,24 @@ function drawConstructionBars() {
     const buildings = Sim.BUILDINGS[slot.team];
     const index = buildings.findIndex((building) => building.id === slot.batiment.type);
     if (index < 0) continue;
-    const { x, y, width, height } = constructionBarBounds(slot, scale);
-    const inset = 1 / scale;
-    const remaining = slot.batiment.readyAt - state.time;
-    const progress = Math.max(0, 1 - remaining / buildings[index].constructionTime);
-    ctx.fillStyle = '#f7e7c8';
-    ctx.fillRect(x, y, width, height);
-    ctx.fillStyle = '#101d22';
-    ctx.fillRect(x + inset, y + inset, width - 2 * inset, height - 2 * inset);
-    ctx.fillStyle = '#ffd365';
-    ctx.fillRect(x + inset, y + inset, (width - 2 * inset) * progress, height - 2 * inset);
+    drawConstructionProgress(constructionBarBounds(slot, scale), slot.batiment.readyAt, buildings[index].constructionTime);
   }
+  for (const mine of state.mines) {
+    if (!Sim.isDepotUnderConstruction(mine) || !Sim.canSee(state, player, mine.site)) continue;
+    drawConstructionProgress(constructionBarBounds(mine.site, scale, 'depot', mine.owner), mine.site.readyAt, Sim.RULES.depotConstructionTime);
+  }
+}
+
+function drawConstructionProgress({ x, y, width, height }, readyAt, duration) {
+  const inset = 1 / scale;
+  const remaining = readyAt - state.time;
+  const progress = Math.max(0, Math.min(1, 1 - remaining / duration));
+  ctx.fillStyle = '#f7e7c8';
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = '#101d22';
+  ctx.fillRect(x + inset, y + inset, width - 2 * inset, height - 2 * inset);
+  ctx.fillStyle = '#ffd365';
+  ctx.fillRect(x + inset, y + inset, (width - 2 * inset) * progress, height - 2 * inset);
 }
 
 function drawBuildingHealthBars() {
@@ -2208,7 +2215,9 @@ function drawBuildingHealthBars() {
   }
   for (const mine of state.mines) {
     if (!mine.depot || !Sim.visibleAt(state, player, mine.site.x, mine.site.y)) continue;
-    const head = buildingSpriteBounds(mine.site, 'depot', mine.owner).y;
+    const head = Sim.isDepotUnderConstruction(mine)
+      ? constructionBarBounds(mine.site, scale, 'depot', mine.owner).y
+      : buildingSpriteBounds(mine.site, 'depot', mine.owner).y;
     drawHealthBar(ctx, mine.site, mine.site.x, head, scale, player, false, 44, 9);
   }
 }
@@ -2220,6 +2229,7 @@ function drawExpansionSites() {
     const { x, y } = m.site;
     ctx.save();
     if (m.depot) {
+      if (Sim.isDepotUnderConstruction(m)) ctx.globalAlpha = 0.55;
       paintBuilding('depot', m.owner, x, y);
     } else {
       ctx.setLineDash([4, 4]);
@@ -2473,8 +2483,7 @@ radial = createRadialMenu({
     const ok = trackResourceSpend(state, player, () => option.kind === 'depot'
       ? Sim.build(state, player, context.mine)
       : Sim.construct(state, player, option.id, context.baseId, slotId));
-    const successMessage = option.kind === 'depot' ? 'Construction terminée' : 'Construction lancée';
-    notify(ok ? successMessage : 'Construction impossible : emplacement indisponible.');
+    notify(ok ? 'Construction lancée' : 'Construction impossible : emplacement indisponible.');
     updateUI();
     return ok;
   },
@@ -2705,6 +2714,11 @@ function panelCommand(command) {
 }
 function renderContextPanel() {
   if (!panelRoot) return;
+  const selectedDepot = state.mines[panelContext.mine];
+  if (selectedDepot && panelContext.baseId === 'mine_' + panelContext.mine &&
+      (!selectedDepot.depot || selectedDepot.owner !== player)) {
+    panelContext = { mine: panelContext.mine, bases: true };
+  }
   const selectedSlot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
   if (selectedSlot?.occupe && !Sim.isUnderConstruction(state, selectedSlot)) {
     panelContext = { producerId: selectedSlot.id };

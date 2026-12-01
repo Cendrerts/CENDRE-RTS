@@ -48,6 +48,7 @@ for (let team = 0; team < 2; team++) {
   u.x = m.x;
   u.y = m.y;
   assert(S.build(s, 0, 2));
+  S.tick(s, S.RULES.depotConstructionTime);
   assert.equal(s.slots[0].length, 16);
   assert(S.construct(s, 0, S.BUILDINGS[0][1].id, 'mine_2'));
   s.time = s.slots[0].find((slot) => slot.occupe).batiment.readyAt;

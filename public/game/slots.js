@@ -16,11 +16,15 @@ export const BUILDINGS = [
     { id: 'autel_peste', name: 'Autel de la Peste', unit: 'mage', rank: 4, cost: 200, constructionTime: 40 },
   ],
 ];
+export function isDepotUnderConstruction(mine) {
+  return !!mine?.depot && mine.site?.readyAt != null;
+}
+
 export function baseSites(s, team) {
   return [
     { id: 'main_' + team, ...s.bases[team], name: MAIN_LEVELS[(s.bases[team].niveau ?? 1) - 1].names[team] },
     ...s.mines.flatMap((m, i) =>
-      m.depot && m.owner === team
+      m.depot && m.owner === team && !isDepotUnderConstruction(m)
         ? [{ id: 'mine_' + i, ...m.site, team, mine: i, name: m.name }]
         : [],
     ),

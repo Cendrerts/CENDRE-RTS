@@ -3,6 +3,7 @@ import {
   BUILDINGS,
   MAIN_LEVELS,
   baseSites,
+  isDepotUnderConstruction,
   ensureSlots as syncSlots,
 } from './slots.js';
 import { BrigadeCuisine } from './cooks-config.js';
@@ -69,6 +70,7 @@ const RULES = {
   forestDamage: 2,
   forestReveal: 80,
   mineCost: 120,
+  depotConstructionTime: 30,
   mineReserve: 30000,
   harvestCapacity: 10,
   harvestTime: 3,
@@ -594,7 +596,7 @@ function monstersTick(s, dt) {
 function rallyBuilding(s, team, buildingId) {
   if (buildingId === 'main_' + team) return s.bases[team];
   const mine = s.mines.find((mine, index) =>
-    buildingId === 'mine_' + index && mine.depot && mine.owner === team);
+    buildingId === 'mine_' + index && mine.depot && mine.owner === team && !isDepotUnderConstruction(mine));
   if (mine) return mine.site;
   return s.slots?.[team]?.find((slot) => slot.id === buildingId && slot.occupe && !isUnderConstruction(s, slot));
 }
@@ -604,7 +606,7 @@ function setRally(s, team, command) {
   let rally;
   if (command.mineIndex !== undefined) {
     const mine = s.mines[command.mineIndex];
-    if (!Number.isInteger(command.mineIndex) || !mine || mine.owner !== team) return false;
+    if (!Number.isInteger(command.mineIndex) || !mine || mine.owner !== team || isDepotUnderConstruction(mine)) return false;
     rally = { mineIndex: command.mineIndex };
   } else if (command.unitId !== undefined) {
     const unit = s.units.find((unit) => unit.id === command.unitId && unit.team === team && unit.hp > 0);
@@ -1155,6 +1157,15 @@ function isUnderConstruction(s, slot) {
 }
 function cancelConstruction(s, team, slotId) {
   if (s.winner !== null) return false;
+  const mine = s.mines.find((candidate, index) =>
+    slotId === 'mine_' + index && candidate.owner === team && isDepotUnderConstruction(candidate));
+  if (mine) {
+    mine.site.hp = 0;
+    destroyStructure(s, mine.site);
+    s.rubies[team] += RULES.mineCost;
+    visibility(s);
+    return true;
+  }
   const slot = ensureSlots(s)[team]?.find((item) => item.id === slotId);
   if (!isUnderConstruction(s, slot)) return false;
   const building = BUILDINGS[team].find((item) => item.id === slot.batiment.type);
@@ -1622,9 +1633,10 @@ function patrol(s, ids, x, y) {
 }
 
 function build(s, team, index) {
-  let m = s.mines[index];
+  const m = s.mines[index];
   if (
     s.winner !== null ||
+    !Number.isInteger(index) ||
     !m ||
     (m.owner === team && (index < 2 || m.depot)) ||
     (m.depot && m.owner !== null && m.owner !== team) ||
@@ -1639,9 +1651,9 @@ function build(s, team, index) {
     m.site ??= { x: m.x - 60, y: m.y + 30 };
     if (m.site.team !== team) delete m.site.lastDamageEventAt;
     initStructure(m.site, 'depot', index, team, DEPOT_HP);
+    m.site.readyAt = s.time + RULES.depotConstructionTime;
     m.depot = true;
   }
-  ensureSlots(s);
   visibility(s);
   return true;
 }
@@ -1768,6 +1780,13 @@ function tick(s, dt) {
       delete base.readyAt;
     }
   }
+  let completedDepot = false;
+  for (const mine of s.mines) {
+    if (!isDepotUnderConstruction(mine) || constructionPending(s, mine.site, 1e-9)) continue;
+    delete mine.site.readyAt;
+    completedDepot = true;
+  }
+  if (completedDepot) ensureSlots(s);
   ragoutTick(s);
   festinTick(s);
   finishCombinedDish(s, 'roti', dt);
@@ -2153,7 +2172,7 @@ export function idleWorkers(s, team) {
 }
 
 function availableMine(mine, team) {
-  return mine && mine.owner === team && mine.remaining > 0 && !(mine.hp <= 0);
+  return mine && mine.owner === team && mine.remaining > 0 && !(mine.hp <= 0) && !isDepotUnderConstruction(mine);
 }
 
 function reassignHarvest(s, unit) {
@@ -2186,7 +2205,7 @@ function harvestPath(u, x, y) {
 function returnToDepot(s, u) {
   const options = [
     { ...s.bases[u.team], index: -1 },
-    ...s.mines.flatMap((m, index) => (m.owner === u.team && m.depot ? [{ ...m.site, index }] : [])),
+    ...s.mines.flatMap((m, index) => (m.owner === u.team && m.depot && !isDepotUnderConstruction(m) ? [{ ...m.site, index }] : [])),
   ];
   let best = null;
   for (const d of options) {
@@ -2253,7 +2272,7 @@ function harvestTick(s, u, dt) {
   if (
     h.phase === 'VERS_BASE' &&
     h.depot >= 0 &&
-    (!s.mines[h.depot]?.depot || s.mines[h.depot].owner !== u.team)
+    (!s.mines[h.depot]?.depot || s.mines[h.depot].owner !== u.team || isDepotUnderConstruction(s.mines[h.depot]))
   )
     returnToDepot(s, u);
   let left = dt;
@@ -2470,6 +2489,7 @@ export const CendreSim = {
   steer,
   disengage,
   baseSites,
+  isDepotUnderConstruction,
   cancelProduction,
   producers,
   gather,

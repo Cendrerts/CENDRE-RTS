@@ -29,8 +29,8 @@ function buildingHitbox(target, type, scale, team = target.team) {
   return bounds;
 }
 
-export function constructionBarBounds(slot, scale) {
-  const { y } = buildingSpriteBounds(slot, slot.batiment.type);
+export function constructionBarBounds(slot, scale, type = slot.batiment?.type, team = slot.team) {
+  const { y } = buildingSpriteBounds(slot, type, team);
   return { x: slot.x - 24 / scale, y: y - 13 / scale, width: 48 / scale, height: 9 / scale };
 }
 
@@ -157,7 +157,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     add(slot, 'building', 22, action, bounds, true);
   }
   state.mines.forEach((mine, index) => {
-    const action = workers.length && mine.owner === player
+    const action = workers.length && mine.owner === player && !Sim.isDepotUnderConstruction(mine)
       ? { kind: 'gather', ids: workers.map((unit) => unit.id), index }
       : { kind: selected.length ? 'move' : 'mine', index };
     if (Sim.visibleAt(state, player, mine.x, mine.y)) {
@@ -169,8 +169,19 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
         ? { kind: 'attack', target: mine.site }
         : { kind: 'enemyBase', index }
       : { kind: 'radial', context: { baseId: mine.depot ? 'mine_' + index : null, mine: index } };
-    add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction,
-      mine.depot ? buildingHitbox(mine.site, 'depot', scale, mine.owner) : null);
+    const bounds = mine.depot ? buildingHitbox(mine.site, 'depot', scale, mine.owner) : null;
+    if (Sim.isDepotUnderConstruction(mine)) {
+      const bar = constructionBarBounds(mine.site, scale, 'depot', mine.owner);
+      const width = Math.max(bounds.width, bar.width);
+      add(mine.site, 'building', 0, siteAction, {
+        x: mine.site.x - width / 2,
+        y: bar.y,
+        width,
+        height: Math.max(bounds.y + bounds.height - bar.y, 44 / scale),
+      }, true);
+    } else {
+      add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction, bounds);
+    }
   });
   if (!candidates.length) return { kind: selected.length ? 'move' : 'none' };
   const ownUnits = selected.length ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');

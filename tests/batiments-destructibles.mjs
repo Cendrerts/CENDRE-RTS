@@ -77,6 +77,7 @@ for (const chantier of [false, true]) {
   const worker = placeUnit(state, 'commis', 1, mine.x, mine.y);
   assert(Sim.build(state, 1, 2));
   assert.equal(mine.site.hp, 400);
+  Sim.tick(state, Sim.RULES.depotConstructionTime);
   assert(Sim.gather(state, 1, [worker.id], 2));
   assert(Sim.recruit(state, 'commis', 1, 'mine_2'));
   const slot = state.slots[1].find((entry) => entry.baseId === 'mine_2');
