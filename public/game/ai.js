@@ -1,5 +1,5 @@
 import { CendreSim as Sim } from './sim.js';
-import { BUILD_ORDERS, DIFFICULTIES } from './ai-config.js';
+import { FACTION_BUILD_ORDERS, DIFFICULTIES } from './ai-config.js';
 
 // A deterministic controller: no DOM, wall clock or randomness.
 // All mutations go through the shared simulation's public actions.
@@ -74,7 +74,6 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (occupe) productionSites.set(`${x}:${y}:${batiment.type}`, { x, y, type: batiment.type });
     }
   };
-  const power = (units) => units.reduce((sum, unit) => sum + unit.hp * Sim.stats(unit.type, unit.team).damage / Sim.stats(unit.type, unit.team).rate * (unit.type === 'mage' ? 3 : 1), 0);
   const launchAttack = (state, units, destination, observedArmy, rebuildingBank) => {
     if (units.some((unit) => state.time - (lastDeparture.get(unit.id) ?? -Infinity) < 10)) return false;
     const ids = units.map((unit) => unit.id);
@@ -105,7 +104,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
     // Queue only the current stage: the next one is released by the AI
     // once seventy percent of the surviving wave has reached this one.
     Sim.order(state, ids, points[0].x, points[0].y, null, false, true);
-    const speed = Math.min(...units.map((unit) => Sim.stats(unit.type, team).speed));
+    const speed = Math.min(...units.map((unit) => Sim.stats(unit.type, team, state).speed));
     waveTravelTime = Math.min(150, Math.max(90, approach.length / speed + 60));
     metrics.lanes.push(approach.name);
     return true;
@@ -116,6 +115,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
     update(state) {
       if (state.winner !== null || state.time < nextReaction) return 0;
       nextReaction = state.time + settings.reaction;
+      const faction = Sim.factionOf(state, team);
+      const rats = faction === 'rats';
+      const buildOrder = FACTION_BUILD_ORDERS[faction];
+      const kitchen = Sim.abilityState(state, team);
+      const power = (units) => units.reduce((sum, unit) => {
+        const stats = Sim.stats(unit.type, unit.team, state);
+        return sum + unit.hp * stats.damage / stats.rate * (unit.type === 'mage' ? 3 : 1);
+      }, 0);
       let actions = 0;
       const own = state.units.filter((unit) => unit.team === team && unit.hp > 0);
       let workers = own.filter((unit) => unit.type === 'commis' && !surplusWorkers.has(unit.id));
@@ -163,7 +170,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (brazierMission) {
         const members = army.filter((unit) => brazierUnits.has(unit.id) && !returningBrazierUnits.has(unit.id));
         for (const unit of members) {
-          if (team === 1 && unit.hp < unit.max * 0.4) {
+          if (rats && unit.hp < unit.max * 0.4) {
             returningBrazierUnits.add(unit.id);
             Sim.order(state, [unit.id], rally.x, rally.y, null, true);
             actions++;
@@ -204,7 +211,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const buildingAttacks = new Map();
       for (const enemy of state.units) {
         if (enemy.team !== 1 - team || enemy.hp <= 0 || enemy.retreat || enemy.lastAttackTargetId !== null ||
-          state.time - enemy.lastAttackAt > Sim.stats(enemy.type, enemy.team).rate + settings.reaction) continue;
+          state.time - enemy.lastAttackAt > Sim.stats(enemy.type, enemy.team, state).rate + settings.reaction) continue;
         const target = attackedStructures.find((structure) => enemy.target === structure ||
           enemy.autoTargetId === `${structure.structure}:${team}:${structure.structureId}`);
         if (target) buildingAttacks.set(enemy, target);
@@ -258,7 +265,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const canExpandTo = (mine) => (!mine.boost || !veinGuarded) && !remembered.get(mine.index)?.depot;
       const owned = mines.filter((mine) => mine.owner === team);
       const operationalMines = owned.filter((mine) => !Sim.isDepotUnderConstruction(state.mines[mine.index]));
-      const populationLimit = Sim.unitLimit?.(team) ?? 30;
+      const populationLimit = Sim.unitLimit?.(team, state) ?? 30;
       const saturated = Sim.populationUsed(state, team) >= populationLimit;
       // Snapshot before macro spending; the wave keeps this commitment after worker losses.
       const rebuildingBank = brutal && saturated && state.rubies[team] >= 800;
@@ -303,7 +310,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         const queuedWorkers = state.queues[team].filter((job) => job.type === 'commis').length;
         const productiveWorkers = workers.filter((worker) => reducedWorkerTarget || worker.id !== scout).length;
         const missingWorkers = Math.max(0, Math.max(workerTarget, settings.workers * 3) - productiveWorkers - queuedWorkers);
-        const pendingFeast = team === 1 && state.festin.readyAt !== null ? 4 : 0;
+        const pendingFeast = rats && kitchen.festin.readyAt !== null ? 4 : 0;
         return Sim.populationUsed(state, team) + populationCost + missingWorkers + pendingFeast <= populationLimit;
       };
       const surplus = state.rubies[team] > 800;
@@ -335,12 +342,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
       }
       // Reserve the emergency unit budget before investing in the hero.
-      const militaryProduction = BUILD_ORDERS[team].filter((building) =>
+      const militaryProduction = buildOrder.filter((building) =>
         Sim.producers(state, team, building.unit).length > 0);
       const defenseBudget = threats.length && militaryProduction.length ?
-        Math.min(...militaryProduction.map((building) => Sim.stats(building.unit, team).cost)) : 0;
+        Math.min(...militaryProduction.map((building) => Sim.stats(building.unit, team, state).cost)) : 0;
+      const heroStats = Sim.stats('hero', team, state);
       if (difficulty !== 'facile' && militaryProduction.length &&
-        preservesWorkerCapacity(3) && state.rubies[team] >= 150 + defenseBudget && Sim.recruit(state, 'hero', team, 'main_' + team)) {
+        preservesWorkerCapacity(heroStats.population) && state.rubies[team] >= heroStats.cost + defenseBudget &&
+        Sim.recruit(state, 'hero', team, 'main_' + team)) {
         actions++;
       }
       if (state.time >= nextMacro) {
@@ -368,7 +377,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         const lostMine = mines.find((mine) => canExpandTo(mine) && established.has(mine.index) &&
           state.mines[mine.index].owner === null &&
           !enemies.some((enemy) => distance(enemy, mine) < 95));
-        const canExpand = (needsProductionSite || !brutal || !emergency && army.length >= (team ? 12 : 8)) &&
+        const canExpand = (needsProductionSite || !brutal || !emergency && army.length >= (rats ? 12 : 8)) &&
           state.time >= settings.expansion && (needsProductionSite || operationalMines.length + pendingDepots < (state.time >= (brutal ? 240 : 300) ? 3 : 2));
         if ((lostMine || canExpand) && !expedition && workers.length) {
           // Mine locations are public terrain; ownership is checked only after scouting.
@@ -408,14 +417,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
         const earlyMages = brutal && army.filter((unit) => unit.type === 'archer').length >= 2;
         const massedArchers = (composition.archer || 0) >= 4 && !composition.knight;
         const preferred = clustered || earlyMages ? 'mage' : massedArchers ? 'knight' : 'archer';
-        const order = [...BUILD_ORDERS[team]].sort((a, b) => Number(b.unit === preferred) - Number(a.unit === preferred));
+        const order = [...buildOrder].sort((a, b) => Number(b.unit === preferred) - Number(a.unit === preferred));
         const saving = !emergency && expedition && state.rubies[team] < Sim.RULES.mineCost;
         if (!saving) {
-          const nextBuilding = BUILD_ORDERS[team].find((building) => !built.has(building.id));
+          const nextBuilding = buildOrder.find((building) => !built.has(building.id));
           const wantsBuilding = nextBuilding && nextBuilding.requires.every((id) => built.has(id)) &&
             (nextBuilding.unit !== 'mage' || army.length >= 3) && (!emergency || army.length >= 5);
           const unlocked = (building) => {
-            const config = Sim.BUILDINGS[team].find((item) => item.id === building.id);
+            const config = Sim.buildingsFor(state, team).find((item) => item.id === building.id);
             return !Sim.constructionTierReason(state, team, config);
           };
           const wantsUpgrade = wantsBuilding && !unlocked(nextBuilding);
@@ -430,7 +439,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
           const population = (type) => army.filter((unit) => unit.type === type).length + state.queues[team].filter((job) => job.type === type).length;
           const available = order.filter((building) => Sim.producers(state, team, building.unit).some((producer) => !state.queues[team].some((job) => job.producerId === producer.id)));
           available.sort((a, b) => population(a.unit) / weights[a.unit] - population(b.unit) / weights[b.unit]);
-          const unlocking = !emergency && settings.micro && ((!built.has(BUILD_ORDERS[team][1].id) && army.length >= (brutal ? 1 : 2)) || (!built.has(BUILD_ORDERS[team][2].id) && army.length >= 3));
+          const unlocking = !emergency && settings.micro && ((!built.has(buildOrder[1].id) && army.length >= (brutal ? 1 : 2)) || (!built.has(buildOrder[2].id) && army.length >= 3));
           if (!unlocking && !savingForUpgrade) {
             for (const building of available) {
               let affordable = true;
@@ -616,9 +625,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
         towerAttacker = null;
       }
       const tryDevour = (unit) => {
-        if (difficulty !== 'facile' && team === 1 && !defending && !brazierUnits.has(unit.id)) {
+        if (difficulty !== 'facile' && rats && !defending && !brazierUnits.has(unit.id)) {
           const enemyInRange = [...enemies, ...state.monsters.filter((monster) => monster.hp > 0 && monster.targetId != null)]
-            .some((enemy) => distance(unit, enemy) <= Sim.stats(unit.type, team).range + 75);
+            .some((enemy) => distance(unit, enemy) <= Sim.stats(unit.type, team, state).range + 75);
           if (!enemyInRange && unit.devour) return true;
           if (!enemyInRange && !unit.retreat && (unit.type === 'hero' || !unit.path.length) &&
             !(unit.target?.hp > 0) && (unit.type === 'hero' || !deployed.has(unit.id)) &&
@@ -643,7 +652,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (difficulty !== 'facile') {
         const nearbyMilitary = own.filter((unit) => unit.type !== 'commis' && distance(unit, base) <= 300);
         if (nearbyMilitary.length >= 6) {
-          const combinedDishes = team === 0 ? ['banquet', 'roti'] : ['peste', 'bouillon'];
+          const combinedDishes = rats ? ['peste', 'bouillon'] : ['banquet', 'roti'];
           for (const dish of combinedDishes) {
             if (own.some((unit) => Sim.activeDishEffects(state, unit).includes(dish))) continue;
             if (Sim.cookDish(state, team, dish).ok) {
@@ -652,9 +661,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
             }
           }
         }
-        if (team === 1 && preservesWorkerCapacity(4) && Sim.cookDish(state, team, 'festin').ok) actions++;
-        if (team === 0 && state.ingredients[team].viande >= 40 &&
-          state.ragout.readyAt === null && state.ragout.expiresAt <= state.time) {
+        if (rats && preservesWorkerCapacity(4) && Sim.cookDish(state, team, 'festin').ok) actions++;
+        if (!rats && state.ingredients[team].viande >= 40 &&
+          kitchen.ragout.readyAt === null && kitchen.ragout.expiresAt <= state.time) {
           if (Sim.cookDish(state, team).ok) actions++;
         }
       }
@@ -722,7 +731,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
       // Keep the opening garrison for normal and relief assaults.
       const garrisonIds = new Set(army.slice(0, garrison).map((unit) => unit.id));
       const attackers = brutal ? reserve.slice(garrison) : reserve;
-      const waveStrength = attackers.reduce((strength, unit) => strength + unit.hp / Sim.stats(unit.type, 0).hp, 0);
+      // Measure all waves against the same Cuistots health baseline.
+      const waveStrength = attackers.reduce((strength, unit) => strength + unit.hp / Sim.TYPES[unit.type].hp, 0);
       const enemyArmyCleared = brutal && state.time < counterUntil;
       const counterattack = brutal && (enemyArmyCleared || threats.length >= Math.max(3, knownArmy.size) && army.length > threats.length * 1.5) && attackers.length >= 5;
       // A visible army wipe lets a smaller wave leave while the garrison stays home.
@@ -946,7 +956,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       }
       const visibleBase = Sim.canSee(state, team, state.bases[1 - team]) ? state.bases[1 - team] : null;
       if (!huntingCamp && !brutal && settings.micro && state.time > 180 && raiders.size < 3 && army.length >= 10) {
-        for (const unit of [...army].sort((a, b) => Sim.stats(b.type, team).speed - Sim.stats(a.type, team).speed)) {
+        for (const unit of [...army].sort((a, b) => Sim.stats(b.type, team, state).speed - Sim.stats(a.type, team, state).speed)) {
           if (raiders.size >= 3) break;
           if (onPantryDuty(unit.id) || brazierUnits.has(unit.id)) continue;
           if (unit.type !== 'archer' || raiders.has(unit.id) || unit.id === towerCapture?.unit || unit.id === returningFromTower) continue;
@@ -975,7 +985,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
           }
           continue;
         }
-        const range = Sim.stats(unit.type, team).range;
+        const range = Sim.stats(unit.type, team, state).range;
         const guardingMain = garrisonIds.has(unit.id);
         const localInvaders = guardingMain ? invaders.filter((enemy) => distance(enemy, base) < 400) : invaders;
         if (localInvaders.length && (!brutal || !deployed.has(unit.id)) && !unit.retreat && (!brutal || state.time >= retreatUntil) && !enemies.some((enemy) => distance(unit, enemy) <= range)) {
@@ -996,13 +1006,13 @@ export function createAI(team, difficulty = 'normal', state = null) {
           .filter((enemy) => distance(unit, enemy) <= range + (enemy.base ? 45 : 0))
           .sort((a, b) => (raiders.has(unit.id) || unit.id === scout ? Number(b.type === 'commis') - Number(a.type === 'commis') : 0) || a.hp - b.hp || a.id - b.id);
         if (brutal && unit.type === 'mage') {
-          const splash = Sim.stats(unit.type, team).splash;
+          const splash = Sim.stats(unit.type, team, state).splash;
           const impact = (target) => enemies.reduce((sum, enemy) => sum + Number(distance(target, enemy) <= splash), 0);
           targets.sort((a, b) => impact(b) - impact(a) || a.hp - b.hp);
         }
         const threat = enemies.find((enemy) => distance(unit, enemy) < 180);
-        const cover = army.some((ally) => ally.id !== unit.id && ally.hp >= ally.max * 0.25 && threat && distance(ally, threat) <= Sim.stats(ally.type, team).range + 75);
-        const close = enemies.filter((enemy) => enemy.type !== 'commis' && distance(unit, enemy) < (unit.type === 'mage' ? 65 : brutal ? 100 : 90) && (unit.type === 'mage' || Sim.stats(enemy.type, enemy.team).range < range))
+        const cover = army.some((ally) => ally.id !== unit.id && ally.hp >= ally.max * 0.25 && threat && distance(ally, threat) <= Sim.stats(ally.type, team, state).range + 75);
+        const close = enemies.filter((enemy) => enemy.type !== 'commis' && distance(unit, enemy) < (unit.type === 'mage' ? 65 : brutal ? 100 : 90) && (unit.type === 'mage' || Sim.stats(enemy.type, enemy.team, state).range < range))
           .sort((a, b) => distance(unit, a) - distance(unit, b))[0];
         const wounded = unit.hp < unit.max * 0.25;
         if (settings.micro && range >= 100 && close && unit.cool > settings.reaction && !unit.retreat) {

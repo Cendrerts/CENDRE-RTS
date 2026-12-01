@@ -1154,9 +1154,12 @@ function availableSlot(s, team, baseId, slotId) {
     (slot) => !slot.occupe && (!baseId || slot.baseId === baseId) && (!slotId || slot.id === slotId),
   );
 }
+function buildingsFor(state, team) {
+  return BUILDINGS[factionIndex(state, team)];
+}
 function constructBlockReason(s, team, type, baseId, slotId = null) {
   if (s.winner !== null) return 'La partie est terminée.';
-  const building = BUILDINGS[factionIndex(s, team)]?.find((item) => item.id === type);
+  const building = buildingsFor(s, team)?.find((item) => item.id === type);
   if (!building) return 'Type de bâtiment inconnu.';
   const tierReason = constructionTierReason(s, team, building);
   if (tierReason) return tierReason;
@@ -1197,7 +1200,7 @@ function constructionPending(s, building, tolerance = 0) {
 function construct(s, team, type, baseId, slotId = null) {
   ensureSlots(s);
   if (constructBlockReason(s, team, type, baseId, slotId)) return false;
-  const cfg = BUILDINGS[factionIndex(s, team)].find((building) => building.id === type);
+  const cfg = buildingsFor(s, team).find((building) => building.id === type);
   const slot = availableSlot(s, team, baseId, slotId);
   s.rubies[team] -= cfg.cost;
   slot.occupe = true;
@@ -1227,7 +1230,7 @@ function cancelConstruction(s, team, slotId) {
   }
   const slot = ensureSlots(s)[team]?.find((item) => item.id === slotId);
   if (!isUnderConstruction(s, slot)) return false;
-  const building = BUILDINGS[factionIndex(s, team)].find((item) => item.id === slot.batiment.type);
+  const building = buildingsFor(s, team).find((item) => item.id === slot.batiment.type);
   if (!building) return false;
   s.rubies[team] += building.cost;
   releaseSlot(slot);
@@ -1245,7 +1248,7 @@ function producers(s, team, type) {
       .map((base) => ({ ...base, unit: type }));
   }
   if (type === 'commis') return baseSites(s, team).map((b) => ({ ...b, name: b.name, unit: type }));
-  const cfg = BUILDINGS[factionIndex(s, team)]?.find((b) => b.unit === type);
+  const cfg = buildingsFor(s, team)?.find((b) => b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
     .filter((p) => p.occupe && p.batiment.type === cfg.id && !isUnderConstruction(s, p))
@@ -1282,7 +1285,7 @@ export function recruitBlockReason(state, team, type, producerId = null) {
   if (canRecruit(snapshot, team, type, producerId)) return null;
   const queue = snapshot.queues[team];
   const population = populationUsed(snapshot, team);
-  const config = BUILDINGS[factionIndex(snapshot, team)]?.find((building) => building.unit === type);
+  const config = buildingsFor(snapshot, team)?.find((building) => building.unit === type);
   if (config && snapshot.slots?.[team]?.some((slot) =>
     (!producerId || slot.id === producerId) && slot.batiment?.type === config.id &&
     isUnderConstruction(snapshot, slot)) &&
@@ -2543,6 +2546,7 @@ export const CendreSim = {
   cancelDevour,
   hold,
   cookDish,
+  abilityState,
   fumets,
   cookDishBlockReason,
   ragoutActive,
@@ -2561,6 +2565,7 @@ export const CendreSim = {
   producers,
   gather,
   BUILDINGS,
+  buildingsFor,
   migrateState,
   matchStats,
   ensureSlots,
@@ -2581,6 +2586,7 @@ export const CendreSim = {
   RULES,
   stats,
   factionOf,
+  validFactions,
   isCooks,
   isRats,
   neutralReward,

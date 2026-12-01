@@ -34,33 +34,24 @@ export function snapshot(state, team, controller) {
   };
 }
 
-export function createMatch(seed, reversed) {
+export function createMatch(seed, reversed, factions = reversed ? ['rats', 'cuistots'] : undefined) {
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  const state = Sim.create();
+  const state = Sim.create({ factions });
   const delays = [random() * 4, random() * 4];
   for (const unit of state.units) {
     const cell = Sim.nearest(unit.x + random() * 120 - 60, unit.y + random() * 120 - 60);
     unit.x = (cell % Sim.COLS) * Sim.CELL + 10;
     unit.y = Math.floor(cell / Sim.COLS) * Sim.CELL + 10;
   }
-  // Factions are fixed to team IDs in Sim. Rotate starting assets to swap sides.
-  if (reversed) {
-    const positions = [...state.bases, ...state.units, ...state.mines, ...state.slots.flat()];
-    positions.push(...state.mines.filter((mine) => mine.site).map((mine) => mine.site));
-    for (const position of positions) {
-      position.x = Sim.COLS * Sim.CELL - position.x;
-      position.y = Sim.ROWS * Sim.CELL - position.y;
-    }
-  }
   Sim.visibility(state);
   return { state, delays };
 }
 
-function play(difficulty, initialSeed, minutes, reversed) {
-  const { state, delays } = createMatch(initialSeed, reversed);
+function play(difficulty, initialSeed, minutes, reversed, factions) {
+  const { state, delays } = createMatch(initialSeed, reversed, factions);
   const controllers = [0, 1].map((team) => createAI(team, difficulty, state));
   const bankSeconds = [0, 0];
   const maxBankSeconds = [0, 0];
@@ -89,6 +80,7 @@ function play(difficulty, initialSeed, minutes, reversed) {
     winner: state.winner,
     seconds: Number(state.time.toFixed(1)),
     maxBankSeconds: maxBankSeconds.map((seconds) => Number(seconds.toFixed(1))),
+    ...(factions ? { military: controllers.map((controller, team) => snapshot(state, team, controller).military) } : {}),
   }));
 }
 
@@ -112,14 +104,16 @@ function main(argumentsList) {
   if (!Object.hasOwn(DIFFICULTIES, difficulty ?? '') || seeds.length === 0 ||
       seeds.some((seed) => !Number.isSafeInteger(seed) || seed > 0xffffffff) ||
       !Number.isFinite(minutes) || minutes <= 0 ||
-      !['cuistots-rats', 'rats-cuistots', 'miroir'].includes(factions)) {
-    throw new Error('Usage : node scripts/ia-diagnostic.mjs <difficulté> <graine> [<graine> ...] [--factions cuistots-rats|rats-cuistots|miroir] [--minutes N]');
+      !['cuistots-rats', 'rats-cuistots', 'cuistots-cuistots', 'rats-rats', 'miroir'].includes(factions)) {
+    throw new Error('Usage : node scripts/ia-diagnostic.mjs <difficulté> <graine> [<graine> ...] [--factions cuistots-rats|rats-cuistots|cuistots-cuistots|rats-rats|miroir] [--minutes N]');
   }
+  const sameFaction = factions === 'cuistots-cuistots' || factions === 'rats-rats';
+  const assignment = sameFaction ? factions.split('-') : undefined;
   // Miroir compares both starting orientations, in this order, for each seed.
   for (const seed of seeds) {
     const orientations = factions === 'miroir' ? [false, true] : [factions === 'rats-cuistots'];
     for (const reversed of orientations) {
-      play(difficulty, seed, minutes, reversed);
+      play(difficulty, seed, minutes, reversed, assignment);
     }
   }
 }

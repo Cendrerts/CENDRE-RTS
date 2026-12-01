@@ -1,5 +1,5 @@
 import { CendreSim as S } from '../public/game/sim.js';
-import { MatchError, command, digest, pack, unpack, view } from '../lib/match.mjs';
+import { MatchError, command, createMatchState, digest, pack, unpack, view } from '../lib/match.mjs';
 
 const STEP_MS = 50;
 const SAVE_MS = 5000;
@@ -307,7 +307,8 @@ export class Match {
     const hash = await digest(token);
     const now = this.now();
     if (action === 'create') {
-      this.sim = S.create();
+      const factions = url.searchParams.get('factions');
+      this.sim = createMatchState(factions === null ? undefined : factions.split('-'));
       this.room = {
         code,
         created: now,
