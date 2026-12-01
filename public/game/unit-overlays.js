@@ -62,8 +62,8 @@ export const MINE_SPRITE_URL = new URL('./assets/tuiles/gisement-rubis.png', imp
 
 export function drawMineSprite(ctx, cache, image, shadow, mine, pixelScale) {
   if (!image?.complete || !image.naturalWidth) return false;
-  // Match the width of the original crystal cluster in world units.
-  const width = 26 * (mine.boost ? 1.3 : 1);
+  // Match the original crystal cluster: 26 world units drawn at size 2.
+  const width = 52 * (mine.boost ? 1.3 : 1);
   const height = width * image.naturalHeight / image.naturalWidth;
   const type = mine.boost ? 'mine:rich' : 'mine';
   const filter = mine.remaining <= 0 ? 'brightness(0.55)' : 'none';

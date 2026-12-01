@@ -29,10 +29,10 @@ assert.deepEqual(draws, []);
 
 const sprites = new Set();
 for (const [boost, remaining, width, filter] of [
-  [false, 450, 26, 'none'],
-  [true, 450, 26 * 1.3, 'none'],
-  [false, 0, 26, 'brightness(0.55)'],
-  [true, -1, 26 * 1.3, 'brightness(0.55)'],
+  [false, 450, 52, 'none'],
+  [true, 450, 52 * 1.3, 'none'],
+  [false, 0, 52, 'brightness(0.55)'],
+  [true, -1, 52 * 1.3, 'brightness(0.55)'],
 ]) {
   const variant = { ...mine, boost, remaining };
   const height = width * 109 / 167;
