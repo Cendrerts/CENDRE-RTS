@@ -47,6 +47,65 @@ const viewportHeight = 390;
 const edgeBase = { x: 200, y: base.y };
 const gameSource = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
 const layoutSource = gameSource.slice(gameSource.indexOf('function layout('), gameSource.indexOf('function resize('));
+const wheelSource = gameSource.slice(gameSource.indexOf('function wheelCamera('), gameSource.indexOf('let tapFlash'));
+const zoomLimitsSource = gameSource.match(/^const (?:minZoom|maxZoom) = .*;$/gm).join('\n');
+for (const { deltaY, deltaMode, ctrlKey, startZoom, expectedZoom } of [
+  { deltaY: -100, deltaMode: 0, ctrlKey: false, startZoom: 2, expectedZoom: 2 * 1.15 },
+  { deltaY: 100, deltaMode: 0, ctrlKey: false, startZoom: 2, expectedZoom: 2 / 1.15 },
+  { deltaY: -3, deltaMode: 1, ctrlKey: false, startZoom: 2, expectedZoom: 2 * 1.15 },
+  { deltaY: 1, deltaMode: 2, ctrlKey: false, startZoom: 2, expectedZoom: 2 / 1.15 },
+  { deltaY: -12.5, deltaMode: 0, ctrlKey: true, startZoom: 2, expectedZoom: 2 * 1.15 ** 0.125 },
+  { deltaY: -100, deltaMode: 0, ctrlKey: false, startZoom: 3.4, expectedZoom: 3.5 },
+  { deltaY: 100, deltaMode: 0, ctrlKey: false, startZoom: 1.1, expectedZoom: 1 },
+]) {
+  const cursor = { x: 180, y: 280 };
+  let wheelListener;
+  let prevented = false;
+  const cameraState = {
+    cameraX: Sim.W / 2,
+    cameraY: Sim.H / 2,
+    viewWidth: viewportWidth,
+    viewHeight: viewportHeight,
+    W: Sim.W,
+    H: Sim.H,
+    zoom: startZoom,
+    scale: 1,
+    ox: 0,
+    oy: 0,
+    running: true,
+    paused: false,
+    fieldDoubleTap: { reset() {} },
+    clampCamera,
+    canvas: {
+      addEventListener(name, listener, options) {
+        assert.equal(name, 'wheel');
+        assert.equal(options.passive, false);
+        wheelListener = listener;
+      },
+      getBoundingClientRect() {
+        return { left: 22, top: 17 };
+      },
+    },
+  };
+  runInNewContext(zoomLimitsSource + '\n' + layoutSource + wheelSource + 'layout();', cameraState);
+  const worldX = (cursor.x - cameraState.ox) / cameraState.scale;
+  const worldY = (cursor.y - cameraState.oy) / cameraState.scale;
+  wheelListener({
+    deltaY,
+    deltaMode,
+    ctrlKey,
+    clientX: cursor.x + 22,
+    clientY: cursor.y + 17,
+    preventDefault() {
+      prevented = true;
+    },
+  });
+  assert.ok(prevented);
+  assert.ok(Math.abs(cameraState.zoom - expectedZoom) < 1e-9);
+  const screenX = worldX * cameraState.scale + cameraState.ox;
+  const screenY = worldY * cameraState.scale + cameraState.oy;
+  assert.ok(Math.hypot(screenX - cursor.x, screenY - cursor.y) <= 1);
+}
 const centerSource = gameSource.slice(gameSource.indexOf('function centerCamera('), gameSource.indexOf('function recentAttack('));
 for (const [zoom, point] of [[1, edgeBase], [2.6, base]]) {
   const cameraState = {

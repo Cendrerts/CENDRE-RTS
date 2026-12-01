@@ -173,6 +173,8 @@ let buildGhost = null;
 let touchUI = null;
 const gestures = createGestures();
 const fieldPointers = new Set();
+const minZoom = 1;
+const maxZoom = 3.5;
 let selectionBox = null;
 let holdIndicator = null;
 let viewWidth = canvas.clientWidth,
@@ -646,7 +648,7 @@ function applyFieldGesture(action) {
     const anchorX = (action.from.x - ox) / scale;
     const anchorY = (action.from.y - oy) / scale;
     const ratio = action.from.distance > 0 ? action.to.distance / action.from.distance : 1;
-    zoom = Math.max(1, Math.min(3.5, zoom * ratio));
+    zoom = Math.max(minZoom, Math.min(maxZoom, zoom * ratio));
     layout();
     cameraX = anchorX - (action.to.x - viewWidth / 2) / scale;
     cameraY = anchorY - (action.to.y - viewHeight / 2) / scale;
@@ -686,6 +688,35 @@ for (const [event, type] of Object.entries({
 })) {
   canvas.addEventListener(event, (e) => handleFieldPointer(e, type));
 }
+function wheelCamera(deltaY, deltaPerStep, cursor, camera) {
+  const nextZoom = Math.max(minZoom, Math.min(maxZoom, camera.zoom * 1.15 ** (-deltaY / deltaPerStep)));
+  const nextScale = camera.scale * (nextZoom / camera.zoom);
+  const anchorX = (cursor.x - camera.ox) / camera.scale;
+  const anchorY = (cursor.y - camera.oy) / camera.scale;
+  return {
+    zoom: nextZoom,
+    x: anchorX - (cursor.x - camera.width / 2) / nextScale,
+    y: anchorY - (cursor.y - camera.height / 2) / nextScale,
+  };
+}
+canvas.addEventListener('wheel', (e) => {
+  if (!running || paused) return;
+  e.preventDefault();
+  const deltaMode = e.deltaMode;
+  if (e.deltaY === 0) return;
+  // Line-mode wheels commonly report three lines per notch, pixel-mode wheels about 100 pixels.
+  const deltaPerStep = deltaMode === 1 ? 3 : deltaMode === 2 ? 1 : 100;
+  const rect = canvas.getBoundingClientRect();
+  const cursor = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  const next = wheelCamera(e.deltaY, deltaPerStep, cursor, {
+    zoom, scale, ox, oy, width: viewWidth, height: viewHeight,
+  });
+  if (next.zoom === zoom) return;
+  zoom = next.zoom;
+  cameraX = next.x;
+  cameraY = next.y;
+  layout();
+}, { passive: false });
 let tapFlash = null;
 function handleFieldTap(e, duration) {
   if (buildGhost || rallyArmed) fieldDoubleTap.reset();
