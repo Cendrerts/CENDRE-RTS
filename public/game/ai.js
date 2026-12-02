@@ -68,6 +68,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
   const remembered = new Map();
   const established = new Set();
   const productionSites = new Map();
+  const buildersReturningToMine = new Set();
+  let lastConstruction = null;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const rememberProduction = (slots) => {
     for (const { x, y, occupe, batiment } of slots) {
@@ -198,8 +200,32 @@ export function createAI(team, difficulty = 'normal', state = null) {
       }
       const enemies = state.units.filter((unit) => unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0);
       const observedArmy = enemies.filter((enemy) => enemy.type !== 'commis');
+      const buildings = Sim.buildingsFor(state, team);
+      let pendingBuilder = own.find((unit) => unit.buildOrder?.kind === 'construct');
+      const pendingType = () => pendingBuilder?.buildOrder?.type;
+      const spendableRubies = () => state.rubies[team] -
+        (buildings.find((building) => building.id === pendingType())?.cost ?? 0);
+      const recruit = (type, producerId) => spendableRubies() >= Sim.stats(type, team, state).cost &&
+        Sim.recruit(state, type, team, producerId);
+      const issueConstruction = (type, slot = state.slots[team].find((candidate) => !candidate.occupe), originalSite = null) => {
+        if (pendingType() || !slot) return false;
+        const worker = workers.filter((unit) => !unit.buildOrder && unit.id !== scout &&
+          !evacuated.has(unit.id) && !unit.retreat)
+          .sort((first, second) => distance(first, slot) - distance(second, slot))[0];
+        if (!worker || Sim.issueBuildOrder(state, team, {
+          kind: 'construct',
+          type,
+          baseId: slot.baseId,
+          slotId: slot.id,
+          workerId: worker.id,
+        })) return false;
+        pendingBuilder = worker;
+        lastConstruction = { type, slotId: slot.id, originalSite };
+        buildersReturningToMine.add(worker.id);
+        return true;
+      };
       const buildingCount = (building) => state.slots[team].filter((slot) =>
-        slot.occupe && slot.batiment.type === building.id).length;
+        slot.occupe && slot.batiment.type === building.id).length + Number(pendingType() === building.id);
       const structures = [
         ...state.slots[team].filter((slot) => slot.occupe).map((slot) => slot.batiment),
         ...state.mines.filter((mine) => mine.owner === team && mine.depot).map((mine) => mine.site),
@@ -219,16 +245,28 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const buildingAttackers = [...buildingAttacks.keys()];
       // Keep the production plan by position and type. Resolve the placement
       // against the current slots after every loss or change of ownership.
+      let retryConstruction = null;
+      if (lastConstruction && !pendingType()) {
+        const { type, slotId, originalSite } = lastConstruction;
+        const slot = state.slots[team].find((candidate) => candidate.id === slotId);
+        if (slot?.batiment?.type === type) {
+          if (originalSite) productionSites.delete(originalSite);
+        } else if (!originalSite && slot && !slot.occupe) {
+          retryConstruction = { type, slot };
+        }
+        lastConstruction = null;
+      }
       for (const [site, { x, y, type }] of productionSites) {
         const slots = state.slots[team];
         const original = slots.find((slot) => slot.x === x && slot.y === y);
         if (original?.occupe && original.batiment.type === type) continue;
         const replacement = original && !original.occupe ? original : slots.find((slot) => !slot.occupe);
-        if (replacement && Sim.construct(state, team, type, replacement.baseId, replacement.id)) {
-          productionSites.delete(site);
+        if (replacement && issueConstruction(type, replacement, site)) {
           actions++;
+          break;
         }
       }
+      if (retryConstruction && issueConstruction(retryConstruction.type, retryConstruction.slot)) actions++;
       rememberProduction(state.slots[team]);
       if (observedArmy.length) {
         intelligence.composition = {};
@@ -280,7 +318,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
         nextSurplusWorkers = state.time + 10;
       }
       if (reducedWorkerTarget && saturated && state.time >= nextSurplusWorkers && workers.length > 10 && intelligence.bases.length) {
-        const exposedWorkers = workers.filter((worker) => !evacuated.get(worker.id)).sort((first, second) => {
+        const exposedWorkers = workers.filter((worker) =>
+          !evacuated.get(worker.id) && !worker.buildOrder && !buildersReturningToMine.has(worker.id)).sort((first, second) => {
           const firstMine = mines[first.harvest?.mine] ?? first;
           const secondMine = mines[second.harvest?.mine] ?? second;
           return distance(secondMine, base) - distance(firstMine, base);
@@ -348,26 +387,37 @@ export function createAI(team, difficulty = 'normal', state = null) {
         Math.min(...militaryProduction.map((building) => Sim.stats(building.unit, team, state).cost)) : 0;
       const heroStats = Sim.stats('hero', team, state);
       if (difficulty !== 'facile' && militaryProduction.length &&
-        preservesWorkerCapacity(heroStats.population) && state.rubies[team] >= heroStats.cost + defenseBudget &&
-        Sim.recruit(state, 'hero', team, 'main_' + team)) {
+        preservesWorkerCapacity(heroStats.population) && spendableRubies() >= heroStats.cost + defenseBudget &&
+        recruit('hero', 'main_' + team)) {
         actions++;
       }
       if (state.time >= nextMacro) {
         nextMacro = state.time + settings.macro;
         const queued = state.queues[team].filter((job) => job.type === 'commis').length;
-        if (workers.filter((worker) => reducedWorkerTarget || worker.id !== scout).length + queued < workerTarget && Sim.recruit(state, 'commis', team)) actions++;
+        if (workers.filter((worker) => reducedWorkerTarget || worker.id !== scout).length + queued < workerTarget && recruit('commis')) actions++;
         // Rebalance only surplus or idle workers, preserving harvest trips.
         const assigned = new Map(operationalMines.map((mine) => [mine.index, 0]));
         for (const worker of workers) {
           const index = worker.harvest?.mine;
           if (assigned.has(index)) assigned.set(index, assigned.get(index) + 1);
         }
+        for (const id of buildersReturningToMine) {
+          if (!own.some((unit) => unit.id === id)) buildersReturningToMine.delete(id);
+        }
         for (const worker of workers) {
-          if (worker.id === expedition?.worker || worker.id === scout || evacuated.has(worker.id)) continue;
+          if (worker.buildOrder || worker.id === scout || evacuated.has(worker.id)) continue;
+          const returningBuilder = buildersReturningToMine.has(worker.id);
+          if (worker.id === expedition?.worker) continue;
           const index = worker.harvest?.mine;
-          const destination = operationalMines.find((mine) => assigned.get(mine.index) < saturation(mine));
+          const miningSites = returningBuilder ? operationalMines.filter(({ index }) =>
+            state.mines[index].remaining > 0 && !(state.mines[index].hp <= 0)) : operationalMines;
+          const destination = miningSites.find((mine) => assigned.get(mine.index) < saturation(mine)) ??
+            (returningBuilder && miningSites[0]);
           if (destination && (!assigned.has(index) || assigned.get(index) > saturation(operationalMines.find((mine) => mine.index === index)))) {
-            if (Sim.gather(state, team, [worker.id], destination.index)) actions++;
+            if (Sim.gather(state, team, [worker.id], destination.index)) {
+              buildersReturningToMine.delete(worker.id);
+              actions++;
+            }
             assigned.set(destination.index, assigned.get(destination.index) + 1);
             if (assigned.has(index)) assigned.set(index, assigned.get(index) - 1);
           }
@@ -386,7 +436,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
           const priority = (mine) => mine.index === natural.index ? -1 : distance(mine, state.bases[team]) * (established.has(mine.index) ? 0.1 : 1);
           const destination = lostMine || mines.filter((mine) => mine.index >= 2 && mine.owner !== team && canExpandTo(mine))
             .sort((a, b) => (needsProductionSite ? Number(a.owner === 1 - team) - Number(b.owner === 1 - team) : 0) || priority(a) - priority(b))[0];
-          const availableWorkers = workers.filter((worker) => worker.id !== scout && !evacuated.get(worker.id));
+          const availableWorkers = workers.filter((worker) => !worker.buildOrder && worker.id !== scout && !evacuated.get(worker.id));
           if (lostMine) availableWorkers.sort((first, second) => distance(first, lostMine) - distance(second, lostMine));
           const explorer = availableWorkers[0];
           if (destination && explorer) {
@@ -405,13 +455,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
             established.add(mine.index);
             metrics.expansions.push(state.time);
             expedition = null;
-          } else if (!worker.path.length || worker.harvest) {
+          } else if (!worker.buildOrder && (!worker.path.length || worker.harvest)) {
             Sim.order(state, [worker.id], mine.x, mine.y, null, true);
             actions++;
           }
         }
         // Count pending copies for investment, while recruitment uses operational producers.
         const built = new Set(state.slots[team].filter((slot) => slot.occupe).map((slot) => slot.batiment.type));
+        if (pendingType()) built.add(pendingType());
         const composition = intelligence.composition;
         const clustered = settings.micro ? intelligence.clustered : enemies.some((enemy) => enemies.filter((other) => distance(enemy, other) < 80).length >= 4);
         const earlyMages = brutal && army.filter((unit) => unit.type === 'archer').length >= 2;
@@ -424,12 +475,12 @@ export function createAI(team, difficulty = 'normal', state = null) {
           const wantsBuilding = nextBuilding && nextBuilding.requires.every((id) => built.has(id)) &&
             (nextBuilding.unit !== 'mage' || army.length >= 3) && (!emergency || army.length >= 5);
           const unlocked = (building) => {
-            const config = Sim.buildingsFor(state, team).find((item) => item.id === building.id);
+            const config = buildings.find((item) => item.id === building.id);
             return !Sim.constructionTierReason(state, team, config);
           };
           const wantsUpgrade = wantsBuilding && !unlocked(nextBuilding);
-          if (wantsUpgrade && Sim.upgradeMain(state, team)) actions++;
-          if (wantsBuilding && !wantsUpgrade && Sim.construct(state, team, nextBuilding.id)) actions++;
+          if (wantsUpgrade && spendableRubies() >= Sim.nextMainLevel(state, team)?.cost && Sim.upgradeMain(state, team)) actions++;
+          if (wantsBuilding && !wantsUpgrade && issueConstruction(nextBuilding.id)) actions++;
           const savingForUpgrade = wantsUpgrade && state.bases[team].readyAt == null;
           const weights = {
             knight: settings.micro ? 0.3 : 0.6,
@@ -449,7 +500,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
                 if (reservedMilitary >= militaryLimit) break;
                 if (!preservesWorkerCapacity(1)) break;
                 if (state.queues[team].some((job) => job.producerId === producer.id)) continue;
-                if (Sim.recruit(state, building.unit, team, producer.id)) actions++;
+                if (recruit(building.unit, producer.id)) actions++;
                 else affordable = false;
               }
               // Save for the missing role rather than endlessly buying cheaper infantry.
@@ -461,16 +512,16 @@ export function createAI(team, difficulty = 'normal', state = null) {
             // including when population reservations prevent more recruitment.
             const investment = [...order].sort((a, b) => buildingCount(a) - buildingCount(b))
               .find((building) => unlocked(building) && building.requires.every((id) => built.has(id)));
-            if (investment && Sim.construct(state, team, investment.id)) actions++;
+            if (investment && issueConstruction(investment.id)) actions++;
           }
           for (const building of order) {
-            if (built.size === 3 && unlocked(building) && building.unit === preferred && buildingCount(building) < settings.copies && state.rubies[team] >= 150 && Sim.construct(state, team, building.id)) actions++;
+            if (built.size === 3 && unlocked(building) && building.unit === preferred && buildingCount(building) < settings.copies && state.rubies[team] >= 150 && issueConstruction(building.id)) actions++;
           }
         }
         rememberProduction(state.slots[team]);
       }
       if (state.time >= 60 && !scouted && (settings.micro ? workers.length : army.length)) {
-        const explorer = settings.micro ? workers.find((worker) => worker.id !== expedition?.worker && !evacuated.get(worker.id)) :
+        const explorer = settings.micro ? workers.find((worker) => !worker.buildOrder && worker.id !== expedition?.worker && !evacuated.get(worker.id)) :
           army.find((unit) => unit.type !== 'hero' && !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== towerCapture?.unit && unit.id !== returningFromTower);
         if (explorer) {
           scout = explorer.id;

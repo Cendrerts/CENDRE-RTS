@@ -13,7 +13,7 @@ function scenario(difficulty = 'brutal', rubies = 1200, workerCount = 15, knownB
   const mines = [0, 2, 4].map((index) => ({ ...state.mines[index], index }));
   for (const mine of mines) {
     state.mines[mine.index].owner = 0;
-    state.mines[mine.index].depot = true;
+    if (mine.index >= 2) state.mines[mine.index].depot = true;
   }
   mines.sort((first, second) =>
     Math.hypot(first.x - state.bases[0].x, first.y - state.bases[0].y) -
@@ -86,6 +86,14 @@ for (const args of [
   test.state.rubies[0] = 399;
   test.advance(30);
   assert.equal(test.sent().length, 0);
+  // La file fictive a servi à saturer la population. Le dernier Commis peut
+  // encore marcher vers son chantier, car advance ne lance aucun tick de simulation.
+  test.state.queues[0] = [];
+  const deadline = test.state.time + 10;
+  while (test.state.time < deadline && test.workers.some((worker) => worker.buildOrder)) {
+    Sim.tick(test.state, 0.1);
+  }
+  test.advance(test.state.time + 0.25);
   assert.equal(test.workers.filter((worker) => worker.harvest).length, 15);
 }
 console.log('PASS: ouvriers en surplus, cadence, mine exposée, seuils et difficultés.');

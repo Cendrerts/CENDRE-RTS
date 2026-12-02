@@ -91,7 +91,8 @@ for (const team of [0, 1]) {
     return recruited;
   };
   try {
-    for (let step = 0; step < 280 && !recruitedMilitary; step++) {
+    // Le trajet du Commis reporte le premier recrutement au cycle macro de 40,2 s.
+    for (let step = 0; step < 403 && !recruitedMilitary; step++) {
       controller.update(state);
       if (state.slots[team].some((slot) => Sim.isUnderConstruction(state, slot)) &&
           state.units.filter((unit) => unit.team === team && unit.type === 'commis').length > 1) {

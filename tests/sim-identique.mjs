@@ -102,9 +102,16 @@ try {
   const sameRules = referenceHasD70 && referenceHasD68 && referenceHasCaches &&
     referenceHasRestingSpacing && referenceHasTimedDepots && loadedReferenceSim === Reference;
   const secondSim = sameRules ? Reference : Sim;
-  const secondAI = sameRules
+  const referenceAI = sameRules
     ? (await import(pathToFileURL(join(directory, 'ai.js')))).createAI
-    : createAI;
+    : null;
+  // Comparer les deux moteurs avec les mêmes décisions tant qu’origin/main
+  // fait apparaître les bâtiments de l’IA sans trajet du Commis.
+  const aiProbe = Reference.create();
+  aiProbe.rubies[0] = 500;
+  referenceAI?.(0, 'brutal', aiProbe).update(aiProbe);
+  const referenceUsesBuilder = aiProbe.units.some((unit) => unit.buildOrder?.kind === 'construct');
+  const secondAI = referenceUsesBuilder ? referenceAI : createAI;
   const secondState = structuredClone(state);
   const controllers = [0, 1].map((team) => createAI(team, 'brutal', state));
   const secondControllers = [0, 1].map((team) => secondAI(team, 'brutal', secondState));
