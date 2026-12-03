@@ -518,8 +518,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #contextGrid progress,
-#selectionDetails progress,
-#contextIdentity .portrait-life {
+#selectionDetails progress {
   position: absolute;
   bottom: 1px;
   left: 3px;
@@ -529,16 +528,30 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   accent-color: #f4ce7e;
 }
 
-#selectionHUD progress[data-health="high"] {
-  accent-color: #78da9a;
+.portrait-life {
+  position: absolute;
+  bottom: 1px;
+  left: 3px;
+  width: calc(100% - 6px);
+  height: 5px;
+  overflow: hidden;
+  background: #131822;
 }
 
-#selectionHUD progress[data-health="medium"] {
-  accent-color: #f3ca5c;
+.portrait-life-fill {
+  height: 100%;
 }
 
-#selectionHUD progress[data-health="low"] {
-  accent-color: #f47d6e;
+.portrait-life[data-health="high"] .portrait-life-fill {
+  background: #78da9a;
+}
+
+.portrait-life[data-health="medium"] .portrait-life-fill {
+  background: #f3ca5c;
+}
+
+.portrait-life[data-health="low"] .portrait-life-fill {
+  background: #f47d6e;
 }
 
 #selectionHUD button[data-unit] .hud-label,

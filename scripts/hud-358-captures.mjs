@@ -35,7 +35,9 @@ window.hudFixture = (mode, team = 0) => {
   Object.assign(worker, origin);
   if (mode === 'ouvrier') selected.add(worker.id);
   if (mode === 'heros') {
-    Sim.spawn(state, 'hero', player, { x: origin.x + 70, y: origin.y + 40 });
+    Sim.spawn(state, 'hero', player, { x: origin.x + 240, y: origin.y + 100 });
+    const hero = state.units.at(-1);
+    hero.hp = hero.max * .6;
   }
   if (['armee', 'mixte', 'masse'].includes(mode)) {
     const total = mode === 'masse' ? 60 : 3;
@@ -43,7 +45,7 @@ window.hudFixture = (mode, team = 0) => {
       const point = { x: origin.x + 120 + (index % 6) * 72, y: origin.y + Math.floor(index / 6) * 58 };
       Sim.spawn(state, ['knight', 'archer', 'knight'][index % 3], player, point);
       const unit = state.units.at(-1);
-      unit.hp = Math.ceil(unit.max * [1, .25, .55][index % 3]);
+      unit.hp = unit.max * [1, .25, .55][index % 3];
       selected.add(unit.id);
     }
     if (mode === 'mixte' || mode === 'masse') {
@@ -82,6 +84,18 @@ window.hudFixture = (mode, team = 0) => {
   layout();
   notify('');
   updateUI();
+  return mode === 'heros' ? state.units.at(-1).id : null;
+};
+window.hudKillHero = () => {
+  state.units.find((unit) => unit.team === player && unit.type === 'hero').hp = 0;
+  Sim.tick(state, 0.05);
+  updateUI();
+};
+window.hudHero = () => {
+  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero');
+  const template = document.createElement('template');
+  template.innerHTML = portraitFor(hero.type);
+  return { point: [hero.x, hero.y], art: template.innerHTML };
 };
 window.hudDuel = () => {
   net = { begun: true, team: player };
@@ -230,6 +244,13 @@ async function run(page) {
   const grid = page.locator('#contextGrid');
   const handle = page.locator('#deckHandle');
   const add = page.locator('#addSelection');
+  const heroShortcut = page.locator('#heroShortcut');
+  const portraitLife = (portrait) => portrait.locator('.portrait-life-fill').evaluate((fill) => ({
+    color: getComputedStyle(fill).backgroundColor,
+    height: fill.parentElement.getBoundingClientRect().height,
+    width: fill.style.width,
+  }));
+  const toast = page.locator('#toast');
   const group = page.locator('#controlGroups button').first();
   const touch = await page.context().newCDPSession(page);
   const start = ([x, y]) => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -253,7 +274,40 @@ async function run(page) {
 
   for (const mode of ['vide', 'ouvrier', 'armee', 'tour', 'production', 'file-5', 'amelioration']) {
     await setup(mode);
+    if (mode === 'vide') {
+      assert.equal(await heroShortcut.locator('.hud-label').isVisible(), true);
+      assert.equal(await heroShortcut.locator('.hud-art').isVisible(), false);
+      assert.equal(await add.getAttribute('data-refused'), null);
+    }
+    if (mode === 'ouvrier') {
+      assert.deepEqual(await portraitLife(page.locator('#contextIdentity [data-unit]')), {
+        color: 'rgb(120, 218, 154)', height: 5, width: '100%',
+      });
+      assert.equal(await add.getAttribute('data-refused'), null);
+    }
+    if (mode === 'armee') {
+      const portraits = page.locator('#selectionDetails [data-unit]');
+      assert.deepEqual(await portraitLife(portraits.nth(1)), {
+        color: 'rgb(244, 125, 110)', height: 5, width: '25%',
+      });
+      assert.deepEqual(await portraitLife(portraits.first()), {
+        color: 'rgb(120, 218, 154)', height: 5, width: '100%',
+      });
+      assert.match(await toast.textContent(), /Portrait : tap = isoler · ← retirer · → garder le type/);
+      assert.deepEqual(await portraitLife(portraits.nth(2)), {
+        color: 'rgb(243, 202, 92)', height: 5, width: '55%',
+      });
+    }
+    if (mode === 'tour') {
+      assert.equal(await page.locator('#selectionDetails').isVisible(), false);
+      assert.equal(await add.getAttribute('data-refused'), '');
+    }
     await capture(page, mode);
+    if (mode === 'armee') {
+      await page.evaluate(() => window.hudClear());
+      await page.locator('#armySelect').tap();
+      assert.doesNotMatch(await toast.textContent(), /Portrait : tap = isoler/);
+    }
   }
 
   await setup('vide');
@@ -289,7 +343,16 @@ async function run(page) {
   assert.ok(afterCancel.rubies > beforeCancel.rubies);
 
   await setup('tour');
-  await hold(page.locator('#recruit-commis'));
+  await add.tap();
+  assert.equal(await toast.textContent(), 'Sélectionnez des unités');
+  assert.equal((await probe()).adding, false);
+  const recruitWorker = page.locator('#recruit-commis');
+  await recruitWorker.tap();
+  assert.equal(await page.locator('#selectionDetails [data-job]').count(), 1);
+  assert.equal(await page.locator('#selectionDetails .queue-empty').count(), 4);
+  await page.locator('#selectionDetails [data-job]').tap();
+  assert.equal(await page.locator('#selectionDetails').isVisible(), false);
+  await hold(recruitWorker);
   assert.equal((await probe()).queue.length, 5);
 
   await setup('tour');
@@ -348,7 +411,7 @@ async function run(page) {
   assert.deepEqual((await probe()).selection, mixed.selection.filter((id) => id !== removed));
   const isolated = Number(await portraits.first().getAttribute('data-unit'));
   await portraits.first().tap();
-  assert.deepEqual((await probe()).selection, [isolated]);
+  await page.waitForFunction((id) => window.hudProbe().selection.join() === String(id), isolated);
   const single = page.locator('#contextIdentity [data-unit]');
   await single.tap();
   await single.tap();
@@ -364,16 +427,42 @@ async function run(page) {
   assert.equal((await probe()).selection.length, 2);
   assert.equal(await page.locator('[data-subgroup="knight"]').count(), 1);
 
-  await setup('heros');
-  const heroShortcut = page.locator('#heroShortcut');
+  await setup('armee');
+  const doublePortrait = page.locator('#selectionDetails [data-unit]').first();
+  const [firstKnight, , secondKnight] = (await probe()).selection;
+  const doublePoint = await center(doublePortrait);
+  await page.touchscreen.tap(...doublePoint);
+  await page.touchscreen.tap(...doublePoint);
+  assert.deepEqual((await probe()).selection, [firstKnight, secondKnight]);
+  await setup('armee');
+  await doublePortrait.click({ modifiers: ['Control'] });
+  assert.deepEqual((await probe()).selection, [firstKnight, secondKnight]);
+
+  const heroId = await setup('heros');
+  const { point: heroPoint, art: heroArt } = await page.evaluate(() => window.hudHero());
+  const heroImage = heroShortcut.locator('.hud-art');
+  assert.equal(await heroImage.innerHTML(), heroArt);
+  assert.equal(await heroShortcut.locator('.hud-label').isVisible(), false);
+  assert.deepEqual(await portraitLife(heroShortcut), {
+    color: 'rgb(120, 218, 154)', height: 5, width: '60%',
+  });
+  const beforeHeroTap = await probe();
   await heroShortcut.tap();
   const heroSelected = await probe();
-  assert.equal(heroSelected.selection.length, 1);
+  assert.deepEqual(heroSelected.selection, [heroId]);
+  assert.deepEqual(heroSelected.camera, beforeHeroTap.camera);
   await heroShortcut.tap();
-  assert.notDeepEqual((await probe()).camera, heroSelected.camera);
+  assert.deepEqual((await probe()).camera, heroPoint);
+  await capture(page, 'heros-vivant');
   assert.equal(await page.locator('#fieldKitchenAction').count(), 1);
   await page.locator('#fieldKitchenAction').tap();
   assert.equal(await page.locator('#fieldKitchenAction progress').count(), 1);
+  await page.evaluate(() => window.hudKillHero());
+  assert.equal(await heroImage.innerHTML(), heroArt);
+  assert.equal(await heroImage.evaluate((art) => getComputedStyle(art).filter), 'grayscale(1)');
+  assert.equal(await heroShortcut.locator('.hud-label').isVisible(), false);
+  assert.equal(await heroShortcut.locator('.portrait-life').isVisible(), false);
+  await capture(page, 'heros-mort');
 
   await setup('armee');
   await page.evaluate(() => window.hudDuel());

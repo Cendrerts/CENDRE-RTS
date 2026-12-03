@@ -2524,6 +2524,437 @@
       }
     ]
   },
+  "844x390-heros-vivant": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 767,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Cuisine de campagne",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Grand Chef",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "252/420 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Camp.",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-heros-mort": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef · mort",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Aucune sélection",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      }
+    ]
+  },
   "844x390-armee-repliee": {
     "panel": {
       "x": 0,
@@ -6320,6 +6751,437 @@
       {
         "label": "Suite",
         "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-heros-vivant": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 612.25,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Cuisine de campagne",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Grand Chef",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "252/420 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Camp.",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-heros-mort": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef · mort",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Aucune sélection",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
         "fits": true
       }
     ]

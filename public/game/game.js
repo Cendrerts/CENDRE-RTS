@@ -125,6 +125,8 @@ let state = Sim.create(),
   attackMoveArmed = false,
   selectedMine = null;
 const portraitTap = createPortraitTap();
+const heroPortraitTap = createGroupTap();
+let multiPortraitTimer;
 const fieldDoubleTap = createFieldDoubleTap();
 let networkGroups = createControlGroups();
 let controlGroupsUI;
@@ -198,10 +200,16 @@ function portraitFor(type) {
 let addingSelection = false;
 let deckFolded = false;
 let followedUnit = null;
+let portraitHintShown = false;
+let heroSeen = false;
 function setupPortraits() {
   addingSelection = false;
   deckFolded = false;
   followedUnit = null;
+  portraitHintShown = false;
+  heroSeen = false;
+  heroPortraitTap.reset();
+  clearTimeout(multiPortraitTimer);
   voices.reset();
   portraitTap.reset();
   fieldDoubleTap.reset();
@@ -2475,6 +2483,10 @@ function setDeckFolded(folded) {
 bindActionCard(deckHandle, null, closeActionCard, () => setDeckFolded(!deckFolded));
 bindActionCard(addSelection, null, closeActionCard, () => {
   if (!running || paused) return;
+  if (addSelection.hasAttribute('data-refused')) {
+    notify('Sélectionnez des unités');
+    return;
+  }
   addingSelection = !addingSelection;
   fieldDoubleTap.reset();
   renderContextPanel();
@@ -2997,7 +3009,7 @@ function submenuPages(model) {
 let activeUnitType = null;
 let selectionPage = 0;
 const singlePortraitTap = createGroupTap();
-const heroPortraitTap = createGroupTap();
+const multiPortraitTap = createGroupTap();
 const pendingCancellations = new Map();
 
 function setText(node, value) {
@@ -3023,18 +3035,36 @@ function updateSelection(ids) {
   updateUI();
 }
 
+function createPortraitLife() {
+  const life = document.createElement('div');
+  life.className = 'portrait-life';
+  life.setAttribute('role', 'progressbar');
+  life.setAttribute('aria-label', 'Points de vie');
+  const fill = document.createElement('div');
+  fill.className = 'portrait-life-fill';
+  life.append(fill);
+  return life;
+}
+
+function updatePortraitLife(life, unit) {
+  const ratio = Math.max(0, Math.min(1, unit.hp / unit.max));
+  const percent = Math.round(ratio * 10000) / 100;
+  const fill = life.firstElementChild;
+  const width = percent + '%';
+  if (fill.style.width !== width) fill.style.width = width;
+  setAttribute(life, 'aria-valuenow', String(Math.round(percent)));
+  setAttribute(life, 'data-health', ratio >= 0.6 ? 'high' : ratio >= 0.3 ? 'medium' : 'low');
+}
+
 function portraitButton(unit, activate, swipe = null) {
   const label = unitLabel(unit.type, 1, Sim.factionIndex(state, player));
   const button = createHUDCard(control(label, activate, {
     art: portraitFor(unit.type),
-    card: { name: label, effect: swipe ? 'Tap : isoler · glisser à gauche : retirer · à droite : garder le type.' :
+    card: { name: label, effect: swipe ? 'Tap : isoler · glisser à gauche : retirer · à droite ou double-tap : garder le type.' :
       'Tap : centrer · double-tap : suivre.' },
   }), selectionScope);
   button.dataset.unit = unit.id;
-  const life = document.createElement('progress');
-  life.className = 'portrait-life';
-  life.setAttribute('aria-label', 'Points de vie');
-  button.append(life);
+  button.append(createPortraitLife());
   if (swipe) {
     let start;
     button.addEventListener('pointerdown', (event) => {
@@ -3054,6 +3084,8 @@ function portraitButton(unit, activate, swipe = null) {
 }
 
 function cycleSelectionPage(count) {
+  clearTimeout(multiPortraitTimer);
+  multiPortraitTap.reset();
   selectionPage = (selectionPage + 1) % count;
   renderContextPanel();
 }
@@ -3095,7 +3127,7 @@ function renderIdentity(model) {
   if (selectionHUD.dataset.signature !== signature && !held) {
     selectionHUD.dataset.signature = signature;
     identity.hidden = model.mode === 'empty';
-    selectionDetails.hidden = !isMulti && !isProducer;
+    selectionDetails.hidden = !isMulti && (!isProducer || !jobs.length);
     identity.replaceChildren();
     selectionDetails.replaceChildren();
     if (identity.hidden) {
@@ -3120,10 +3152,29 @@ function renderIdentity(model) {
         identity.append(typeButton);
       }
       for (const unit of portraits) {
-        selectionDetails.append(portraitButton(unit, () => updateSelection(new Set([unit.id])), (dx) => {
+        const keepType = () => updateSelection(filterSelection(selected, state.units, unit.type));
+        const isolate = () => updateSelection(new Set([unit.id]));
+        const button = portraitButton(unit, (event) => {
+          clearTimeout(multiPortraitTimer);
+          if (event?.ctrlKey || multiPortraitTap.tap(unit.id, performance.now()).center) {
+            multiPortraitTap.reset();
+            keepType();
+          } else if (event?.type === 'click' && event.detail === 0) {
+            isolate();
+          } else {
+            multiPortraitTimer = setTimeout(() => {
+              multiPortraitTap.reset();
+              if (button.isConnected && running && !paused && !deckFolded && selected.has(unit.id)) isolate();
+            }, 350);
+          }
+        }, (dx) => {
           if (!selected.has(unit.id)) return;
-          updateSelection(dx < 0 ? toggleUnitSelection(selected, unit.id) : filterSelection(selected, state.units, unit.type));
-        }));
+          clearTimeout(multiPortraitTimer);
+          multiPortraitTap.reset();
+          if (dx < 0) updateSelection(toggleUnitSelection(selected, unit.id));
+          else keepType();
+        });
+        selectionDetails.append(button);
       }
       if (portraitPages > 1) {
         const more = createHUDCard(control(`+${ordered.length - portraitCapacity}`,
@@ -3176,7 +3227,7 @@ function renderIdentity(model) {
     }
     const closeRow = activeTypes.length === 5 ? selectionDetails : identity;
     closeRow.append(closeSelection);
-    if (isProducer) {
+    if (isProducer && jobs.length) {
       for (let index = 0; index < 5; index++) {
         const job = jobs[index];
         if (!job) {
@@ -3217,10 +3268,7 @@ function renderIdentity(model) {
   for (const portrait of selectionHUD.querySelectorAll('[data-unit]')) {
     const unit = visibleUnits.get(portrait.dataset.unit);
     if (!unit) continue;
-    const ratio = unit.hp / unit.max;
-    const life = portrait.querySelector('progress');
-    setProgress(life, Math.ceil(unit.hp), unit.max);
-    setAttribute(life, 'data-health', ratio > 0.65 ? 'high' : ratio > 0.3 ? 'medium' : 'low');
+    updatePortraitLife(portrait.querySelector('.portrait-life'), unit);
   }
   const first = jobs[0];
   const firstTile = first && selectionDetails.querySelector(`[data-job="${first.id}"]`);
@@ -3286,10 +3334,10 @@ function createHUDCard(item, scope) {
   }
   const canActivate = () => running && !paused && !button.closest('[hidden]')
     && (scope === null || scope === selectionScope);
-  describeAction(button, card, () => item.reason, () => {
+  describeAction(button, card, () => item.reason, (event) => {
     if (!canActivate()) return;
     if (item.reason) notify(item.reason);
-    else item.activate();
+    else item.activate(event);
     updateUI();
   }, !item.reason && item.onHold && (() => {
     if (canActivate()) item.onHold();
@@ -3324,6 +3372,8 @@ heroButton.id = 'heroShortcut';
 const heroArt = document.createElement('span');
 heroArt.className = 'hud-art';
 heroButton.prepend(heroArt);
+const heroLife = createPortraitLife();
+heroButton.append(heroLife);
 const heroTime = document.createElement('span');
 heroTime.className = 'hero-time';
 heroButton.append(heroTime);
@@ -3345,7 +3395,11 @@ attackButton.onclick = () => {
 };
 $('#mapShortcuts').append(towerButton, attackButton);
 
-function renderDeckGlobals() {
+function renderDeckGlobals(model) {
+  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero');
+  if (hero) heroSeen = true;
+  const buildingSelected = model.mode !== 'units' && model.mode !== 'empty';
+  if (buildingSelected) addingSelection = false;
   const idle = Sim.idleWorkers(state, player).length;
   setText(deckSummary, `${selected.size} unité${selected.size === 1 ? '' : 's'} · ${idle} inactif${idle === 1 ? '' : 's'}`);
   setAttribute(deckHandle, 'aria-expanded', String(!deckFolded));
@@ -3354,6 +3408,7 @@ function renderDeckGlobals() {
   const army = armyUnits(state.units, player);
   setText(armyButton.querySelector('b'), String(army.length));
   setText(idleButton.querySelector('b'), String(idle));
+  addSelection.toggleAttribute('data-refused', buildingSelected);
   setAttribute(addSelection, 'aria-pressed', String(addingSelection));
   setAttribute(toolsButton, 'aria-pressed', String(submenu === 'Outils'));
   const faction = Sim.factionIndex(state, player);
@@ -3362,8 +3417,14 @@ function renderDeckGlobals() {
     heroArt.innerHTML = portraitFor('hero');
     idleButton.querySelector('.hud-art').innerHTML = portraitFor('commis');
   }
-  const heroAlive = army.some(({ type }) => type === 'hero');
+  const heroAlive = Boolean(hero?.hp > 0);
   heroButton.toggleAttribute('data-refused', !heroAlive);
+  showElement(heroArt, heroSeen);
+  showElement(heroButton.querySelector('.hud-label'), !heroSeen);
+  showElement(heroLife, heroAlive);
+  const heroName = unitLabel('hero', 1, faction);
+  setAttribute(heroButton, 'aria-label', heroSeen ? heroName + (heroAlive ? '' : ' · mort') : 'Héros');
+  if (heroAlive) updatePortraitLife(heroLife, hero);
   const heroJob = state.queues[player].find(({ type }) => type === 'hero');
   const remaining = heroJob && state.queues[player]
     .filter((job) => job.producerId === heroJob.producerId && job.id <= heroJob.id)
@@ -3408,6 +3469,8 @@ function renderContextPanel() {
       activeUnitType = model.counts.find(({ type }) => type !== 'commis')?.type ?? model.counts[0]?.type ?? null;
     }
     singlePortraitTap.reset();
+    multiPortraitTap.reset();
+    clearTimeout(multiPortraitTimer);
     buildGhost = null;
   }
   cancelPlacement.hidden = paused || !buildGhost;
@@ -3424,9 +3487,13 @@ function renderContextPanel() {
   commandDeck.toggleAttribute('data-folded', deckFolded);
   for (const region of [commandGlobals, selectionHUD, addSelection, panelRoot]) showElement(region, !deckFolded);
   showElement(deckSummary, deckFolded);
-  renderDeckGlobals();
+  renderDeckGlobals(model);
   if (deckFolded) return;
   renderIdentity(model);
+  if (model.mode === 'units' && model.units.length > 1 && !portraitHintShown) {
+    portraitHintShown = true;
+    queueMicrotask(() => notify('Portrait : tap = isoler · ← retirer · → garder le type'));
+  }
   const pages = model.mode === 'units' ? unitPages(model) : buildingPages(model);
   if (model.mode === 'construction') {
     const time = model.art === 'depot' ? Sim.RULES.depotConstructionTime

@@ -88,7 +88,7 @@ export function bindActionCard(button, show, hide, activate, { onHold } = {}) {
     suppressClick ||= !released || directTap;
     press = null;
     button.classList.remove('action-card-pressed');
-    releaseAction?.();
+    releaseAction?.(event);
   };
   button.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || press || button.disabled) return;
@@ -121,7 +121,7 @@ export function bindActionCard(button, show, hide, activate, { onHold } = {}) {
   });
   button.addEventListener('blur', hide);
   button.onclick = (event) => {
-    if ((!suppressClick || event.detail === 0) && button.getAttribute('aria-disabled') !== 'true') activate();
+    if ((!suppressClick || event.detail === 0) && button.getAttribute('aria-disabled') !== 'true') activate(event);
     suppressClick = false;
   };
 }
