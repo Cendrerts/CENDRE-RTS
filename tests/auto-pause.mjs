@@ -46,6 +46,7 @@ for (const multiplayer of [false, true]) {
       touchUI: null, radial: null, updateAmbience() {},
       debug: false, debugDisplay: null, last: 0, lastUI: 0, toastTime: 0, state,
       nextSoloSaveAt: 15, soloSaveInterval: 15,
+      followedUnit: null,
       cameraX: 0, cameraY: 0, zoom: 2, soloDifficulty: 'normal',
       writeSoloSave({ state: saved }) { savedTimes.push(saved.time); },
       soloAI: { update() {} },

@@ -19,7 +19,7 @@ for (const file of ['game.js', 'radial.js']) {
   for (const call of source.matchAll(/iconSvg\('([^']+)'\)/g)) names.add(call[1]);
   // Inspect all string literals, including labels appended to buttons. Only
   // existing non-button status messages and the building portrait are exempt.
-  const nonButtonLines = /'◉ Tour :|Safari →|portrait\.textContent/;
+  const nonButtonLines = /'◉ Tour :|Safari →|portrait\.textContent|notify\('Portrait : tap = isoler · ← retirer · → garder le type'\)/;
   for (const line of source.split('\n')) {
     if (nonButtonLines.test(line)) continue;
     for (const literal of line.matchAll(/(['"`])(?:\\.|(?!\1).)*?\1/g)) {

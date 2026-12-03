@@ -78,6 +78,7 @@ export function initControlGroups(api) {
     hintTimer = setTimeout(hideHint, duration);
   }
   function assign(index) {
+    if (api.explicitAssignment && !hasSelection()) return;
     api.assign(index, { quiet: !firstGroupCreated });
     buttons[index].classList.add('assigned');
     setTimeout(() => buttons[index].classList.remove('assigned'), 700);
@@ -92,7 +93,7 @@ export function initControlGroups(api) {
       api.select(index, taps.tap(index, performance.now()).center);
     } else {
       taps.reset();
-      if (hasSelection()) assign(index);
+      if (hasSelection() && !api.explicitAssignment) assign(index);
       else showHint('Sélectionne des unités, puis touche ici pour créer un groupe', 2000);
     }
     refresh();
@@ -112,12 +113,14 @@ export function initControlGroups(api) {
       button.setPointerCapture(event.pointerId);
       const current = { id: event.pointerId, index, assigned: false, start: performance.now(), x: event.clientX, y: event.clientY };
       press = current;
-      current.timer = setTimeout(() => {
-        if (!api.enabled()) return cancel();
-        current.assigned = true;
-        taps.reset();
-        assign(index);
-      }, 400);
+      if (!api.explicitAssignment) {
+        current.timer = setTimeout(() => {
+          if (!api.enabled()) return cancel();
+          current.assigned = true;
+          taps.reset();
+          assign(index);
+        }, 400);
+      }
     });
     button.addEventListener('pointermove', (event) => {
       if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) cancel();
@@ -140,7 +143,8 @@ export function initControlGroups(api) {
     return button;
   });
   function refresh() {
-    container.hidden = !api.enabled();
+    const enabled = api.enabled();
+    if (container.hidden !== !enabled) container.hidden = !enabled;
     if (container.hidden) {
       cancel();
       hideHint();
@@ -150,18 +154,24 @@ export function initControlGroups(api) {
       if (api.hideEmpty) button.hidden = units.length === 0;
       button.classList.toggle('empty', units.length === 0);
       button.classList.toggle('can-assign', units.length === 0 && hasSelection());
-      button.querySelector('b').textContent = units.length ? units.length : '';
+      const count = units.length || '';
+      const badge = button.querySelector('b');
+      if (String(badge.textContent) !== String(count)) badge.textContent = count;
       const icon = button.querySelector('.group-icon');
       const type = dominantType(units);
       if (icon.dataset.type !== String(type)) {
         icon.innerHTML = type ? api.icon(type) : '';
         icon.dataset.type = String(type);
       }
-      if (!units.length) {
-        button.setAttribute('aria-label', `Groupe ${index + 1} vide : ${hasSelection() ? 'touche pour assigner la sélection' : 'sélectionne des unités pour créer un groupe'}.`);
-        return;
+      const empty = api.explicitAssignment ? 'appui long pour assigner' :
+        hasSelection() ? 'touche pour assigner la sélection' : 'sélectionne des unités pour créer un groupe';
+      const label = units.length
+        ? `Groupe ${index + 1} : ${units.length} unités. Appui long : assigner. Double-tap : centrer.`
+        : `Groupe ${index + 1} vide : ${empty}.`;
+      if (button.dataset.label !== label) {
+        button.dataset.label = label;
+        button.setAttribute('aria-label', label);
       }
-      button.setAttribute('aria-label', `Groupe ${index + 1} : ${units.length} unités. Appui long : assigner. Double-tap : centrer.`);
     });
   }
   addEventListener('blur', cancel);
