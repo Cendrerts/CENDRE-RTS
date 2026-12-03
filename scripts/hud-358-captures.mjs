@@ -6,7 +6,9 @@ import { extname, resolve } from 'node:path';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const output = process.env.HUD_CAPTURE_DIR || 'artifacts/358';
+const combatOutput = process.env.HUD_CAPTURE_DIR || 'artifacts/364';
 await mkdir(output, { recursive: true });
+await mkdir(combatOutput, { recursive: true });
 
 const fixture = `
 window.hudTerrain = () => terrainReady;
@@ -18,6 +20,7 @@ window.hudFixture = (mode, team = 0) => {
   state.rubies[player] = 1200;
   state.explored[player].fill(1);
   selected = new Set();
+  window.hudOrders = [];
   setupPortraits();
   fieldDoubleTap.reset();
   gestures.setSelectionMode(false);
@@ -80,6 +83,18 @@ window.hudFixture = (mode, team = 0) => {
     panelContext = { producerId: first.id, producerIds: producers.map(({ id }) => id) };
     if (count > 1) Sim.recruit(state, building.unit, player, first.id);
   }
+  if (mode === 'production-combat') {
+    base.niveau = 2;
+    const [first, second] = Sim.buildingsFor(state, player);
+    const completed = [first, first, second];
+    for (const building of completed) {
+      if (!Sim.construct(state, player, building.id, 'main_' + player)) throw new Error('Construction fixture');
+    }
+    Sim.tick(state, second.constructionTime + 0.1);
+    if (!Sim.construct(state, player, first.id, 'main_' + player)) throw new Error('Chantier fixture');
+    const [loaded] = Sim.producers(state, player, first.unit);
+    if (!Sim.recruit(state, first.unit, player, loaded.id)) throw new Error('File fixture');
+  }
   paused = false;
   zoom = 1.55;
   cameraX = origin.x + 90;
@@ -131,6 +146,23 @@ window.hudMainPoint = () => {
   const base = state.bases[player];
   return [(base.x - 24) * scale + ox, (base.y - 32) * scale + oy];
 };
+window.hudProductionIds = () => state.slots[player].filter((slot) =>
+  slot.occupe && !Sim.isUnderConstruction(state, slot)).map(({ id }) => id);
+window.hudProducerPoint = (id) => {
+  const slot = state.slots[player].find((candidate) => candidate.id === id);
+  return [slot.x * scale + ox, (slot.y - 15) * scale + oy];
+};
+window.hudCombatObstacles = () => {
+  state.time += 1;
+  state.watchtowers[0].owner = player;
+  state.damageEvents = [{
+    team: player, time: state.time,
+    x: cameraX + viewWidth / scale,
+    y: cameraY + viewHeight * 0.3 / scale,
+  }];
+  updateAttackAlerts();
+  updateUI();
+};
 window.hudClear = clearSelection;
 window.hudEnableBox = () => selectionToggle.click();
 window.hudRefresh = updateUI;
@@ -169,14 +201,15 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const url = `http://127.0.0.1:${server.address().port}/game/`;
 const measurements = {};
+const combatMeasurements = {};
 
-async function capture(page, name, folded = false, screenshot = true) {
+async function capture(page, name, folded = false, screenshot = true, combat = false) {
   const key = `${page.viewportSize().width}x${page.viewportSize().height}-${name}`;
-  const metrics = await page.evaluate(() => {
+  const metrics = await page.evaluate((combat) => {
     const box = ({ x, y, width, height }) => ({ x, y, width, height });
     const visible = (node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
-    const nodes = [...document.querySelectorAll('#tacticalDeck button,#contextGrid #joystick,#mapHUD button,#minimap,#pause')]
-      .filter(visible);
+    const hudTargets = '#tacticalDeck button,#contextGrid #joystick,#mapHUD button,#minimap,#pause';
+    const nodes = [...document.querySelectorAll(hudTargets + (combat ? ',.attack-alert' : ''))].filter(visible);
     const deck = document.querySelector('#tacticalDeck');
     const panel = box(deck.getBoundingClientRect());
     const transparentBand = deck.hasAttribute('data-folded')
@@ -185,6 +218,8 @@ async function capture(page, name, folded = false, screenshot = true) {
     const targets = nodes.map((node) => ({
       name: node.getAttribute('aria-label') || node.id || node.textContent,
       ...box(node.getBoundingClientRect()),
+      touchWidth: node.offsetWidth,
+      touchHeight: node.offsetHeight,
     }));
     const overlap = (a, b) => Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
       Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5;
@@ -192,7 +227,7 @@ async function capture(page, name, folded = false, screenshot = true) {
       .filter((other) => overlap(target, other)).map((other) => [target.name, other.name]));
     const overflows = targets.filter(({ x, y, width, height }) =>
       x < 0 || y < 0 || x + width > field.width + 0.5 || y + height > field.height + 0.5);
-    const text = [...document.querySelectorAll('#tacticalDeck *, #mapHUD button, header .stats span')]
+    const text = [...document.querySelectorAll('#tacticalDeck *, #mapHUD button, #mapHUD button *, header .stats span')]
       .filter((node) => visible(node) && !(node instanceof SVGElement) && !node.closest('.hud-visually-hidden'))
       .flatMap((node) => [...node.childNodes]
         .filter((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim())
@@ -210,17 +245,18 @@ async function capture(page, name, folded = false, screenshot = true) {
       panel, mapPercent: (panel.y + transparentBand) / field.height * 100,
       mapPercentAboveTargets: panel.y / field.height * 100, targets, overlaps, overflows, text,
     };
-  });
-  measurements[key] = metrics;
+  }, combat);
+  (combat ? combatMeasurements : measurements)[key] = metrics;
   assert.equal(metrics.panel.x, 0, key);
   assert.equal(metrics.panel.width, page.viewportSize().width, key);
   assert.ok(metrics.panel.height <= (folded ? 44 : Math.min(96, page.viewportSize().height / 4)) + 0.1, key);
   assert.ok(metrics.mapPercent >= (folded ? 88 : 65), key);
+  if (combat && folded) assert.ok(metrics.mapPercentAboveTargets >= 85, key);
   assert.deepEqual(metrics.overlaps, [], key);
   assert.deepEqual(metrics.overflows, [], key);
-  assert.deepEqual(metrics.targets.filter(({ width, height }) => width < 44 || height < 44), [], key);
+  assert.deepEqual(metrics.targets.filter(({ touchWidth, touchHeight }) => touchWidth < 44 || touchHeight < 44), [], key);
   assert.deepEqual(metrics.text.filter(({ font, fits }) => font < 9 || !fits), [], key);
-  if (screenshot) await page.screenshot({ path: `${output}/${key}.png` });
+  if (screenshot) await page.screenshot({ path: `${combat ? combatOutput : output}/${key}.png` });
 }
 
 async function run(page) {
@@ -599,7 +635,128 @@ async function run(page) {
   assert.ok(inSafeArea);
   await handle.tap();
   await capture(page, 'zones-sures-replie', true, false);
+  const combatSafe = await page.locator('#mapHUD button:visible').evaluateAll((buttons) => buttons.every((button) => {
+    const { left, right, bottom } = button.getBoundingClientRect();
+    return left >= 24 && right <= visualViewport.width - 24 && bottom <= visualViewport.height - 20;
+  }));
+  assert.ok(combatSafe);
   await insets.evaluate((style) => style.remove());
+  await setup('production-combat');
+  const ids = await page.evaluate(() => window.hudProductionIds());
+  assert.equal(ids.length, 3);
+  await handle.tap();
+  await page.touchscreen.tap(...await page.evaluate((id) => window.hudProducerPoint(id), ids[1]));
+  assert.equal(await handle.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual((await probe()).context.producerIds, [ids[1]]);
+  await capture(page, 'batiment-selectionne', false, true, true);
+
+  await handle.tap();
+  const production = page.locator('#productionShortcut');
+  await production.tap();
+  assert.equal(await handle.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual((await probe()).context.producerIds, ids);
+  assert.deepEqual((await probe()).selection, []);
+  assert.ok(await command('Rallier').isVisible());
+  assert.ok(await page.locator('#recruit-archer').isVisible());
+  assert.equal(await page.locator('.identity-details strong').textContent(), '3 bâtiments');
+  await capture(page, 'production-rallier', false, true, true);
+  await command('Rallier').tap();
+  await handle.tap();
+  await production.tap();
+  assert.equal(await command('Rallier').getAttribute('aria-pressed'), 'false');
+  await page.evaluate(() => window.hudDuel());
+  await page.locator('#recruit-knight').tap();
+  assert.deepEqual((await probe()).orders, [{ kind: 'recruit', type: 'knight', producerId: ids[1] }]);
+  await command('Rallier').tap();
+  await page.touchscreen.tap(width * .70, height * .53);
+  const rallies = (await probe()).orders.slice(1);
+  assert.deepEqual(rallies.map(({ kind, buildingId }) => [kind, buildingId]),
+    ids.map((id) => ['setRally', id]));
+  assert.ok(rallies.every(({ x, y }) => x === rallies[0].x && y === rallies[0].y));
+
+  await setup('armee');
+  await page.evaluate(() => window.hudDuel());
+  const armyIds = (await probe()).selection;
+  await handle.tap();
+  const army = page.locator('#combatGroups #armySelect');
+  const groups = page.locator('#combatGroups #controlGroups button');
+  const round = page.locator('#combatAttack');
+  assert.equal(await groups.count(), 4);
+  assert.equal(await army.locator('b').textContent(), String(armyIds.length));
+  const [armyBox, ...groupBoxes] = await Promise.all([army.boundingBox(), ...Array.from({ length: 4 }, (_, index) =>
+    groups.nth(index).boundingBox())]);
+  assert.ok(armyBox.x < width / 4 && armyBox.y > height * .7);
+  for (const [index, box] of groupBoxes.entries()) {
+    assert.equal(box.y, armyBox.y);
+    assert.ok(box.x > (index ? groupBoxes[index - 1].x : armyBox.x));
+  }
+  const roundBox = await round.boundingBox();
+  assert.ok(roundBox.width >= 72 && roundBox.width === roundBox.height && roundBox.x > width * .75);
+
+  await hold(groups.first());
+  const assigned = await probe();
+  assert.deepEqual(assigned.orders, []);
+  assert.deepEqual(assigned.selection, armyIds);
+  assert.equal(await groups.first().locator('b').textContent(), String(armyIds.length));
+  await page.evaluate(() => window.hudClear());
+  const workerId = (await probe()).workers[0];
+  await page.touchscreen.tap(...await page.evaluate((id) => window.hudPoint(id), workerId));
+  assert.equal(await handle.getAttribute('aria-expanded'), 'false');
+  assert.deepEqual((await probe()).selection, [workerId]);
+  assert.equal(await round.getAttribute('data-refused'), '');
+  assert.equal(await round.evaluate((button) => getComputedStyle(button).filter), 'grayscale(1)');
+  await page.touchscreen.tap(...await center(round));
+  assert.equal(await toast.textContent(), 'Sélectionnez des unités militaires');
+  assert.equal(await round.getAttribute('aria-pressed'), 'false');
+  assert.deepEqual((await probe()).orders, []);
+  assert.equal(await production.getAttribute('data-refused'), '');
+  const beforeShortcuts = await probe();
+  await page.touchscreen.tap(...await center(production));
+  assert.equal(await toast.textContent(), 'Aucun bâtiment de production');
+  assert.deepEqual(await probe(), beforeShortcuts);
+
+  await groups.first().tap();
+  assert.deepEqual((await probe()).selection, armyIds);
+  assert.deepEqual((await probe()).camera, beforeShortcuts.camera);
+  await groups.first().tap();
+  assert.notDeepEqual((await probe()).camera, beforeShortcuts.camera);
+  await page.evaluate(() => window.hudClear());
+  await army.tap();
+  assert.deepEqual((await probe()).selection, armyIds);
+  const beforeDrag = await probe();
+  const [roundX, roundY] = await center(round);
+  await drag([roundX, roundY], [roundX - 100, roundY - 20]);
+  assert.deepEqual(await probe(), beforeDrag);
+  assert.equal(await round.getAttribute('aria-pressed'), 'false');
+  await round.tap();
+  assert.equal(await round.getAttribute('aria-pressed'), 'true');
+  await round.tap();
+  assert.equal(await round.getAttribute('aria-pressed'), 'false');
+  await round.tap();
+  await page.evaluate(() => window.hudCombatObstacles());
+  assert.ok(await page.locator('.attack-alert').first().isVisible());
+  assert.ok(await page.locator('#lastAttack').isVisible());
+  assert.equal(await page.locator('#mapShortcuts button:visible').count(), 3);
+  await capture(page, 'combat-attaque-armee', true, true, true);
+  const stable = await page.evaluate(() => {
+    const observer = new MutationObserver(() => {});
+    observer.observe(document.querySelector('#mapHUD'), {
+      subtree: true, childList: true, attributes: true, characterData: true,
+    });
+    for (let step = 0; step < 10; step++) window.hudRefresh();
+    const count = observer.takeRecords().length;
+    observer.disconnect();
+    return count;
+  });
+  assert.equal(stable, 0);
+  const ground = [width * .65, height * .55];
+  assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).id, ground), 'field');
+  await page.touchscreen.tap(...ground);
+  const orders = (await probe()).orders;
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].kind, 'attackMove');
+  assert.deepEqual(orders[0].ids, armyIds);
+  assert.equal(await round.getAttribute('aria-pressed'), 'false');
   assert.deepEqual(errors, []);
   await touch.detach();
   page.removeAllListeners('pageerror');
@@ -624,5 +781,9 @@ try {
 } finally {
   await browser?.close();
   server.close();
-  await writeFile(`${output}/mesures.json`, JSON.stringify(measurements, null, 2) + '\n');
+  const combined = combatOutput === output ? { ...measurements, ...combatMeasurements } : measurements;
+  await writeFile(`${output}/mesures.json`, JSON.stringify(combined, null, 2) + '\n');
+  if (combatOutput !== output) {
+    await writeFile(`${combatOutput}/mesures.json`, JSON.stringify(combatMeasurements, null, 2) + '\n');
+  }
 }

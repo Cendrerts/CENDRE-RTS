@@ -1,0 +1,1564 @@
+{
+  "844x390-batiment-selectionne": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "2 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Garde-manger",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-production-rallier": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "3 bâtiments1800/1800 PVFile 1/3 · 1 · Suite",
+        "x": 212,
+        "y": 293.8125,
+        "width": 236,
+        "height": 44.375,
+        "touchWidth": 236,
+        "touchHeight": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Annuler · Garde-Manger",
+        "x": 176,
+        "y": 346,
+        "width": 63.1875,
+        "height": 44,
+        "touchWidth": 63,
+        "touchHeight": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44,
+        "touchWidth": 77,
+        "touchHeight": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "2 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3 bâtiments",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1800/1800 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File 1/3 · 1 · Suite",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "20 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Boucher",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "75",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "File",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-combat-attaque-armee": {
+    "panel": {
+      "x": 0,
+      "y": 346,
+      "width": 844,
+      "height": 44
+    },
+    "mapPercent": 93.84615384615384,
+    "mapPercentAboveTargets": 88.71794871794872,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "Tour",
+        "x": 680.609375,
+        "y": 122,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "lastAttack",
+        "x": 728.609375,
+        "y": 122,
+        "width": 107.390625,
+        "height": 44,
+        "touchWidth": 107,
+        "touchHeight": 44
+      },
+      {
+        "name": "productionShortcut",
+        "x": 680.609375,
+        "y": 170,
+        "width": 155.390625,
+        "height": 44,
+        "touchWidth": 155,
+        "touchHeight": 44
+      },
+      {
+        "name": "armySelect",
+        "x": 8,
+        "y": 294,
+        "width": 65.375,
+        "height": 44,
+        "touchWidth": 65,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 : 3 unités. Appui long : assigner. Double-tap : centrer.",
+        "x": 77.375,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 125.375,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 173.375,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 221.375,
+        "y": 294,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "combatAttack",
+        "x": 744,
+        "y": 262,
+        "width": 76,
+        "height": 76,
+        "touchWidth": 76,
+        "touchHeight": 76
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 800,
+        "y": 346,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Attaque hors écran : centrer la caméra",
+        "x": 682.9318237304688,
+        "y": 223.1037139892578,
+        "width": 54.1363525390625,
+        "height": 54.13633728027344,
+        "touchWidth": 48,
+        "touchHeight": 48
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:01",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Tour",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Dernière attaque",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Production",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-batiment-selectionne": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "2 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Garde-manger",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-production-rallier": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "3 bâtiments1800/1800 PVFile 1/3 · 1 · Suite",
+        "x": 212,
+        "y": 281.0625,
+        "width": 148,
+        "height": 44.375,
+        "touchWidth": 148,
+        "touchHeight": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Annuler · Garde-Manger",
+        "x": 176,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44,
+        "touchWidth": 46,
+        "touchHeight": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44,
+        "touchWidth": 55,
+        "touchHeight": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "2 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3 bâtiments",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1800/1800 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File 1/3 · 1 · Suite",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "20 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Boucher",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "75",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "File",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-combat-attaque-armee": {
+    "panel": {
+      "x": 0,
+      "y": 331,
+      "width": 667,
+      "height": 44
+    },
+    "mapPercent": 93.60000000000001,
+    "mapPercentAboveTargets": 88.26666666666667,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66,
+        "touchWidth": 120,
+        "touchHeight": 66
+      },
+      {
+        "name": "Tour",
+        "x": 503.609375,
+        "y": 122,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "lastAttack",
+        "x": 551.609375,
+        "y": 122,
+        "width": 107.390625,
+        "height": 44,
+        "touchWidth": 107,
+        "touchHeight": 44
+      },
+      {
+        "name": "productionShortcut",
+        "x": 503.609375,
+        "y": 170,
+        "width": 155.390625,
+        "height": 44,
+        "touchWidth": 155,
+        "touchHeight": 44
+      },
+      {
+        "name": "armySelect",
+        "x": 8,
+        "y": 279,
+        "width": 65.375,
+        "height": 44,
+        "touchWidth": 65,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 1 : 3 unités. Appui long : assigner. Double-tap : centrer.",
+        "x": 77.375,
+        "y": 279,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 125.375,
+        "y": 279,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 173.375,
+        "y": 279,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 221.375,
+        "y": 279,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "combatAttack",
+        "x": 567,
+        "y": 247,
+        "width": 76,
+        "height": 76,
+        "touchWidth": 76,
+        "touchHeight": 76
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 623,
+        "y": 331,
+        "width": 44,
+        "height": 44,
+        "touchWidth": 44,
+        "touchHeight": 44
+      },
+      {
+        "name": "Attaque hors écran : centrer la caméra",
+        "x": 441.9520263671875,
+        "y": 212.03016662597656,
+        "width": 55.314697265625,
+        "height": 55.31468200683594,
+        "touchWidth": 48,
+        "touchHeight": 48
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:01",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Tour",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Dernière attaque",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Production",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  }
+}
