@@ -25,6 +25,30 @@ function buildingVision(Simulation) {
   return state.visible[0];
 }
 
+function aiUsesKingFeast(Simulation, createController) {
+  if (!createController || typeof Simulation.kingFeast !== 'function') return false;
+  const state = Simulation.create();
+  state.units = [];
+  state.rubies = [0, 0];
+  Simulation.spawn(state, 'hero', 1);
+  const king = state.units.at(-1);
+  for (const offset of [30, 60]) {
+    Simulation.spawn(state, 'knight', 1);
+    Object.assign(state.units.at(-1), { x: king.x + offset, y: king.y });
+  }
+  state.corpses = [0, 30, 60].map((offset, index) => ({
+    id: 1000 + index,
+    x: king.x + offset,
+    y: king.y,
+    team: 0,
+    type: 'knight',
+    expiresAt: state.time + 60,
+  }));
+  Simulation.visibility(state);
+  createController(1, 'brutal', state).update(state);
+  return Simulation.abilityState(state, 1).kingFeastReadyAt > state.time;
+}
+
 const directory = await mkdtemp(join(tmpdir(), 'cendre-sim-identique-'));
 try {
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], { encoding: 'utf8' }).trim().split('\n');
@@ -138,7 +162,9 @@ try {
   Reference.visibility(expansionProbe);
   referenceAI?.(0, 'difficile', expansionProbe).update(expansionProbe);
   const referenceUsesExpansionOrder = expansionWorker.buildOrder?.kind === 'build';
-  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder;
+  // Le déclenchement de la Curée après une mêlée change aussi les décisions du duel.
+  const referenceUsesKingFeast = aiUsesKingFeast(Reference, referenceAI);
+  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder && referenceUsesKingFeast;
   const secondAI = sameAI ? referenceAI : createAI;
   const secondState = structuredClone(state);
   const controllers = [0, 1].map((team) => createAI(team, 'brutal', state));
@@ -160,7 +186,7 @@ try {
     }
   }
   assert.ok(state.time >= 300 - 1e-8, 'La partie doit couvrir cinq minutes');
-  const comparison = sameAI ? 'avec origin/main' : 'avec les décisions IA de la branche (règles différentes sur origin/main)';
+  const comparison = sameAI ? 'avec origin/main' : 'avec les décisions IA de la branche';
   console.log(`sim-identique : 1 200 ticks chargés et Brutal/Brutal graine 18, cinq minutes identiques ${comparison}`);
 } finally {
   await rm(directory, { recursive: true, force: true });
