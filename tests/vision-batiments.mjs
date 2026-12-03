@@ -26,6 +26,41 @@ function checkVision(state, team, source, inside, outside, label) {
   assert(!Sim.visibleAt(state, 1 - team, source.x, source.y), label + ' : vision réservée au propriétaire');
 }
 
+function visibilityOnMain(state, team) {
+  const sources = [
+    { ...state.bases[team], vision: 180 },
+    ...state.mines
+      .filter((mine) => mine.owner === team && mine.depot && mine.site.readyAt == null)
+      .map((mine) => ({ ...mine.site, vision: 180 })),
+    ...state.units
+      .filter((unit) => unit.team === team)
+      .map((unit) => ({ ...unit, vision: Sim.stats(unit.type, team, state).vision })),
+    ...state.mines.filter((mine) => mine.owner === team).map((mine) => ({ ...mine, vision: 105 })),
+    ...state.watchtowers.filter((tower) => tower.owner === team).map((tower) => ({ ...tower, vision: Sim.RULES.towerVision })),
+    { ...state.pantries[team], vision: 80 },
+  ];
+  return Uint8Array.from(state.visible[team], (_, index) => {
+    const x = (index % Sim.COLS) * Sim.CELL + 10;
+    const y = Math.floor(index / Sim.COLS) * Sim.CELL + 10;
+    return sources.some((source) => (x - source.x) ** 2 + (y - source.y) ** 2 < source.vision ** 2);
+  });
+}
+
+const stateWithoutProduction = scenario();
+for (const team of [0, 1]) {
+  const mineIndex = 4 + team;
+  const mine = stateWithoutProduction.mines[mineIndex];
+  placeUnit(stateWithoutProduction, 'commis', team, { x: mine.x, y: mine.y });
+  assert(Sim.build(stateWithoutProduction, team, mineIndex));
+  stateWithoutProduction.watchtowers[team].owner = team;
+}
+Sim.tick(stateWithoutProduction, Sim.RULES.depotConstructionTime);
+Sim.visibility(stateWithoutProduction);
+for (const team of [0, 1]) {
+  assert(!Sim.isDepotUnderConstruction(stateWithoutProduction.mines[4 + team]));
+  assert.deepEqual(stateWithoutProduction.visible[team], visibilityOnMain(stateWithoutProduction, team));
+}
+
 for (const team of [0, 1]) {
   for (const pending of [false, true]) {
     const state = scenario();
@@ -70,14 +105,32 @@ for (const team of [0, 1]) {
     const state = scenario();
     const mine = state.mines[4];
     Object.assign(mine, { x: position.x - 180, y: position.y });
-    Object.assign(mine.site, position);
+    // À 170 et 190 px du dépôt terminé, les abscisses visées sont des centres de cellule.
+    Object.assign(mine.site, { x: position.x - (pending ? 0 : 10), y: position.y });
     placeUnit(state, 'commis', team, { x: mine.x, y: mine.y });
     assert(Sim.build(state, team, 4));
     state.units = [];
     if (!pending) Sim.tick(state, Sim.RULES.depotConstructionTime);
     assert.equal(Sim.isDepotUnderConstruction(mine), pending);
-    checkVision(state, team, mine.site, 120, 150, 'Dépôt');
+    if (pending) {
+      checkVision(state, team, mine.site, 120, 150, 'Dépôt en chantier');
+    } else {
+      checkVision(state, team, mine.site, 170, 190, 'Dépôt terminé');
+    }
     assert(Sim.visibleAt(state, team, mine.x - 100, mine.y), 'La mine conserve sa vision');
+    if (!pending) {
+      const depot = mine.site;
+      placeUnit(state, 'knight', 1 - team, { x: depot.x + 20, y: depot.y });
+      Sim.visibility(state);
+      depot.hp = 1;
+      Sim.tick(state, 0.05);
+      assert.equal(state.fogClock, 0.05);
+      assert.equal(mine.depot, false);
+      const x = depot.x + 170;
+      const cell = Math.floor(depot.y / Sim.CELL) * Sim.COLS + Math.floor(x / Sim.CELL);
+      assert(!Sim.visibleAt(state, team, x, depot.y), 'La destruction efface la vision à 170 px');
+      assert.equal(state.explored[team][cell], 1);
+    }
   }
 
   const state = scenario({ factions: ['cuistots', 'cuistots'] });

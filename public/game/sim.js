@@ -18,8 +18,9 @@ const TYPES = BrigadeCuisine.unites;
 const NEUTRAL = -1;
 const PRODUCTION_HP = 600;
 const DEPOT_HP = 400;
+const BASE_SITE_VISION = 180;
 const PRODUCTION_VISION = 150;
-const DEPOT_VISION = 130;
+const DEPOT_CONSTRUCTION_VISION = 130;
 const FIELD_KITCHEN_VISION = 120;
 const MINE_VISION = 105;
 const BOAR = {
@@ -792,11 +793,12 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   const mine = s.mines[target.structureId];
   const producerId = 'mine_' + target.structureId;
+  const depotVision = isDepotUnderConstruction(mine) ? DEPOT_CONSTRUCTION_VISION : BASE_SITE_VISION;
   mine.owner = null;
   mine.depot = false;
   mine.site = { x: target.x, y: target.y };
   if (refreshVisibility) {
-    const depotBounds = visionBounds(target, DEPOT_VISION);
+    const depotBounds = visionBounds(target, depotVision);
     const mineBounds = visionBounds(mine, MINE_VISION);
     visibility(s, target.team, {
       minX: Math.min(depotBounds.minX, mineBounds.minX),
@@ -1899,14 +1901,14 @@ function visibility(s, affectedTeam, bounds) {
     }
     const kitchen = s.fieldKitchens?.[team];
     const sources = [
-      { ...s.bases[team], vision: 180 },
+      ...sideBaseSites(s, team).map((site) => ({ ...site, vision: BASE_SITE_VISION })),
       ...s.units
         .filter((unit) => unit.team === team)
         .map((unit) => ({ x: unit.x, y: unit.y, vision: stats(unit.type, team, s).vision })),
       ...s.mines.filter((mine) => mine.owner === team).map((mine) => ({ ...mine, vision: MINE_VISION })),
       ...s.mines
-        .filter((mine) => mine.depot && mine.owner === team && mine.site?.hp > 0)
-        .map((mine) => ({ ...mine.site, vision: DEPOT_VISION })),
+        .filter((mine) => mine.owner === team && isDepotUnderConstruction(mine) && mine.site.hp > 0)
+        .map((mine) => ({ ...mine.site, vision: DEPOT_CONSTRUCTION_VISION })),
       ...s.slots[team]
         .filter((slot) => slot.occupe && slot.batiment?.hp > 0)
         .map((slot) => ({ ...slot.batiment, vision: PRODUCTION_VISION })),
