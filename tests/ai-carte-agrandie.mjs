@@ -21,6 +21,11 @@ for (const team of [0, 1]) {
   Sim.visibility(state);
   const controller = createAI(team, 'difficile');
   controller.update(state);
+  assert.equal(worker.buildOrder?.index, natural.index);
+  assert.notEqual(state.mines[natural.index].owner, team);
+  // Le dépôt démarre au tick suivant et l’IA le comptabilise à sa prochaine réaction.
+  Sim.tick(state, 0.4);
+  controller.update(state);
   assert.equal(state.mines[natural.index].owner, team);
   assert.equal(controller.metrics.expansions.length, 1);
 }

@@ -59,6 +59,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
   const intelligence = { bases: [], composition: {}, clustered: false, seenAt: null };
   const metrics = { waves: 0, expansions: [], waveSizes: [], lanes: [] };
   let expedition = null;
+  let lastExpansionOrder = null;
   const deployed = new Set();
   const lastDeparture = new Map();
   let waveRoute = null;
@@ -201,17 +202,20 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const enemies = state.units.filter((unit) => unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0);
       const observedArmy = enemies.filter((enemy) => enemy.type !== 'commis');
       const buildings = Sim.buildingsFor(state, team);
-      let pendingBuilder = own.find((unit) => unit.buildOrder?.kind === 'construct');
+      let pendingBuilder = own.find((unit) => unit.buildOrder);
       const pendingType = () => pendingBuilder?.buildOrder?.type;
-      const spendableRubies = () => state.rubies[team] -
-        (buildings.find((building) => building.id === pendingType())?.cost ?? 0);
+      const pendingMine = () => pendingBuilder?.buildOrder?.index;
+      const spendableRubies = () => state.rubies[team] - (pendingMine() !== undefined
+        ? Sim.RULES.mineCost
+        : buildings.find((building) => building.id === pendingType())?.cost ?? 0);
       const recruit = (type, producerId) => spendableRubies() >= Sim.stats(type, team, state).cost &&
         Sim.recruit(state, type, team, producerId);
+      const closestBuilder = (target) => workers.filter((unit) => !unit.buildOrder && unit.id !== scout &&
+        !evacuated.has(unit.id) && !unit.retreat)
+        .sort((first, second) => distance(first, target) - distance(second, target))[0];
       const issueConstruction = (type, slot = state.slots[team].find((candidate) => !candidate.occupe), originalSite = null) => {
-        if (pendingType() || !slot) return false;
-        const worker = workers.filter((unit) => !unit.buildOrder && unit.id !== scout &&
-          !evacuated.has(unit.id) && !unit.retreat)
-          .sort((first, second) => distance(first, slot) - distance(second, slot))[0];
+        if (pendingBuilder || !slot) return false;
+        const worker = closestBuilder(slot);
         if (!worker || Sim.issueBuildOrder(state, team, {
           kind: 'construct',
           type,
@@ -224,6 +228,26 @@ export function createAI(team, difficulty = 'normal', state = null) {
         buildersReturningToMine.add(worker.id);
         return true;
       };
+      const issueExpansion = (mine) => {
+        if (pendingBuilder) return false;
+        const worker = closestBuilder(mine);
+        if (!worker || Sim.issueBuildOrder(state, team, {
+          kind: 'build',
+          index: mine.index,
+          workerId: worker.id,
+        })) return false;
+        pendingBuilder = worker;
+        lastExpansionOrder = mine.index;
+        buildersReturningToMine.add(worker.id);
+        return true;
+      };
+      if (lastExpansionOrder !== null && pendingMine() === undefined) {
+        const mine = state.mines[lastExpansionOrder];
+        if (mine.owner === team && mine.depot) {
+          metrics.expansions.push(mine.site.readyAt - Sim.RULES.depotConstructionTime);
+        }
+        lastExpansionOrder = null;
+      }
       const buildingCount = (building) => state.slots[team].filter((slot) =>
         slot.occupe && slot.batiment.type === building.id).length + Number(pendingType() === building.id);
       const structures = [
@@ -364,8 +388,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
         else remembered.delete(mine.index);
       }
       for (const mine of remembered.values()) {
-        if (canExpandTo(mine) && Sim.build(state, team, mine.index)) {
-          remembered.delete(mine.index);
+        if (canExpandTo(mine) && issueExpansion(mine)) {
+          if (expedition?.index === mine.index) expedition = null;
           actions++;
         }
       }
@@ -422,23 +446,22 @@ export function createAI(team, difficulty = 'normal', state = null) {
             if (assigned.has(index)) assigned.set(index, assigned.get(index) - 1);
           }
         }
-        const pendingDepots = state.mines.filter((mine) => mine.owner === team && Sim.isDepotUnderConstruction(mine)).length;
+        const pendingDepots = Number(pendingMine() !== undefined) +
+          state.mines.filter((mine) => mine.owner === team && Sim.isDepotUnderConstruction(mine)).length;
         const needsProductionSite = pendingDepots === 0 && state.rubies[team] >= Sim.RULES.mineCost && state.slots[team].every((slot) => slot.occupe);
-        const lostMine = mines.find((mine) => canExpandTo(mine) && established.has(mine.index) &&
+        const lostMine = mines.find((mine) => mine.index !== pendingMine() && canExpandTo(mine) && established.has(mine.index) &&
           state.mines[mine.index].owner === null &&
           !enemies.some((enemy) => distance(enemy, mine) < 95));
         const canExpand = (needsProductionSite || !brutal || !emergency && army.length >= (rats ? 12 : 8)) &&
           state.time >= settings.expansion && (needsProductionSite || operationalMines.length + pendingDepots < (state.time >= (brutal ? 240 : 300) ? 3 : 2));
-        if ((lostMine || canExpand) && !expedition && workers.length) {
+        if ((lostMine || canExpand) && pendingMine() === undefined && !expedition && workers.length) {
           // Mine locations are public terrain; ownership is checked only after scouting.
           const natural = mines.filter((mine) => mine.index >= 2)
             .sort((a, b) => distance(a, state.bases[team]) - distance(b, state.bases[team]))[0];
           const priority = (mine) => mine.index === natural.index ? -1 : distance(mine, state.bases[team]) * (established.has(mine.index) ? 0.1 : 1);
           const destination = lostMine || mines.filter((mine) => mine.index >= 2 && mine.owner !== team && canExpandTo(mine))
             .sort((a, b) => (needsProductionSite ? Number(a.owner === 1 - team) - Number(b.owner === 1 - team) : 0) || priority(a) - priority(b))[0];
-          const availableWorkers = workers.filter((worker) => !worker.buildOrder && worker.id !== scout && !evacuated.get(worker.id));
-          if (lostMine) availableWorkers.sort((first, second) => distance(first, lostMine) - distance(second, lostMine));
-          const explorer = availableWorkers[0];
+          const explorer = destination && closestBuilder(destination);
           if (destination && explorer) {
             expedition = { worker: explorer.id, index: destination.index };
           }
@@ -449,11 +472,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
         if (expedition) {
           const worker = workers.find((unit) => unit.id === expedition.worker);
           const mine = mines[expedition.index];
-          if (!worker || !canExpandTo(mine) || mine.owner === team && mine.depot) expedition = null;
-          else if (Sim.build(state, team, mine.index)) {
+          if (!worker || mine.index === pendingMine() || !canExpandTo(mine) || mine.owner === team && mine.depot) expedition = null;
+          else if (issueExpansion(mine)) {
             actions++;
-            established.add(mine.index);
-            metrics.expansions.push(state.time);
             expedition = null;
           } else if (!worker.buildOrder && (!worker.path.length || worker.harvest)) {
             Sim.order(state, [worker.id], mine.x, mine.y, null, true);
@@ -588,7 +609,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
             threatenedEconomy = true;
             economyThreat = danger[0];
             if (concentratedPush && !mine) {
-              const assignment = worker.id === expedition?.worker ? expedition.index : worker.harvest?.mine;
+              const assignment = worker.buildOrder?.index ??
+                (worker.id === expedition?.worker ? expedition.index : worker.harvest?.mine);
               evacuated.set(worker.id, mines[assignment] ?? mines[team]);
               if (worker.id === expedition?.worker) expedition = null;
               if (worker.id === scout) scout = null;

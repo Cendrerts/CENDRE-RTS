@@ -106,12 +106,22 @@ try {
     ? (await import(pathToFileURL(join(directory, 'ai.js')))).createAI
     : null;
   // Comparer les deux moteurs avec les mêmes décisions tant qu’origin/main
-  // fait apparaître les bâtiments de l’IA sans trajet du Commis.
+  // fait apparaître les bâtiments ou les dépôts de l’IA sans ordre du Commis.
   const aiProbe = Reference.create();
   aiProbe.rubies[0] = 500;
   referenceAI?.(0, 'brutal', aiProbe).update(aiProbe);
   const referenceUsesBuilder = aiProbe.units.some((unit) => unit.buildOrder?.kind === 'construct');
-  const secondAI = referenceUsesBuilder ? referenceAI : createAI;
+  const expansionProbe = Reference.create();
+  expansionProbe.time = 150;
+  expansionProbe.rubies[0] = 1000;
+  const expansionMine = expansionProbe.mines[2];
+  const expansionWorker = expansionProbe.units.find((unit) => unit.team === 0 && unit.type === 'commis');
+  Object.assign(expansionWorker, { x: expansionMine.x, y: expansionMine.y, harvest: null });
+  Reference.visibility(expansionProbe);
+  referenceAI?.(0, 'difficile', expansionProbe).update(expansionProbe);
+  const referenceUsesExpansionOrder = expansionWorker.buildOrder?.kind === 'build';
+  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder;
+  const secondAI = sameAI ? referenceAI : createAI;
   const secondState = structuredClone(state);
   const controllers = [0, 1].map((team) => createAI(team, 'brutal', state));
   const secondControllers = [0, 1].map((team) => secondAI(team, 'brutal', secondState));
@@ -132,7 +142,7 @@ try {
     }
   }
   assert.ok(state.time >= 300 - 1e-8, 'La partie doit couvrir cinq minutes');
-  const comparison = sameRules ? 'avec origin/main' : 'entre deux parties de la branche (règles différentes sur origin/main)';
+  const comparison = sameAI ? 'avec origin/main' : 'avec les décisions IA de la branche (règles différentes sur origin/main)';
   console.log(`sim-identique : 1 200 ticks chargés et Brutal/Brutal graine 18, cinq minutes identiques ${comparison}`);
 } finally {
   await rm(directory, { recursive: true, force: true });
