@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { assignGroup, createControlGroups, groupUnits } from '../public/game/control-groups.js';
-import { boxSelection, filterSelection, toggleUnitSelection, unitsInBox } from '../public/game/selection.js';
+import { boxSelection, filterSelection, restorePortraitSelection, toggleUnitSelection, unitsInBox } from '../public/game/selection.js';
 
 const units = [
   { id: 1, type: 'knight', team: 0, hp: 10, x: 3, y: 6 },
@@ -23,5 +23,12 @@ assert.deepEqual(groupUnits(groups, 0, units, 0).map(({ id }) => id), [...mixed]
 assert.deepEqual([...toggleUnitSelection(mixed, 3)], [1, 2, 4, 5]);
 assert.deepEqual([...filterSelection(mixed, units, 'commis')], [3, 4, 5]);
 assert.deepEqual([...toggleUnitSelection(army, 3)], [1, 2, 3]);
+
+const firstTap = { origin: new Set([1, 3, 4, 7]), id: 3, type: 'commis', time: 100 };
+const isolated = new Set([3]);
+assert.deepEqual(restorePortraitSelection(firstTap, isolated, units, 449), new Set([3, 4]));
+assert.equal(restorePortraitSelection(firstTap, isolated, units, 450), null);
+assert.equal(restorePortraitSelection(firstTap, new Set([4]), units, 200), null);
+assert.equal(restorePortraitSelection(firstTap, mixed, units, 200), null);
 
 // Les clics et commandes réels sont vérifiés dans scripts/hud-358-captures.mjs.

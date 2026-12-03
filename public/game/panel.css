@@ -414,6 +414,17 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   width: 100%;
 }
 
+#tacticalDeck #armyAttack {
+  border-color: #e2b970;
+  background: linear-gradient(#805b32, #5d3d25);
+}
+
+#tacticalDeck #armyAttack.action-card-pressed,
+#tacticalDeck #armyAttack[aria-pressed="true"] {
+  border-color: #ffe2a2;
+  background: #976a39;
+}
+
 #contextGrid #joystick {
   position: relative;
   inset: auto;

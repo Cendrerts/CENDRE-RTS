@@ -15,7 +15,7 @@ import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
 import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
-import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommands, armyUnits, armyToastText, groupToastText, filterSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
+import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommands, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
 import { createGestures } from './gestures.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
@@ -126,7 +126,7 @@ let state = Sim.create(),
   selectedMine = null;
 const portraitTap = createPortraitTap();
 const heroPortraitTap = createGroupTap();
-let multiPortraitTimer;
+let isolatedPortrait = null;
 const fieldDoubleTap = createFieldDoubleTap();
 let networkGroups = createControlGroups();
 let controlGroupsUI;
@@ -209,7 +209,7 @@ function setupPortraits() {
   portraitHintShown = false;
   heroSeen = false;
   heroPortraitTap.reset();
-  clearTimeout(multiPortraitTimer);
+  isolatedPortrait = null;
   voices.reset();
   portraitTap.reset();
   fieldDoubleTap.reset();
@@ -300,7 +300,6 @@ let panelContext = {};
 let panelRoot = null;
 let panelSignature = '';
 let rallyArmed = null;
-let armyRallySelection = null;
 let patrolArmed = false;
 let queueArmed = false;
 let queueSelection = '';
@@ -780,16 +779,6 @@ function handleFieldTap(e, duration) {
     rallyArmed = null;
     const ids = panelContext.producerIds || [openedBuilding.id];
     for (const rallyCommand of selectedRallyCommands(state, player, ids, command)) panelCommand(rallyCommand);
-    return;
-  }
-  if (armyRallySelection) {
-    armyRallySelection = null;
-    fieldDoubleTap.reset();
-    const ids = [...selected];
-    showOrderFeedback({ kind: 'move' }, p, ids);
-    if (net) sendCommand({ kind: 'move', ids, x: p.x, y: p.y, queue: queueArmed });
-    else Sim.order(state, ids, p.x, p.y, null, true, queueArmed);
-    updateUI();
     return;
   }
   if (duration >= 550 && isEmptyTap(state, player, p, scale)) {
@@ -2476,7 +2465,10 @@ const deckSummary = $('#deckSummary');
 function setDeckFolded(folded) {
   if (!running || paused || buildGhost || folded === deckFolded) return;
   deckFolded = folded;
-  if (folded) touchUI.cancel();
+  if (folded) {
+    isolatedPortrait = null;
+    touchUI.cancel();
+  }
   closeActionCard();
   renderContextPanel();
 }
@@ -2508,8 +2500,20 @@ commandDeck.addEventListener('pointerup', (event) => {
   if (event.pointerId !== deckSwipe?.id) return;
   const dx = event.clientX - deckSwipe.x;
   const dy = event.clientY - deckSwipe.y;
+  const start = deckSwipe;
   deckSwipe = null;
-  if (Math.hypot(dx, dy) > 12) suppressDeckClick = true;
+  const moved = Math.hypot(dx, dy) > 12;
+  if (!moved && isolatedPortrait && selectionHUD.contains(start.target)
+    && !start.target.closest('button')) {
+    const { left, right, top, bottom } = isolatedPortrait.bounds;
+    if (start.x >= left && start.x <= right && start.y >= top && start.y <= bottom
+      && event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom
+      && completePortraitDoubleTap()) {
+      suppressDeckClick = true;
+      return;
+    }
+  }
+  if (moved) suppressDeckClick = true;
   if (Math.abs(dy) >= 18 && Math.abs(dy) > Math.abs(dx)) setDeckFolded(dy > 0);
 }, true);
 commandDeck.addEventListener('pointercancel', () => {
@@ -2555,7 +2559,6 @@ bindActionCard(closeSelection, null, closeActionCard, () => {
   patrolArmed = false;
   queueArmed = false;
   rallyArmed = null;
-  armyRallySelection = null;
   submenu = null;
   closeActionCard();
   touchUI.cancel();
@@ -2870,119 +2873,96 @@ function cooldownProgress(readyAt, duration) {
 }
 
 function unitPages(model) {
-  const controls = [
-    control('Patr.', () => {
-      armyRallySelection = null;
-      patrolArmed = !patrolArmed;
-      attackMoveArmed = false;
-      notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
-      updateUI();
-    }, {
-      art: iconSvg('patrol'),
-      card: { name: 'Patrouille', effect: 'Fait des allers-retours vers le point touché.' },
-      pressed: patrolArmed,
-    }),
-    control('Ench.', () => {
-      queueArmed = !queueArmed;
-      updateUI();
-    }, {
-      id: 'queueOrders',
-      art: iconSvg('queue'),
-      card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file.' },
-      pressed: queueArmed,
-    }),
-    control('Repli', () => {
-      armyRallySelection = null;
-      $('#retreat').click();
-    }, {
-      art: iconSvg('retreat'),
-      card: { name: 'Repli', effect: 'Ordonne un déplacement sans riposte.' },
-    }),
-    control('Stop', () => {
-      armyRallySelection = null;
-      attackMoveArmed = false;
-      patrolArmed = false;
-      const ids = [...selected];
-      if (net) sendCommand({ kind: 'stop', ids });
-      else Sim.stop(state, player, ids);
-    }, {
-      art: iconSvg('stop'),
-      card: { name: 'Stop', effect: 'Arrête les unités et vide leur file d’ordres.' },
-    }),
-    control('Tenir', () => {
-      armyRallySelection = null;
-      $('#hold').click();
-    }, {
-      art: iconSvg('hold'),
-      card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
-    }),
-    control('Rallier', () => {
-      armyRallySelection = armyRallySelection ? null : queueSelection;
-      attackMoveArmed = false;
-      patrolArmed = false;
-      if (armyRallySelection) notify('Ralliement · Touchez le terrain');
-    }, {
-      art: iconSvg('rally'),
-      card: { name: 'Ralliement', effect: 'Déplace les unités vers le point touché.' },
-      pressed: Boolean(armyRallySelection),
-    }),
-    control('Attaquer', () => {
-      armyRallySelection = null;
-      $('#attackAction').click();
-    }, {
-      art: iconSvg('crossedSwords'),
-      card: { name: 'Attaquer', effect: 'Avance en attaquant vers le point touché.' },
-      pressed: attackMoveArmed,
-    }),
-  ];
+  const patrol = control('Patr.', () => {
+    patrolArmed = !patrolArmed;
+    attackMoveArmed = false;
+    notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
+    updateUI();
+  }, {
+    slot: 1, art: iconSvg('patrol'),
+    card: { name: 'Patrouiller', effect: 'Fait des allers-retours vers le point touché.' },
+    pressed: patrolArmed,
+  });
+  const queue = control('Ench.', () => {
+    queueArmed = !queueArmed;
+    updateUI();
+  }, {
+    id: 'queueOrders', slot: 2, art: iconSvg('queue'),
+    card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file.' },
+    pressed: queueArmed,
+  });
+  const stop = control('Stop', () => {
+    attackMoveArmed = false;
+    patrolArmed = false;
+    const ids = [...selected];
+    if (net) sendCommand({ kind: 'stop', ids });
+    else Sim.stop(state, player, ids);
+  }, {
+    art: iconSvg('stop'),
+    card: { name: 'Stop', effect: 'Arrête les unités et vide leur file d’ordres.' },
+  });
+  const hold = control('Tenir', () => $('#hold').click(), {
+    art: iconSvg('hold'),
+    card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
+  });
+  const attack = control('Attaquer', () => $('#attackAction').click(), {
+    art: iconSvg('crossedSwords'),
+    card: { name: 'Attaquer', effect: 'Avance en attaquant vers le point touché.' },
+    pressed: attackMoveArmed,
+  });
   const subgroup = model.units.filter(({ type }) => type === activeUnitType);
-  const hero = activeUnitType === 'hero';
+  const hero = model.units.some(({ type }) => type === 'hero');
   const workerOnly = activeUnitType === 'commis';
   const build = control('Construire', () => openSubmenu('Construire'), { art: iconSvg('build') });
-  const extra = [];
+  const secondary = [hold, stop];
   const rats = Sim.isRats(state, player) && !workerOnly ? subgroup : [];
   if (rats.length) {
     const active = rats.filter((unit) => !unit.scavengeDisabled).length;
-    extra.push(order('Charogn.', { kind: 'setScavenge', ids: rats.map(({ id }) => id), enabled: active !== rats.length },
+    secondary.push(order('Charogn.', { kind: 'setScavenge', ids: rats.map(({ id }) => id), enabled: active !== rats.length },
       { id: 'scavengeAction', art: iconSvg('scavenge'),
         card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' }, pressed: active === rats.length || (active ? 'mixed' : false) }));
   }
-  const builders = subgroup.filter((unit) => unit.buildOrder);
+  const builders = workerOnly ? subgroup.filter((unit) => unit.buildOrder) : [];
   build.slot = 1;
   const workerActions = [build];
   if (builders.length) {
-    const actions = workerOnly ? workerActions : extra;
-    actions.push(control('Annuler', () => {
+    workerActions.push(control('Annuler', () => {
       for (const worker of builders) panelCommand({ kind: 'cancelBuildOrder', workerId: worker.id });
     }, { id: 'cancelBuildOrder', slot: 2, card: { name: 'Annuler le trajet de construction' } }));
   }
-  const slots = [1, 2, 3, 5, 6, 7, 8];
-  for (const [index, item] of controls.entries()) item.slot = slots[index];
-  const orders = page('', controls);
-  orders.layout = 'army-orders';
-  const essentialOrders = controls.slice(3);
-  const pages = workerOnly ? [page('Ouvrier', [...workerActions, ...essentialOrders]), orders] : [orders];
-  const abilities = hero ? Sim.abilityState(state, player) : null;
-  if (hero && Sim.isRats(state, player)) {
-    pages.unshift(page('Capacités', [...essentialOrders, order('Curée', { kind: 'kingFeast' }, {
-      id: 'kingFeastAction', slot: 1, art: iconSvg('curee'), card: kingFeastCard,
+  const primary = [patrol, queue, { ...attack, id: 'armyAttack', slot: 7, columnSpan: 2 }];
+  const abilities = hero && !workerOnly ? Sim.abilityState(state, player) : null;
+  if (abilities && Sim.isRats(state, player)) {
+    primary.push(order('Curée', { kind: 'kingFeast' }, {
+      id: 'kingFeastAction', slot: 6, art: iconSvg('curee'), card: kingFeastCard,
       ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
       reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
-    })]));
+    }));
   }
-  if (hero && Sim.isCooks(state, player)) {
-    pages.unshift(page('Capacités', [...essentialOrders, order('Camp.', { kind: 'fieldKitchen' }, {
-      id: 'fieldKitchenAction', slot: 1, art: buildingPortrait('fieldKitchen'),
+  if (abilities && Sim.isCooks(state, player)) {
+    primary.push(order('Camp.', { kind: 'fieldKitchen' }, {
+      id: 'fieldKitchenAction', slot: 6, art: buildingPortrait('fieldKitchen'),
       card: fieldKitchenCard, ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown), reason: fieldKitchenReason(),
-    })]));
+    }));
   }
-  if (extra.length) pages.push(page('Unités', extra));
-  if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
-  pages.push(page('Groupes', Array.from({ length: 4 }, (_, index) => control('Assigner ' + (index + 1), () => {
+  const groups = Array.from({ length: 4 }, (_, index) => control('Assigner ' + (index + 1), () => {
     const units = assignGroup(controlGroups(), index, selected, state.units, player);
     notify(groupToastText(index, units.length));
     controlGroupsUI.refresh();
-  }))));
+  }));
+  const orders = page('', primary);
+  orders.layout = 'army-orders';
+  const secondaryOrders = page('Ordres', [...secondary, ...groups]);
+  secondaryOrders.layout = 'army-orders';
+  let pages = [orders, secondaryOrders];
+  if (workerOnly) {
+    const workerOrders = [{ ...stop, slot: 5 }, { ...hold, slot: 6 }, { ...attack, slot: 8 }];
+    const workerSuite = page('', [patrol, queue, ...workerOrders]);
+    workerSuite.layout = 'army-orders';
+    pages = [page('Ouvrier', [...workerActions, ...workerOrders]), workerSuite];
+  }
+  if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
+  if (workerOnly) pages.push(page('Groupes', groups));
   return pages;
 }
 
@@ -3009,7 +2989,6 @@ function submenuPages(model) {
 let activeUnitType = null;
 let selectionPage = 0;
 const singlePortraitTap = createGroupTap();
-const multiPortraitTap = createGroupTap();
 const pendingCancellations = new Map();
 
 function setText(node, value) {
@@ -3083,9 +3062,18 @@ function portraitButton(unit, activate, swipe = null) {
   return button;
 }
 
+function completePortraitDoubleTap() {
+  const previous = isolatedPortrait;
+  isolatedPortrait = null;
+  if (!running || paused || deckFolded) return false;
+  const restored = restorePortraitSelection(previous, selected, state.units, performance.now());
+  if (!restored) return false;
+  updateSelection(restored);
+  return true;
+}
+
 function cycleSelectionPage(count) {
-  clearTimeout(multiPortraitTimer);
-  multiPortraitTap.reset();
+  isolatedPortrait = null;
   selectionPage = (selectionPage + 1) % count;
   renderContextPanel();
 }
@@ -3153,24 +3141,21 @@ function renderIdentity(model) {
       }
       for (const unit of portraits) {
         const keepType = () => updateSelection(filterSelection(selected, state.units, unit.type));
-        const isolate = () => updateSelection(new Set([unit.id]));
         const button = portraitButton(unit, (event) => {
-          clearTimeout(multiPortraitTimer);
-          if (event?.ctrlKey || multiPortraitTap.tap(unit.id, performance.now()).center) {
-            multiPortraitTap.reset();
+          if (event?.ctrlKey) {
             keepType();
-          } else if (event?.type === 'click' && event.detail === 0) {
-            isolate();
-          } else {
-            multiPortraitTimer = setTimeout(() => {
-              multiPortraitTap.reset();
-              if (button.isConnected && running && !paused && !deckFolded && selected.has(unit.id)) isolate();
-            }, 350);
+            return;
           }
+          const origin = new Set(selected);
+          const bounds = button.getBoundingClientRect();
+          const time = performance.now();
+          updateSelection(new Set([unit.id]));
+          if (event?.detail === 0 && !event.pointerType) return;
+          // The redraw moves the isolated portrait to the identity row.
+          isolatedPortrait = { origin, bounds, time, id: unit.id, type: unit.type };
         }, (dx) => {
           if (!selected.has(unit.id)) return;
-          clearTimeout(multiPortraitTimer);
-          multiPortraitTap.reset();
+          isolatedPortrait = null;
           if (dx < 0) updateSelection(toggleUnitSelection(selected, unit.id));
           else keepType();
         });
@@ -3190,6 +3175,7 @@ function renderIdentity(model) {
         identity.append(portraitButton(model.units[0], () => {
           const unit = state.units.find((candidate) => candidate.id === id && candidate.hp > 0);
           if (!unit) return;
+          if (completePortraitDoubleTap()) return;
           const follow = singlePortraitTap.tap(id, performance.now()).center;
           centerCamera(unit);
           if (follow) followedUnit = id;
@@ -3450,7 +3436,6 @@ function renderContextPanel() {
   const selectionKey = [...selected].sort((first, second) => first - second).join(',');
   if (selectionKey !== queueSelection || !selectionKey) queueArmed = false;
   queueSelection = selectionKey;
-  if (armyRallySelection !== selectionKey) armyRallySelection = null;
   const model = panelModel(state, player, selected, panelContext);
   for (const [id, expiresAt] of pendingCancellations) {
     if (performance.now() >= expiresAt || !state.queues[player].some((job) => job.id === id)) {
@@ -3469,8 +3454,7 @@ function renderContextPanel() {
       activeUnitType = model.counts.find(({ type }) => type !== 'commis')?.type ?? model.counts[0]?.type ?? null;
     }
     singlePortraitTap.reset();
-    multiPortraitTap.reset();
-    clearTimeout(multiPortraitTimer);
+    isolatedPortrait = null;
     buildGhost = null;
   }
   cancelPlacement.hidden = paused || !buildGhost;
@@ -3541,8 +3525,7 @@ function renderContextPanel() {
           : next.title,
       card: { name: label, effect },
     });
-    if (active.layout === 'army-orders') items.splice(3, 0, nextControl);
-    else items.push(nextControl);
+    items.push(nextControl);
   }
   const signature = JSON.stringify([scope, activeUnitType, index, paused, active.title, items.map((item) => ({
     ...item, progress: item.progress === undefined ? null : true,
@@ -3567,10 +3550,16 @@ function renderContextPanel() {
       $('#touchControls').append(stick);
     }
     grid.replaceChildren(...items.map((item) => item.joystick ? stick : createHUDCard(item, scope)));
-    const occupied = new Set(items.map(({ slot }) => slot));
+    const occupied = new Set();
+    for (const { slot, columnSpan = 1 } of items) {
+      if (!slot) continue;
+      for (let offset = 0; offset < columnSpan; offset++) occupied.add(slot + offset);
+    }
     const free = Array.from({ length: 8 }, (_, index) => index + 1).filter((slot) => !occupied.has(slot));
     for (const [index, child] of [...grid.children].entries()) {
-      placeCommandCell(child, items[index].slot ?? free.shift());
+      const item = items[index];
+      placeCommandCell(child, item.slot ?? free.shift());
+      if (item.columnSpan) child.style.gridColumnEnd = `span ${item.columnSpan}`;
     }
     for (const slot of free) {
       const tile = document.createElement('span');

@@ -10,6 +10,21 @@ import { createAI } from '../public/game/ai.js';
 import { createMatch } from '../scripts/ia-diagnostic.mjs';
 import { loadedScenario } from '../scripts/render-scenario.mjs';
 
+function buildingVision(Simulation) {
+  const state = Simulation.create();
+  state.units = [];
+  state.watchtowers = [];
+  const slot = state.slots[0][0];
+  slot.occupe = true;
+  slot.batiment = { x: 1710, y: 1110, hp: 600, readyAt: 10 };
+  Object.assign(state.mines[4], {
+    x: 2010, y: 910, owner: 0, depot: true, site: { x: 2010, y: 1110, hp: 400 },
+  });
+  if (state.fieldKitchens) state.fieldKitchens[0] = { x: 2310, y: 1110, hp: 250 };
+  Simulation.visibility(state);
+  return state.visible[0];
+}
+
 const directory = await mkdtemp(join(tmpdir(), 'cendre-sim-identique-'));
 try {
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], { encoding: 'utf8' }).trim().split('\n');
@@ -30,11 +45,14 @@ try {
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasRestingSpacing = typeof Reference.RESTING_RADII === 'object';
+  // Détecter la règle par les cases visibles, y compris le rayon des dépôts terminés.
+  const branchVision = buildingVision(Sim);
+  const referenceHasBuildingVision = buildingVision(Reference).every((cell, index) => cell === branchVision[index]);
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing
+    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {
@@ -106,12 +124,22 @@ try {
     ? (await import(pathToFileURL(join(directory, 'ai.js')))).createAI
     : null;
   // Comparer les deux moteurs avec les mêmes décisions tant qu’origin/main
-  // fait apparaître les bâtiments de l’IA sans trajet du Commis.
+  // fait apparaître les bâtiments ou les dépôts de l’IA sans ordre du Commis.
   const aiProbe = Reference.create();
   aiProbe.rubies[0] = 500;
   referenceAI?.(0, 'brutal', aiProbe).update(aiProbe);
   const referenceUsesBuilder = aiProbe.units.some((unit) => unit.buildOrder?.kind === 'construct');
-  const secondAI = referenceUsesBuilder ? referenceAI : createAI;
+  const expansionProbe = Reference.create();
+  expansionProbe.time = 150;
+  expansionProbe.rubies[0] = 1000;
+  const expansionMine = expansionProbe.mines[2];
+  const expansionWorker = expansionProbe.units.find((unit) => unit.team === 0 && unit.type === 'commis');
+  Object.assign(expansionWorker, { x: expansionMine.x, y: expansionMine.y, harvest: null });
+  Reference.visibility(expansionProbe);
+  referenceAI?.(0, 'difficile', expansionProbe).update(expansionProbe);
+  const referenceUsesExpansionOrder = expansionWorker.buildOrder?.kind === 'build';
+  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder;
+  const secondAI = sameAI ? referenceAI : createAI;
   const secondState = structuredClone(state);
   const controllers = [0, 1].map((team) => createAI(team, 'brutal', state));
   const secondControllers = [0, 1].map((team) => secondAI(team, 'brutal', secondState));
@@ -132,7 +160,7 @@ try {
     }
   }
   assert.ok(state.time >= 300 - 1e-8, 'La partie doit couvrir cinq minutes');
-  const comparison = sameRules ? 'avec origin/main' : 'entre deux parties de la branche (règles différentes sur origin/main)';
+  const comparison = sameAI ? 'avec origin/main' : 'avec les décisions IA de la branche (règles différentes sur origin/main)';
   console.log(`sim-identique : 1 200 ticks chargés et Brutal/Brutal graine 18, cinq minutes identiques ${comparison}`);
 } finally {
   await rm(directory, { recursive: true, force: true });

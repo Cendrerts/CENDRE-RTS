@@ -26,7 +26,6 @@ window.hudFixture = (mode, team = 0) => {
   selectionScope = '';
   pendingCancellations.clear();
   rallyArmed = null;
-  armyRallySelection = null;
   attackMoveArmed = false;
   patrolArmed = false;
   const base = state.bases[player];
@@ -39,7 +38,7 @@ window.hudFixture = (mode, team = 0) => {
     const hero = state.units.at(-1);
     hero.hp = hero.max * .6;
   }
-  if (['armee', 'mixte', 'masse'].includes(mode)) {
+  if (['armee', 'armee-avec-heros', 'mixte', 'masse'].includes(mode)) {
     const total = mode === 'masse' ? 60 : 3;
     for (let index = 0; index < total; index++) {
       const point = { x: origin.x + 120 + (index % 6) * 72, y: origin.y + Math.floor(index / 6) * 58 };
@@ -47,6 +46,10 @@ window.hudFixture = (mode, team = 0) => {
       const unit = state.units.at(-1);
       unit.hp = unit.max * [1, .25, .55][index % 3];
       selected.add(unit.id);
+    }
+    if (mode === 'armee-avec-heros') {
+      Sim.spawn(state, 'hero', player, { x: origin.x + 240, y: origin.y + 100 });
+      selected.add(state.units.at(-1).id);
     }
     if (mode === 'mixte' || mode === 'masse') {
       for (const offset of [66, 136]) {
@@ -131,6 +134,11 @@ window.hudMainPoint = () => {
 window.hudClear = clearSelection;
 window.hudEnableBox = () => selectionToggle.click();
 window.hudRefresh = updateUI;
+window.hudJoystick = (enabled) => {
+  settings.joystick = enabled;
+  $('#joystickEnabled').checked = enabled;
+  updateUI();
+};
 window.hudBroke = () => {
   state.rubies[player] = 0;
   updateUI();
@@ -242,6 +250,31 @@ async function run(page) {
   const probe = () => page.evaluate(() => window.hudProbe());
   const command = (name) => page.locator('#contextGrid').getByRole('button', { name, exact: true });
   const grid = page.locator('#contextGrid');
+  const armyLabels = ['Attaquer', 'Enchaîner', 'Patrouiller', 'Suite'];
+  const gridLabels = () => grid.locator('button').evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute('aria-label')).sort());
+  let armyPositions;
+  const assertArmyPage = async (ability) => {
+    assert.deepEqual(await gridLabels(), [...armyLabels, ...(ability ? [ability] : [])].sort());
+    const positions = await Promise.all(armyLabels.map((label) => command(label).boundingBox()));
+    armyPositions ??= positions;
+    assert.deepEqual(positions, armyPositions);
+    const [attack] = positions;
+    const bounds = await grid.boundingBox();
+    if (ability) {
+      const heroAction = await command(ability).boundingBox();
+      assert.ok(Math.abs(heroAction.x + heroAction.width - attack.x) < 1);
+      assert.equal(heroAction.y, attack.y);
+    }
+    const { width, height } = page.viewportSize();
+    assert.equal(attack.x + attack.width, width);
+    assert.equal(attack.y + attack.height, height);
+    assert.equal(attack.y + attack.height, bounds.y + bounds.height);
+    for (const label of (await gridLabels()).filter((label) => label !== 'Attaquer')) {
+      const target = await command(label).boundingBox();
+      assert.ok(attack.width * attack.height > target.width * target.height, label);
+    }
+  };
   const handle = page.locator('#deckHandle');
   const add = page.locator('#addSelection');
   const heroShortcut = page.locator('#heroShortcut');
@@ -304,11 +337,30 @@ async function run(page) {
     }
     await capture(page, mode);
     if (mode === 'armee') {
+      await assertArmyPage();
+      await command('Suite').tap();
+      assert.deepEqual(await gridLabels(), ['Assigner 1', 'Assigner 2', 'Assigner 3', 'Assigner 4', 'Stop', 'Suite', 'Tenir']);
+      await capture(page, 'armee-suite', false, false);
       await page.evaluate(() => window.hudClear());
       await page.locator('#armySelect').tap();
       assert.doesNotMatch(await toast.textContent(), /Portrait : tap = isoler/);
     }
   }
+
+  await setup('armee-avec-heros');
+  await assertArmyPage('Cuisine de campagne');
+  await capture(page, 'armee-avec-heros');
+  await page.locator('[data-subgroup="hero"]').tap();
+  await assertArmyPage('Cuisine de campagne');
+  await setup('armee-avec-heros', 1);
+  await assertArmyPage('Curée');
+  await page.evaluate(() => window.hudJoystick(true));
+  await command('Suite').tap();
+  assert.deepEqual(await gridLabels(),
+    ['Assigner 1', 'Assigner 2', 'Assigner 3', 'Assigner 4', 'Charognard', 'Stop', 'Suite', 'Tenir']);
+  await command('Suite').tap();
+  assert.ok(await grid.locator('#joystick').isVisible());
+  await page.evaluate(() => window.hudJoystick(false));
 
   await setup('vide');
   await page.touchscreen.tap(...await page.evaluate(() => window.hudMainPoint()));
@@ -393,6 +445,8 @@ async function run(page) {
   await capture(page, 'mixte-ouvriers-actifs');
   await page.locator('[data-subgroup="knight"]').tap();
   assert.deepEqual(await cells(), armyCells);
+  await assertArmyPage();
+  await capture(page, 'mixte-militaires-actifs');
   const workerPoint = await page.evaluate((id) => window.hudPoint(id), regular.workers[0]);
   await page.touchscreen.tap(...workerPoint);
   assert.deepEqual((await probe()).selection, mixed.selection.filter((id) => id !== regular.workers[0]));
@@ -411,7 +465,8 @@ async function run(page) {
   assert.deepEqual((await probe()).selection, mixed.selection.filter((id) => id !== removed));
   const isolated = Number(await portraits.first().getAttribute('data-unit'));
   await portraits.first().tap();
-  await page.waitForFunction((id) => window.hudProbe().selection.join() === String(id), isolated);
+  assert.deepEqual((await probe()).selection, [isolated]);
+  await page.waitForTimeout(350);
   const single = page.locator('#contextIdentity [data-unit]');
   await single.tap();
   await single.tap();
@@ -431,7 +486,26 @@ async function run(page) {
   const doublePortrait = page.locator('#selectionDetails [data-unit]').first();
   const [firstKnight, , secondKnight] = (await probe()).selection;
   const doublePoint = await center(doublePortrait);
+  await page.evaluate((id) => {
+    window.hudPortraitLatency = new Promise((resolve, reject) => {
+      document.addEventListener('pointerup', () => {
+        const start = performance.now();
+        const sample = () => {
+          const elapsed = performance.now() - start;
+          if (window.hudProbe().selection.join() === String(id)) resolve(elapsed);
+          else if (elapsed >= 50) reject(new Error('Sélection du portrait absente après 50 ms'));
+          else requestAnimationFrame(sample);
+        };
+        queueMicrotask(sample);
+      }, { capture: true, once: true });
+    });
+  }, firstKnight);
   await page.touchscreen.tap(...doublePoint);
+  const latency = await page.evaluate(() => window.hudPortraitLatency);
+  assert.ok(latency < 50, `Sélection du portrait après ${latency} ms`);
+  const viewport = page.viewportSize();
+  measurements[`${viewport.width}x${viewport.height}-armee`].portraitSelectionMs = latency;
+  assert.deepEqual((await probe()).selection, [firstKnight]);
   await page.touchscreen.tap(...doublePoint);
   assert.deepEqual((await probe()).selection, [firstKnight, secondKnight]);
   await setup('armee');

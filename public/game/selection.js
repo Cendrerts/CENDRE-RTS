@@ -106,6 +106,12 @@ export function filterSelection(selection, units, type, remove = false) {
   ).map((unit) => unit.id));
 }
 
+export function restorePortraitSelection(previous, selection, units, now) {
+  if (!previous || now < previous.time || now - previous.time >= 350
+    || selection.size !== 1 || !selection.has(previous.id)) return null;
+  return filterSelection(previous.origin, units, previous.type);
+}
+
 export function armyUnits(units, team) {
   return units.filter((unit) => unit.team === team && unit.hp > 0 && unit.type !== 'commis');
 }

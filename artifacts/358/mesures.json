@@ -299,13 +299,6 @@
         "height": 44
       },
       {
-        "name": "Ralliement",
-        "x": 690,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
         "name": "Attaquer",
         "x": 767,
         "y": 346,
@@ -415,11 +408,6 @@
       },
       {
         "label": "Tenir",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
         "font": 12.66,
         "fits": true
       },
@@ -572,7 +560,7 @@
         "height": 44
       },
       {
-        "name": "Patrouille",
+        "name": "Patrouiller",
         "x": 536,
         "y": 294,
         "width": 77,
@@ -586,44 +574,16 @@
         "height": 44
       },
       {
-        "name": "Repli",
+        "name": "Attaquer",
         "x": 690,
-        "y": 294,
-        "width": 77,
+        "y": 346,
+        "width": 154,
         "height": 44
       },
       {
         "name": "Suite",
         "x": 767,
         "y": 294,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Stop",
-        "x": 536,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Tenir",
-        "x": 613,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 690,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Attaquer",
-        "x": 767,
-        "y": 346,
         "width": 77,
         "height": 44
       }
@@ -722,12 +682,289 @@
         "fits": true
       },
       {
-        "label": "Repli",
+        "label": "Attaquer",
         "font": 12.66,
         "fits": true
       },
       {
         "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ],
+    "portraitSelectionMs": 10.100000000034925
+  },
+  "844x390-armee-suite": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 346,
+        "width": 105.328125,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 281.328125,
+        "y": 346,
+        "width": 105.34375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 386.671875,
+        "y": 346,
+        "width": 105.328125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Assigner 1",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Assigner 2",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Assigner 3",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Assigner 4",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
         "font": 12.66,
         "fits": true
       },
@@ -737,17 +974,27 @@
         "fits": true
       },
       {
-        "label": "Tenir",
+        "label": "Assigner 1",
         "font": 12.66,
         "fits": true
       },
       {
-        "label": "Rallier",
+        "label": "Assigner 2",
         "font": 12.66,
         "fits": true
       },
       {
-        "label": "Attaquer",
+        "label": "Assigner 3",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Assigner 4",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
         "font": 12.66,
         "fits": true
       }
@@ -1865,6 +2112,307 @@
       }
     ]
   },
+  "844x390-armee-avec-heros": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 346,
+        "width": 79,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 255,
+        "y": 346,
+        "width": 79,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 334,
+        "y": 346,
+        "width": 79,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 413,
+        "y": 346,
+        "width": 79,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouiller",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 690,
+        "y": 346,
+        "width": 154,
+        "height": 44
+      },
+      {
+        "name": "Cuisine de campagne",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "7 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Camp.",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
   "844x390-ralliement-arme": {
     "panel": {
       "x": 0,
@@ -2378,13 +2926,6 @@
         "height": 44
       },
       {
-        "name": "Ralliement",
-        "x": 690,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
         "name": "Attaquer",
         "x": 767,
         "y": 346,
@@ -2508,7 +3049,303 @@
         "fits": true
       },
       {
-        "label": "Rallier",
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-mixte-militaires-actifs": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 346,
+        "width": 63.1875,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 239.1875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 302.390625,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 365.59375,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/2",
+        "x": 428.796875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouiller",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 690,
+        "y": 346,
+        "width": 154,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
         "font": 12.66,
         "fits": true
       },
@@ -2633,37 +3470,30 @@
         "height": 44
       },
       {
-        "name": "Stop",
+        "name": "Patrouiller",
         "x": 536,
-        "y": 346,
+        "y": 294,
         "width": 77,
         "height": 44
       },
       {
-        "name": "Tenir",
+        "name": "Enchaîner",
         "x": 613,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 690,
-        "y": 346,
+        "y": 294,
         "width": 77,
         "height": 44
       },
       {
         "name": "Attaquer",
-        "x": 767,
+        "x": 690,
         "y": 346,
-        "width": 77,
+        "width": 154,
         "height": 44
       },
       {
         "name": "Cuisine de campagne",
-        "x": 536,
-        "y": 294,
+        "x": 613,
+        "y": 346,
         "width": 77,
         "height": 44
       },
@@ -2754,17 +3584,12 @@
         "fits": true
       },
       {
-        "label": "Stop",
+        "label": "Patr.",
         "font": 12.66,
         "fits": true
       },
       {
-        "label": "Tenir",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
+        "label": "Ench.",
         "font": 12.66,
         "fits": true
       },
@@ -3439,7 +4264,7 @@
         "height": 44
       },
       {
-        "name": "Patrouille",
+        "name": "Patrouiller",
         "x": 536,
         "y": 294,
         "width": 77,
@@ -3453,44 +4278,16 @@
         "height": 44
       },
       {
-        "name": "Repli",
+        "name": "Attaquer",
         "x": 690,
-        "y": 294,
-        "width": 77,
+        "y": 346,
+        "width": 154,
         "height": 44
       },
       {
         "name": "Suite",
         "x": 767,
         "y": 294,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Stop",
-        "x": 536,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Tenir",
-        "x": 613,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 690,
-        "y": 346,
-        "width": 77,
-        "height": 44
-      },
-      {
-        "name": "Attaquer",
-        "x": 767,
-        "y": 346,
         "width": 77,
         "height": 44
       }
@@ -3599,32 +4396,12 @@
         "fits": true
       },
       {
-        "label": "Repli",
+        "label": "Attaquer",
         "font": 12.66,
         "fits": true
       },
       {
         "label": "Suite",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Stop",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Tenir",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
-        "font": 12.66,
-        "fits": true
-      },
-      {
-        "label": "Attaquer",
         "font": 12.66,
         "fits": true
       }
@@ -4530,13 +5307,6 @@
         "height": 44
       },
       {
-        "name": "Ralliement",
-        "x": 557.5,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
         "name": "Attaquer",
         "x": 612.25,
         "y": 331,
@@ -4646,11 +5416,6 @@
       },
       {
         "label": "Tenir",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
         "font": 10.005,
         "fits": true
       },
@@ -4803,7 +5568,7 @@
         "height": 44
       },
       {
-        "name": "Patrouille",
+        "name": "Patrouiller",
         "x": 448,
         "y": 281.25,
         "width": 54.75,
@@ -4817,44 +5582,16 @@
         "height": 44
       },
       {
-        "name": "Repli",
+        "name": "Attaquer",
         "x": 557.5,
-        "y": 281.25,
-        "width": 54.75,
+        "y": 331,
+        "width": 109.5,
         "height": 44
       },
       {
         "name": "Suite",
         "x": 612.25,
         "y": 281.25,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Stop",
-        "x": 448,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Tenir",
-        "x": 502.75,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 557.5,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Attaquer",
-        "x": 612.25,
-        "y": 331,
         "width": 54.75,
         "height": 44
       }
@@ -4953,12 +5690,289 @@
         "fits": true
       },
       {
-        "label": "Repli",
+        "label": "Attaquer",
         "font": 10.005,
         "fits": true
       },
       {
         "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ],
+    "portraitSelectionMs": 13.200000000011642
+  },
+  "667x375-armee-suite": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 252,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 328,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Assigner 1",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Assigner 2",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Assigner 3",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Assigner 4",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
         "font": 10.005,
         "fits": true
       },
@@ -4968,17 +5982,27 @@
         "fits": true
       },
       {
-        "label": "Tenir",
+        "label": "Assigner 1",
         "font": 10.005,
         "fits": true
       },
       {
-        "label": "Rallier",
+        "label": "Assigner 2",
         "font": 10.005,
         "fits": true
       },
       {
-        "label": "Attaquer",
+        "label": "Assigner 3",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Assigner 4",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
         "font": 10.005,
         "fits": true
       }
@@ -6096,6 +7120,307 @@
       }
     ]
   },
+  "667x375-armee-avec-heros": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 331,
+        "width": 57,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 233,
+        "y": 331,
+        "width": 57,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 290,
+        "y": 331,
+        "width": 57,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 347,
+        "y": 331,
+        "width": 57,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouiller",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 557.5,
+        "y": 331,
+        "width": 109.5,
+        "height": 44
+      },
+      {
+        "name": "Cuisine de campagne",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "7 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Camp.",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
   "667x375-ralliement-arme": {
     "panel": {
       "x": 0,
@@ -6609,13 +7934,6 @@
         "height": 44
       },
       {
-        "name": "Ralliement",
-        "x": 557.5,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
         "name": "Attaquer",
         "x": 612.25,
         "y": 331,
@@ -6739,7 +8057,303 @@
         "fits": true
       },
       {
-        "label": "Rallier",
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-mixte-militaires-actifs": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 221.59375,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 267.203125,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 312.796875,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/2",
+        "x": 358.40625,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouiller",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 557.5,
+        "y": 331,
+        "width": 109.5,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
         "font": 10.005,
         "fits": true
       },
@@ -6864,37 +8478,30 @@
         "height": 44
       },
       {
-        "name": "Stop",
+        "name": "Patrouiller",
         "x": 448,
-        "y": 331,
+        "y": 281.25,
         "width": 54.75,
         "height": 44
       },
       {
-        "name": "Tenir",
+        "name": "Enchaîner",
         "x": 502.75,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 557.5,
-        "y": 331,
+        "y": 281.25,
         "width": 54.75,
         "height": 44
       },
       {
         "name": "Attaquer",
-        "x": 612.25,
+        "x": 557.5,
         "y": 331,
-        "width": 54.75,
+        "width": 109.5,
         "height": 44
       },
       {
         "name": "Cuisine de campagne",
-        "x": 448,
-        "y": 281.25,
+        "x": 502.75,
+        "y": 331,
         "width": 54.75,
         "height": 44
       },
@@ -6985,17 +8592,12 @@
         "fits": true
       },
       {
-        "label": "Stop",
+        "label": "Patr.",
         "font": 10.005,
         "fits": true
       },
       {
-        "label": "Tenir",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
+        "label": "Ench.",
         "font": 10.005,
         "fits": true
       },
@@ -7670,7 +9272,7 @@
         "height": 44
       },
       {
-        "name": "Patrouille",
+        "name": "Patrouiller",
         "x": 448,
         "y": 281.25,
         "width": 54.75,
@@ -7684,44 +9286,16 @@
         "height": 44
       },
       {
-        "name": "Repli",
+        "name": "Attaquer",
         "x": 557.5,
-        "y": 281.25,
-        "width": 54.75,
+        "y": 331,
+        "width": 109.5,
         "height": 44
       },
       {
         "name": "Suite",
         "x": 612.25,
         "y": 281.25,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Stop",
-        "x": 448,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Tenir",
-        "x": 502.75,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Ralliement",
-        "x": 557.5,
-        "y": 331,
-        "width": 54.75,
-        "height": 44
-      },
-      {
-        "name": "Attaquer",
-        "x": 612.25,
-        "y": 331,
         "width": 54.75,
         "height": 44
       }
@@ -7830,32 +9404,12 @@
         "fits": true
       },
       {
-        "label": "Repli",
+        "label": "Attaquer",
         "font": 10.005,
         "fits": true
       },
       {
         "label": "Suite",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Stop",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Tenir",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Rallier",
-        "font": 10.005,
-        "fits": true
-      },
-      {
-        "label": "Attaquer",
         "font": 10.005,
         "fits": true
       }
