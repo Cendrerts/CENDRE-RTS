@@ -10,6 +10,21 @@ import { createAI } from '../public/game/ai.js';
 import { createMatch } from '../scripts/ia-diagnostic.mjs';
 import { loadedScenario } from '../scripts/render-scenario.mjs';
 
+function buildingVision(Simulation) {
+  const state = Simulation.create();
+  state.units = [];
+  state.watchtowers = [];
+  const slot = state.slots[0][0];
+  slot.occupe = true;
+  slot.batiment = { x: 1710, y: 1110, hp: 600, readyAt: 10 };
+  Object.assign(state.mines[4], {
+    x: 2010, y: 910, owner: 0, depot: true, site: { x: 2010, y: 1110, hp: 400 },
+  });
+  if (state.fieldKitchens) state.fieldKitchens[0] = { x: 2310, y: 1110, hp: 250 };
+  Simulation.visibility(state);
+  return state.visible[0];
+}
+
 const directory = await mkdtemp(join(tmpdir(), 'cendre-sim-identique-'));
 try {
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], { encoding: 'utf8' }).trim().split('\n');
@@ -30,11 +45,14 @@ try {
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasRestingSpacing = typeof Reference.RESTING_RADII === 'object';
+  // Détecter la règle par les cases visibles, y compris le rayon des dépôts terminés.
+  const branchVision = buildingVision(Sim);
+  const referenceHasBuildingVision = buildingVision(Reference).every((cell, index) => cell === branchVision[index]);
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing
+    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

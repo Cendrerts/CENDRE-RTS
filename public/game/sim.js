@@ -18,6 +18,10 @@ const TYPES = BrigadeCuisine.unites;
 const NEUTRAL = -1;
 const PRODUCTION_HP = 600;
 const DEPOT_HP = 400;
+const PRODUCTION_VISION = 150;
+const DEPOT_VISION = 130;
+const FIELD_KITCHEN_VISION = 120;
+const MINE_VISION = 105;
 const BOAR = {
   hp: 220,
   damage: 12,
@@ -765,14 +769,16 @@ function initStructure(entity, structure, id, team, max) {
 }
 
 function removeFieldKitchen(s, team) {
+  const previous = s.fieldKitchens[team];
   s.fieldKitchens[team] = null;
+  if (previous) visibility(s, team, visionBounds(previous, FIELD_KITCHEN_VISION));
   const kitchen = abilityState(s, team);
   for (const dish of COOKS_DISHES) {
     if (kitchen[dish].at === 'campagne') kitchen[dish].readyAt = null;
   }
 }
 
-function destroyStructure(s, target) {
+function destroyStructure(s, target, refreshVisibility = true) {
   if (target.structure === 'fieldKitchen') {
     removeFieldKitchen(s, target.team);
     return;
@@ -780,6 +786,7 @@ function destroyStructure(s, target) {
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
     releaseSlot(slot);
+    visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
     s.queues[target.team] = s.queues[target.team].filter((job) => job.producerId !== slot.id);
     return;
   }
@@ -788,6 +795,16 @@ function destroyStructure(s, target) {
   mine.owner = null;
   mine.depot = false;
   mine.site = { x: target.x, y: target.y };
+  if (refreshVisibility) {
+    const depotBounds = visionBounds(target, DEPOT_VISION);
+    const mineBounds = visionBounds(mine, MINE_VISION);
+    visibility(s, target.team, {
+      minX: Math.min(depotBounds.minX, mineBounds.minX),
+      maxX: Math.max(depotBounds.maxX, mineBounds.maxX),
+      minY: Math.min(depotBounds.minY, mineBounds.minY),
+      maxY: Math.max(depotBounds.maxY, mineBounds.maxY),
+    });
+  }
   for (const slot of s.slots[target.team]) {
     if (slot.occupe && slot.baseId === producerId) slot.detached = true;
   }
@@ -1227,7 +1244,7 @@ function cancelConstruction(s, team, slotId) {
     slotId === 'mine_' + index && candidate.owner === team && isDepotUnderConstruction(candidate));
   if (mine) {
     mine.site.hp = 0;
-    destroyStructure(s, mine.site);
+    destroyStructure(s, mine.site, false);
     s.rubies[team] += RULES.mineCost;
     visibility(s);
     return true;
@@ -1237,7 +1254,9 @@ function cancelConstruction(s, team, slotId) {
   const building = buildingsFor(s, team).find((item) => item.id === slot.batiment.type);
   if (!building) return false;
   s.rubies[team] += building.cost;
+  const bounds = visionBounds(slot.batiment, PRODUCTION_VISION);
   releaseSlot(slot);
+  visibility(s, team, bounds);
   return true;
 }
 function releaseSlot(slot) {
@@ -1857,40 +1876,64 @@ function canSee(s, t, u) {
     return false;
   return true;
 }
-function visibility(s) {
-  for (let t = 0; t < 2; t++) {
-    let v = s.visible[t];
-    v.fill(0);
-    let sources = [
-      ...baseSites(s, t).map((b) => ({ ...b, vision: 180 })),
+function visionBounds(source, radius) {
+  return {
+    minX: Math.max(0, Math.ceil((source.x - radius - 10) / CELL)),
+    maxX: Math.min(COLS - 1, Math.floor((source.x + radius - 10) / CELL)),
+    minY: Math.max(0, Math.ceil((source.y - radius - 10) / CELL)),
+    maxY: Math.min(ROWS - 1, Math.floor((source.y + radius - 10) / CELL)),
+  };
+}
+
+function visibility(s, affectedTeam, bounds) {
+  for (const team of affectedTeam === undefined ? [0, 1] : [affectedTeam]) {
+    const visible = s.visible[team];
+    const explored = s.explored[team];
+    // Une perte de bâtiment rafraîchit seulement le secteur touché, sans décaler le brouillard périodique.
+    if (bounds) {
+      for (let cy = bounds.minY; cy <= bounds.maxY; cy++) {
+        visible.fill(0, cy * COLS + bounds.minX, cy * COLS + bounds.maxX + 1);
+      }
+    } else {
+      visible.fill(0);
+    }
+    const kitchen = s.fieldKitchens?.[team];
+    const sources = [
+      { ...s.bases[team], vision: 180 },
       ...s.units
-        .filter((u) => u.team === t)
-        .map((u) => ({ x: u.x, y: u.y, vision: stats(u.type, u.team, s).vision })),
-      ...s.mines.filter((m) => m.owner === t).map((m) => ({ ...m, vision: 105 })),
-      ...s.watchtowers.filter((tower) => tower.owner === t).map((tower) => ({ ...tower, vision: RULES.towerVision })),
-      // Keep the owner’s pantry and its immediate raiding perimeter visible.
-      { ...s.pantries[t], vision: 80 },
+        .filter((unit) => unit.team === team)
+        .map((unit) => ({ x: unit.x, y: unit.y, vision: stats(unit.type, team, s).vision })),
+      ...s.mines.filter((mine) => mine.owner === team).map((mine) => ({ ...mine, vision: MINE_VISION })),
+      ...s.mines
+        .filter((mine) => mine.depot && mine.owner === team && mine.site?.hp > 0)
+        .map((mine) => ({ ...mine.site, vision: DEPOT_VISION })),
+      ...s.slots[team]
+        .filter((slot) => slot.occupe && slot.batiment?.hp > 0)
+        .map((slot) => ({ ...slot.batiment, vision: PRODUCTION_VISION })),
+      ...s.watchtowers.filter((tower) => tower.owner === team).map((tower) => ({ ...tower, vision: RULES.towerVision })),
+      { ...s.pantries[team], vision: 80 },
     ];
-    // Visit only cells inside each source's bounds instead of testing every
-    // cell against every source. The strict radius test matches the old rule.
+    if (kitchen?.hp > 0) sources.push({ ...kitchen, vision: FIELD_KITCHEN_VISION });
+    // Visit only cells inside each source's bounds. The radius test is strict.
     for (const source of sources) {
-      const minX = Math.max(0, Math.ceil((source.x - source.vision - 10) / CELL));
-      const maxX = Math.min(COLS - 1, Math.floor((source.x + source.vision - 10) / CELL));
-      const minY = Math.max(0, Math.ceil((source.y - source.vision - 10) / CELL));
-      const maxY = Math.min(ROWS - 1, Math.floor((source.y + source.vision - 10) / CELL));
+      const sourceBounds = visionBounds(source, source.vision);
+      const minX = Math.max(sourceBounds.minX, bounds?.minX ?? 0);
+      const maxX = Math.min(sourceBounds.maxX, bounds?.maxX ?? COLS - 1);
+      const minY = Math.max(sourceBounds.minY, bounds?.minY ?? 0);
+      const maxY = Math.min(sourceBounds.maxY, bounds?.maxY ?? ROWS - 1);
       const radiusSquared = source.vision * source.vision;
       for (let cy = minY; cy <= maxY; cy++) {
         const dy = cy * CELL + 10 - source.y;
         for (let cx = minX; cx <= maxX; cx++) {
           const index = cy * COLS + cx;
-          if (v[index]) continue;
+          if (visible[index]) continue;
           const dx = cx * CELL + 10 - source.x;
-          if (dx * dx + dy * dy < radiusSquared) v[index] = 1;
+          if (dx * dx + dy * dy < radiusSquared) {
+            visible[index] = 1;
+            explored[index] = 1;
+          }
         }
       }
-    }
-    for (let i = 0; i < v.length; i++) {
-      if (v[i]) s.explored[t][i] = 1;
     }
   }
 }
