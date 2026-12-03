@@ -74,16 +74,21 @@ export function costText(cost) {
   return Object.entries(cost).map(([resource, amount]) => `${amount} ${resourceLabels[resource]}`).join(' · ') || 'Gratuit';
 }
 
-export function bindActionCard(button, show, hide, activate) {
+export function bindActionCard(button, show, hide, activate, { onHold } = {}) {
   let press = null;
   let suppressClick = false;
   const finish = (event, cancelled = false) => {
     if (press?.id !== event.pointerId) return;
     clearTimeout(press.timer);
-    suppressClick ||= cancelled;
-    if (suppressClick) hide();
+    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12;
+    const released = !cancelled && !moved && button.getAttribute('aria-disabled') !== 'true';
+    const directTap = released && !press.held && event.pointerType !== 'mouse';
+    const releaseAction = released && press.held ? onHold : directTap ? activate : null;
+    if (suppressClick || !released) hide();
+    suppressClick ||= !released || directTap;
     press = null;
     button.classList.remove('action-card-pressed');
+    releaseAction?.();
   };
   button.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || press || button.disabled) return;
@@ -92,7 +97,9 @@ export function bindActionCard(button, show, hide, activate) {
     button.setPointerCapture(id);
     const timer = setTimeout(() => {
       suppressClick = true;
-      if (button.isConnected && !button.disabled) show();
+      if (!button.isConnected || button.disabled) return;
+      press.held = true;
+      show?.();
     }, 450);
     press = { id, x, y, timer };
     button.classList.add('action-card-pressed');
@@ -109,7 +116,7 @@ export function bindActionCard(button, show, hide, activate) {
     if (event.key === 'Escape') hide();
     if (event.key === 'F1' || event.key === '?') {
       event.preventDefault();
-      show();
+      show?.();
     }
   });
   button.addEventListener('blur', hide);

@@ -1,0 +1,7602 @@
+{
+  "844x390-vide": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Aucune sélection",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-ouvrier": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 767,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "50/50 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Construire",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-armee": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 346,
+        "width": 105.328125,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 281.328125,
+        "y": 346,
+        "width": 105.34375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 386.671875,
+        "y": 346,
+        "width": 105.328125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouille",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Repli",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 767,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Repli",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-tour": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-production": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:20",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Garde-manger",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-file-5": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 176,
+        "y": 346,
+        "width": 63.1875,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 239.1875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 302.390625,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 365.59375,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 428.796875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 5",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "3 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-amelioration": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-ralliement-arme": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-replie": {
+    "panel": {
+      "x": 0,
+      "y": 346,
+      "width": 844,
+      "height": 44
+    },
+    "mapPercent": 93.84615384615384,
+    "mapPercentAboveTargets": 88.71794871794872,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 800,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "0 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-mixte-ouvriers-actifs": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 346,
+        "width": 63.1875,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 239.1875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 302.390625,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 365.59375,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/2",
+        "x": 428.796875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 767,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Construire",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-armee-repliee": {
+    "panel": {
+      "x": 0,
+      "y": 346,
+      "width": 844,
+      "height": 44
+    },
+    "mapPercent": 93.84615384615384,
+    "mapPercentAboveTargets": 88.71794871794872,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 800,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "3 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-construire": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Retour",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Garde-manger",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Boucherie",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "École de brigade",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Base",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "50/50 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Retour",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "G.-m.",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "100",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Bouch.",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "École",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "200",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Base",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "120",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-masse": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Bouchers-Tireurs",
+        "x": 176,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 346,
+        "width": 63.1875,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 239.1875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 302.390625,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 365.59375,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/16",
+        "x": 428.796875,
+        "y": 346,
+        "width": 63.203125,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouille",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 613,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Repli",
+        "x": 690,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 767,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 536,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 613,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 767,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "63 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "20",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+59",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Repli",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-production-rats": {
+    "panel": {
+      "x": 0,
+      "y": 294,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 75.38461538461539,
+    "mapPercentAboveTargets": 75.38461538461539,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 792,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 448,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 492,
+        "y": 294,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 492,
+        "y": 346,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Rat-Éboueur",
+        "x": 536,
+        "y": 294,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 690,
+        "y": 346,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 45",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:20",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Niche à Ordures",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Éboueur",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "36",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-zones-sures": {
+    "panel": {
+      "x": 0,
+      "y": 274,
+      "width": 844,
+      "height": 96
+    },
+    "mapPercent": 70.25641025641025,
+    "mapPercentAboveTargets": 70.25641025641025,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 776,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 24,
+        "y": 52,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 24,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 68,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 112,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 156,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 24,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 68,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 112,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 156,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 424,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 200,
+        "y": 326,
+        "width": 53.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 253.59375,
+        "y": 326,
+        "width": 53.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 307.203125,
+        "y": 326,
+        "width": 53.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 360.796875,
+        "y": 326,
+        "width": 53.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 414.40625,
+        "y": 326,
+        "width": 53.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 468,
+        "y": 274,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 468,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 512,
+        "y": 274,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 589,
+        "y": 274,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 666,
+        "y": 274,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 666,
+        "y": 326,
+        "width": 77,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 743,
+        "y": 274,
+        "width": 77,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 5",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "3 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 12.66,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "844x390-zones-sures-replie": {
+    "panel": {
+      "x": 0,
+      "y": 326,
+      "width": 844,
+      "height": 44
+    },
+    "mapPercent": 88.71794871794872,
+    "mapPercentAboveTargets": 83.58974358974359,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 776,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 24,
+        "y": 52,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 776,
+        "y": 326,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "0 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-vide": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Aucune sélection",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-ouvrier": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 612.25,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "50/50 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Construire",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-armee": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 176,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 252,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 328,
+        "y": 331,
+        "width": 76,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouille",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Repli",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 612.25,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Repli",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-tour": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-production": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:20",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Garde-manger",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Garde",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-file-5": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 176,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 221.59375,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 267.203125,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 312.796875,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 358.40625,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 5",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "3 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-amelioration": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-ralliement-arme": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-replie": {
+    "panel": {
+      "x": 0,
+      "y": 331,
+      "width": 667,
+      "height": 44
+    },
+    "mapPercent": 93.60000000000001,
+    "mapPercentAboveTargets": 88.26666666666667,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 623,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "0 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-mixte-ouvriers-actifs": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 221.59375,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 267.203125,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 312.796875,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/2",
+        "x": 358.40625,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Construire",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 612.25,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+2",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Construire",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-armee-repliee": {
+    "panel": {
+      "x": 0,
+      "y": 331,
+      "width": 667,
+      "height": 44
+    },
+    "mapPercent": 93.60000000000001,
+    "mapPercentAboveTargets": 88.26666666666667,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 623,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "4 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "3 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-construire": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Retour",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Garde-manger",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Boucherie",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "École de brigade",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Base",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "50/50 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Retour",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "G.-m.",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "100",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Bouch.",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "École",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "200",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Base",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "120",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-masse": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Bouchers-Tireurs",
+        "x": 176,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 220,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Gardes-Manger",
+        "x": 264,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 176,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 221.59375,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Boucher-Tireur",
+        "x": 267.203125,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Garde-Manger",
+        "x": 312.796875,
+        "y": 331,
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "name": "Portraits · 1/16",
+        "x": 358.40625,
+        "y": 331,
+        "width": 45.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Patrouille",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Enchaîner",
+        "x": 502.75,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Repli",
+        "x": 557.5,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 612.25,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Stop",
+        "x": 448,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Tenir",
+        "x": 502.75,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Ralliement",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Attaquer",
+        "x": 612.25,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "63 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:00",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "60",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "20",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "+59",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Patr.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Ench.",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Repli",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Stop",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Tenir",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Attaquer",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-production-rats": {
+    "panel": {
+      "x": 0,
+      "y": 281.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 75,
+    "mapPercentAboveTargets": 75,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 615,
+        "y": 8,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 8,
+        "y": 48,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 0,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 44,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 88,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 132,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 0,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 44,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 88,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 132,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 360,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 404,
+        "y": 281.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 404,
+        "y": 331,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Rat-Éboueur",
+        "x": 448,
+        "y": 281.25,
+        "width": 54.75,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 557.5,
+        "y": 331,
+        "width": 54.75,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "1 / 45",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:20",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Niche à Ordures",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "600/600 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Éboueur",
+        "font": 9.95455,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "36",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-zones-sures": {
+    "panel": {
+      "x": 0,
+      "y": 261.25,
+      "width": 667,
+      "height": 93.75
+    },
+    "mapPercent": 69.66666666666667,
+    "mapPercentAboveTargets": 69.66666666666667,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 599,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 24,
+        "y": 52,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "armySelect",
+        "x": 24,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Outils",
+        "x": 68,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Ouvriers inactifs",
+        "x": 112,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Héros",
+        "x": 156,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 1 vide : appui long pour assigner.",
+        "x": 24,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 2 vide : appui long pour assigner.",
+        "x": 68,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 3 vide : appui long pour assigner.",
+        "x": 112,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Groupe 4 vide : appui long pour assigner.",
+        "x": 156,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Fermer la sélection",
+        "x": 379,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 200,
+        "y": 311,
+        "width": 44.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 244.59375,
+        "y": 311,
+        "width": 44.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 289.203125,
+        "y": 311,
+        "width": 44.59375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 333.796875,
+        "y": 311,
+        "width": 44.609375,
+        "height": 44
+      },
+      {
+        "name": "Annuler · Commis",
+        "x": 378.40625,
+        "y": 311,
+        "width": 44.59375,
+        "height": 44
+      },
+      {
+        "name": "Replier le panneau",
+        "x": 423,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "addSelection",
+        "x": 423,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Commis",
+        "x": 467,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Grand Chef",
+        "x": 511,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Améliorer",
+        "x": 555,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Rallier",
+        "x": 555,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Suite",
+        "x": 599,
+        "y": 261.25,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "Armée",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Outils",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Inactifs",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "0",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "Héros",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "2",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "3",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "4",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "Cuisine · Niv. 1",
+        "font": 12,
+        "fits": true
+      },
+      {
+        "label": "1500/1500 PV",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "File · 5",
+        "font": 11,
+        "fits": true
+      },
+      {
+        "label": "×",
+        "font": 22,
+        "fits": true
+      },
+      {
+        "label": "3 s",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Ajouter",
+        "font": 10,
+        "fits": true
+      },
+      {
+        "label": "Commis",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "+1 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "40",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "G. Chef",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "+3 pop",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "150",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Améliorer",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "250",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Rallier",
+        "font": 10.005,
+        "fits": true
+      },
+      {
+        "label": "Suite",
+        "font": 9,
+        "fits": true
+      },
+      {
+        "label": "Plats",
+        "font": 9,
+        "fits": true
+      }
+    ]
+  },
+  "667x375-zones-sures-replie": {
+    "panel": {
+      "x": 0,
+      "y": 311,
+      "width": 667,
+      "height": 44
+    },
+    "mapPercent": 88.26666666666667,
+    "mapPercentAboveTargets": 82.93333333333334,
+    "targets": [
+      {
+        "name": "Pause",
+        "x": 599,
+        "y": 12,
+        "width": 44,
+        "height": 44
+      },
+      {
+        "name": "Mini-carte : toucher ou glisser pour déplacer la vue",
+        "x": 24,
+        "y": 52,
+        "width": 120,
+        "height": 66
+      },
+      {
+        "name": "Déplier le panneau",
+        "x": 599,
+        "y": 311,
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "overlaps": [],
+    "overflows": [],
+    "text": [
+      {
+        "label": "6 / 30",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "00:02",
+        "font": 14,
+        "fits": true
+      },
+      {
+        "label": "0 unités · 0 inactifs",
+        "font": 12,
+        "fits": true
+      }
+    ]
+  }
+}

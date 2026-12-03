@@ -78,19 +78,26 @@ export function createPortraitTap() {
   };
 }
 
-export function unitsInBox(units, team, start, end) {
+export function unitsInBox(units, team, start, end, adding = false) {
   const inside = units.filter((unit) =>
     unit.team === team && unit.hp > 0 &&
     unit.x >= Math.min(start.x, end.x) && unit.x <= Math.max(start.x, end.x) &&
     unit.y >= Math.min(start.y, end.y) && unit.y <= Math.max(start.y, end.y),
   );
+  if (adding) return inside;
   const combat = inside.filter((unit) => unit.type !== 'commis');
   return combat.length ? combat : inside;
 }
 
-export function boxSelection(current, units) {
+export function boxSelection(current, units, adding = false) {
   if (!units.length) return current;
-  return new Set(units.map((unit) => unit.id));
+  return new Set([...(adding ? current : []), ...units.map((unit) => unit.id)]);
+}
+
+export function toggleUnitSelection(current, id) {
+  const selection = new Set(current);
+  if (!selection.delete(id)) selection.add(id);
+  return selection;
 }
 
 export function filterSelection(selection, units, type, remove = false) {

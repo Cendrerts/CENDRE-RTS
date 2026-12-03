@@ -1,0 +1,465 @@
+// PLAYWRIGHT_MODULE=/chemin/playwright/index.mjs CHROME_PATH=/usr/bin/chromium node scripts/hud-358-captures.mjs
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { extname, resolve } from 'node:path';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const output = process.env.HUD_CAPTURE_DIR || 'artifacts/358';
+await mkdir(output, { recursive: true });
+
+const fixture = `
+window.hudTerrain = () => terrainReady;
+window.hudFixture = (mode, team = 0) => {
+  net = null;
+  realtime = null;
+  player = team;
+  state = Sim.create();
+  state.rubies[player] = 1200;
+  state.explored[player].fill(1);
+  selected = new Set();
+  setupPortraits();
+  fieldDoubleTap.reset();
+  gestures.setSelectionMode(false);
+  selectionToggle.setAttribute('aria-pressed', 'false');
+  buildGhost = null;
+  selectionScope = '';
+  pendingCancellations.clear();
+  rallyArmed = null;
+  armyRallySelection = null;
+  attackMoveArmed = false;
+  patrolArmed = false;
+  const base = state.bases[player];
+  const origin = { x: base.x + (player ? -80 : 80), y: base.y + 70 };
+  const worker = state.units.find((unit) => unit.team === player);
+  Object.assign(worker, origin);
+  if (mode === 'ouvrier') selected.add(worker.id);
+  if (mode === 'heros') {
+    Sim.spawn(state, 'hero', player, { x: origin.x + 70, y: origin.y + 40 });
+  }
+  if (['armee', 'mixte', 'masse'].includes(mode)) {
+    const total = mode === 'masse' ? 60 : 3;
+    for (let index = 0; index < total; index++) {
+      const point = { x: origin.x + 120 + (index % 6) * 72, y: origin.y + Math.floor(index / 6) * 58 };
+      Sim.spawn(state, ['knight', 'archer', 'knight'][index % 3], player, point);
+      const unit = state.units.at(-1);
+      unit.hp = Math.ceil(unit.max * [1, .25, .55][index % 3]);
+      selected.add(unit.id);
+    }
+    if (mode === 'mixte' || mode === 'masse') {
+      for (const offset of [66, 136]) {
+        Sim.spawn(state, 'commis', player, { x: origin.x, y: origin.y + offset });
+      }
+    }
+  }
+  if (['tour', 'file-5', 'amelioration'].includes(mode)) panelContext = { baseId: 'main_' + player };
+  if (mode === 'file-5') {
+    for (let index = 0; index < 5; index++) {
+      if (!Sim.recruit(state, 'commis', player, 'main_' + player)) throw new Error('Recrutement fixture');
+    }
+    Sim.tick(state, 2.5);
+  }
+  if (mode === 'amelioration') {
+    Sim.upgradeMain(state, player);
+    Sim.tick(state, 2.5);
+  }
+  if (mode === 'production' || mode === 'deux-producteurs') {
+    const building = Sim.buildingsFor(state, player)[0];
+    const count = mode === 'production' ? 1 : 2;
+    for (let index = 0; index < count; index++) {
+      if (!Sim.construct(state, player, building.id, 'main_' + player)) throw new Error('Construction fixture');
+      Sim.tick(state, building.constructionTime + 0.1);
+    }
+    const producers = Sim.producers(state, player, building.unit);
+    const [first] = producers;
+    panelContext = { producerId: first.id, producerIds: producers.map(({ id }) => id) };
+    if (count > 1) Sim.recruit(state, building.unit, player, first.id);
+  }
+  paused = false;
+  zoom = 1.55;
+  cameraX = origin.x + 90;
+  cameraY = origin.y + 70;
+  layout();
+  notify('');
+  updateUI();
+};
+window.hudDuel = () => {
+  net = { begun: true, team: player };
+  motion = new RealtimeMotion();
+  window.hudOrders = [];
+  realtime = { command(order) { window.hudOrders.push(structuredClone(order)); return true; } };
+};
+window.hudProbe = () => ({
+  selection: [...selected].sort((a, b) => a - b),
+  workers: state.units.filter((unit) => unit.team === player && unit.type === 'commis').map(({ id }) => id),
+  context: panelContext,
+  camera: [cameraX, cameraY],
+  follow: followedUnit,
+  queue: state.queues[player],
+  rubies: state.rubies[player],
+  orders: window.hudOrders || [],
+  adding: addingSelection,
+});
+window.hudWorkersBox = () => {
+  const workers = state.units.filter((unit) => unit.team === player && unit.type === 'commis');
+  const xx = workers.map(({ x }) => x * scale + ox);
+  const yy = workers.map(({ y }) => y * scale + oy);
+  return [[Math.min(...xx) - 14, Math.min(...yy) - 14], [Math.max(...xx) + 14, Math.max(...yy) + 14]];
+};
+window.hudPoint = (id) => {
+  const unit = state.units.find((unit) => unit.id === id);
+  return [unit.x * scale + ox, (unit.y - 10) * scale + oy];
+};
+window.hudMainPoint = () => {
+  const base = state.bases[player];
+  return [(base.x - 24) * scale + ox, (base.y - 32) * scale + oy];
+};
+window.hudClear = clearSelection;
+window.hudEnableBox = () => selectionToggle.click();
+window.hudRefresh = updateUI;
+window.hudBroke = () => {
+  state.rubies[player] = 0;
+  updateUI();
+};
+`;
+const mime = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg',
+};
+const root = resolve('public');
+const server = createServer(async (request, response) => {
+  const pathname = new URL(request.url, 'http://localhost').pathname.replace(/\/$/, '/index.html');
+  const path = resolve(root, '.' + pathname);
+  try {
+    if (!path.startsWith(root + '/')) throw new Error('Hors du répertoire public');
+    let source = await readFile(path);
+    if (pathname === '/game/game.js') {
+      source = source.toString().replace('if (!net) {\n      soloAI.update(state);',
+        'if (!net && !window.hudFrozen) {\n      soloAI.update(state);') + fixture;
+    }
+    response.setHeader('Content-Type', mime[extname(path)] || 'application/octet-stream');
+    response.end(source);
+  } catch {
+    response.writeHead(404);
+    response.end();
+  }
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const url = `http://127.0.0.1:${server.address().port}/game/`;
+const measurements = {};
+
+async function capture(page, name, folded = false, screenshot = true) {
+  const key = `${page.viewportSize().width}x${page.viewportSize().height}-${name}`;
+  const metrics = await page.evaluate(() => {
+    const box = ({ x, y, width, height }) => ({ x, y, width, height });
+    const visible = (node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+    const nodes = [...document.querySelectorAll('#tacticalDeck button,#contextGrid #joystick,#mapHUD button,#minimap,#pause')]
+      .filter(visible);
+    const deck = document.querySelector('#tacticalDeck');
+    const panel = box(deck.getBoundingClientRect());
+    const transparentBand = deck.hasAttribute('data-folded')
+      ? parseFloat(getComputedStyle(deck).getPropertyValue('--deck-fold-transparent')) : 0;
+    const field = box(document.querySelector('#field').getBoundingClientRect());
+    const targets = nodes.map((node) => ({
+      name: node.getAttribute('aria-label') || node.id || node.textContent,
+      ...box(node.getBoundingClientRect()),
+    }));
+    const overlap = (a, b) => Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
+      Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5;
+    const overlaps = targets.flatMap((target, index) => targets.slice(index + 1)
+      .filter((other) => overlap(target, other)).map((other) => [target.name, other.name]));
+    const overflows = targets.filter(({ x, y, width, height }) =>
+      x < 0 || y < 0 || x + width > field.width + 0.5 || y + height > field.height + 0.5);
+    const text = [...document.querySelectorAll('#tacticalDeck *, #mapHUD button, header .stats span')]
+      .filter((node) => visible(node) && !(node instanceof SVGElement) && !node.closest('.hud-visually-hidden'))
+      .flatMap((node) => [...node.childNodes]
+        .filter((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim())
+        .map((child) => {
+          const range = document.createRange();
+          range.selectNode(child);
+          const rect = node.getBoundingClientRect();
+          const textRect = range.getBoundingClientRect();
+          const limit = node.closest('button')?.getBoundingClientRect() || rect;
+          return { label: child.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize),
+            fits: textRect.left >= limit.left - 1 && textRect.right <= limit.right + 1 &&
+              textRect.top >= limit.top - 2 && textRect.bottom <= limit.bottom + 2 };
+        }));
+    return {
+      panel, mapPercent: (panel.y + transparentBand) / field.height * 100,
+      mapPercentAboveTargets: panel.y / field.height * 100, targets, overlaps, overflows, text,
+    };
+  });
+  measurements[key] = metrics;
+  assert.equal(metrics.panel.x, 0, key);
+  assert.equal(metrics.panel.width, page.viewportSize().width, key);
+  assert.ok(metrics.panel.height <= (folded ? 44 : Math.min(96, page.viewportSize().height / 4)) + 0.1, key);
+  assert.ok(metrics.mapPercent >= (folded ? 88 : 65), key);
+  assert.deepEqual(metrics.overlaps, [], key);
+  assert.deepEqual(metrics.overflows, [], key);
+  assert.deepEqual(metrics.targets.filter(({ width, height }) => width < 44 || height < 44), [], key);
+  assert.deepEqual(metrics.text.filter(({ font, fits }) => font < 9 || !fits), [], key);
+  if (screenshot) await page.screenshot({ path: `${output}/${key}.png` });
+}
+
+async function run(page) {
+  const errors = [];
+  page.on('pageerror', (error) => {
+    errors.push(error.message);
+    console.error(error);
+  });
+  await page.addInitScript(() => {
+    window.hudFrozen = true;
+    window.hudEvents = [];
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) {
+      document.addEventListener(type, (event) => {
+        window.hudEvents.push({
+          type, target: event.target.id || event.target.closest('button')?.outerHTML.slice(0, 160),
+          x: event.clientX, y: event.clientY, pointerId: event.pointerId, primary: event.isPrimary,
+        });
+        if (window.hudEvents.length > 14) window.hudEvents.shift();
+      }, true);
+    }
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.hudFixture === 'function');
+  await page.locator('#start').tap();
+  await page.evaluate(() => window.hudTerrain());
+  const setup = (mode, team = 0) => page.evaluate(([mode, team]) => window.hudFixture(mode, team), [mode, team]);
+  const probe = () => page.evaluate(() => window.hudProbe());
+  const command = (name) => page.locator('#contextGrid').getByRole('button', { name, exact: true });
+  const grid = page.locator('#contextGrid');
+  const handle = page.locator('#deckHandle');
+  const add = page.locator('#addSelection');
+  const group = page.locator('#controlGroups button').first();
+  const touch = await page.context().newCDPSession(page);
+  const start = ([x, y]) => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  const move = ([x, y]) => touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+  const end = () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const center = async (locator) => {
+    const { x, y, width, height } = await locator.boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  const drag = async (from, to) => {
+    await start(from);
+    await move([from[0] * .5 + to[0] * .5, from[1] * .5 + to[1] * .5]);
+    await move(to);
+    await end();
+  };
+  const hold = async (locator) => {
+    await start(await center(locator));
+    await page.waitForTimeout(500);
+    await end();
+  };
+
+  for (const mode of ['vide', 'ouvrier', 'armee', 'tour', 'production', 'file-5', 'amelioration']) {
+    await setup(mode);
+    await capture(page, mode);
+  }
+
+  await setup('vide');
+  await page.touchscreen.tap(...await page.evaluate(() => window.hudMainPoint()));
+  assert.equal(await command('Améliorer').count(), 1);
+  assert.equal(await command('Rallier').count(), 1);
+  assert.equal(await page.locator('#recruitQuantity').count(), 0);
+  await page.evaluate(() => window.hudDuel());
+  await command('Rallier').tap();
+  assert.equal(await command('Rallier').getAttribute('aria-pressed'), 'true');
+  await capture(page, 'ralliement-arme');
+  const armed = await probe();
+  await handle.tap();
+  await capture(page, 'replie', true);
+  await handle.tap();
+  assert.deepEqual(await probe(), armed);
+  assert.equal(await command('Rallier').getAttribute('aria-pressed'), 'true');
+  await page.touchscreen.tap(page.viewportSize().width * .66, page.viewportSize().height * .45);
+  assert.equal((await probe()).orders[0].kind, 'setRally');
+
+  await setup('file-5');
+  const second = (await probe()).queue[1];
+  await page.evaluate(() => window.hudDuel());
+  await page.locator('#selectionDetails [data-job]').nth(1).tap();
+  assert.deepEqual((await probe()).orders, [{ kind: 'cancelProduction', producerId: second.producerId, jobId: second.id }]);
+  assert.equal(await page.locator('#selectionDetails [data-job]').count(), 4);
+
+  await setup('file-5');
+  const beforeCancel = await probe();
+  await page.locator('#selectionDetails [data-job]').nth(1).tap();
+  const afterCancel = await probe();
+  assert.deepEqual(afterCancel.queue.map(({ id }) => id), beforeCancel.queue.filter(({ id }) => id !== second.id).map(({ id }) => id));
+  assert.ok(afterCancel.rubies > beforeCancel.rubies);
+
+  await setup('tour');
+  await hold(page.locator('#recruit-commis'));
+  assert.equal((await probe()).queue.length, 5);
+
+  await setup('tour');
+  await page.evaluate(() => window.hudBroke());
+  const recruit = page.locator('#recruit-commis');
+  assert.equal(await recruit.locator('.cost-missing').count(), 1);
+  await recruit.tap();
+  assert.match(await page.locator('#toast').textContent(), /Rubis insuffisants/);
+  assert.equal((await probe()).queue.length, 0);
+
+  await setup('deux-producteurs');
+  const two = await probe();
+  const [, leastLoaded] = two.context.producerIds;
+  const queueLabel = page.locator('#contextIdentity button.identity-details');
+  assert.match(await queueLabel.textContent(), /File 1\/2/);
+  await queueLabel.tap();
+  assert.match(await queueLabel.textContent(), /File 2\/2/);
+  await page.locator('#recruit-knight').tap();
+  assert.equal((await probe()).queue.at(-1).producerId, leastLoaded);
+  assert.equal(await page.locator('#selectionDetails [data-job]').count(), 1);
+
+  await setup('mixte');
+  const regular = await probe();
+  const cells = () => grid.locator('button').evaluateAll((buttons) => Object.fromEntries(buttons.map((button) =>
+    [button.getAttribute('aria-label'), [button.style.gridRowStart, button.style.gridColumnStart]])));
+  const armyCells = await cells();
+  await add.tap();
+  await page.evaluate(() => window.hudEnableBox());
+  const [from, to] = await page.evaluate(() => window.hudWorkersBox());
+  await drag(from, to);
+  const mixed = await probe();
+  assert.deepEqual(mixed.selection, [...regular.selection, ...regular.workers].sort((a, b) => a - b));
+  const workerTab = page.locator('[data-subgroup="commis"]');
+  assert.equal(await workerTab.getAttribute('aria-pressed'), 'false');
+  await workerTab.tap();
+  assert.equal(await workerTab.getAttribute('aria-pressed'), 'true');
+  assert.equal(await command('Construire').count(), 1);
+  await capture(page, 'mixte-ouvriers-actifs');
+  await page.locator('[data-subgroup="knight"]').tap();
+  assert.deepEqual(await cells(), armyCells);
+  const workerPoint = await page.evaluate((id) => window.hudPoint(id), regular.workers[0]);
+  await page.touchscreen.tap(...workerPoint);
+  assert.deepEqual((await probe()).selection, mixed.selection.filter((id) => id !== regular.workers[0]));
+  await page.touchscreen.tap(...workerPoint);
+  assert.deepEqual((await probe()).selection, mixed.selection);
+  await hold(group);
+  await page.evaluate(() => window.hudClear());
+  await group.tap();
+  assert.deepEqual((await probe()).selection, mixed.selection);
+  await add.tap();
+
+  const portraits = page.locator('#selectionDetails [data-unit]');
+  const removed = Number(await portraits.nth(1).getAttribute('data-unit'));
+  const [x, y] = await center(portraits.nth(1));
+  await drag([x, y], [x - 35, y]);
+  assert.deepEqual((await probe()).selection, mixed.selection.filter((id) => id !== removed));
+  const isolated = Number(await portraits.first().getAttribute('data-unit'));
+  await portraits.first().tap();
+  assert.deepEqual((await probe()).selection, [isolated]);
+  const single = page.locator('#contextIdentity [data-unit]');
+  await single.tap();
+  await single.tap();
+  assert.equal((await probe()).follow, isolated);
+
+  await setup('mixte');
+  await add.tap();
+  await page.evaluate(() => window.hudEnableBox());
+  await drag(...await page.evaluate(() => window.hudWorkersBox()));
+  const knightPortrait = page.locator('#selectionDetails [data-unit]').nth(1);
+  const [px, py] = await center(knightPortrait);
+  await drag([px, py], [px + 35, py]);
+  assert.equal((await probe()).selection.length, 2);
+  assert.equal(await page.locator('[data-subgroup="knight"]').count(), 1);
+
+  await setup('heros');
+  const heroShortcut = page.locator('#heroShortcut');
+  await heroShortcut.tap();
+  const heroSelected = await probe();
+  assert.equal(heroSelected.selection.length, 1);
+  await heroShortcut.tap();
+  assert.notDeepEqual((await probe()).camera, heroSelected.camera);
+  assert.equal(await page.locator('#fieldKitchenAction').count(), 1);
+  await page.locator('#fieldKitchenAction').tap();
+  assert.equal(await page.locator('#fieldKitchenAction progress').count(), 1);
+
+  await setup('armee');
+  await page.evaluate(() => window.hudDuel());
+  const initial = await probe();
+  const [hx, hy] = await center(handle);
+  await drag([hx, hy], [hx, hy + 34]);
+  assert.equal(await handle.getAttribute('aria-expanded'), 'false');
+  await capture(page, 'armee-repliee', true);
+  const { width, height } = page.viewportSize();
+  await drag([width / 2, height - 12], [width / 2, height - 51]);
+  assert.equal(await handle.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await probe(), initial);
+  await page.locator('#minimap').tap({ position: { x: 90, y: 14 } });
+  assert.notDeepEqual((await probe()).camera, initial.camera);
+  await page.locator('#pause').tap();
+  assert.equal(await page.locator('#pauseMenu').isVisible(), true);
+  await page.locator('#resumeGame').tap();
+  assert.equal(await page.locator('#pauseMenu').isVisible(), false);
+
+  await setup('ouvrier');
+  await command('Construire').tap();
+  await capture(page, 'construire', false, false);
+  await grid.locator('[id^="build-"]').first().tap();
+  assert.equal(await page.locator('#tacticalDeck').isVisible(), false);
+  await page.locator('#cancelPlacement').tap();
+  assert.equal(await page.locator('#tacticalDeck').isVisible(), true);
+
+  await setup('masse');
+  await add.tap();
+  await page.evaluate(() => window.hudEnableBox());
+  await drag(...await page.evaluate(() => window.hudWorkersBox()));
+  await capture(page, 'masse', false, false);
+  const mutations = await page.evaluate(() => {
+    const observer = new MutationObserver(() => {});
+    observer.observe(document.querySelector('#tacticalDeck'), {
+      subtree: true, childList: true, attributes: true, characterData: true,
+    });
+    for (let step = 0; step < 10; step++) window.hudRefresh();
+    const changes = observer.takeRecords();
+    observer.disconnect();
+    return changes.map(({ type, attributeName, target }) => [type, attributeName, target.id]);
+  });
+  assert.deepEqual(mutations, []);
+  await setup('production', 1);
+  await capture(page, 'production-rats', false, false);
+  const insets = await page.addStyleTag({ content: `:root {
+    --hud-safe-left: 24px;
+    --hud-safe-right: 24px;
+    --hud-safe-bottom: 20px;
+    --hud-left: 24px;
+    --hud-right: 24px;
+    --hud-top: 12px;
+  }` });
+  await setup('file-5');
+  await capture(page, 'zones-sures', false, false);
+  const inSafeArea = await page.locator('#tacticalDeck button:visible').evaluateAll((buttons) => buttons.every((button) => {
+    const { left, right } = button.getBoundingClientRect();
+    return left >= 24 && right <= visualViewport.width - 24 && button.getBoundingClientRect().bottom <= visualViewport.height - 20;
+  }));
+  assert.ok(inSafeArea);
+  await handle.tap();
+  await capture(page, 'zones-sures-replie', true, false);
+  await insets.evaluate((style) => style.remove());
+  assert.deepEqual(errors, []);
+  await touch.detach();
+  page.removeAllListeners('pageerror');
+}
+
+let browser;
+try {
+  for (const [width, height] of [[844, 390], [667, 375]]) {
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    page.setDefaultTimeout(10000);
+    try {
+      await run(page);
+    } catch (error) {
+      if (!page.isClosed()) console.error(await page.evaluate(() => window.hudEvents));
+      throw error;
+    }
+    console.log(`Chromium ${width}×${height} · géométrie et interactions OK`);
+    await browser.close();
+    browser = null;
+  }
+} finally {
+  await browser?.close();
+  server.close();
+  await writeFile(`${output}/mesures.json`, JSON.stringify(measurements, null, 2) + '\n');
+}
