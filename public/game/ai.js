@@ -1,6 +1,24 @@
 import { CendreSim as Sim } from './sim.js';
 import { FACTION_BUILD_ORDERS, DIFFICULTIES } from './ai-config.js';
 
+const KING_FEAST_RADIUS_SQUARED = 200 ** 2;
+
+function tryKingFeast(state, team, own) {
+  if (Sim.kingFeastBlockReason(state, team) !== null) return [];
+  const king = own.find((unit) => unit.type === 'hero');
+  const inRange = (item) => (item.x - king.x) ** 2 + (item.y - king.y) ** 2 <= KING_FEAST_RADIUS_SQUARED;
+  if (state.units.some((unit) => unit.team === 1 - team && unit.hp > 0 &&
+    unit.type !== 'commis' && inRange(unit))) return [];
+  const reserved = new Set(state.units.filter((unit) => unit.hp > 0 && unit.devour)
+    .map((unit) => unit.devour.corpseId));
+  const corpses = state.corpses.filter((corpse) =>
+    corpse.expiresAt > state.time && inRange(corpse) && !reserved.has(corpse.id));
+  if (corpses.length < 3) return [];
+  const available = own.filter((unit) => !unit.devour);
+  if (!Sim.kingFeast(state, team).ok) return [];
+  return available.filter((unit) => unit.devour);
+}
+
 // A deterministic controller: no DOM, wall clock or randomness.
 // All mutations go through the shared simulation's public actions.
 export function createAI(team, difficulty = 'normal', state = null) {
@@ -56,6 +74,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
     return returnFromPantry(state, survivors, rally);
   };
   const returningHeroes = new Set();
+  const feastMeals = new Map();
   const intelligence = { bases: [], composition: {}, clustered: false, seenAt: null };
   const metrics = { waves: 0, expansions: [], waveSizes: [], lanes: [] };
   let expedition = null;
@@ -128,6 +147,16 @@ export function createAI(team, difficulty = 'normal', state = null) {
       }, 0);
       let actions = 0;
       const own = state.units.filter((unit) => unit.team === team && unit.hp > 0);
+      for (const [id, meal] of feastMeals) {
+        if (own.find((unit) => unit.id === id)?.devour !== meal) feastMeals.delete(id);
+      }
+      if (rats && difficulty !== 'facile') {
+        const eaters = tryKingFeast(state, team, own);
+        for (const unit of eaters) {
+          feastMeals.set(unit.id, unit.devour);
+        }
+        if (eaters.length) actions++;
+      }
       let workers = own.filter((unit) => unit.type === 'commis' && !surplusWorkers.has(unit.id));
       const base = state.bases[team];
       const rally = { x: base.x + (team ? -110 : 110), y: base.y + (team ? 65 : -65) };
@@ -138,6 +167,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
       }
       for (const hero of own.filter((unit) => unit.type === 'hero')) {
+        if (feastMeals.has(hero.id)) continue;
         if (difficulty !== 'facile' && hero.hp < hero.max * 0.3 && distance(hero, base) > 900) {
           returningHeroes.add(hero.id);
           deployed.delete(hero.id);
@@ -147,7 +177,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
           actions++;
         }
       }
-      const army = own.filter((unit) => unit.type !== 'commis' && !returningHeroes.has(unit.id));
+      // A feast assignment keeps its unit out of all military orders until the meal ends.
+      const army = own.filter((unit) => unit.type !== 'commis' &&
+        !returningHeroes.has(unit.id) && !feastMeals.has(unit.id));
       const ownPantry = state.pantries[team];
       const enemyPantry = state.pantries[1 - team];
       if (difficulty !== 'facile' && !knownEnemyPantry && Sim.visibleAt(state, team, enemyPantry.x, enemyPantry.y)) {
@@ -682,7 +714,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
       }
       if (!pantryIntruder && pantryDefenders.size) {
-        actions += returnFromPantry(state, [...pantryDefenders], rally);
+        actions += returnFromPantry(state, [...pantryDefenders].filter((id) => !feastMeals.has(id)), rally);
         pantryDefenders.clear();
       }
       const defenders = army.filter((unit) => !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && (!brutal || !deployed.has(unit.id)));
@@ -708,7 +740,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
             const corpse = state.corpses.filter((item) =>
               item.expiresAt > state.time && distance(unit, item) < (unit.type === 'hero' ? 250 : 200) &&
               Sim.visibleAt(state, team, item.x, item.y) &&
-              !army.some((ally) => ally.devour?.corpseId === item.id))
+              !own.some((ally) => ally.devour?.corpseId === item.id))
               .sort((a, b) => distance(unit, a) - distance(unit, b))[0];
             if (corpse && Sim.devour(state, team, [unit.id], corpse.id)) {
               return true;
@@ -824,9 +856,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (waveRoute) {
         const members = army.filter((unit) => waveRoute.ids.has(unit.id) && deployed.has(unit.id) && !unit.retreat);
         const point = waveRoute.points[waveRoute.index];
-        if (!members.length) {
+        if (!members.length && ![...waveRoute.ids].some((id) => deployed.has(id) && feastMeals.has(id))) {
           waveRoute = null;
-        } else if (members.filter((unit) => distance(unit, point) < 140).length >= members.length * 0.7 &&
+        } else if (members.length && members.filter((unit) => distance(unit, point) < 140).length >= members.length * 0.7 &&
           !(sustainedSiege && decisiveAttack && waveRoute.index === waveRoute.points.length - 1)) {
           waveRoute.index++;
           waveRoute.stageAt = state.time;
