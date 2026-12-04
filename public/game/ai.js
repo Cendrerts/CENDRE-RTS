@@ -2,6 +2,7 @@ import { CendreSim as Sim } from './sim.js';
 import { FACTION_BUILD_ORDERS, DIFFICULTIES } from './ai-config.js';
 
 const KING_FEAST_RADIUS_SQUARED = 200 ** 2;
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function tryKingFeast(state, team, own) {
   if (Sim.kingFeastBlockReason(state, team) !== null) return [];
@@ -17,6 +18,24 @@ function tryKingFeast(state, team, own) {
   const available = own.filter((unit) => !unit.devour);
   if (!Sim.kingFeast(state, team).ok) return [];
   return available.filter((unit) => unit.devour);
+}
+
+function tryFieldKitchen(state, team, own, kitchen) {
+  if (state.time < (kitchen.fieldKitchenReadyAt ?? 0) ||
+      state.ingredients[team].viande < 40 || kitchen.ragout.readyAt != null ||
+      own.some((unit) => Sim.ragoutActive(state, unit))) return false;
+  const chef = own.find((unit) => unit.type === 'hero');
+  if (!chef || distance(chef, state.bases[team]) <= 700) return false;
+  const nearbyMilitary = own.filter((unit) => unit.type !== 'commis' && unit.type !== 'hero' &&
+    distance(unit, chef) <= 250);
+  if (nearbyMilitary.length < 6) return false;
+  if (state.units.some((unit) => unit.team === 1 - team && unit.hp > 0 &&
+      unit.type !== 'commis' && distance(unit, chef) <= 400)) return false;
+
+  const location = { at: 'campagne' };
+  const reason = Sim.cookDishBlockReason(state, team, 'ragout', location);
+  if (reason !== null && reason !== 'Aucune cuisine de campagne.') return false;
+  return Sim.fieldKitchen(state, team).ok && Sim.cookDish(state, team, 'ragout', location).ok;
 }
 
 // A deterministic controller: no DOM, wall clock or randomness.
@@ -90,7 +109,6 @@ export function createAI(team, difficulty = 'normal', state = null) {
   const productionSites = new Map();
   const buildersReturningToMine = new Set();
   let lastConstruction = null;
-  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const rememberProduction = (slots) => {
     for (const { x, y, occupe, batiment } of slots) {
       if (occupe) productionSites.set(`${x}:${y}:${batiment.type}`, { x, y, type: batiment.type });
@@ -240,6 +258,10 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const spendableRubies = () => state.rubies[team] - (pendingMine() !== undefined
         ? Sim.RULES.mineCost
         : buildings.find((building) => building.id === pendingType())?.cost ?? 0);
+      if (difficulty !== 'facile' && !rats && spendableRubies() >= 60 &&
+          tryFieldKitchen(state, team, own, kitchen)) {
+        actions++;
+      }
       const recruit = (type, producerId) => spendableRubies() >= Sim.stats(type, team, state).cost &&
         Sim.recruit(state, type, team, producerId);
       const closestBuilder = (target) => workers.filter((unit) => !unit.buildOrder && unit.id !== scout &&
