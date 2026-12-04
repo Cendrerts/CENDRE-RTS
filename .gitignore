@@ -61,3 +61,5 @@ yarn-error.log*
 !/artifacts/issue-347/
 
 !/artifacts/358/
+
+!/artifacts/364/

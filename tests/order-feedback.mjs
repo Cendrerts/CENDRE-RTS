@@ -33,13 +33,21 @@ const handle = source.slice(
   source.indexOf('function handleFieldTap('),
   source.indexOf('let minimapGesture = null;'),
 );
+const syncAttack = source.slice(
+  source.indexOf('function syncAttackButtons('),
+  source.indexOf('function renderCombatHUD('),
+);
 for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
   let respond;
   let serverReplied = false;
   const response = new Promise((resolve) => { respond = resolve; });
   const point = { x: 100, y: 200 };
   const target = { structure: 'slot', structureId: 'main_1_0', team: 1, x: 120, y: 220 };
+  const attackAction = {};
+  const combatAttack = {};
   const context = vm.createContext({
+    combatAttack,
+    setAttribute: (button, name, value) => { button[name] = value; },
     orderFeedback,
     Sim,
     scale: 1,
@@ -77,9 +85,13 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
       assert(context.marker, 'marker exists before dispatch');
       return response.then(() => { serverReplied = true; });
     },
-    notify() {}, updateUI() {}, $: () => ({ setAttribute() {} }),
+    notify() {}, updateUI() {}, $: () => attackAction,
   });
-  vm.runInContext(show + handle + '\nhandleFieldTap({}, 10);', context);
+  vm.runInContext(show + handle + syncAttack + '\nhandleFieldTap({}, 10);', context);
+  if (kind !== 'gather') {
+    assert.equal(attackAction['aria-pressed'], 'false');
+    assert.equal(combatAttack['aria-pressed'], 'false');
+  }
   assert.equal(serverReplied, false);
   assert.equal(context.marker.shape, orderFeedback({ kind }).shape);
   let strokes = 0;

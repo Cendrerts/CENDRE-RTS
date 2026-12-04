@@ -590,3 +590,96 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
     display: none;
   }
 }
+
+#combatGroups,
+#mapHUD #combatAttack {
+  position: fixed;
+  bottom: calc(52px + var(--hud-safe-bottom));
+}
+
+#combatGroups {
+  left: var(--hud-left);
+  display: flex;
+  gap: 4px;
+}
+
+#combatGroups #controlGroups {
+  position: static;
+  pointer-events: none;
+}
+
+#combatGroups #controlGroups button {
+  height: 44px;
+  padding: 0;
+}
+
+#combatGroups #controlGroups .group-add {
+  display: none;
+}
+
+#combatGroups #controlGroups button.empty b {
+  display: block;
+}
+
+#combatGroups #controlGroups button.empty b::after {
+  content: '0';
+}
+
+#mapHUD #armySelect {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 64px;
+  font-weight: 700;
+}
+
+#mapHUD #armySelect svg {
+  width: 19px;
+  height: 19px;
+}
+
+#mapHUD #productionShortcut {
+  grid-column: 1 / -1;
+}
+
+#mapShortcuts:has(#productionShortcut:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto auto;
+}
+
+#mapHUD #combatAttack {
+  right: max(24px, var(--hud-safe-right));
+  width: 76px;
+  height: 76px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 2px solid #dbad65;
+  border-radius: 50%;
+  background: radial-gradient(#504155, #211d30 75%);
+  box-shadow: 0 3px 10px #0009;
+  font-weight: 700;
+}
+
+#combatAttack svg {
+  width: 30px;
+  height: 30px;
+}
+
+#mapHUD button {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#mapHUD #combatAttack[aria-pressed="true"] {
+  border-color: #ffe3a0;
+  background: radial-gradient(#a94d2c, #572536 75%);
+  box-shadow: 0 0 10px #ffcf7d, inset 0 0 0 2px #fff0c455;
+}
+
+#mapHUD button[data-refused] {
+  filter: grayscale(1);
+  opacity: .65;
+}

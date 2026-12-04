@@ -126,6 +126,7 @@ let state = Sim.create(),
   selectedMine = null;
 const portraitTap = createPortraitTap();
 const heroPortraitTap = createGroupTap();
+const armyTap = createGroupTap();
 let isolatedPortrait = null;
 const fieldDoubleTap = createFieldDoubleTap();
 let networkGroups = createControlGroups();
@@ -209,6 +210,7 @@ function setupPortraits() {
   portraitHintShown = false;
   heroSeen = false;
   heroPortraitTap.reset();
+  armyTap.reset();
   isolatedPortrait = null;
   voices.reset();
   portraitTap.reset();
@@ -470,7 +472,7 @@ $('#retreat').onclick = () => {
   patrolArmed = false;
   const ids = [...selected];
   attackMoveArmed = false;
-  $('#attackAction').setAttribute('aria-pressed', 'false');
+  syncAttackButtons();
   if (net) sendCommand({ kind: 'retreat', ids });
   else Sim.disengage(state, ids);
   notify('Décrocher · Déplacement sans riposte');
@@ -819,6 +821,7 @@ function handleFieldTap(e, duration) {
     }
     selected.clear();
     panelContext = action.context;
+    if (!action.context.slotId) setDeckFolded(false);
     updateUI();
     return;
   }
@@ -826,6 +829,7 @@ function handleFieldTap(e, duration) {
     selected.clear();
     selectedMine = null;
     panelContext = { fieldKitchenId: action.id };
+    setDeckFolded(false);
     updateUI();
     return;
   }
@@ -849,6 +853,7 @@ function handleFieldTap(e, duration) {
     if (Sim.isUnderConstruction(state, slot)) {
       fieldDoubleTap.reset();
       panelContext = { baseId: slot.baseId, slotId: slot.id };
+      setDeckFolded(false);
       updateUI();
       return;
     }
@@ -857,6 +862,7 @@ function handleFieldTap(e, duration) {
       ? buildingsOfType(state, player, slot.batiment.type, cameraBounds(ox, oy, scale, viewWidth, viewHeight))
       : [slot];
     panelContext = { producerId: action.id, producerIds: buildings.map((building) => building.id) };
+    setDeckFolded(false);
     updateUI();
     return;
   }
@@ -918,7 +924,7 @@ function handleFieldTap(e, duration) {
     else Sim.order(state, [...selected], destination.x, destination.y, target, !target && !attackMove, queueArmed);
     patrolArmed = false;
     attackMoveArmed = false;
-    $('#attackAction').setAttribute('aria-pressed', 'false');
+    syncAttackButtons();
   } else if (action.kind === 'none') clearSelection();
 }
 let minimapGesture = null;
@@ -1008,6 +1014,14 @@ function updateAttackAlerts() {
   attackAlerts = attackAlerts.filter((alert) => state.time - alert.time < 5);
   const active = new Set();
   const rect = canvas.getBoundingClientRect();
+  const mapBottom = attackAlerts.length
+    ? $('#tacticalDeck:not([hidden])')?.getBoundingClientRect().top ?? rect.bottom
+    : rect.bottom;
+  const combatBounds = deckFolded && !mapHUD.hidden && attackAlerts.length
+    ? [combatGroups, combatAttack, $('#mapShortcuts')].map((element) => element.getBoundingClientRect())
+    : [];
+  // A rotated 48 px alert can extend 34 px from its centre.
+  const alertRadius = 34;
   for (const alert of attackAlerts) {
     const direction = attackDirection(alert, camera, viewWidth, viewHeight, scale);
     if (!direction || !running || paused) continue;
@@ -1022,10 +1036,21 @@ function updateAttackAlerts() {
       alertButtons.set(alert.zone, button);
     }
     button.onclick = () => centerCamera(alert);
-    button.style.left = `${rect.left + direction.x}px`;
-    const mapBottom = $('#tacticalDeck:not([hidden])')?.getBoundingClientRect().top ?? rect.bottom;
-    button.style.top = `${Math.min(rect.top + direction.y, mapBottom - 34)}px`;
-    button.style.transform = `translate(-50%, -50%) rotate(${direction.angle}rad)`;
+    let x = rect.left + direction.x;
+    const y = Math.min(rect.top + direction.y, mapBottom - alertRadius);
+    for (const bounds of combatBounds) {
+      if (x + alertRadius <= bounds.left || x - alertRadius >= bounds.right
+        || y + alertRadius <= bounds.top || y - alertRadius >= bounds.bottom) continue;
+      x = bounds.left < rect.left + rect.width / 2
+        ? bounds.right + alertRadius
+        : bounds.left - alertRadius;
+    }
+    const left = `${x}px`;
+    const top = `${y}px`;
+    const transform = `translate(-50%, -50%) rotate(${direction.angle}rad)`;
+    if (button.style.left !== left) button.style.left = left;
+    if (button.style.top !== top) button.style.top = top;
+    if (button.style.transform !== transform) button.style.transform = transform;
   }
   for (const [zone, button] of alertButtons) {
     if (active.has(zone)) continue;
@@ -2308,7 +2333,7 @@ touchUI = initTouchUI({
   attack: () => {
     patrolArmed = false;
     attackMoveArmed = !attackMoveArmed;
-    $('#attackAction').setAttribute('aria-pressed', String(attackMoveArmed));
+    syncAttackButtons();
     notify(attackMoveArmed ? 'Attaque-déplacement · Touchez le sol' : 'Attaque-déplacement annulée');
   },
   focusGroup: () => {
@@ -2338,7 +2363,7 @@ selectionToggle.onclick = () => {
 $('#touchControls').append(selectionToggle);
 controlGroupsUI = initControlGroups({
   explicitAssignment: true,
-  enabled: () => running && !paused && !deckFolded && !buildGhost,
+  enabled: () => running && !paused && !buildGhost,
   units: (index) => groupUnits(controlGroups(), index, state.units, player),
   icon: portraitFor,
   assign: (index, { quiet = false } = {}) => {
@@ -2360,8 +2385,7 @@ controlGroupsUI = initControlGroups({
 const armyButton = document.createElement('button');
 armyButton.id = 'armySelect';
 armyButton.type = 'button';
-armyButton.textContent = 'Armée';
-armyButton.onclick = () => {
+bindActionCard(armyButton, null, closeActionCard, () => {
   if (!running || paused) return;
   const units = armyUnits(state.units, player);
   if (!units.length) {
@@ -2374,10 +2398,11 @@ armyButton.onclick = () => {
   selectedMine = null;
   portraitTap.reset();
   fieldDoubleTap.reset();
+  if (armyTap.tap(player, performance.now()).center) centerCamera(groupCenter(units));
   playSelectionVoice(units);
   updateUI();
   notify(armyToastText(units.length));
-};
+});
 
 
 const placementTapRadius = 22;
@@ -2438,7 +2463,7 @@ function drawBuildGhost() {
 const mapHUD = document.createElement('section');
 mapHUD.id = 'mapHUD';
 mapHUD.setAttribute('aria-label', 'Carte et groupes');
-mapHUD.innerHTML = '<div id="mapShortcuts"></div>';
+mapHUD.innerHTML = '<div id="mapShortcuts"></div><div id="combatGroups" hidden></div>';
 document.body.append(mapHUD);
 mapHUD.prepend($('#minimap'));
 
@@ -3108,7 +3133,11 @@ function renderIdentity(model) {
   if (isProducer && selectionPage >= producerPages.length) selectionPage = 0;
   const queuePage = producerPages[selectionPage];
   const jobs = queuePage?.jobs || [];
-  const name = model.art === 'base' ? `${model.name} · Niv. ${model.structure.niveau ?? 1}` : model.name;
+  let name = model.name;
+  if (model.art === 'base') name += ` · Niv. ${model.structure.niveau ?? 1}`;
+  if (new Set(model.producers.map(({ unit }) => unit)).size > 1) {
+    name = `${model.producers.length} bâtiments`;
+  }
   const signature = JSON.stringify([selectionScope, selectionPage, name, model.art,
     activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
@@ -3379,7 +3408,82 @@ attackButton.onclick = () => {
   const attack = recentAttack();
   if (attack && !paused) centerCamera(attack);
 };
-$('#mapShortcuts').append(towerButton, attackButton);
+const productionButton = document.createElement('button');
+productionButton.id = 'productionShortcut';
+productionButton.type = 'button';
+productionButton.textContent = 'Production';
+productionButton.hidden = true;
+bindActionCard(productionButton, null, closeActionCard, () => {
+  if (!running || paused || !deckFolded) return;
+  const producerIds = productionIds();
+  if (!producerIds.length) {
+    notify('Aucun bâtiment de production');
+    return;
+  }
+  fieldDoubleTap.reset();
+  selected.clear();
+  selectedMine = null;
+  panelContext = { producerId: producerIds[0], producerIds };
+  rallyArmed = null;
+  pageIndex = 0;
+  submenu = null;
+  setDeckFolded(false);
+  updateUI();
+});
+$('#mapShortcuts').append(towerButton, attackButton, productionButton);
+
+const combatGroups = $('#combatGroups');
+const groupsElement = $('#controlGroups');
+const combatAttack = document.createElement('button');
+combatAttack.id = 'combatAttack';
+combatAttack.type = 'button';
+combatAttack.hidden = true;
+combatAttack.innerHTML = iconSvg('crossedSwords') + '<span>Attaquer</span>';
+bindActionCard(combatAttack, null, closeActionCard, () => {
+  if (!running || paused || !deckFolded) return;
+  if (!hasSelectedMilitary()) {
+    notify('Sélectionnez des unités militaires');
+    return;
+  }
+  $('#attackAction').click();
+});
+mapHUD.append(combatAttack);
+
+function productionIds() {
+  return selectedProducers(state, player, state.slots[player].map(({ id }) => id))
+    .map(({ id }) => id);
+}
+
+function hasSelectedMilitary() {
+  return state.units.some((unit) =>
+    unit.team === player && unit.hp > 0 && unit.type !== 'commis' && selected.has(unit.id));
+}
+
+function syncAttackButtons() {
+  setAttribute($('#attackAction'), 'aria-pressed', String(attackMoveArmed));
+  setAttribute(combatAttack, 'aria-pressed', String(attackMoveArmed));
+}
+
+function renderCombatHUD() {
+  showElement(combatGroups, deckFolded);
+  showElement(combatAttack, deckFolded);
+  showElement(productionButton, deckFolded);
+  const parent = deckFolded ? combatGroups : commandGlobals;
+  if (armyButton.parentElement !== parent) {
+    parent.prepend(armyButton);
+    parent.append(groupsElement);
+  }
+  if (deckFolded) {
+    const military = hasSelectedMilitary();
+    if (!military) attackMoveArmed = false;
+    const hasProduction = productionIds().length > 0;
+    combatAttack.toggleAttribute('data-refused', !military);
+    productionButton.toggleAttribute('data-refused', !hasProduction);
+    setAttribute(combatAttack, 'aria-description', military ? '' : 'Sélectionnez des unités militaires');
+    setAttribute(productionButton, 'aria-description', hasProduction ? '' : 'Aucun bâtiment de production');
+  }
+  syncAttackButtons();
+}
 
 function renderDeckGlobals(model) {
   const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero');
@@ -3390,9 +3494,9 @@ function renderDeckGlobals(model) {
   setText(deckSummary, `${selected.size} unité${selected.size === 1 ? '' : 's'} · ${idle} inactif${idle === 1 ? '' : 's'}`);
   setAttribute(deckHandle, 'aria-expanded', String(!deckFolded));
   setAttribute(deckHandle, 'aria-label', deckFolded ? 'Déplier le panneau' : 'Replier le panneau');
-  if (deckFolded) return;
   const army = armyUnits(state.units, player);
   setText(armyButton.querySelector('b'), String(army.length));
+  if (deckFolded) return;
   setText(idleButton.querySelector('b'), String(idle));
   addSelection.toggleAttribute('data-refused', buildingSelected);
   setAttribute(addSelection, 'aria-pressed', String(addingSelection));
@@ -3471,6 +3575,7 @@ function renderContextPanel() {
   commandDeck.toggleAttribute('data-folded', deckFolded);
   for (const region of [commandGlobals, selectionHUD, addSelection, panelRoot]) showElement(region, !deckFolded);
   showElement(deckSummary, deckFolded);
+  renderCombatHUD();
   renderDeckGlobals(model);
   if (deckFolded) return;
   renderIdentity(model);
