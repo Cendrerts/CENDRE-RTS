@@ -49,6 +49,33 @@ function aiUsesKingFeast(Simulation, createController) {
   return Simulation.abilityState(state, 1).kingFeastReadyAt > state.time;
 }
 
+function aiCollectsCache(Simulation, createController) {
+  if (!createController) return false;
+  const state = Simulation.create();
+  state.units = [];
+  state.monsters = [];
+  state.camps = [];
+  state.watchtowers = [];
+  state.rubies = [0, 0];
+  state.time = 60;
+  const controller = createController(0, 'normal');
+  Simulation.spawn(state, 'knight', 0);
+  controller.update(state);
+  state.units = [];
+  state.time = 180;
+  const [cache, otherCache] = state.caches;
+  otherCache.readyAt = Infinity;
+  const base = state.bases[0];
+  Simulation.spawn(state, 'knight', 0);
+  const collector = state.units.at(-1);
+  Object.assign(collector, { x: base.x + 110, y: base.y - 65 });
+  controller.update(state);
+  for (let tick = 0; tick < 480 && cache.readyAt <= state.time; tick++) {
+    Simulation.tick(state, 0.125);
+  }
+  return state.cacheCollectedAt[0] !== null;
+}
+
 const directory = await mkdtemp(join(tmpdir(), 'cendre-sim-identique-'));
 try {
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], { encoding: 'utf8' }).trim().split('\n');
@@ -164,7 +191,11 @@ try {
   const referenceUsesExpansionOrder = expansionWorker.buildOrder?.kind === 'build';
   // Le déclenchement de la Curée après une mêlée change aussi les décisions du duel.
   const referenceUsesKingFeast = aiUsesKingFeast(Reference, referenceAI);
-  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder && referenceUsesKingFeast;
+  // Une collecte change les ordres du duel dès le premier remplissage.
+  assert.ok(aiCollectsCache(Sim, createAI));
+  const referenceCollectsCache = aiCollectsCache(Reference, referenceAI);
+  const sameAI = referenceUsesBuilder && referenceUsesExpansionOrder && referenceUsesKingFeast &&
+    referenceCollectsCache;
   const secondAI = sameAI ? referenceAI : createAI;
   const secondState = structuredClone(state);
   const controllers = [0, 1].map((team) => createAI(team, 'brutal', state));

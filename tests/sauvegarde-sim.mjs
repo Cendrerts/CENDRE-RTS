@@ -98,17 +98,17 @@ function moveToCenter(current) {
 }
 
 function attackVisibleEnemy(current) {
-  for (const team of teams) {
-    const target = current.units.find((unit) => unit.team !== team && unit.hp > 0 &&
-      !unit.base && Sim.canSee(current, team, unit));
-    if (!target) continue;
-    const attacker = current.units.find((unit) => unit.team === team && unit.hp > 0 && !unit.base);
-    assert.ok(attacker);
-    Sim.order(current, [attacker.id], target.x, target.y, target);
-    assert.strictEqual(attacker.target, target);
-    return target.id;
-  }
-  assert.fail('Aucune unité ennemie visible au tick 200');
+  const [attacker, target] = teams.map((team) =>
+    current.units.find((unit) => unit.team === team && unit.hp > 0 && unit.type === 'hero'));
+  assert.ok(attacker && target);
+  // Provoquer une rencontre quelle que soit la position des armées à six minutes.
+  target.x = attacker.x + (attacker.x < Sim.W / 2 ? 30 : -30);
+  target.y = attacker.y;
+  Sim.visibility(current);
+  assert.ok(Sim.canSee(current, attacker.team, target));
+  Sim.order(current, [attacker.id], target.x, target.y, target);
+  assert.strictEqual(attacker.target, target);
+  return target.id;
 }
 
 for (let tick = 1; tick <= 1200; tick++) {
