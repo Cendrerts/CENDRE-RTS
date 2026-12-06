@@ -9,6 +9,13 @@ import {
 import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
+import {
+  MOVING_RADII,
+  RESTING_RADII,
+  NEUTRAL_STATS,
+  NEUTRAL_LEASH,
+  EMBER_BURN_DAMAGE_PER_SECOND,
+} from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
 const H = 2200;
@@ -26,32 +33,6 @@ const PRODUCTION_VISION = 150;
 const DEPOT_CONSTRUCTION_VISION = 130;
 const FIELD_KITCHEN_VISION = 120;
 const MINE_VISION = 105;
-const BOAR = {
-  hp: 220,
-  damage: 12,
-  range: 25,
-  rate: 1.2,
-  speed: TYPES.commis.speed * 0.9,
-  name: 'Sanglier des cendres',
-};
-const LIZARD = {
-  hp: 90,
-  damage: 7,
-  range: BOAR.range,
-  rate: 0.8,
-  speed: TYPES.commis.speed * 1.1,
-  name: 'Lézard-Piment',
-};
-const GOINFRE = {
-  hp: 900,
-  damage: 28,
-  range: 30,
-  rate: 1.5,
-  speed: TYPES.commis.speed * 0.7,
-  aggro: 110,
-  name: 'Goinfre des Cendres',
-};
-const NEUTRAL_STATS = { sanglier: BOAR, lezard: LIZARD, goinfre: GOINFRE };
 const DEFAULT_FACTIONS = ['cuistots', 'rats'];
 function validFactions(factions) {
   return Array.isArray(factions) && factions.length === 2 &&
@@ -77,7 +58,7 @@ function unitLimit(team, state) {
   return factionConfig(state, team).unitLimit;
 }
 function stats(type, team, state) {
-  if (team === NEUTRAL) return NEUTRAL_STATS[type] ?? BOAR;
+  if (team === NEUTRAL) return NEUTRAL_STATS[type] ?? NEUTRAL_STATS.sanglier;
   return factionConfig(state, team).unites[type];
 }
 function baseSites(state, team) {
@@ -328,13 +309,13 @@ function braisesTick(s, dt) {
       foyer.holder = holder;
       // A dead defender cannot keep cooking until the end of a long step.
       const survival = military.filter((unit) => unit.team === holder)
-        .reduce((longest, unit) => Math.max(longest, isCooks(s, unit.team) ? Infinity : unit.hp / 2), 0);
+        .reduce((longest, unit) => Math.max(longest, isCooks(s, unit.team) ? Infinity : unit.hp / EMBER_BURN_DAMAGE_PER_SECOND), 0);
       while (foyer.nextTickAt !== null && foyer.nextTickAt <= Math.min(end, cursor + survival) + 1e-9) {
         s.ingredients[holder].epices += isCooks(s, holder) ? 3 : 6;
         foyer.nextTickAt += 5;
       }
       for (const unit of nearby) {
-        if (!isCooks(s, unit.team)) applyDamage(s, unit, 2 * (end - cursor));
+        if (!isCooks(s, unit.team)) applyDamage(s, unit, EMBER_BURN_DAMAGE_PER_SECOND * (end - cursor));
       }
       if (holder !== NEUTRAL && !nearby.some((unit) => unit.team === holder && unit.type !== 'commis' && unit.hp > 0)) {
         foyer.holder = NEUTRAL;
@@ -606,9 +587,9 @@ function monstersTick(s, dt) {
     if (monster.hp <= 0) continue;
     const camp = s.camps.find((camp) => camp.name === monster.camp);
     const home = monster.home ?? camp;
-    const { speed, range, rate, damage, aggro = 90 } = stats(monster.type, NEUTRAL);
+    const { speed, range, rate, damage, aggro } = stats(monster.type, NEUTRAL);
     monster.cool -= dt;
-    if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > 260) {
+    if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > NEUTRAL_LEASH) {
       returnMonster(monster, home);
     }
     if (monster.returning) {
@@ -647,7 +628,7 @@ function monstersTick(s, dt) {
       const step = Math.min(length, speed * dt);
       if (length) moveSafely(monster, (point.x - monster.x) / length * step, (point.y - monster.y) / length * step);
       if (length <= step) monster.path.shift();
-      if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > 260) returnMonster(monster, home);
+      if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > NEUTRAL_LEASH) returnMonster(monster, home);
     }
   }
   s.monsters = s.monsters.filter((monster) => monster.hp > 0);
@@ -2354,15 +2335,10 @@ function isSettled(unit) {
     !unit.manual && !unit.harvest && !unit.devour;
 }
 
-// Resting radii are 35% of the sprite sizes in drawCook (game.js), rounded.
-const RESTING_RADII = Object.freeze({
-  commis: 12,
-  knight: 16,
-  mage: 17,
-  archer: 18,
-  hero: 21,
-});
-const maximumContact = 2 * Math.max(...Object.values(RESTING_RADII));
+const maximumContact = 2 * Math.max(
+  ...Object.values(MOVING_RADII),
+  ...Object.values(RESTING_RADII),
+);
 
 function separate(units, fighting, dt) {
   const maximumPush = 30 * dt;
@@ -2395,7 +2371,9 @@ function separate(units, fighting, dt) {
     const y = Math.floor(unit.y / cellSize) + 1;
     cache.cellX[index] = x;
     cache.cellY[index] = y;
-    cache.radii[index] = unit.type === 'knight' ? 12 : unit.type === 'mage' ? 11 : 9;
+    cache.radii[index] = Object.hasOwn(MOVING_RADII, unit.type)
+      ? MOVING_RADII[unit.type]
+      : MOVING_RADII.default;
     cache.fighting[index] = fighting.has(unit.id);
     cache.restingRadii[index] = !cache.fighting[index] && isSettled(unit)
       ? RESTING_RADII[unit.type] ?? cache.radii[index]

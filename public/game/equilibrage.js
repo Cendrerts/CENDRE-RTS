@@ -1,0 +1,59 @@
+import { BrigadeCuisine } from './cooks-config.js';
+
+export const MOVING_RADII = Object.freeze({
+  knight: 12,
+  mage: 11,
+  default: 9,
+});
+
+// Resting radii are 35% of the sprite sizes in drawCook (game.js), rounded.
+export const RESTING_RADII = Object.freeze({
+  commis: 12,
+  knight: 16,
+  mage: 17,
+  archer: 18,
+  hero: 21,
+});
+
+// Multiplicateurs de la vitesse du Commis cuistot.
+export const NEUTRAL_SPEED_MULTIPLIERS = Object.freeze({
+  sanglier: 0.9,
+  lezard: 1.1,
+  goinfre: 0.7,
+});
+
+const BOAR = {
+  hp: 220,
+  damage: 12,
+  range: 25,
+  rate: 1.2,
+  speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.sanglier,
+  aggro: 90,
+  name: 'Sanglier des cendres',
+};
+const LIZARD = {
+  hp: 90,
+  damage: 7,
+  range: BOAR.range,
+  rate: 0.8,
+  speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.lezard,
+  aggro: 90,
+  name: 'Lézard-Piment',
+};
+const GOINFRE = {
+  hp: 900,
+  damage: 28,
+  range: 30,
+  rate: 1.5,
+  speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.goinfre,
+  aggro: 110,
+  name: 'Goinfre des Cendres',
+};
+export const NEUTRAL_STATS = {
+  sanglier: BOAR,
+  lezard: LIZARD,
+  goinfre: GOINFRE,
+};
+
+export const NEUTRAL_LEASH = 260;
+export const EMBER_BURN_DAMAGE_PER_SECOND = 2;
