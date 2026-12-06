@@ -37,7 +37,11 @@ import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
-let soloAI = createAI(1);
+import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvailable } from './tutorial.js';
+let soloAI = null;
+let tutorial = null;
+let tutorialCameraMoved = false;
+let tutorialConfirmedUntil = 0;
 let soloDifficulty = 'normal';
 const soloSaveInterval = 15;
 let nextSoloSaveAt = soloSaveInterval;
@@ -404,7 +408,7 @@ if (savedSolo) {
   resumeSoloButton.hidden = false;
 }
 function saveActiveSolo() {
-  if (net || !running || state.winner !== null) return;
+  if (net || tutorial || !running || state.winner !== null) return;
   writeSoloSave({ state, player, difficulty: soloDifficulty, cameraX, cameraY, zoom });
 }
 function discardSoloSave() {
@@ -445,6 +449,31 @@ $('#start').onclick = async () => {
     zoom: 2.6,
   }, false);
 };
+const tutorialOverlay = createTutorialOverlay({
+  bubble: $('#tutorialBubble'),
+  marker: $('#tutorialMarker'),
+  end: $('#tutorialEnd'),
+  onExit: quitSolo,
+});
+$('#tutorialStart').onclick = () => {
+  if (!tutorialAvailable({
+    duel: Boolean(net),
+    invitation: $('#veil').classList.contains('invitation'),
+    running,
+    connecting: $('#joinRoom').disabled,
+  })) return;
+
+  const lesson = Sim.createTutorial(menuFactions());
+  beginSolo({
+    state: lesson,
+    player: 0,
+    difficulty: $('#aiDifficulty').value,
+    cameraX: lesson.bases[0].x,
+    cameraY: lesson.bases[0].y,
+    zoom: 2.6,
+  }, false);
+};
+
 function beginSolo(save, startPaused) {
   $('#veil').classList.remove('match-ended');
   state = save.state;
@@ -459,7 +488,20 @@ function beginSolo(save, startPaused) {
   selected.clear();
   player = save.player;
   soloDifficulty = save.difficulty;
-  soloAI = createAI(1 - player, soloDifficulty, state);
+  soloAI = createSoloOpponent(state, player, soloDifficulty, createAI);
+  tutorial = Sim.isTutorial(state) ? createTutorial(state) : null;
+  if (tutorial) {
+    tutorialCameraMoved = false;
+    tutorialConfirmedUntil = 0;
+    panelContext = {};
+    buildGhost = null;
+    selectedMine = null;
+    rallyArmed = null;
+    attackMoveArmed = false;
+    patrolArmed = false;
+    queueArmed = false;
+    notify('');
+  }
   nextSoloSaveAt = state.time + soloSaveInterval;
   running = true;
   paused = startPaused;
@@ -472,7 +514,7 @@ function beginSolo(save, startPaused) {
   $('#pause').innerHTML = iconSvg('pause');
   if (startPaused) openPauseMenu();
   updateUI();
-  if (!startPaused) {
+  if (!startPaused && !tutorial) {
     notify('Explorez avec vos unités. Glisser : caméra · Maintenir + glisser : sélection · 2 doigts : zoom');
   }
 }
@@ -608,14 +650,28 @@ $('#quitGame').onclick = () => {
     openAbandonDialog();
     return;
   }
+  quitSolo();
+};
+function quitSolo() {
   closePauseMenu();
   running = false;
-  discardSoloSave();
+  if (tutorial) {
+    tutorial = null;
+    tutorialOverlay.hide();
+    paused = false;
+    panelContext = {};
+    buildGhost = null;
+    rallyArmed = null;
+    $('#matchMenu').click();
+    $('#tutorialStart').focus();
+  } else {
+    discardSoloSave();
+    $('#veil').style.display = 'flex';
+  }
   selected.clear();
-  $('#veil').style.display = 'flex';
   updateAmbience();
   updateUI();
-};
+}
 window.addEventListener(
   'keydown',
   (event) => {
@@ -683,7 +739,12 @@ function handleFieldPointer(e, type) {
     time: performance.now(),
   });
   if (type === 'up' || type === 'cancel') fieldPointers.delete(e.pointerId);
+  const singlePan = tutorial && fieldPointers.size <= 1 && action?.kind === 'camera' &&
+    action.from?.distance === 0 && action.to.distance === 0;
+  const beforeX = cameraX;
+  const beforeY = cameraY;
   applyFieldGesture(action);
+  if (singlePan && (beforeX !== cameraX || beforeY !== cameraY)) tutorialCameraMoved = true;
   if (action?.kind === 'tap') handleFieldTap(e, action.duration);
 }
 function applyFieldGesture(action) {
@@ -1714,9 +1775,9 @@ function frame(t) {
   if (running && !paused) applyFieldGesture(gestures.tick(t, dt));
   if (running && !paused) {
     if (!net) {
-      soloAI.update(state);
+      soloAI?.update(state);
       Sim.tick(state, dt);
-      if (state.time >= nextSoloSaveAt) {
+      if (!tutorial && state.time >= nextSoloSaveAt) {
         saveActiveSolo();
         nextSoloSaveAt += soloSaveInterval;
       }
@@ -1744,6 +1805,7 @@ function frame(t) {
   updateAttackAlerts();
   preparedUnits = prepareDrawList(state, player, Sim.canSee);
   draw();
+  if (tutorial) updateTutorial(t);
   if (debugDisplay) {
     const frameMs = performance.now() - frameStarted;
     const stats = realtime?.performanceStats;
@@ -1762,6 +1824,34 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+function updateTutorial(now) {
+  const ui = {
+    cameraMoved: tutorialCameraMoved,
+    selected,
+    context: panelContext,
+    submenu,
+    placement: buildGhost?.option.id,
+    rally: rallyArmed,
+    deckFolded,
+  };
+  let finished = false;
+  if (!paused && tutorial.advance(state, ui)) {
+    tutorialConfirmedUntil = now + 900;
+    finished = tutorial.step.id === 'end';
+    if (finished) paused = true;
+  }
+  const deck = commandDeck.hidden ? null : commandDeck.getBoundingClientRect();
+  tutorialOverlay.render(tutorial, state, ui, {
+    width: viewWidth,
+    height: viewHeight,
+    scale,
+    ox,
+    oy,
+  }, deck, !$('#pauseMenu').hidden, now < tutorialConfirmedUntil);
+  if (finished) $('#tutorialEnd button').focus();
+}
+
 // Player-filtered snapshots from the authoritative room server.
 let net = null,
   netTimer = null,
@@ -1797,6 +1887,7 @@ function persistRoom() {
 function lobbyControls(connected) {
   if (connected) $('#veil').classList.remove('invitation');
   $('#lobby').hidden = !connected;
+  $('#tutorialStart').hidden = connected;
   for (const id of ['start', 'createRoom', 'joinRoom', 'chooseHuman', 'chooseGhost', 'opponentFaction', 'roomInput'])
     $('#' + id).disabled = connected;
   $('#leaveMatch').hidden = true;
@@ -1984,10 +2075,12 @@ function sendCommand(command) {
 }
 
 async function enterRoom(action) {
+  if (tutorial) return;
   $('#veil').classList.remove('invitation');
   $('#networkError').textContent = 'Connexion au salon…';
   $('#createRoom').disabled = true;
   $('#joinRoom').disabled = true;
+  $('#tutorialStart').hidden = true;
   try {
     const parameters = {
       action,
@@ -2014,6 +2107,7 @@ async function enterRoom(action) {
     $('#networkError').textContent = e.message;
     $('#createRoom').disabled = false;
     $('#joinRoom').disabled = false;
+    $('#tutorialStart').hidden = false;
   }
 }
 $('#createRoom').onclick = () => enterRoom('create');
@@ -2813,7 +2907,7 @@ function recruitReasonText(snapshot, type, reason) {
 }
 
 function recruitControls(model) {
-  const captions = player
+  const captions = Sim.isRats(state, player)
     ? { commis: 'Essuyeur', hero: 'Roi-Rat', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
     : { commis: 'Commis', hero: 'G. Chef', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
   const items = model.recruits.map((type) => {
@@ -2965,7 +3059,9 @@ function unitPages(model) {
   const subgroup = model.units.filter(({ type }) => type === activeUnitType);
   const hero = model.units.some(({ type }) => type === 'hero');
   const workerOnly = activeUnitType === 'commis';
-  const build = control('Construire', () => openSubmenu('Construire'), { art: iconSvg('build') });
+  const build = control('Construire', () => openSubmenu('Construire'), {
+    id: 'buildAction', art: iconSvg('build'),
+  });
   const secondary = [hold, stop];
   const rats = Sim.isRats(state, player) && !workerOnly ? subgroup : [];
   if (rats.length) {

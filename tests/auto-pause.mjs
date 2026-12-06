@@ -21,8 +21,11 @@ const handlers = source.slice(
   source.lastIndexOf("document.addEventListener('visibilitychange'", listenerStart),
   source.indexOf("$('#closePause').onclick"),
 );
-const frame = source.slice(source.indexOf('function frame(t)'), source.indexOf('// Player-filtered snapshots'));
-for (const multiplayer of [false, true]) {
+const frame = source.slice(source.indexOf('function frame(t)'), source.indexOf('function updateTutorial(now)'));
+for (const mode of ['solo', 'duel', 'didacticiel']) {
+  const multiplayer = mode === 'duel';
+  const tutorial = mode === 'didacticiel' ? {} : null;
+  const savedInSolo = mode === 'solo';
   for (const eventName of ['visibilitychange', 'pagehide']) {
     const elements = new Map();
     const $ = (selector) => {
@@ -41,6 +44,7 @@ for (const multiplayer of [false, true]) {
     const context = vm.createContext({
       $, shouldAutoPause, running: true, paused: false,
       net: multiplayer ? {} : null,
+      tutorial,
       document: { visibilityState: 'hidden', addEventListener },
       window: { addEventListener },
       touchUI: null, radial: null, updateAmbience() {},
@@ -52,7 +56,7 @@ for (const multiplayer of [false, true]) {
       soloAI: { update() {} },
       Sim: { tick(current, dt) { current.time += dt; } },
       gestures: { tick() {} }, applyFieldGesture() {},
-      updateUI() {}, updateAttackAlerts() {}, draw() {},
+      updateUI() {}, updateAttackAlerts() {}, draw() {}, updateTutorial() {},
       preparedUnits: [], prepareDrawList() { return []; }, player: 0,
       requestAnimationFrame() {},
     });
@@ -60,7 +64,7 @@ for (const multiplayer of [false, true]) {
     for (const listener of listeners.get(eventName)) listener();
     assert.equal(context.paused, !multiplayer);
     assert.equal($('#pauseMenu').hidden, multiplayer);
-    assert.deepEqual(savedTimes, multiplayer ? [] : [0]);
+    assert.deepEqual(savedTimes, savedInSolo ? [0] : []);
     context.document.visibilityState = 'visible';
     for (const listener of listeners.get('visibilitychange')) listener();
     vm.runInContext('frame(50); frame(100);', context);
@@ -72,11 +76,11 @@ for (const multiplayer of [false, true]) {
       assert(state.time > 0);
       state.time = 14.98;
       vm.runInContext('frame(160);', context);
-      assert.deepEqual(savedTimes, [0]);
+      assert.deepEqual(savedTimes, savedInSolo ? [0] : []);
       vm.runInContext('frame(180); frame(200);', context);
-      assert.equal(savedTimes.length, 2);
-      assert(savedTimes[1] >= 15);
-      assert.equal(context.nextSoloSaveAt, 30);
+      assert.equal(savedTimes.length, savedInSolo ? 2 : 0);
+      if (savedInSolo) assert(savedTimes[1] >= 15);
+      assert.equal(context.nextSoloSaveAt, savedInSolo ? 30 : 15);
     }
   }
 }
