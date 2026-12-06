@@ -57,13 +57,17 @@ function lizardBalance(simulation) {
   return { hp: lizard.hp, damage, rate, reward: simulation.neutralReward(lizard.type) };
 }
 
+// Comparer l'équilibrage à la base de la branche, avant les changements propres à main.
+const referenceRevision = execFileSync('git', ['merge-base', 'HEAD', 'origin/main'], {
+  encoding: 'utf8',
+}).trim();
 const referenceDirectory = await mkdtemp(join(tmpdir(), 'cendre-lezards-'));
 try {
-  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], {
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', referenceRevision, 'public/game/'], {
     encoding: 'utf8',
   }).trim().split('\n');
   for (const file of files.filter((name) => name.endsWith('.js'))) {
-    const content = execFileSync('git', ['show', `origin/main:${file}`]);
+    const content = execFileSync('git', ['show', `${referenceRevision}:${file}`]);
     await writeFile(join(referenceDirectory, file.slice('public/game/'.length)), content);
   }
   await writeFile(join(referenceDirectory, 'package.json'), '{"type":"module"}');
@@ -72,4 +76,4 @@ try {
 } finally {
   await rm(referenceDirectory, { recursive: true, force: true });
 }
-console.log('PASS : trois Lézards-Piment espacés, retour individuel et équilibre identique à origin/main.');
+console.log('PASS : trois Lézards-Piment espacés, retour individuel et équilibre identique à la base de la branche.');
