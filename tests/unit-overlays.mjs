@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { healthBarBounds, drawHealthBar, unitFeet, selectionRing, TEAM_COLORS, drawCargoRuby, drawMine } from '../public/game/unit-overlays.js';
+import { healthBarBounds, drawHealthBar, unitFeet, selectionRing, TEAM_COLORS, drawCargoRuby, drawMine, drawMineWorkerCount } from '../public/game/unit-overlays.js';
 import { minimapPoint, drawMinimap } from '../public/game/minimap.js';
 
 function recordingContext() {
@@ -37,6 +37,10 @@ function recordingContext() {
       calls.push(['ellipse', ...args]);
     },
     drawImage() {},
+    strokeText() {},
+    fillText(text) {
+      calls.push(['fillText', text, this.fillStyle, this.font]);
+    },
   };
 }
 
@@ -102,6 +106,16 @@ for (const owner of [-1, 0, 1]) {
   }
 }
 
+for (const scale of [0.5, 1, 2]) {
+  const counter = recordingContext();
+  drawMineWorkerCount(counter, { x: 100, y: 200 }, scale, 2, 5);
+  drawMineWorkerCount(counter, { x: 100, y: 200 }, scale, 5, 5);
+  assert.deepEqual(counter.calls, [
+    ['fillText', '2/5', '#a8ee93', `bold ${12 / scale}px system-ui`],
+    ['fillText', '5/5', '#ffad56', `bold ${12 / scale}px system-ui`],
+  ]);
+}
+
 assert.deepEqual(minimapPoint(840, 470, 168, 94, 1680, 940), { x: 84, y: 47 });
 const mini = recordingContext();
 drawMinimap(mini, {
@@ -128,6 +142,9 @@ for (const file of ['game.js', 'unit-overlays.js', 'minimap.js']) {
   // Issue #107 : le gain de dévoration flotte sur le terrain.
   if (file === 'game.js') {
     source = source.replace(/ctx\.fillText\('\+' \+ event\.amount, [^;\n]+\);/g, '');
+  }
+  if (file === 'unit-overlays.js') {
+    source = source.replace(/ctx\.(?:strokeText|fillText)\(label, mine\.x, labelY\);/g, '');
   }
   assert.doesNotMatch(source, /\.(?:fillText|strokeText)\s*\(/, 'No floating canvas text in ' + file);
 }

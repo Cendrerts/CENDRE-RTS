@@ -69,7 +69,7 @@ function fixture() {
   const state = S.create();
   state.rubies[0] = 9999;
   state.units = [];
-  Object.assign(state.mines[2], { owner: 0, x: state.mines[0].x + 60, y: state.mines[0].y });
+  Object.assign(state.mines[2], { owner: 0, depot: true, x: state.mines[0].x + 60, y: state.mines[0].y });
   command(state, 0, { kind: 'setRally', buildingId: 'main_0', mineIndex: 2 });
   S.recruit(state, 'commis', 0, 'main_0');
   advance(state, S.stats('commis', 0).production);

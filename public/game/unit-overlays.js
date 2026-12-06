@@ -128,3 +128,19 @@ export function drawMine(ctx, mine, scale, time = 0, cache, image, shadow, pixel
   }
   ctx.restore();
 }
+
+export function drawMineWorkerCount(ctx, mine, scale, count, limit) {
+  ctx.save();
+  ctx.font = `bold ${12 / scale}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4 / scale;
+  ctx.strokeStyle = '#17150e';
+  ctx.fillStyle = count >= limit ? '#ffad56' : '#a8ee93';
+  const label = `${count}/${limit}`;
+  const labelY = mine.y - (mine.boost ? 55 : 42) - 3 / scale;
+  ctx.strokeText(label, mine.x, labelY);
+  ctx.fillText(label, mine.x, labelY);
+  ctx.restore();
+}

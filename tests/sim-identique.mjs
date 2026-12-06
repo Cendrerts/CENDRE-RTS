@@ -68,6 +68,8 @@ try {
   const referenceHasCaches = Array.isArray(probe.caches);
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
+  const referenceHasMineLimits = [0, 1].every((team) =>
+    Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));
   const referenceHasRestingSpacing = typeof Reference.RESTING_RADII === 'object';
   // Détecter la règle par les cases visibles, y compris le rayon des dépôts terminés.
   const branchVision = buildingVision(Sim);
@@ -76,7 +78,7 @@ try {
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision
+    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

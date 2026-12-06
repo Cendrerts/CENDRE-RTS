@@ -13,7 +13,7 @@ const TICKS_PAR_SECONDE = 20;
 const GRAINE = 42;
 const CHAMPS_STABLES = [
   'factions', 'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
-  'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason',
+  'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason',
 ];
 
 function creerSocket(match, horloge, sockets, joueurs) {
@@ -191,7 +191,7 @@ function jouer(joueur, equipe, attaquer, aleatoire) {
   const enRoute = ouvriersDisponibles.some((ouvrier) => ouvrier.buildOrder);
   if (enRoute) budget.rubies[equipe] -= batiment.cost;
   const ouvriersInactifs = ouvriersDisponibles.filter((ouvrier) => !ouvrier.harvest && !ouvrier.buildOrder);
-  if (ouvriersInactifs.length) {
+  if (ouvriersInactifs.length && budget.mineWorkerCounts[equipe] < Sim.mineWorkerLimit(budget, equipe)) {
     envoyer({ kind: 'gather', index: equipe, ids: ouvriersInactifs.map((ouvrier) => ouvrier.id) });
   }
   if (slot && ouvriersDisponibles.length > 1 && budget.rubies[equipe] >= batiment.cost && !enRoute &&
@@ -203,7 +203,7 @@ function jouer(joueur, equipe, attaquer, aleatoire) {
     envoyer(ordre);
     budget.rubies[equipe] -= batiment.cost;
   }
-  const objectifOuvriers = 6;
+  const objectifOuvriers = Sim.mineWorkerLimit(budget, equipe);
   const ouvriers = budget.units.filter(({ team, type }) => team === equipe && type === 'commis').length;
   let ouvriersEnFile = budget.queues[equipe].filter(({ type }) => type === 'commis').length;
   const militaires = aleatoire() < 0.5 ? ['knight', 'hero'] : ['hero', 'knight'];
@@ -325,7 +325,7 @@ export async function mesurerDuelComplet(minutes = 10, { factions } = {}) {
     const fin = minute * MINUTE;
     for (let instant = fin - MINUTE + 5000; instant <= fin; instant += 5000) {
       await horloge.avancer(instant);
-      for (const joueur of joueurs) jouer(joueur, joueur.equipe, instant % 30_000 === 0, aleatoire);
+      for (const joueur of joueurs) jouer(joueur, joueur.equipe, instant >= 30_000 && instant % 20_000 === 10_000, aleatoire);
     }
     const vivantes = match.sim.units.filter(({ hp }) => hp > 0).length;
     // Toutes les trames émises jusqu'à la borne sont livrées 40 ms plus tard.

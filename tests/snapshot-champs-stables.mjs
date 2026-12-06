@@ -5,7 +5,7 @@ import { RealtimeClient } from '../public/game/realtime.js';
 import { resourceChanges, resourceStock } from '../public/game/resource-feedback.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 
-const stableFields = ['camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'fieldKitchens', 'fumets', 'pantries'];
+const stableFields = ['camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback'];
 
 class Socket {
   messages = [];
@@ -394,6 +394,20 @@ client.socket.receive(pantrySnapshot);
 opponentClient.socket.receive(opponentPantrySnapshot);
 assert.equal(received.at(-1).pantries[player.team].stock, match.sim.pantries[player.team].stock);
 assert.equal(opponentState.pantries[player.team].stock, null);
+
+const ownMine = player.team;
+const ownCount = received.at(-1).mineWorkerCounts[ownMine];
+Sim.spawn(match.sim, 'commis', player.team);
+match.snapshot(replacement);
+match.snapshot(opponentSocket);
+const changedCount = replacement.messages.at(-1);
+assert.equal(JSON.parse(changedCount).state.mineWorkerCounts[ownMine], ownCount + 1);
+assert(!Object.hasOwn(JSON.parse(opponentSocket.messages.at(-1)).state, 'mineWorkerCounts'));
+client.socket.receive(changedCount);
+assert.equal(received.at(-1).mineWorkerCounts[ownMine], ownCount + 1);
+assert(!Object.hasOwn(opponentState.mineWorkerCounts, ownMine));
+match.snapshot(replacement);
+assert(!Object.hasOwn(JSON.parse(replacement.messages.at(-1)).state, 'mineWorkerCounts'));
 
 const shot = { x: 100.456, y: 200.789, tx: 300.12, ty: 400.98, team: player.team, life: 0.15 };
 match.sim.visible[player.team].fill(1);

@@ -15,10 +15,11 @@ for (let team = 0; team < 2; team++) {
   assert.equal(u.cargo, 0);
   assert.equal(s.rubies[team], 100);
   while (u.harvest.phase !== 'VERS_BASE') S.tick(s, 0.01);
-  assert.equal(u.cargo, 10);
+  const bag = team === 0 ? 10 : 7;
+  assert.equal(u.cargo, bag);
   assert.equal(s.rubies[team], 100);
   while (u.cargo) S.tick(s, 0.01);
-  assert.equal(s.rubies[team], 110);
+  assert.equal(s.rubies[team], 100 + bag);
   assert.equal(u.harvest.phase, 'VERS_GISEMENT');
   const restored = unpack(pack(s));
   assert.deepEqual(restored.units.find((v) => v.id === u.id).harvest, u.harvest);
@@ -37,7 +38,8 @@ for (let team = 0; team < 2; team++) {
   // Isolate delivery after a change of ownership from neutral combat en route.
   s.monsters = [];
   s.camps = [];
-  s.mines[4].owner = 0;
+  Object.assign(s.mines[4], { owner: 0, depot: true });
+  S.migrateState(s);
   const m = s.mines[4],
     cell = S.nearest(m.x, m.y);
   u.x = (cell % S.COLS) * 20 + 10;
@@ -95,10 +97,13 @@ for (let mineIndex = 0; mineIndex < S.create().mines.length; mineIndex++) {
   state.units = [];
   const mine = state.mines[mineIndex];
   mine.owner = 0;
+  mine.depot = mineIndex >= 2;
   const positions = new Set();
   for (let index = 0; index < 10; index++) {
+    state.units = [];
     S.spawn(state, 'commis', 0);
     const worker = state.units.at(-1);
+    worker.harvest = null;
     S.gather(state, 0, [worker.id], mineIndex);
     const destination = { ...worker.path.at(-1) };
     S.gather(state, 0, [worker.id], mineIndex);
@@ -139,7 +144,7 @@ function mineYield(count, withAllies) {
   advance(state, 60);
   return state.rubies[0] - 100;
 }
-const referenceYield = mineYield(1, false) * 10;
+const referenceYield = mineYield(1, false) * 5;
 assert(referenceYield > 0);
-assert(mineYield(10, false) >= referenceYield * 0.95, 'Rendement de dix ouvriers ≥ 95 %');
-assert(mineYield(10, true) >= referenceYield * 0.95, 'Les alliés ne repoussent pas les récolteurs');
+assert(mineYield(5, false) >= referenceYield * 0.95, 'Rendement de cinq ouvriers ≥ 95 %');
+assert(mineYield(5, true) >= referenceYield * 0.95, 'Les alliés ne repoussent pas les récolteurs');

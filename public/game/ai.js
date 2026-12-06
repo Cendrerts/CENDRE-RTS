@@ -380,7 +380,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const veinGuarded = state.monsters.some((monster) => monster.camp === 'camp-veine' && monster.hp > 0);
       const canExpandTo = (mine) => (!mine.boost || !veinGuarded) && !remembered.get(mine.index)?.depot;
       const owned = mines.filter((mine) => mine.owner === team);
-      const operationalMines = owned.filter((mine) => !Sim.isDepotUnderConstruction(state.mines[mine.index]));
+      const operationalMines = owned.filter(({ index }) => Sim.availableMine(state, index, team));
       const populationLimit = Sim.unitLimit?.(team, state) ?? 30;
       const saturated = Sim.populationUsed(state, team) >= populationLimit;
       // Snapshot before macro spending; the wave keeps this commitment after worker losses.
@@ -415,7 +415,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
         workers = workers.filter((worker) => !surplusWorkers.has(worker.id));
         nextSurplusWorkers = state.time + 10;
       }
-      const saturation = (mine) => settings.workers + Number(brutal && mine.index === team);
+      const saturation = (mine) => Math.min(Sim.mineWorkerLimit?.(state, team) ?? Infinity,
+        settings.workers + Number(brutal && mine.index === team));
       const workerTarget = reducedWorkerTarget ? 10 : Math.min(owned.reduce((sum, mine) => sum + saturation(mine), 0), settings.workers * 3 + Number(brutal));
       const economyCapacity = Number(brutal) + settings.workers * (brutal ? Math.min(3, owned.length + 1) : 3) + Number(workers.some((worker) => worker.id === scout));
       const militaryLimit = populationLimit - (reducedWorkerTarget ? workerTarget : economyCapacity);
@@ -480,17 +481,15 @@ export function createAI(team, difficulty = 'normal', state = null) {
           if (assigned.has(index)) assigned.set(index, assigned.get(index) + 1);
         }
         for (const id of buildersReturningToMine) {
-          if (!own.some((unit) => unit.id === id)) buildersReturningToMine.delete(id);
+          if (!workers.some((worker) => worker.id === id && !worker.harvest)) buildersReturningToMine.delete(id);
         }
         for (const worker of workers) {
-          if (worker.buildOrder || worker.id === scout || evacuated.has(worker.id)) continue;
+          if (worker.buildOrder || worker.harvestAfterBuild !== undefined || worker.id === scout || evacuated.has(worker.id)) continue;
           const returningBuilder = buildersReturningToMine.has(worker.id);
           if (worker.id === expedition?.worker) continue;
           const index = worker.harvest?.mine;
-          const miningSites = returningBuilder ? operationalMines.filter(({ index }) =>
-            state.mines[index].remaining > 0 && !(state.mines[index].hp <= 0)) : operationalMines;
-          const destination = miningSites.find((mine) => assigned.get(mine.index) < saturation(mine)) ??
-            (returningBuilder && miningSites[0]);
+          const destination = operationalMines.find((mine) => assigned.get(mine.index) < saturation(mine)) ??
+            (returningBuilder && operationalMines.find((mine) => assigned.get(mine.index) < Sim.mineWorkerLimit(state, team)));
           if (destination && (!assigned.has(index) || assigned.get(index) > saturation(operationalMines.find((mine) => mine.index === index)))) {
             if (Sim.gather(state, team, [worker.id], destination.index)) {
               buildersReturningToMine.delete(worker.id);
