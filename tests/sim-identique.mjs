@@ -168,8 +168,11 @@ try {
   const referenceHasD68 = typeof probe.ingredients[0]?.viande === 'number';
   // Les caches et la durée des chantiers d'extension changent le déroulement du duel.
   const referenceHasTimedDepots = Reference.RULES.depotConstructionTime === Sim.RULES.depotConstructionTime;
+  // Le plafond de récolteurs et la taille des cargaisons changent les revenus du duel.
+  const sameHarvestRules = Reference.RULES.harvestCapacity === Sim.RULES.harvestCapacity &&
+    [0, 1].every((team) => Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit?.(state, team));
   const sameRules = referenceHasD70 && referenceHasD68 && referenceHasCaches &&
-    referenceHasRestingSpacing && referenceHasTimedDepots && loadedReferenceSim === Reference;
+    referenceHasRestingSpacing && referenceHasTimedDepots && sameHarvestRules && loadedReferenceSim === Reference;
   const secondSim = sameRules ? Reference : Sim;
   const referenceAI = sameRules
     ? (await import(pathToFileURL(join(directory, 'ai.js')))).createAI
