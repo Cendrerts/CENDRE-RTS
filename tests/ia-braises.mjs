@@ -106,7 +106,7 @@ try {
     controller.update(state);
     const ids = orders.find(([, , x, y]) => x === foyer.x && y === foyer.y)[1];
     const members = state.units.filter((unit) => ids.includes(unit.id));
-    assert(members.every((unit) => unit.max === 60));
+    assert(members.every((unit) => unit.max === 120));
     for (const unit of members) {
       Object.assign(unit, { x: foyer.x, y: foyer.y, path: [] });
     }

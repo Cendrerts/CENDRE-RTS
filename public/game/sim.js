@@ -841,13 +841,12 @@ function migrateState(s, repairHarvest = true) {
   delete s[legacyProgressKey];
   for (const unit of s.units ?? []) {
     const hadProgress = Object.hasOwn(unit, 'level') || Object.hasOwn(unit, 'xp');
-    if (!hadProgress && !hadHeroProgress) continue;
-    delete unit['level'];
-    delete unit['xp'];
-    if (unit.type === 'hero') {
-      unit.max = stats('hero', unit.team, s).hp;
-      unit.hp = Math.min(unit.hp, unit.max);
+    if (hadProgress || hadHeroProgress) {
+      delete unit.level;
+      delete unit.xp;
     }
+    // À la restauration, reprendre le plafond de la faction sans modifier les PV actuels.
+    if (repairHarvest) unit.max = stats(unit.type, unit.team, s)?.hp ?? unit.max;
   }
   for (const base of s.bases) base.niveau ??= 1;
   s.watchtowers ??= createWatchtowers();

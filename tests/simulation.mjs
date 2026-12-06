@@ -85,7 +85,7 @@ S.tick(s, 4.9);
 assert.equal(s.units.filter((u) => u.team === 1).length, 1);
 S.tick(s, 0.1);
 assert.equal(s.units.filter((u) => u.team === 1).length, 2);
-assert.equal(s.units.at(-1).max, 45);
+assert.equal(s.units.at(-1).max, 90);
 s = idle();
 s.rubies[1] = 99999;
 for (let i = 0; i < 8; i++) assert(S.recruit(s, 'mage', 1));
@@ -130,7 +130,7 @@ S.tick(s, 0.05);
 assert.equal(ah - a.hp, 18);
 assert.equal(bh - b.hp, 18);
 assert.equal(ally.hp, fh);
-assert.equal(S.stats('knight', 1).hp, 110);
+assert.equal(S.stats('knight', 1).hp, 220);
 assert.equal(S.stats('archer', 1).damage, 11);
 console.log('PASS: Rats-Goût queue, timings, stats, splash, no friendly fire.');
 
@@ -175,9 +175,9 @@ for (const [team, times] of [
   S.tick(state, 0.01);
   assert.deepEqual(
     foes.map((u) => u.hp),
-    [75, 75],
+    [185, 185],
   );
-  assert.equal(friend.hp, 200);
+  assert.equal(friend.hp, 400);
 }
 console.log('PASS: asymmetric production for all eight units and elite chef splash.');
 

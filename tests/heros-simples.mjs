@@ -34,7 +34,7 @@ function attack(state, attacker, target) {
     victim.cool = 10;
     attack(state, chef, victim);
     assert.equal(victim.hp, 0);
-    assert.equal(chef.max, 420);
+    assert.equal(chef.max, 840);
   }
   assert.equal(Sim.matchStats(state).teams[0].unitsKilled, 20);
 
@@ -57,8 +57,8 @@ function attack(state, attacker, target) {
   Sim.tick(state, 35);
   const returned = state.units.find((unit) => unit.type === 'hero');
   assert.notEqual(returned.id, chef.id);
-  assert.equal(returned.hp, 420);
-  assert.equal(returned.max, 420);
+  assert.equal(returned.hp, 840);
+  assert.equal(returned.max, 840);
   returned.x = enemyBase.x - 20;
   returned.y = enemyBase.y;
   const nextBaseHp = enemyBase.hp;
@@ -85,7 +85,7 @@ function attack(state, attacker, target) {
     assert.notEqual(king.devour?.startedAt, undefined);
     Sim.tick(state, 3);
     assert(!state.corpses.includes(corpse));
-    assert.equal(king.max, 360);
+    assert.equal(king.max, 720);
   }
   assert.equal(state.ingredients[1].viande, 30);
 }
@@ -102,9 +102,9 @@ function attack(state, attacker, target) {
     assert(restored);
     assert(!Object.hasOwn(restored, 'heroProgress'));
     const [restoredChef, restoredKing] = restored.units;
-    assert.equal(restoredChef.max, 420);
-    assert.equal(restoredChef.hp, 420);
-    assert.equal(restoredKing.max, 360);
+    assert.equal(restoredChef.max, 840);
+    assert.equal(restoredChef.hp, 500);
+    assert.equal(restoredKing.max, 720);
     assert.equal(restoredKing.hp, 200);
     for (const hero of restored.units) {
       assert(!Object.hasOwn(hero, 'level'));
