@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { resolveTap } from '../public/game/tap.js';
 import { writeSoloSave } from '../public/game/solo-save.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { createSoloOpponent, createTutorial, tutorialAvailable } from '../public/game/tutorial.js';
@@ -140,3 +141,136 @@ for (const faction of ['cuistots', 'rats']) {
 }
 delete globalThis.localStorage;
 console.log('Didacticiel : les huit étapes et l’isolation du solo sont vérifiées pour les deux factions.');
+
+const cooking = Sim.createTutorial(['cuistots', 'rats'], 2);
+const cuisine = createTutorial(cooking);
+const cookingUI = { ingredientsRead: false, selected: new Set(), context: {} };
+const army = cooking.units.filter(({ type }) => type !== 'commis');
+const armyIds = army.map(({ id }) => id);
+const stock = cooking.ingredients[0];
+const tower = cooking.bases[0];
+const cookingStep = () => cuisine.step.id;
+const notDone = (id) => {
+  assert.equal(cookingStep(), id);
+  assert.equal(cuisine.advance(cooking, cookingUI), false, id);
+};
+const complete = () => assert(cuisine.advance(cooking, cookingUI), cookingStep());
+const advanceTime = (seconds, condition = () => false) => {
+  for (let i = 0; i < seconds * 20 && !condition(); i++) Sim.tick(cooking, 0.05);
+};
+const ready = () => cuisine.step.terminee(cooking, cookingUI);
+const goTo = (ids, point) => Sim.order(cooking, ids, point.x, point.y);
+
+notDone('ingredients');
+cookingUI.ingredientsRead = true;
+complete();
+
+notDone('boars');
+const camp = cuisine.step.cible(cooking, cookingUI).point;
+assert.equal(camp.name, 'camp-nord-ouest');
+advanceTime(2);
+notDone('boars');
+cookingUI.selected = new Set(armyIds);
+Sim.order(cooking, armyIds, camp.x, camp.y, null, false);
+notDone('boars');
+advanceTime(35, ready);
+assert(stock.viande > 0);
+complete();
+
+notDone('ragout');
+cookingUI.context = { baseId: 'main_0' };
+assert.equal(cuisine.step.cible(cooking, cookingUI).id, 'ragoutAction');
+goTo(armyIds, { x: tower.x + 100, y: tower.y });
+assert(Sim.cookDish(cooking, 0, 'ragout').ok);
+notDone('ragout');
+advanceTime(19);
+notDone('ragout');
+advanceTime(2, ready);
+assert(army.some((unit) => unit.hp > 0 && Sim.ragoutActive(cooking, unit)));
+complete();
+
+notDone('braises');
+const foyer = cuisine.step.cible(cooking, cookingUI).point;
+assert(foyer.lit);
+advanceTime(6);
+notDone('braises');
+goTo(armyIds, foyer);
+advanceTime(45, ready);
+assert.equal(foyer.holder, 0);
+assert(stock.epices > 0);
+complete();
+
+notDone('roti');
+assert.equal(tower.niveau, 2);
+goTo(armyIds, { x: tower.x + 100, y: tower.y });
+advanceTime(30, () => army.some((unit) => unit.hp > 0 && Math.hypot(unit.x - tower.x, unit.y - tower.y) < 300));
+assert(Sim.cookDish(cooking, 0, 'roti').ok);
+notDone('roti');
+advanceTime(19);
+notDone('roti');
+advanceTime(2, ready);
+const buffed = army.find((unit) => unit.hp > 0 && unit.rotiUntil > cooking.time);
+assert(buffed);
+assert(Sim.activeDishEffects(cooking, buffed).includes('roti'));
+complete();
+
+notDone('cache');
+const cache = cuisine.step.cible(cooking, cookingUI).point;
+assert.equal(cache.readyAt, cooking.time);
+goTo(armyIds, cache);
+notDone('cache');
+const beforeCache = stock.conserves;
+advanceTime(50, ready);
+assert(stock.conserves > beforeCache);
+complete();
+
+notDone('banquet');
+assert.equal(tower.niveau, 3);
+goTo(armyIds, { x: tower.x + 100, y: tower.y });
+advanceTime(50, () => army.some((unit) => unit.hp > 0 && Math.hypot(unit.x - tower.x, unit.y - tower.y) < 300));
+assert(Sim.cookDish(cooking, 0, 'banquet').ok);
+notDone('banquet');
+advanceTime(29);
+notDone('banquet');
+advanceTime(2, ready);
+assert(army.some((unit) => unit.hp > 0 && unit.banquetUntil > cooking.time));
+complete();
+
+notDone('campaign');
+assert(Sim.recruit(cooking, 'hero', 0, 'main_0'));
+notDone('campaign');
+const getChef = () => cooking.units.find(({ type }) => type === 'hero');
+advanceTime(30, getChef);
+const chef = getChef();
+assert(chef);
+notDone('campaign');
+assert(!Sim.fieldKitchen(cooking, 0, { preview: true }).ok);
+assert(!Sim.fieldKitchen(cooking, 0).ok);
+cookingUI.selected = new Set([chef.id]);
+const expedition = cuisine.step.cible(cooking, cookingUI).point;
+goTo([chef.id], expedition);
+advanceTime(25, () => !chef.path.length);
+assert(Sim.tutorialCampFarEnough(cooking, chef));
+notDone('campaign');
+assert(Sim.fieldKitchen(cooking, 0).ok);
+const kitchen = cooking.fieldKitchens[0];
+assert(Sim.tutorialCampFarEnough(cooking, kitchen));
+notDone('campaign');
+const kitchenMarker = cuisine.step.cible(cooking, cookingUI);
+const tap = resolveTap(cooking, 0, cookingUI.selected, {
+  x: kitchenMarker.point.x,
+  y: kitchenMarker.point.y - kitchenMarker.lift,
+}, 1.31);
+assert.deepEqual(tap, { kind: 'fieldKitchen', id: kitchen.structureId });
+cookingUI.context = { fieldKitchenId: kitchen.structureId };
+assert.equal(cuisine.step.cible(cooking, cookingUI).id, 'ragoutAction');
+assert(Sim.cookDish(cooking, 0, 'ragout', { at: 'campagne' }).ok);
+assert(Sim.fumets(cooking).some(({ at }) => at === 'campagne'));
+notDone('campaign');
+advanceTime(19);
+notDone('campaign');
+advanceTime(2, ready);
+complete();
+notDone('end');
+assert.equal(cuisine.count, '9/9');
+console.log('Didacticiel : le chapitre 2 Cuistots est validé dans l’ordre par les actions de la simulation.');
