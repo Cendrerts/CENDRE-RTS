@@ -44,13 +44,14 @@ function killNear(state, hero, distance, type = 'knight', team = 1 - hero.team) 
 
 for (const team of [0, 1]) {
   const state = fresh();
+  const duration = Sim.stats('hero', team).production;
   assert.equal(Sim.recruit(state, 'hero', team, 'main_' + team), true);
   assert.equal(state.rubies[team], 850);
-  assert.equal(state.queues[team][0].remaining, 35);
+  assert.equal(state.queues[team][0].remaining, duration);
   assert.equal(Sim.populationUsed(state, team), 3);
   assert.equal(Sim.recruitBlockReason(state, team, 'hero'), 'heroQueued');
   assert.equal(Sim.recruit(state, 'hero', team), false);
-  Sim.tick(state, 34.99);
+  Sim.tick(state, duration - 0.01);
   assert.equal(state.units.length, 0);
   Sim.tick(state, 0.01);
   const hero = state.units[0];
@@ -110,8 +111,8 @@ for (const team of [0, 1]) {
   const rubiesBeforeReturn = state.rubies[team];
   assert.equal(Sim.recruit(state, 'hero', team), true);
   assert.equal(state.rubies[team], rubiesBeforeReturn - 150);
-  assert.equal(state.queues[team][0].remaining, 35);
-  Sim.tick(state, 35);
+  assert.equal(state.queues[team][0].remaining, duration);
+  Sim.tick(state, duration);
   const returned = state.units[0];
   assert.equal(returned.max, Sim.stats('hero', team).hp);
   assert.equal(returned.hp, returned.max);

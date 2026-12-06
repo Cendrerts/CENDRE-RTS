@@ -164,10 +164,10 @@ export function selectedRecruitCommand(state, player, type, ids) {
   return { kind: 'recruit', type, producerId: producer?.id || ids[0] };
 }
 
-export function selectedRallyCommands(state, player, ids, target) {
-  return selectedProducers(state, player, ids).map((producer) => ({
+export function selectedRallyCommand(state, player, ids, target) {
+  return {
     ...target,
     kind: 'setRally',
-    buildingId: producer.id,
-  }));
+    buildingIds: selectedProducers(state, player, ids).map((producer) => producer.id),
+  };
 }

@@ -50,19 +50,17 @@ function fixture() {
   S.recruit(state, 'commis', 0, 'main_0');
   advance(state, S.stats('commis', 0).production);
   const worker = state.units[0];
-  assert.equal(worker.attackDestination, null);
+  assert.equal(worker.retreat, false);
+  assert.equal(worker.attackDestination.x, 1030);
+  assert.equal(worker.attackDestination.y, 450);
   assert(worker.path.length > 0, 'The produced worker has a path to its ground rally');
   assert.deepEqual(worker.path.at(-1), { x: 1030, y: 450 });
   S.spawn(state, 'commis', 1);
   const enemy = state.units.at(-1);
-  Object.assign(enemy, { x: 870, y: 470, harvest: null, hold: true, retreat: true, path: [] });
+  Object.assign(enemy, { x: 870, y: 450, hp: 1, harvest: null, hold: true, retreat: true, path: [] });
   S.visibility(state);
-  for (let tick = 0; tick < 400; tick++) {
-    S.tick(state, 0.05);
-    assert.equal(worker.target, null, 'The worker never targets the nearby enemy');
-    assert.equal(worker.autoTargetId, null, 'The worker never acquires an automatic target');
-    assert.equal(worker.lastAttackTargetId, undefined, 'The worker never attacks on its way');
-  }
+  advance(state, 20);
+  assert.equal(worker.lastAttackTargetId, enemy.id, 'The worker attacks an enemy on its way');
   assert(Math.hypot(worker.x - 1030, worker.y - 450) < 25, 'The worker reaches its ground rally');
 }
 {
@@ -132,4 +130,28 @@ function fixture() {
   assert.throws(() => command(state, 0, { kind: 'setRally', buildingId: 'mine_2', x: 10, y: 10 }));
   assert.throws(() => command(state, 0, { kind: 'setRally', buildingId: 'main_0', unitId: state.units[1].id }));
 }
-console.log('PASS: rally production, worker movement without combat, attack move, harvest, ownership, bounds, defaults and following.');
+{
+  const state = S.create();
+  state.rubies[0] = 9999;
+  const mine = state.mines[2];
+  Object.assign(state.units[0], { x: mine.x, y: mine.y });
+  assert(S.build(state, 0, 2));
+  S.tick(state, S.RULES.depotConstructionTime);
+  for (const baseId of ['main_0', 'mine_2']) {
+    for (let index = 0; index < 7; index++) {
+      assert(S.construct(state, 0, S.BUILDINGS[0][0].id, baseId));
+    }
+  }
+  const slots = state.slots[0].filter((slot) => slot.occupe);
+  state.time = Math.max(...slots.map((slot) => slot.batiment.readyAt));
+  assert.equal(slots.length, 14, 'La sélection dépasse la limite de 12 commandes par requête HTTP');
+  const point = { x: 2210, y: 430 };
+  const buildingIds = slots.map((slot) => slot.id);
+  command(state, 0, { ...point, kind: 'setRally', buildingIds: [...buildingIds, 'main_1'] });
+  for (const slot of slots) {
+    assert.deepEqual(slot.rally, point);
+  }
+  assert.equal(state.bases[1].rally, undefined);
+  assert.throws(() => command(state, 0, { ...point, kind: 'setRally', buildingIds: ['main_1'] }));
+}
+console.log('PASS: rally production, worker and combat unit attack move, harvest, ownership, bounds, defaults and following.');
