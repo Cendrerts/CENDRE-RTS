@@ -34,7 +34,7 @@ import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, drawTeamMarker, sele
 import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
-import { monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
+import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 let soloAI = createAI(1);
@@ -66,7 +66,7 @@ const monsterSprites = new Map();
 const monsterPoses = new Map();
 for (const [type, file, width, shadowX, shadowY, shadowOffset] of [
   ['sanglier', 'sanglier-des-cendres.png', 48, 23, 9, 3],
-  ['lezard', 'lezard-piment.png', 54, 25, 6, 2],
+  ['lezard', 'lezard-piment.png', LIZARD_SPRITE_WIDTH, 25, 6, 2],
   ['goinfre', 'goinfre-des-cendres.png', 80, 39, 12, 4],
 ]) {
   const image = new Image();

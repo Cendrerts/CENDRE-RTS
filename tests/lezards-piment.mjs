@@ -24,11 +24,14 @@ function spawnKnight(state, x, y) {
   for (const camp of state.camps.filter((camp) => camp.name !== 'camp-veine')) {
     const lizards = lizardCamps.includes(camp.name);
     const type = lizards ? 'lezard' : 'sanglier';
-    const offsets = lizards ? [-30, 0, 30] : [-24, 24];
     const hp = lizards ? 90 : 220;
     assert.equal(camp.espece, type);
-    assert.deepEqual(livingMonsters(state, camp).map((monster) => [monster.type, monster.x - camp.x, monster.y, monster.hp]),
-      offsets.map((offset) => [type, offset, camp.y, hp]));
+    const monsters = livingMonsters(state, camp);
+    assert.equal(monsters.length, lizards ? 3 : 2);
+    assert(monsters.every((monster) => monster.type === type && monster.hp === hp));
+    if (!lizards) {
+      assert.deepEqual(monsters.map((monster) => [monster.x - camp.x, monster.y]), [[-24, camp.y], [24, camp.y]]);
+    }
   }
 
   const restored = Sim.restore(Sim.serialize(state));

@@ -1,3 +1,5 @@
+export const LIZARD_SPRITE_WIDTH = 54;
+
 export function monsterSpriteSize(width, imageWidth, imageHeight) {
   return { width, height: width * imageHeight / imageWidth };
 }

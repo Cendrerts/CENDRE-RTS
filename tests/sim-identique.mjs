@@ -92,6 +92,7 @@ try {
   const referenceHasFieldKitchens = Object.hasOwn(probe, 'fieldKitchens');
   const referenceHasRoadCamps = probe.camps.some((camp) => camp.name.startsWith('camp-chemin-'));
   const referenceHasLizardCamps = probe.camps.some((camp) => camp.espece === 'lezard');
+  const referenceHasLizardHomes = probe.monsters.some((monster) => monster.type === 'lezard' && monster.home);
   const referenceHasCaches = Array.isArray(probe.caches);
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
@@ -101,8 +102,9 @@ try {
   const referenceHasBuildingVision = buildingVision(Reference).every((cell, index) => cell === branchVision[index]);
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
+  // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
-    referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps &&
+    referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.

@@ -9,9 +9,12 @@ import {
 import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
+import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
 const H = 2200;
 const CELL = 20;
+// Les centres des camps sont alignés sur la grille, comme les points de route.
+const LIZARD_SPACING = Math.ceil(LIZARD_SPRITE_WIDTH / CELL) * CELL;
 const COLS = W / CELL;
 const ROWS = H / CELL;
 const TYPES = BrigadeCuisine.unites;
@@ -542,18 +545,21 @@ function create({ factions = DEFAULT_FACTIONS } = {}) {
 }
 // Monsters use IDs, never object references, for targets across saved ticks.
 function spawnCamp(s, camp) {
-  const offsets = camp.espece === 'lezard' ? [-30, 0, 30] : [-24, 24];
+  const offsets = camp.espece === 'lezard' ? [-LIZARD_SPACING, 0, LIZARD_SPACING] : [-24, 24];
   const members = camp.members ?? offsets.map((dx) => ({ type: camp.espece, dx, dy: 0 }));
   for (const { type, dx, dy } of members) {
     const { hp } = stats(type, NEUTRAL);
+    const x = camp.x + dx;
+    const y = camp.y + dy;
     s.monsters.push({
       // Army IDs also determine collision ties; keep their sequence unchanged.
       id: --s.monsterId,
       type,
       team: NEUTRAL,
       camp: camp.name,
-      x: camp.x + dx,
-      y: camp.y + dy,
+      x,
+      y,
+      ...(type === 'lezard' ? { home: { x, y } } : {}),
       hp,
       max: hp,
       cool: 0,
@@ -564,32 +570,33 @@ function spawnCamp(s, camp) {
   }
   camp.respawnAt = null;
 }
-function returnMonster(monster, camp) {
+function returnMonster(monster, home) {
   monster.returning = true;
   monster.targetId = null;
   monster.lastAttackAt = undefined;
   monster.hp = monster.max;
-  monster.path = route(monster.x, monster.y, camp.x, camp.y);
+  monster.path = route(monster.x, monster.y, home.x, home.y);
 }
 function monstersTick(s, dt) {
   for (const monster of s.monsters) {
     if (monster.hp <= 0) continue;
     const camp = s.camps.find((camp) => camp.name === monster.camp);
+    const home = monster.home ?? camp;
     const { speed, range, rate, damage, aggro = 90 } = stats(monster.type, NEUTRAL);
     monster.cool -= dt;
     if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > 260) {
-      returnMonster(monster, camp);
+      returnMonster(monster, home);
     }
     if (monster.returning) {
       const burning = s.braises.some((foyer) => foyer.lit &&
         Math.hypot(monster.x - foyer.x, monster.y - foyer.y) <= 150);
       if (!burning) monster.hp = monster.max;
-      const point = monster.path[0] || camp;
+      const point = monster.path[0] || home;
       const distance = Math.hypot(point.x - monster.x, point.y - monster.y);
       const step = Math.min(distance, speed * dt);
       if (distance) moveSafely(monster, (point.x - monster.x) / distance * step, (point.y - monster.y) / distance * step);
       if (distance <= step) monster.path.shift();
-      if (Math.hypot(monster.x - camp.x, monster.y - camp.y) < 2) monster.returning = false;
+      if (Math.hypot(monster.x - home.x, monster.y - home.y) < 2) monster.returning = false;
       continue;
     }
     let target = s.units.find((unit) => unit.id === monster.targetId && unit.hp > 0);
@@ -616,7 +623,7 @@ function monstersTick(s, dt) {
       const step = Math.min(length, speed * dt);
       if (length) moveSafely(monster, (point.x - monster.x) / length * step, (point.y - monster.y) / length * step);
       if (length <= step) monster.path.shift();
-      if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > 260) returnMonster(monster, camp);
+      if (Math.hypot(monster.x - camp.x, monster.y - camp.y) > 260) returnMonster(monster, home);
     }
   }
   s.monsters = s.monsters.filter((monster) => monster.hp > 0);
