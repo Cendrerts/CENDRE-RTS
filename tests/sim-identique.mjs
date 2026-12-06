@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pack } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
+import { REGEN } from '../public/game/equilibrage.js';
 import { createAI } from '../public/game/ai.js';
 import { createMatch } from '../scripts/ia-diagnostic.mjs';
 import { loadedScenario } from '../scripts/render-scenario.mjs';
@@ -85,6 +86,9 @@ try {
   }
   await writeFile(join(directory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(directory, 'sim.js')));
+  const { REGEN: referenceRegen } = await import(pathToFileURL(join(directory, 'equilibrage.js')));
+  const referenceHasSameRegen = referenceRegen?.delay === REGEN.delay &&
+    referenceRegen.ratePerSecond === REGEN.ratePerSecond;
   const probe = Reference.create();
   const referenceHasSimpleHeroes = !Object.hasOwn(probe, 'heroProgress');
   const referenceHasRaidPlacement = Sim.create().pantries.every(({ x, y }, team) =>
@@ -113,7 +117,7 @@ try {
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
-    referenceHasSameHealth && referenceHasSameNeutralDamage
+    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {
