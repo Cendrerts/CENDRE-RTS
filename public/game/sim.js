@@ -104,7 +104,6 @@ const RULES = {
   mineCost: 120,
   depotConstructionTime: 30,
   mineReserve: 30000,
-  harvestCapacity: 10,
   harvestTime: 3,
   harvestSpeed: 60,
 };
@@ -639,8 +638,7 @@ function setRally(s, team, command) {
   if (s.winner !== null || !building) return false;
   let rally;
   if (command.mineIndex !== undefined) {
-    const mine = s.mines[command.mineIndex];
-    if (!Number.isInteger(command.mineIndex) || !mine || mine.owner !== team || isDepotUnderConstruction(mine)) return false;
+    if (!Number.isInteger(command.mineIndex) || !availableMine(s, command.mineIndex, team)) return false;
     rally = { mineIndex: command.mineIndex };
   } else if (command.unitId !== undefined) {
     const unit = s.units.find((unit) => unit.id === command.unitId && unit.team === team && unit.hp > 0);
@@ -666,7 +664,7 @@ function applyRally(s, unit, origin) {
   const workerGroundRally = unit.type === 'commis' &&
     rally.mineIndex === undefined && rally.unitId === undefined;
   order(s, [unit.id], point.x, point.y, null, workerGroundRally);
-  if (rally.mineIndex !== undefined && unit.type === 'commis' && availableMine(point, unit.team)) {
+  if (rally.mineIndex !== undefined && unit.type === 'commis' && availableMine(s, rally.mineIndex, unit.team)) {
     assignHarvest(s, unit, rally.mineIndex);
   } else if (rally.unitId !== undefined && point.team === unit.team) {
     unit.followId = point.id;
@@ -700,11 +698,11 @@ function spawn(s, type, team, origin = null) {
     const mine =
       s.mines
         .map((m, i) => ({ m, i }))
-        .filter((v) => availableMine(v.m, team))
+        .filter((v) => availableMine(s, v.i, team))
         .sort(
           (a, c) => Math.hypot(a.m.x - b.x, a.m.y - b.y) - Math.hypot(c.m.x - b.x, c.m.y - b.y),
         )[0]?.i ?? -1;
-    if (mine >= 0) assignHarvest(s, s.units.at(-1), mine);
+    if (mine >= 0) assignHarvest(s, s.units.at(-1), mine, false);
   }
   applyRally(s, s.units.at(-1), origin);
 }
@@ -812,8 +810,7 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   for (const unit of s.units) {
     if (unit.harvest?.mine !== target.structureId) continue;
-    unit.harvest = null;
-    unit.path = [];
+    reassignHarvest(s, unit);
   }
   const queue = s.queues[target.team];
   for (let index = queue.length - 1; index >= 0; index--) {
@@ -822,7 +819,7 @@ function destroyStructure(s, target, refreshVisibility = true) {
 }
 
 // Shared migration for saved solo states and persisted server matches.
-function migrateState(s) {
+function migrateState(s, repairHarvest = true) {
   s.factions ??= [...DEFAULT_FACTIONS];
   // Ancienne clé de sauvegarde, retirée du schéma courant.
   const legacyProgressKey = 'hero' + 'Progress';
@@ -889,6 +886,7 @@ function migrateState(s) {
     if (mine.remaining === undefined) mine.remaining = RULES.mineReserve;
     if (mine.boost) mine.name = 'Veine riche';
   }
+  if (repairHarvest) migrateHarvestAssignments(s);
   return s;
 }
 const RAGOUT_REASONS = {
@@ -942,7 +940,7 @@ function fieldKitchen(s, team) {
   if (s.rubies[team] < FIELD_KITCHEN_COST) {
     return { ok: false, reason: 'Rubis insuffisants : 60 nécessaires.' };
   }
-  migrateState(s);
+  migrateState(s, false);
   removeFieldKitchen(s, team);
   const kitchen = {
     x, y, hp: 250, maxHp: 250, placedAt: s.time,
@@ -1008,7 +1006,7 @@ function cookDishBlockReason(s, team, dish = 'ragout', { at } = {}) {
 function cookDish(s, team, dish = 'ragout', { at = 'tour' } = {}) {
   const reason = cookDishBlockReason(s, team, dish, { at });
   if (reason) return { ok: false, reason };
-  migrateState(s);
+  migrateState(s, false);
   const kitchen = abilityState(s, team);
   if (Object.hasOwn(COMBINED_DISHES, dish)) {
     const recipe = COMBINED_DISHES[dish];
@@ -1136,7 +1134,7 @@ function ragoutTick(s, team, cooking) {
   }
 }
 function ensureSlots(s) {
-  migrateState(s);
+  migrateState(s, false);
   return syncSlots(s, (x, y, occupied, base) => {
     for (let halfSide = 100; ; halfSide *= 2) {
       const fullMap = halfSide >= Math.max(W, H);
@@ -1817,6 +1815,7 @@ function issueBuildOrder(s, team, command) {
 }
 
 function clearBuildOrder(unit) {
+  delete unit.harvestAfterBuild;
   if (!unit.buildOrder) return;
   delete unit.buildOrder;
   unit.path = [];
@@ -1838,7 +1837,15 @@ function finishBuildOrder(s, unit, reason = null) {
     const started = trackResourceSpend(s, unit.team, () => order.kind === 'build'
       ? build(s, unit.team, order.index)
       : construct(s, unit.team, order.type, order.baseId, order.slotId));
-    if (started) return;
+    if (started) {
+      if (order.kind === 'build') {
+        unit.harvestAfterBuild = order.index;
+      } else {
+        const mineIndex = order.baseId.startsWith('mine_') ? Number(order.baseId.slice(5)) : unit.team;
+        assignHarvest(s, unit, mineIndex);
+      }
+      return;
+    }
     reason = 'Chantier indisponible.';
   }
   s.buildFailures ??= [];
@@ -1998,7 +2005,7 @@ function automaticTarget(s, unit, range, structures, retaliating = false) {
   return selected;
 }
 function tick(s, dt) {
-  migrateState(s);
+  migrateState(s, false);
   if (s.winner !== null) return;
   productionTick(s, dt);
   s.time += dt;
@@ -2015,6 +2022,12 @@ function tick(s, dt) {
     completedDepot = true;
   }
   if (completedDepot) ensureSlots(s);
+  for (const unit of s.units) {
+    const index = unit.harvestAfterBuild;
+    if (index === undefined || isDepotUnderConstruction(s.mines[index])) continue;
+    delete unit.harvestAfterBuild;
+    if (unit.hp > 0) assignHarvest(s, unit, index);
+  }
   for (const team of [0, 1]) {
     const kitchen = abilityState(s, team);
     if (isCooks(s, team)) {
@@ -2411,34 +2424,76 @@ export function idleWorkers(s, team) {
   return s.units.filter((unit) =>
     unit.team === team && unit.type === 'commis' && unit.hp > 0 &&
     (s.idleWorkerIds ? s.idleWorkerIds.includes(unit.id) :
-      !unit.buildOrder && !unit.harvest && !unit.path.length && !unit.manual && !unit.patrol &&
+      !unit.buildOrder && unit.harvestAfterBuild === undefined && !unit.harvest && !unit.path.length && !unit.manual && !unit.patrol &&
       !unit.followId && !unit.target && !unit.autoTargetId && !unit.hold &&
       !unit.attackDestination),
   ).sort((a, b) => a.id - b.id);
 }
 
-function availableMine(mine, team) {
-  return mine && mine.owner === team && mine.remaining > 0 && !(mine.hp <= 0) && !isDepotUnderConstruction(mine);
+function availableMine(s, index, team) {
+  const mine = s.mines[index];
+  return mine && mine.owner === team && mine.remaining > 0 && !(mine.hp <= 0) &&
+    (index < 2 || (mine.depot && !isDepotUnderConstruction(mine) && !(mine.site?.hp <= 0)));
 }
 
-function reassignHarvest(s, unit) {
-  const base = s.bases[unit.team];
+function mineWorkerLimit(s, team) {
+  return factionConfig(s, team).mineWorkerLimit;
+}
+
+function mineWorkerCounts(s, team) {
+  if (s.mineWorkerCounts) return s.mineWorkerCounts;
+  const counts = Object.fromEntries(s.mines.flatMap((mine, index) => mine.owner === team ? [[index, 0]] : []));
+  for (const unit of s.units) {
+    const index = unit.harvest?.mine;
+    if (unit.team === team && unit.hp > 0 && Object.hasOwn(counts, index)) counts[index]++;
+  }
+  return counts;
+}
+
+function migrateHarvestAssignments(s) {
+  const surplus = [];
+  const counts = [[], []];
+  for (const unit of s.units) {
+    if (!unit.harvest || unit.hp <= 0) continue;
+    const index = unit.harvest.mine;
+    const assigned = counts[unit.team][index] ?? 0;
+    if (assigned >= mineWorkerLimit(s, unit.team)) {
+      unit.harvest = null;
+      surplus.push(unit);
+    } else {
+      counts[unit.team][index] = assigned + 1;
+    }
+  }
+  for (const unit of surplus) reassignHarvest(s, unit);
+}
+
+function reassignHarvest(s, unit, counts = mineWorkerCounts(s, unit.team)) {
+  if (unit.hp <= 0) return false;
+  const limit = mineWorkerLimit(s, unit.team);
   let closest = -1;
   let distance = Infinity;
   for (let index = 0; index < s.mines.length; index++) {
-    const mine = s.mines[index];
-    if (!availableMine(mine, unit.team)) continue;
-    const candidate = (mine.x - base.x) ** 2 + (mine.y - base.y) ** 2;
+    if (!availableMine(s, index, unit.team) || counts[index] >= limit) continue;
+    const destination = mineApproach(s, unit, index);
+    const path = route(unit.x, unit.y, destination.x, destination.y);
+    if (!path.length && nearest(unit.x, unit.y) !== nearest(destination.x, destination.y)) continue;
+    const candidate = pathLength(unit, [...path, destination]);
     if (candidate < distance) {
       closest = index;
       distance = candidate;
     }
   }
-  if (closest >= 0) assignHarvest(s, unit, closest);
-  else {
-    unit.harvest = null;
-    unit.path = [];
+  beginHarvest(s, unit, closest);
+  return closest >= 0;
+}
+
+function pathLength(origin, path) {
+  let length = 0;
+  for (const point of path) {
+    length += Math.hypot(point.x - origin.x, point.y - origin.y);
+    origin = point;
   }
+  return length;
 }
 
 function harvestPath(u, x, y) {
@@ -2455,54 +2510,70 @@ function returnToDepot(s, u) {
   ];
   let best = null;
   for (const d of options) {
-    const path = route(u.x, u.y, d.x, d.y);
-    let x = u.x,
-      y = u.y,
-      length = 0;
-    for (const p of path) {
-      length += Math.hypot(p.x - x, p.y - y);
-      x = p.x;
-      y = p.y;
-    }
+    const length = pathLength(u, route(u.x, u.y, d.x, d.y));
     if (!best || length < best.length) best = { ...d, length };
   }
   u.harvest.depot = best.index;
   harvestPath(u, best.x, best.y);
 }
-function approachMine(s, u) {
-  const mine = s.mines[u.harvest.mine];
-  const depot = s.mines[u.harvest.depot]?.site || s.bases[u.team];
+function mineApproach(s, u, index, depotIndex) {
+  const mine = s.mines[index];
+  const depot = s.mines[depotIndex]?.site || s.bases[u.team];
   const spread = ((u.id * 0.618033988749895) % 1 - 0.5) * Math.PI * 2 / 3;
   const angle = Math.atan2(depot.y - mine.y, depot.x - mine.x) + spread;
-  const destination = {
+  return {
     x: mine.x + Math.cos(angle) * 20,
     y: mine.y + Math.sin(angle) * 20,
   };
+}
+function approachMine(s, u) {
+  const destination = mineApproach(s, u, u.harvest.mine, u.harvest.depot);
   harvestPath(u, destination.x, destination.y);
   u.path.push(destination);
 }
-function assignHarvest(s, u, index) {
+function assignHarvest(s, u, index, feedback = true) {
+  const counts = mineWorkerCounts(s, u.team);
+  const limit = mineWorkerLimit(s, u.team);
+  const available = availableMine(s, index, u.team);
+  if (available && u.harvest?.mine === index) return;
+  if (available && counts[index] < limit) {
+    beginHarvest(s, u, index);
+    return;
+  }
+  const redirected = reassignHarvest(s, u, counts);
+  if (feedback && available) {
+    s.harvestFeedback ??= [null, null];
+    const previous = s.harvestFeedback[u.team];
+    s.harvestFeedback[u.team] = {
+      id: (previous?.id ?? 0) + 1, time: s.time, redirected, limit,
+    };
+  }
+}
+
+function beginHarvest(s, u, index) {
   clearBuildOrder(u);
   u.manual = null;
   u.patrol = null;
   u.followId = null;
   u.orderQueue = [];
   u.queueActive = false;
-  u.harvest = { mine: index, phase: u.cargo > 0 ? 'VERS_BASE' : 'VERS_GISEMENT', elapsed: 0 };
+  u.harvest = null;
+  u.path = [];
   u.target = null;
   u.autoTargetId = null;
   u.attackDestination = null;
   u.chasing = false;
   u.hold = false;
   u.retreat = false;
+  if (index < 0) return;
+  u.harvest = { mine: index, phase: u.cargo > 0 ? 'VERS_BASE' : 'VERS_GISEMENT', elapsed: 0 };
   if (u.cargo > 0) returnToDepot(s, u);
   else {
     approachMine(s, u);
   }
 }
 function gather(s, team, ids, index) {
-  const m = s.mines[index];
-  if (s.winner !== null || !Number.isInteger(index) || !availableMine(m, team)) return false;
+  if (s.winner !== null || !Number.isInteger(index) || !availableMine(s, index, team)) return false;
   const workers = s.units.filter(
     (u) => u.team === team && u.type === 'commis' && u.hp > 0 && ids.includes(u.id),
   );
@@ -2512,7 +2583,7 @@ function gather(s, team, ids, index) {
 function harvestTick(s, u, dt) {
   let h = u.harvest,
     m = s.mines[h.mine];
-  if (!availableMine(m, u.team) && h.phase !== 'VERS_BASE') {
+  if (!availableMine(s, h.mine, u.team) && h.phase !== 'VERS_BASE') {
     reassignHarvest(s, u);
     return;
   }
@@ -2530,7 +2601,7 @@ function harvestTick(s, u, dt) {
       h.elapsed += step;
       left -= step;
       if (h.elapsed < RULES.harvestTime - 1e-8) break;
-      u.cargo = Math.min(m.remaining, RULES.harvestCapacity * (m.boost ? 2 : 1));
+      u.cargo = Math.min(m.remaining, factionConfig(s, u.team).harvestCapacity * (m.boost ? 2 : 1));
       m.remaining -= u.cargo;
       h.phase = 'VERS_BASE';
       returnToDepot(s, u);
@@ -2561,7 +2632,7 @@ function harvestTick(s, u, dt) {
       s.rubies[u.team] += deposit;
       s.matchCounters[u.team].rubiesCollected += deposit;
       u.cargo = 0;
-      if (!availableMine(m, u.team)) {
+      if (!availableMine(s, h.mine, u.team)) {
         reassignHarvest(s, u);
         break;
       }
@@ -2743,6 +2814,9 @@ export const CendreSim = {
   cancelProduction,
   producers,
   gather,
+  mineWorkerCounts,
+  mineWorkerLimit,
+  availableMine,
   BUILDINGS,
   buildingsFor,
   migrateState,

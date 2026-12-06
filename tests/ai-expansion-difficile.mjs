@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { createAI } from '../public/game/ai.js';
 
-// A dead scout must not reserve a tenth worker slot at 44/45 population.
+// A dead scout must not reserve an extra worker slot at 44/45 population.
 {
   const startedAt = performance.now();
   const state = Sim.create();
@@ -18,13 +18,13 @@ import { createAI } from '../public/game/ai.js';
     const mine = state.mines[mineIndex];
     mine.owner = team;
     mine.depot = true;
-    for (let index = 0; index < 3; index++) {
+    for (let index = 0; index < 4; index++) {
       Sim.spawn(state, 'commis', team);
       const worker = state.units.at(-1);
       assert(Sim.gather(state, team, [worker.id], mineIndex));
     }
   }
-  for (let index = 0; index < 35; index++) {
+  for (let index = 0; index < 32; index++) {
     Sim.spawn(state, 'knight', team);
   }
   state.rubies[team] = 2000;
@@ -58,7 +58,8 @@ for (const team of [0, 1]) {
   for (const [index, mine] of state.mines.entries()) {
     if (mine.owner !== team) continue;
     const assignedWorkers = state.units.filter((unit) => unit.team === team && unit.type === 'commis' && unit.harvest?.mine === index);
-    assert.equal(assignedWorkers.length, 3, `Team ${team}, mine ${index}: expected three workers`);
+    const expectedWorkers = team === 0 ? 3 : 4;
+    assert.equal(assignedWorkers.length, expectedWorkers, `Team ${team}, mine ${index}: expected ${expectedWorkers} workers`);
   }
   console.log(`PASS: team ${team}, two expansions and saturated mines (${((performance.now() - startedAt) / 1000).toFixed(1)}s).`);
 }

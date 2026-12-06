@@ -30,6 +30,10 @@ export function panelModel(state, player, selection, context = {}) {
   const producers = context.slotId ? [] : selectedProducers(state, player, producerIds);
   const queue = state.queues[player].filter((job) => producers.some((producer) => producer.id === job.producerId));
   const model = { mode: 'empty', units, counts, producers, queue, recruits: [], dishes: [] };
+  if (mine?.owner === player) {
+    const count = Sim.mineWorkerCounts(state, player)[mineIndex] ?? 0;
+    model.harvesters = `Récolteurs ${count}/${Sim.mineWorkerLimit(state, player)}`;
+  }
   if (Sim.isUnderConstruction(state, slot) || (depot && Sim.isDepotUnderConstruction(mine))) {
     model.mode = 'construction';
     model.slotId = depot ? 'mine_' + mineIndex : slot.id;
@@ -71,6 +75,10 @@ export function panelModel(state, player, selection, context = {}) {
         };
       }
     }
+  } else if (mine?.owner === player) {
+    model.mode = 'mine';
+    model.name = mine.name;
+    model.art = 'mine';
   } else if (units.length) {
     model.mode = 'units';
     model.name = counts.length > 1 ? `${units.length} unités` : unitLabel(counts[0].type, units.length, faction);

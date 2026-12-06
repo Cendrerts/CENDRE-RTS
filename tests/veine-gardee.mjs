@@ -39,7 +39,7 @@ function checkMembers(state) {
   const vein = state.mines[veinIndex];
   Object.assign(worker, { x: vein.x, y: vein.y });
   // Un ouvrier déjà affecté à la mine, comme après la réapparition du camp.
-  vein.owner = worker.team;
+  Object.assign(vein, { owner: worker.team, depot: true });
   assert(Sim.gather(state, worker.team, [worker.id], veinIndex));
   const goinfre = goinfreOf(state);
   while (goinfre.lastAttackAt == null && state.time + step < 3) Sim.tick(state, step);
