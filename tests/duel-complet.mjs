@@ -3,7 +3,8 @@ import { performance } from 'node:perf_hooks';
 import { mesurerDuelComplet } from '../scripts/duel-complet.mjs';
 
 const debut = performance.now();
-const { tableau, resume } = await mesurerDuelComplet(3);
+// Rapprocher le point de rencontre pour conserver au moins cinq pertes en trois minutes.
+const { tableau, resume } = await mesurerDuelComplet(3, { pointDeCombat: { x: 1900, y: 1000 } });
 const duree = (performance.now() - debut) / 1000;
 
 assert.equal(resume.secondesJeu, 180);

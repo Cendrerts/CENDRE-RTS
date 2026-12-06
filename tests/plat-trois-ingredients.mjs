@@ -119,6 +119,6 @@ Object.assign(foyer, { lit: true, x: rat.x, y: rat.y });
 rats.braises = [foyer];
 rat.cool = 10;
 Sim.tick(rats, 1);
-assert.equal(rat.hp, rat.max / 2 - 2);
+assert.equal(rat.hp, rat.max / 2 - 4);
 
 console.log('PASS : plats à trois ingrédients, dégâts, vol de vie et confidentialité.');

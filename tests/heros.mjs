@@ -55,7 +55,7 @@ for (const team of [0, 1]) {
   Sim.tick(state, 0.01);
   const hero = state.units[0];
   assert.equal(hero.type, 'hero');
-  assert.equal(hero.hp, team === 0 ? 420 : 360);
+  assert.equal(hero.hp, team === 0 ? 840 : 720);
   assert.equal(Sim.stats('hero', team).speed, team === 0 ? 90 : 101);
   assert.equal(Sim.populationUsed(state, team), 3);
   assert.equal(Sim.recruitBlockReason(state, team, 'hero'), 'heroAlive');

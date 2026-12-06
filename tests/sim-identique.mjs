@@ -98,6 +98,11 @@ try {
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasMineLimits = [0, 1].every((team) =>
     Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));
+  // Les nouveaux PV modifient les deux scénarios dès l'état initial.
+  const referenceHasSameHealth = [0, 1].every((team) =>
+    Object.keys(Sim.TYPES).every((type) => Reference.stats(type, team, probe).hp === Sim.stats(type, team).hp));
+  const referenceHasSameNeutralDamage = ['sanglier', 'lezard', 'goinfre'].every((type) =>
+    Reference.stats(type, -1).damage === Sim.stats(type, -1).damage);
   const referenceHasRestingSpacing = typeof Reference.RESTING_RADII === 'object';
   // Détecter la règle par les cases visibles, y compris le rayon des dépôts terminés.
   const branchVision = buildingVision(Sim);
@@ -107,7 +112,8 @@ try {
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits
+    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
+    referenceHasSameHealth && referenceHasSameNeutralDamage
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

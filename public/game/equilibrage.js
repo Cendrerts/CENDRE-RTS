@@ -1,0 +1,2 @@
+export const NEUTRAL_DAMAGE_MULTIPLIER = 2;
+export const BRAZIER_DAMAGE_MULTIPLIER = 2;

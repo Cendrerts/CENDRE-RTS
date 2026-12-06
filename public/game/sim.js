@@ -9,6 +9,7 @@ import {
 import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
+import { BRAZIER_DAMAGE_MULTIPLIER, NEUTRAL_DAMAGE_MULTIPLIER } from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
 const H = 2200;
@@ -26,9 +27,10 @@ const PRODUCTION_VISION = 150;
 const DEPOT_CONSTRUCTION_VISION = 130;
 const FIELD_KITCHEN_VISION = 120;
 const MINE_VISION = 105;
+const BRAZIER_DAMAGE_PER_SECOND = 2 * BRAZIER_DAMAGE_MULTIPLIER;
 const BOAR = {
   hp: 220,
-  damage: 12,
+  damage: 12 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: 25,
   rate: 1.2,
   speed: TYPES.commis.speed * 0.9,
@@ -36,7 +38,7 @@ const BOAR = {
 };
 const LIZARD = {
   hp: 90,
-  damage: 7,
+  damage: 7 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: BOAR.range,
   rate: 0.8,
   speed: TYPES.commis.speed * 1.1,
@@ -44,7 +46,7 @@ const LIZARD = {
 };
 const GOINFRE = {
   hp: 900,
-  damage: 28,
+  damage: 28 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: 30,
   rate: 1.5,
   speed: TYPES.commis.speed * 0.7,
@@ -328,13 +330,13 @@ function braisesTick(s, dt) {
       foyer.holder = holder;
       // A dead defender cannot keep cooking until the end of a long step.
       const survival = military.filter((unit) => unit.team === holder)
-        .reduce((longest, unit) => Math.max(longest, isCooks(s, unit.team) ? Infinity : unit.hp / 2), 0);
+        .reduce((longest, unit) => Math.max(longest, isCooks(s, unit.team) ? Infinity : unit.hp / BRAZIER_DAMAGE_PER_SECOND), 0);
       while (foyer.nextTickAt !== null && foyer.nextTickAt <= Math.min(end, cursor + survival) + 1e-9) {
         s.ingredients[holder].epices += isCooks(s, holder) ? 3 : 6;
         foyer.nextTickAt += 5;
       }
       for (const unit of nearby) {
-        if (!isCooks(s, unit.team)) applyDamage(s, unit, 2 * (end - cursor));
+        if (!isCooks(s, unit.team)) applyDamage(s, unit, BRAZIER_DAMAGE_PER_SECOND * (end - cursor));
       }
       if (holder !== NEUTRAL && !nearby.some((unit) => unit.team === holder && unit.type !== 'commis' && unit.hp > 0)) {
         foyer.holder = NEUTRAL;
@@ -860,13 +862,12 @@ function migrateState(s, repairHarvest = true) {
   delete s[legacyProgressKey];
   for (const unit of s.units ?? []) {
     const hadProgress = Object.hasOwn(unit, 'level') || Object.hasOwn(unit, 'xp');
-    if (!hadProgress && !hadHeroProgress) continue;
-    delete unit['level'];
-    delete unit['xp'];
-    if (unit.type === 'hero') {
-      unit.max = stats('hero', unit.team, s).hp;
-      unit.hp = Math.min(unit.hp, unit.max);
+    if (hadProgress || hadHeroProgress) {
+      delete unit.level;
+      delete unit.xp;
     }
+    // À la restauration, reprendre le plafond de la faction sans modifier les PV actuels.
+    if (repairHarvest) unit.max = stats(unit.type, unit.team, s)?.hp ?? unit.max;
   }
   for (const base of s.bases) base.niveau ??= 1;
   s.watchtowers ??= createWatchtowers();

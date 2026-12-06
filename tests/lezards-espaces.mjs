@@ -53,8 +53,8 @@ for (const [index, campName] of campNames.entries()) {
 
 function lizardBalance(simulation) {
   const lizard = simulation.create().monsters.find(({ type }) => type === 'lezard');
-  const { damage, rate } = simulation.stats(lizard.type, lizard.team);
-  return { hp: lizard.hp, damage, rate, reward: simulation.neutralReward(lizard.type) };
+  const { rate } = simulation.stats(lizard.type, lizard.team);
+  return { hp: lizard.hp, rate, reward: simulation.neutralReward(lizard.type) };
 }
 
 const referenceDirectory = await mkdtemp(join(tmpdir(), 'cendre-lezards-'));
@@ -69,7 +69,8 @@ try {
   await writeFile(join(referenceDirectory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(referenceDirectory, 'sim.js')));
   assert.deepEqual(lizardBalance(Sim), lizardBalance(Reference));
+  assert.equal(Sim.stats('lezard', -1).damage, 14);
 } finally {
   await rm(referenceDirectory, { recursive: true, force: true });
 }
-console.log('PASS : trois Lézards-Piment espacés, retour individuel et équilibre identique à origin/main.');
+console.log('PASS : trois Lézards-Piment espacés, retour individuel et PV, cadence, butin et dégâts de compensation.');
