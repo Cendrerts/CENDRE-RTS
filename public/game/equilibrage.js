@@ -1,8 +1,11 @@
 import { BrigadeCuisine } from './cooks-config.js';
 
 export const MOVING_RADII = Object.freeze({
-  knight: 12,
-  mage: 11,
+  commis: 9,
+  archer: 10,
+  mage: 12,
+  knight: 13,
+  hero: 14,
   default: 9,
 });
 
