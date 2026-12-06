@@ -136,9 +136,11 @@ function verifyRetreatAtContact(decisive, rebuildingBank = decisive) {
   let retreatOrders = 0;
   let protectedContact = false;
   let contactInRetreatRange = false;
+  let lastContactInRetreatRange = -Infinity;
   Sim.order = (...args) => {
     if (args[0] === state && args[5] && args[1].some((id) => waveIds.has(id))) {
-      if (contactInRetreatRange && Math.hypot(args[2] - rally.x, args[3] - rally.y) < 1) {
+      // La séparation change le rapport au contact entre deux décisions de l'IA.
+      if (state.time - lastContactInRetreatRange <= 1 && Math.hypot(args[2] - rally.x, args[3] - rally.y) < 1) {
         retreatOrders++;
       }
       assert(!protectedContact, 'Aucun membre de la vague décisive ne reçoit un ordre de repli à un rapport ≥ 0,25');
@@ -158,6 +160,7 @@ function verifyRetreatAtContact(decisive, rebuildingBank = decisive) {
         engaged.some((unit) => distance(unit, state.bases[0]) < 500);
       if (contactInRetreatRange) {
         checkedContacts++;
+        lastContactInRetreatRange = state.time;
       }
       if (rebuildingBank && checkedContacts && ratio < 0.25) {
         break;

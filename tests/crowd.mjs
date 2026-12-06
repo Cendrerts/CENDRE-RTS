@@ -56,8 +56,12 @@ function scenario(kind) {
       assert(S.walk[Math.floor(unit.y / S.CELL) * S.COLS + Math.floor(unit.x / S.CELL)], 'Terrain marchable à chaque tick');
       const distance = Math.hypot(unit.x - destination.x, unit.y - destination.y);
       if (unit.x >= 990 && unit.x < 1010) item.crossed = true;
-      if (item.arrival !== null) {
-        if (distance < 40) continue;
+      if (!unit.path.length) {
+        assert(distance < 3 * S.RESTING_RADII[unit.type] + 2 * S.CELL, 'Arrêt dans la formation');
+        item.arrival ??= time;
+        continue;
+      }
+      if (item.arrival !== null && distance >= 40) {
         item.arrival = null;
         item.best = distance;
         item.lastProgress = time;
