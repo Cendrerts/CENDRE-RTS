@@ -1,0 +1,21 @@
+# Réglages des combats
+
+Les chemins sont relatifs à `public/game/`. Dans un nom, l’astérisque désigne le type d’unité ou de monstre à régler. Les distances sont en pixels du monde et les durées en secondes.
+
+| Valeur | Fichier | Nom |
+| --- | --- | --- |
+| PV | `cooks-config.js` / `rats-config.js` | `unites.*.hp` |
+| Dégâts par coup | `cooks-config.js` / `rats-config.js` | `unites.*.damage` |
+| Cadence (délai entre deux coups) | `cooks-config.js` / `rats-config.js` | `unites.*.rate` |
+| Vitesse (pixels par seconde) | `cooks-config.js` / `rats-config.js` | `unites.*.speed` |
+| Portée d’attaque | `cooks-config.js` / `rats-config.js` | `unites.*.range` |
+| Rayon des dégâts de zone | `cooks-config.js` / `rats-config.js` | `unites.mage.splash` |
+| Vision | `cooks-config.js` / `rats-config.js` | `unites.*.vision` |
+| Coût en rubis | `cooks-config.js` / `rats-config.js` | `unites.*.cost` |
+| Temps d’entraînement | `cooks-config.js` / `rats-config.js` | `unites.*.production` |
+| Rayon de séparation en mouvement (commun aux deux factions) | `equilibrage.js` | `MOVING_RADII`, `MOVING_RADII.default` pour les types sans entrée dédiée |
+| Rayon de séparation au repos (commun aux deux factions) | `equilibrage.js` | `RESTING_RADII` |
+| Neutres (PV, dégâts, cadence, portée et rayon d’aggro) | `equilibrage.js` | `NEUTRAL_STATS.*.hp`, `NEUTRAL_STATS.*.damage`, `NEUTRAL_STATS.*.rate`, `NEUTRAL_STATS.*.range`, `NEUTRAL_STATS.*.aggro` |
+| Vitesse des neutres (multiple de la vitesse du Commis cuistot) | `equilibrage.js` | `NEUTRAL_SPEED_MULTIPLIERS` |
+| Laisse des neutres (distance au-delà de laquelle ils retournent au camp) | `equilibrage.js` | `NEUTRAL_LEASH` |
+| Brûlure des braises (PV perdus par seconde pour les Rats et les neutres) | `equilibrage.js` | `EMBER_BURN_DAMAGE_PER_SECOND` |
