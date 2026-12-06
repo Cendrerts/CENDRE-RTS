@@ -9,15 +9,19 @@ function spawn(state, type, side, x, y) {
   Object.assign(state.units.at(-1), { x, y, hold: true });
 }
 
-function fixture({ difficulty = 'normal', troopCount = 6, enemy = false, nearTower = false } = {}) {
+function fixture({
+  difficulty = 'normal', troopCount = 6, enemy = false, nearTower = false,
+  level = 1, viande = 40, epices = 0, conserves = 0,
+} = {}) {
   const state = Sim.create();
   state.units = [];
   state.monsters = [];
   state.camps = [];
   state.watchtowers = [];
   state.rubies = [300, 0];
-  state.ingredients[team].viande = 40;
+  Object.assign(state.ingredients[team], { viande, epices, conserves });
   const base = state.bases[team];
+  base.niveau = level;
   const x = base.x + (nearTower ? 500 : 1100);
   const y = base.y;
   spawn(state, 'hero', team, x, y);
@@ -32,6 +36,7 @@ function fixture({ difficulty = 'normal', troopCount = 6, enemy = false, nearTow
 }
 
 const originalFieldKitchen = Sim.fieldKitchen;
+const originalRecruit = Sim.recruit;
 const calls = [];
 const costs = [];
 Sim.fieldKitchen = (state, side) => {
@@ -85,8 +90,46 @@ try {
       assert.equal(ragout.at, 'tour');
     }
   }
+
+  // Isoler le coût de la cuisine du recrutement automatique de commis.
+  Sim.recruit = () => false;
+  const dishCases = [
+    { level: 3, viande: 30, epices: 20, conserves: 15, expected: 'banquet' },
+    { level: 3, viande: 30, epices: 20, expected: 'roti' },
+    { level: 2, viande: 40, epices: 20, expected: 'roti' },
+    { level: 3, viande: 30, epices: 20, conserves: 15, activeBanquet: true, expected: 'roti' },
+    { level: 1, viande: 30, expected: null },
+  ];
+  for (const options of dishCases) {
+    calls.length = 0;
+    costs.length = 0;
+    const { state, ai } = fixture(options);
+    if (options.activeBanquet) {
+      state.units.find((unit) => unit.type === 'knight').banquetUntil = 30;
+    }
+    ai.update(state);
+    const cooking = Sim.abilityState(state, team);
+    const dishes = ['banquet', 'roti', 'ragout'].filter((dish) => cooking[dish].readyAt > state.time);
+    if (options.expected === null) {
+      assert.deepEqual(dishes, []);
+      assert.deepEqual(calls, []);
+      assert.equal(state.fieldKitchens[team], null);
+      assert.equal(state.rubies[team], 300);
+      continue;
+    }
+    assert.deepEqual(calls, [0]);
+    assert.deepEqual(costs, [60]);
+    assert.ok(state.fieldKitchens[team]);
+    assert.deepEqual(dishes, [options.expected]);
+    assert.equal(cooking[options.expected].at, 'campagne');
+    if (options.expected === 'banquet') {
+      assert.equal(state.rubies[team], 240);
+      assert.deepEqual(state.ingredients[team], { viande: 0, epices: 0, conserves: 0 });
+    }
+  }
 } finally {
   Sim.fieldKitchen = originalFieldKitchen;
+  Sim.recruit = originalRecruit;
 }
 
-console.log('PASS : cuisine de campagne de l’IA Cuistots et recharge.');
+console.log('PASS : cuisine de campagne de l’IA Cuistots, choix du plat et recharge.');

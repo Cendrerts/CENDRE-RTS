@@ -21,9 +21,7 @@ function tryKingFeast(state, team, own) {
 }
 
 function tryFieldKitchen(state, team, own, kitchen) {
-  if (state.time < (kitchen.fieldKitchenReadyAt ?? 0) ||
-      state.ingredients[team].viande < 40 || kitchen.ragout.readyAt != null ||
-      own.some((unit) => Sim.ragoutActive(state, unit))) return false;
+  if (state.time < (kitchen.fieldKitchenReadyAt ?? 0)) return false;
   const chef = own.find((unit) => unit.type === 'hero');
   if (!chef || distance(chef, state.bases[team]) <= 700) return false;
   const nearbyMilitary = own.filter((unit) => unit.type !== 'commis' && unit.type !== 'hero' &&
@@ -33,9 +31,21 @@ function tryFieldKitchen(state, team, own, kitchen) {
       unit.type !== 'commis' && distance(unit, chef) <= 400)) return false;
 
   const location = { at: 'campagne' };
-  const reason = Sim.cookDishBlockReason(state, team, 'ragout', location);
-  if (reason !== null && reason !== 'Aucune cuisine de campagne.') return false;
-  return Sim.fieldKitchen(state, team).ok && Sim.cookDish(state, team, 'ragout', location).ok;
+  for (const dish of ['banquet', 'roti', 'ragout']) {
+    const reason = Sim.cookDishBlockReason(state, team, dish, location);
+    if (reason === 'Aucune cuisine de campagne.') {
+      // L’absence de cuisine masque les vérifications de cuisson et d’ingrédients.
+      if (Sim.cookDishBlockReason(state, team, dish) !== null) continue;
+    } else if (reason !== null) {
+      continue;
+    }
+    const effectActive = own.some((unit) => dish === 'ragout'
+      ? Sim.ragoutActive(state, unit)
+      : Sim.activeDishEffects(state, unit).includes(dish));
+    if (effectActive) continue;
+    return Sim.fieldKitchen(state, team).ok && Sim.cookDish(state, team, dish, location).ok;
+  }
+  return false;
 }
 
 // A deterministic controller: no DOM, wall clock or randomness.
