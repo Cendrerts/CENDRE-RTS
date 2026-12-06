@@ -65,6 +65,15 @@ export function createAI(team, difficulty = 'normal', state = null) {
   let nextTowerCapture = 0;
   let returningFromTower = null;
   let towerAttacker = null;
+  let cacheMission = null;
+  let nextCacheAttempt = 0;
+  const returningFromCache = new Set();
+  const onCacheDuty = (id) => id === cacheMission?.unit || returningFromCache.has(id);
+  const abandonCache = (time) => {
+    if (!cacheMission) return;
+    cacheMission = null;
+    nextCacheAttempt = time + 30;
+  };
   let brazierMission = null;
   let attemptedBrazierCycle = null;
   const brazierUnits = new Set();
@@ -117,7 +126,9 @@ export function createAI(team, difficulty = 'normal', state = null) {
   const launchAttack = (state, units, destination, observedArmy, rebuildingBank) => {
     if (units.some((unit) => state.time - (lastDeparture.get(unit.id) ?? -Infinity) < 10)) return false;
     const ids = units.map((unit) => unit.id);
+    if (cacheMission && ids.includes(cacheMission.unit)) abandonCache(state.time);
     for (const id of ids) {
+      returningFromCache.delete(id);
       lastDeparture.set(id, state.time);
     }
     const approaches = Sim.lanes.map((lane) => {
@@ -249,7 +260,19 @@ export function createAI(team, difficulty = 'normal', state = null) {
           actions++;
         }
       }
-      const enemies = state.units.filter((unit) => unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0);
+      const readyCaches = difficulty !== 'facile' && (cacheMission || state.time >= nextCacheAttempt)
+        ? state.caches.filter((cache) => cache.readyAt <= state.time)
+        : [];
+      const unsafeCaches = new Set();
+      // Cache safety includes enemies outside vision, using the existing unit scan.
+      const enemies = state.units.filter((unit) => {
+        if (readyCaches.length && unit.team === 1 - team && unit.hp > 0 && unit.type !== 'commis') {
+          for (const cache of readyCaches) {
+            if (!unsafeCaches.has(cache) && distance(unit, cache) < 300) unsafeCaches.add(cache);
+          }
+        }
+        return unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0;
+      });
       const observedArmy = enemies.filter((enemy) => enemy.type !== 'commis');
       const buildings = Sim.buildingsFor(state, team);
       let pendingBuilder = own.find((unit) => unit.buildOrder);
@@ -595,9 +618,18 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
         rememberProduction(state.slots[team]);
       }
+      for (const id of returningFromCache) {
+        const unit = army.find((candidate) => candidate.id === id);
+        if (!unit || distance(unit, rally) < 60) {
+          returningFromCache.delete(id);
+        } else if (!unit.path.length) {
+          Sim.order(state, [id], rally.x, rally.y, null, true);
+          actions++;
+        }
+      }
       if (state.time >= 60 && !scouted && (settings.micro ? workers.length : army.length)) {
         const explorer = settings.micro ? workers.find((worker) => !worker.buildOrder && worker.id !== expedition?.worker && !evacuated.get(worker.id)) :
-          army.find((unit) => unit.type !== 'hero' && !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== towerCapture?.unit && unit.id !== returningFromTower);
+          army.find((unit) => unit.type !== 'hero' && !onCacheDuty(unit.id) && !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== towerCapture?.unit && unit.id !== returningFromTower);
         if (explorer) {
           scout = explorer.id;
           scouted = true;
@@ -712,7 +744,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         brazierUnits.clear();
         returningBrazierUnits.clear();
       }
-      const availableForPantry = (unit) => unit.id !== scout && unit.id !== towerCapture?.unit &&
+      const availableForPantry = (unit) => !onCacheDuty(unit.id) && unit.id !== scout && unit.id !== towerCapture?.unit &&
         unit.id !== returningFromTower && !brazierUnits.has(unit.id) && !deployed.has(unit.id) &&
         !raiders.has(unit.id) && !unit.devour && !onPantryDuty(unit.id);
       for (const id of pantryDefenders) {
@@ -750,6 +782,10 @@ export function createAI(team, difficulty = 'normal', state = null) {
         if (pantryRaid) actions += stopPantryRaid(state, army, rally);
         returningFromTower = null;
         towerAttacker = null;
+      }
+      if (defending || recallingArmy || coveringEvacuation) {
+        abandonCache(state.time);
+        returningFromCache.clear();
       }
       const tryDevour = (unit) => {
         if (difficulty !== 'facile' && rats && !defending && !brazierUnits.has(unit.id)) {
@@ -795,7 +831,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
       }
       const fighting = enemies.filter((enemy) => enemy.type !== 'commis' && army.some((unit) => distance(unit, enemy) < 200));
-      const engaged = army.filter((unit) => !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== scout && !raiders.has(unit.id) && fighting.some((enemy) => distance(unit, enemy) < 240));
+      const engaged = army.filter((unit) => !onCacheDuty(unit.id) && !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== scout && !raiders.has(unit.id) && fighting.some((enemy) => distance(unit, enemy) < 240));
       if (settings.micro && fighting.length && power(engaged) < power(fighting) * 0.6 && (!invaders.length || brutal && !invaders.some((enemy) => distance(enemy, base) < 220)) && state.time >= retreatUntil) {
         const retreating = engaged.filter((unit) => {
           const decisiveWaveMember = waveRoute?.ids.has(unit.id) && waveRoute.rebuildingBank;
@@ -829,7 +865,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       const destination = (!decisiveAttack && [...remembered.values()].sort((a, b) => distance(a, state.bases[team]) - distance(b, state.bases[team]))[0]) || intelligence.bases[0] || { x: enemyBase.x, y: enemyBase.y };
       if (brutal && !(sustainedSiege && decisiveAttack && waveRoute) && !defending && lastWave > 0 && state.time - lastWave > waveTravelTime && lastRegroup < lastWave) {
         deployed.clear();
-        Sim.order(state, army.filter((unit) => !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== towerCapture?.unit).map((unit) => unit.id), rally.x, rally.y, null, false);
+        Sim.order(state, army.filter((unit) => !onCacheDuty(unit.id) && !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && unit.id !== towerCapture?.unit).map((unit) => unit.id), rally.x, rally.y, null, false);
         lastRegroup = state.time;
       }
       const reinforcing = sustainedSiege && decisiveAttack && waveRoute && !defending && state.time >= retreatUntil &&
@@ -844,11 +880,13 @@ export function createAI(team, difficulty = 'normal', state = null) {
           for (const id of ids) {
             deployed.add(id);
             waveRoute.ids.add(id);
+            if (cacheMission?.unit === id) abandonCache(state.time);
+            returningFromCache.delete(id);
           }
           actions++;
         }
       }
-      // Keep the capturer eligible here: a ready wave takes priority over its mission.
+      // Keep tower and cache collectors eligible: a ready wave takes priority.
       const reserve = army.filter((unit) => !onPantryDuty(unit.id) && !brazierUnits.has(unit.id) && !unit.devour && !deployed.has(unit.id) && unit.id !== scout && !raiders.has(unit.id) &&
         state.time - (lastDeparture.get(unit.id) ?? -Infinity) >= 10);
       // Assemble reinforcements before launching; wave sizes never grow beyond
@@ -871,7 +909,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       // Scattered reserves must actually receive a regroup order; waiting for
       // assembled alone can strand defenders at a distant expansion forever.
       if (overdue && !assembled && !defending && state.time >= retreatUntil && state.time - lastRegroup >= 12) {
-        Sim.order(state, assembly.filter((unit) => unit.id !== towerCapture?.unit).map((unit) => unit.id), rally.x, rally.y, null, false);
+        Sim.order(state, assembly.filter((unit) => !onCacheDuty(unit.id) && unit.id !== towerCapture?.unit).map((unit) => unit.id), rally.x, rally.y, null, false);
         lastRegroup = state.time;
         actions++;
       }
@@ -944,7 +982,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
           const tower = state.watchtowers.filter((candidate) => candidate.owner !== team)
             .sort((a, b) => distance(a, base) - distance(b, base))[0];
           if (tower && !observedArmy.some((enemy) => distance(enemy, tower) < 300)) {
-            const unit = army.filter((candidate) => candidate.type !== 'hero' && !onPantryDuty(candidate.id) && !brazierUnits.has(candidate.id) && candidate.id !== scout && candidate.id !== returningFromTower &&
+            const unit = army.filter((candidate) => candidate.type !== 'hero' && !onCacheDuty(candidate.id) && !onPantryDuty(candidate.id) && !brazierUnits.has(candidate.id) && candidate.id !== scout && candidate.id !== returningFromTower &&
               !raiders.has(candidate.id) && !deployed.has(candidate.id) && !candidate.devour)
               .sort((a, b) => distance(a, tower) - distance(b, tower))[0];
             if (unit) {
@@ -971,7 +1009,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
         if (foyer && attemptedBrazierCycle !== state.braisesNextAt) {
           attemptedBrazierCycle = state.braisesNextAt;
           // Keep half the available soldiers in reserve.
-          const available = army.filter((unit) => !onPantryDuty(unit.id) && unit.id !== scout &&
+          const available = army.filter((unit) => !onCacheDuty(unit.id) && !onPantryDuty(unit.id) && unit.id !== scout &&
             unit.id !== towerCapture?.unit && unit.id !== returningFromTower &&
             !raiders.has(unit.id) && !deployed.has(unit.id) && !unit.devour)
             .sort((a, b) => distance(a, foyer) - distance(b, foyer));
@@ -1019,7 +1057,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (difficulty !== 'facile') {
         const baseThreatened = coveringEvacuation || defending || threats.some((enemy) => distance(enemy, base) < 650);
         const hunters = army.filter((unit) =>
-          !onPantryDuty(unit.id) && unit.id !== scout && !raiders.has(unit.id) && !brazierUnits.has(unit.id) &&
+          !onCacheDuty(unit.id) && !onPantryDuty(unit.id) && unit.id !== scout && !raiders.has(unit.id) && !brazierUnits.has(unit.id) &&
           unit.id !== towerCapture?.unit && unit.id !== returningFromTower);
         const enemyNearHunters = observedArmy.some((enemy) =>
           hunters.some((unit) => distance(unit, enemy) < 300));
@@ -1081,11 +1119,53 @@ export function createAI(team, difficulty = 'normal', state = null) {
           }
         }
       }
+      if (cacheMission) {
+        const { cache, unit: id } = cacheMission;
+        const unit = army.find((candidate) => candidate.id === id);
+        if (!unit || deployed.has(id)) {
+          abandonCache(state.time);
+        } else if (cache.readyAt > state.time || unsafeCaches.has(cache)) {
+          if (cache.readyAt > state.time) {
+            cacheMission = null;
+          } else {
+            abandonCache(state.time);
+          }
+          returningFromCache.add(id);
+          Sim.order(state, [id], rally.x, rally.y, null, true);
+          actions++;
+        } else if (!unit.path.length && !unit.target && distance(unit, cache) >= 70) {
+          Sim.order(state, [id], cache.x, cache.y, null, false);
+          actions++;
+        }
+      }
+      if (!cacheMission && readyCaches.length && state.time >= nextCacheAttempt &&
+        !defending && !recallingArmy && !coveringEvacuation && !huntingCamp && !forceWave) {
+        let cache = null;
+        for (const candidate of readyCaches) {
+          if (!unsafeCaches.has(candidate) && (!cache || distance(candidate, base) < distance(cache, base))) {
+            cache = candidate;
+          }
+        }
+        if (cache) {
+          let collector = null;
+          for (const unit of army) {
+            // Leave retreating and badly wounded troops at the rally, including brazier survivors.
+            if (unit.type === 'hero' || unit.retreat || unit.hp < unit.max * 0.5 ||
+              !availableForPantry(unit) || waveRoute?.ids.has(unit.id)) continue;
+            if (!collector || distance(unit, cache) < distance(collector, cache)) collector = unit;
+          }
+          if (collector) {
+            cacheMission = { cache, unit: collector.id };
+            Sim.order(state, [collector.id], cache.x, cache.y, null, false);
+            actions++;
+          }
+        }
+      }
       const visibleBase = Sim.canSee(state, team, state.bases[1 - team]) ? state.bases[1 - team] : null;
       if (!huntingCamp && !brutal && settings.micro && state.time > 180 && raiders.size < 3 && army.length >= 10) {
         for (const unit of [...army].sort((a, b) => Sim.stats(b.type, team, state).speed - Sim.stats(a.type, team, state).speed)) {
           if (raiders.size >= 3) break;
-          if (onPantryDuty(unit.id) || brazierUnits.has(unit.id)) continue;
+          if (onCacheDuty(unit.id) || onPantryDuty(unit.id) || brazierUnits.has(unit.id)) continue;
           if (unit.type !== 'archer' || raiders.has(unit.id) || unit.id === towerCapture?.unit || unit.id === returningFromTower) continue;
           raiders.add(unit.id);
           Sim.order(state, [unit.id], mines[1 - team].x, mines[1 - team].y, null, false);
@@ -1097,7 +1177,7 @@ export function createAI(team, difficulty = 'normal', state = null) {
       }
       const siege = decisiveAttack && visibleBase && army.filter((unit) => distance(unit, visibleBase) < 500).length >= 4;
       for (const unit of huntingCamp ? [] : army) {
-        if (onPantryDuty(unit.id) || brazierUnits.has(unit.id)) continue;
+        if (onCacheDuty(unit.id) || onPantryDuty(unit.id) || brazierUnits.has(unit.id)) continue;
         if (unit.id === towerCapture?.unit || unit.id === returningFromTower && !defending) continue;
         if (tryDevour(unit)) {
           actions++;
