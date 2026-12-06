@@ -118,10 +118,138 @@ function tutorialSteps(state) {
   ];
 }
 
+function cookingSteps(state) {
+  const tower = state.bases[0];
+  const nearest = (sites) => sites.reduce((closest, site) => {
+    const distance = (point) => Math.hypot(point.x - tower.x, point.y - tower.y);
+    return distance(site) < distance(closest) ? site : closest;
+  });
+  const camp = nearest(state.camps.filter(({ espece }) => espece === 'sanglier'));
+  const campPopulation = (s) => s.monsters.filter((monster) => monster.camp === camp.name && monster.hp > 0).length;
+  const boarsAtStart = campPopulation(state);
+  const foyer = nearest(state.braises);
+  const cache = nearest(state.caches);
+  const expedition = { x: tower.x + 500, y: tower.y };
+  const chef = (s) => s.units.find((unit) => unit.type === 'hero' && unit.team === 0 && unit.hp > 0);
+  const hasArmy = (s, ui) => s.units.some((unit) => unit.team === 0 && unit.type !== 'commis' &&
+    unit.hp > 0 && ui.selected.has(unit.id));
+  const towerButton = (ui, id) => ui.context.baseId === 'main_0' && !ui.context.slotId
+    ? hud(id) : world(tower, 31, 25);
+  const stockIncrease = (resource) => {
+    let baseline;
+    return {
+      entree: () => {
+        baseline = state.ingredients[0][resource];
+      },
+      terminee: () => state.ingredients[0][resource] > baseline,
+    };
+  };
+  const servedDish = (id, name, advice, next) => {
+    let baseline;
+    return {
+      id,
+      entree: (s) => {
+        baseline = Sim.tutorialServings(s, 'tour', id);
+        Sim.prepareTutorialCooking(s, { dish: id });
+      },
+      texte: (s) => {
+        const dish = Sim.abilityState(s, 0)[id];
+        const action = dish?.readyAt != null && dish.at !== 'campagne'
+          ? `${name} en cuisson.` : `À la tour, ouvre Plats et lance ${name}.`;
+        return action + ' ' + advice;
+      },
+      cible: (s, ui) => towerButton(ui, id + 'Action'),
+      terminee: (s) => Sim.tutorialServings(s, 'tour', id) > baseline,
+      suivant: next,
+    };
+  };
+  const meat = stockIncrease('viande');
+  const spices = stockIncrease('epices');
+  const preserves = stockIncrease('conserves');
+  let cacheReadyAt;
+  let campaignServings;
+  const servingsAway = (s) => ['ragout', 'roti', 'banquet']
+    .reduce((total, dish) => total + Sim.tutorialServings(s, 'campagne', dish), 0);
+  return [
+    {
+      id: 'ingredients',
+      terminee: (s, ui) => ui.ingredientsRead,
+    },
+    {
+      id: 'boars',
+      texte: (s, ui) => hasArmy(s, ui)
+        ? 'Touche Attaquer, puis le camp de Sangliers entouré pour récolter de la Viande.'
+        : 'Touche Armée, puis mène tes troupes au camp de Sangliers entouré.',
+      cible: () => world(camp, 40),
+      entree: meat.entree,
+      terminee: (s) => campPopulation(s) < boarsAtStart && meat.terminee(),
+    },
+    servedDish('ragout', 'le Ragoût',
+      'On complète ta Viande. Seules tes unités à moins de 350 px du lieu de cuisson profitent du plat : rassemble l’armée autour.',
+      (s) => Sim.prepareTutorialCooking(s, { foyer })),
+    {
+      id: 'braises',
+      texte: 'On allume le foyer. Sélectionne ton armée et envoie-la sur le foyer pour gagner des Épices. Les Cuistots ne brûlent pas dans les braises.',
+      cible: () => world(foyer, 35),
+      entree: spices.entree,
+      terminee: () => foyer.holder === 0 && spices.terminee(),
+    },
+    servedDish('roti', 'le Rôti aux épices',
+      'On passe ta tour au niveau 2 et on complète le stock. Le Rôti donne +20 % de vitesse.',
+      (s) => Sim.prepareTutorialCooking(s, { cache })),
+    {
+      id: 'cache',
+      texte: 'On remplit la cache. Envoie ton armée la tenir. Tu peux aussi piller le garde-manger adverse, et le tien peut être pillé.',
+      cible: () => world(cache, 30, 10),
+      entree: () => {
+        preserves.entree();
+        cacheReadyAt = cache.readyAt;
+      },
+      terminee: () => cache.readyAt > cacheReadyAt && preserves.terminee(),
+    },
+    servedDish('banquet', 'le Grand Banquet',
+      'On passe ta tour au niveau 3 et on complète le stock. Rassemble tes troupes autour de la tour.'),
+    {
+      id: 'campaign',
+      entree: (s) => {
+        campaignServings = servingsAway(s);
+        Sim.prepareTutorialCooking(s, { dish: 'ragout', campaign: true });
+      },
+      texte: (s) => {
+        const kitchen = s.fieldKitchens[0];
+        if (kitchen) {
+          const cooking = Sim.fumets(s).some(({ at }) => at === 'campagne');
+          const action = cooking ? 'Ton plat cuit.' : 'Touche ta cuisine de campagne et lance le Ragoût.';
+          return action + ' L’adversaire voit la fumée du plat (le fumet) à travers le brouillard.';
+        }
+        if (!chef(s)) {
+          if (s.queues[0].some(({ type }) => type === 'hero')) return 'Ton Grand Chef est en formation.';
+          return 'On t’offre des rubis et de la Viande. Recrute le Grand Chef à la tour.';
+        }
+        if (!Sim.tutorialCampFarEnough(s, chef(s))) return 'Sélectionne le Grand Chef et envoie-le vers l’anneau, loin de ta tour.';
+        return 'Sélectionne le Grand Chef, puis touche Camp. pour poser une cuisine de campagne.';
+      },
+      cible: (s, ui) => {
+        const kitchen = s.fieldKitchens[0];
+        if (kitchen) return ui.context.fieldKitchenId === kitchen.structureId
+          ? hud('ragoutAction') : world(kitchen, 28, 14);
+        const hero = chef(s);
+        if (!hero) return towerButton(ui, 'heroAction');
+        if (!ui.selected.has(hero.id)) return hud('heroShortcut');
+        return Sim.tutorialCampFarEnough(s, hero) ? hud('fieldKitchenAction') : world(expedition, 28);
+      },
+      terminee: (s) => Boolean(s.fieldKitchens[0]) && servingsAway(s) > campaignServings,
+    },
+    { id: 'end', terminee: () => false },
+  ];
+}
+
 export function createTutorial(state) {
-  const steps = tutorialSteps(state);
+  const chapter = Sim.isCookingTutorial(state) ? 2 : 1;
+  const steps = chapter === 2 ? cookingSteps(state) : tutorialSteps(state);
   let index = 0;
   return {
+    chapter,
     get step() {
       return steps[index];
     },
@@ -133,28 +261,50 @@ export function createTutorial(state) {
       if (!step.terminee(state, ui)) return false;
       step.suivant?.(state);
       index++;
+      steps[index].entree?.(state);
       return true;
     },
   };
 }
 
-export function createTutorialOverlay({ bubble, marker, end, onExit }) {
+export function createTutorialOverlay({ bubble, marker, end, ingredients, onExit, onContinue, onRead }) {
   const text = bubble.querySelector('p');
   const count = bubble.querySelector('output');
-  bubble.querySelector('button').onclick = onExit;
-  end.querySelector('button').onclick = onExit;
+  const exitButton = bubble.querySelector('button');
+  exitButton.onclick = onExit;
+  const endButton = end.querySelector('button');
+  ingredients.querySelector('button').onclick = onRead;
+  const endTitle = end.querySelector('h2');
+  const endMessage = end.querySelector('p');
+
+  function updateText(element, message) {
+    if (element.textContent !== message) element.textContent = message;
+  }
 
   return {
     hide() {
       bubble.hidden = true;
       marker.hidden = true;
       end.hidden = true;
+      ingredients.hidden = true;
     },
     render(tutorial, state, ui, viewport, deck, paused, confirmed) {
       const step = tutorial.step;
+      const cooking = tutorial.chapter === 2;
       const finished = step.id === 'end';
+      const reading = step.id === 'ingredients';
       end.hidden = paused || !finished;
-      bubble.hidden = paused || finished;
+      if (finished) {
+        updateText(endTitle, cooking ? 'Cuistots = préparer et protéger' : 'Chapitre 1 terminé');
+        updateText(endMessage, cooking
+          ? 'Les Rats, eux, volent leurs ingrédients sur les cadavres et chez toi.'
+          : '✓ On termine l’amélioration de ta tour.');
+        updateText(endButton, cooking ? 'Menu' : 'Continuer');
+        endButton.onclick = cooking ? onExit : onContinue;
+      }
+      ingredients.hidden = paused || !reading;
+      bubble.hidden = paused || finished || reading;
+      updateText(exitButton, cooking ? 'Menu' : 'Passer le didacticiel');
       if (bubble.hidden) {
         marker.hidden = true;
         return;
@@ -196,7 +346,7 @@ function targetBounds(target, viewport, bottom, ui) {
   if (!target) return null;
   if (target.id) {
     const id = ui.deckFolded && target.id !== 'minimap' ? 'deckHandle' : target.id;
-    const element = [id, 'contextPrevious', 'contextNext']
+    const element = [id, 'contextNext', 'contextPrevious']
       .map((candidate) => document.getElementById(candidate))
       .find((candidate) => candidate?.getClientRects().length);
     if (!element) return null;

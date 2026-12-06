@@ -477,10 +477,66 @@ function pantriesTick(s, dt, fighting) {
     }
   }
 }
-const tutorialStates = new WeakSet();
+const tutorialStates = new WeakMap();
+const TUTORIAL_CAMP_DISTANCE = 400;
 
-function createTutorial(factions) {
-  return create({ factions, tutorial: true });
+function createTutorial(factions, chapter = 1) {
+  const state = create({ factions, tutorial: true });
+  if (chapter === 2 && isCooks(state, 0)) {
+    tutorialStates.set(state, { served: { tour: {}, campagne: {} } });
+    // Keep the objectives on the road out of the base for this chapter.
+    const camp = state.camps.find(({ name }) => name === 'camp-nord-ouest');
+    state.monsters = state.monsters.filter((monster) => monster.camp !== camp.name);
+    Object.assign(camp, { x: 1070, y: 1510 });
+    spawnCamp(state, camp);
+    Object.assign(state.braises[0], { x: 1130, y: 1190 });
+    Object.assign(state.caches[1], { x: 1130, y: 950 });
+    for (let index = 0; index < 6; index++) spawn(state, 'knight', 0);
+    visibility(state);
+  }
+  return state;
+}
+
+function isCookingTutorial(state) {
+  return Boolean(tutorialStates.get(state));
+}
+
+function tutorialServings(state, at, dish) {
+  return tutorialStates.get(state)?.served[at]?.[dish] ?? 0;
+}
+
+function recordTutorialServing(state, team, dish, cooking) {
+  const lesson = tutorialStates.get(state);
+  if (!lesson || team !== 0) return;
+  const served = lesson.served[cooking.at ?? 'tour'];
+  served[dish] = (served[dish] ?? 0) + 1;
+}
+
+function prepareTutorialCooking(state, { dish, foyer, cache, campaign = false }) {
+  if (!isCookingTutorial(state)) return;
+  if (foyer && state.braises.includes(foyer)) {
+    foyer.lit = true;
+    state.braisesNextAt = Infinity;
+  }
+  if (cache && state.caches.includes(cache)) cache.readyAt = state.time;
+  if (!dish) return;
+
+  const recipe = COMBINED_DISHES[dish];
+  const cost = recipe ? { ...COMBINED_DISH_COST, conserves: recipe.conserves ?? 0 } : { viande: 40 };
+  const stock = state.ingredients[0];
+  for (const [resource, amount] of Object.entries(cost)) {
+    stock[resource] = Math.max(stock[resource], amount);
+  }
+  while (recipe && state.bases[0].niveau < recipe.level) finishMainUpgrade(state.bases[0]);
+  if (campaign) {
+    const needed = stats('hero', 0, state).cost + FIELD_KITCHEN_COST;
+    state.rubies[0] = Math.max(state.rubies[0], needed);
+  }
+}
+
+function tutorialCampFarEnough(state, point) {
+  const base = state.bases[0];
+  return Math.hypot(point.x - base.x, point.y - base.y) >= TUTORIAL_CAMP_DISTANCE;
 }
 
 function isTutorial(state) {
@@ -560,7 +616,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
   };
   for (const mine of s.mines) mine.remaining = RULES.mineReserve;
   for (const camp of s.camps) spawnCamp(s, camp);
-  if (tutorial) tutorialStates.add(s);
+  if (tutorial) tutorialStates.set(s, null);
   spawn(s, 'commis', 0);
   if (!tutorial) spawn(s, 'commis', 1);
   ensureSlots(s);
@@ -954,7 +1010,7 @@ const RAGOUT_EFFECT_TIME = 45;
 const FESTIN_COOKING_TIME = 15;
 const RAGOUT_RADIUS = 350;
 
-function fieldKitchen(s, team) {
+function fieldKitchen(s, team, { preview = false } = {}) {
   if (!isCooks(s, team)) return { ok: false, reason: 'Seuls les Cuistots ont un Grand Chef.' };
   if (s.winner !== null) return { ok: false, reason: RAGOUT_REASONS.ended };
   const chef = s.units.find((unit) => unit.team === team && unit.type === 'hero' && unit.hp > 0);
@@ -962,6 +1018,9 @@ function fieldKitchen(s, team) {
   const cell = nearest(chef.x, chef.y);
   const x = (cell % COLS + 0.5) * CELL;
   const y = (Math.floor(cell / COLS) + 0.5) * CELL;
+  if (team === 0 && isCookingTutorial(s) && !tutorialCampFarEnough(s, { x, y })) {
+    return { ok: false, reason: 'Éloigne le Grand Chef de ta tour (400 px minimum).' };
+  }
   const enemyBase = s.bases[1 - team];
   if (Math.hypot(x - enemyBase.x, y - enemyBase.y) <= 600) {
     return { ok: false, reason: 'Trop près de la base adverse.' };
@@ -973,6 +1032,7 @@ function fieldKitchen(s, team) {
   if (s.rubies[team] < FIELD_KITCHEN_COST) {
     return { ok: false, reason: 'Rubis insuffisants : 60 nécessaires.' };
   }
+  if (preview) return { ok: true, reason: null };
   migrateState(s, false);
   removeFieldKitchen(s, team);
   const kitchen = {
@@ -1092,6 +1152,7 @@ function finishCombinedDish(s, team, dish, cooking, dt) {
   cooking.readyAt = null;
   const recipe = COMBINED_DISHES[dish];
   if (!(s.bases[team].hp > 0)) return;
+  recordTutorialServing(s, team, dish, cooking);
   for (const unit of s.units) {
     if (unit.team !== team || unit.type === 'commis' || unit.hp <= 0 ||
         Math.hypot(unit.x - cooking.x, unit.y - cooking.y) > RAGOUT_RADIUS) continue;
@@ -1157,6 +1218,7 @@ function dishDamageMultiplier(s, unit) {
 }
 function ragoutTick(s, team, cooking) {
   if (cooking.readyAt === null || s.time + 1e-9 < cooking.readyAt) return;
+  recordTutorialServing(s, team, 'ragout', cooking);
   cooking.expiresAt = cooking.readyAt + RAGOUT_EFFECT_TIME;
   cooking.readyAt = null;
   for (const unit of s.units) {
@@ -2894,6 +2956,10 @@ export const CendreSim = {
   forest,
   create,
   createTutorial,
+  isCookingTutorial,
+  prepareTutorialCooking,
+  tutorialCampFarEnough,
+  tutorialServings,
   isTutorial,
   grantTutorialRubies,
   finishTutorialConstruction,
