@@ -475,7 +475,31 @@ function pantriesTick(s, dt, fighting) {
     }
   }
 }
-function create({ factions = DEFAULT_FACTIONS } = {}) {
+const tutorialStates = new WeakSet();
+
+function createTutorial(factions) {
+  return create({ factions, tutorial: true });
+}
+
+function isTutorial(state) {
+  return tutorialStates.has(state);
+}
+
+function grantTutorialRubies(state, amount) {
+  if (isTutorial(state)) state.rubies[0] += amount;
+}
+
+function finishTutorialConstruction(state, slotId) {
+  if (!isTutorial(state)) return;
+  const slot = state.slots[0].find(({ id }) => id === slotId);
+  if (isUnderConstruction(state, slot)) slot.batiment.readyAt = state.time;
+}
+
+function finishTutorialUpgrade(state) {
+  if (isTutorial(state) && state.bases[0].readyAt != null) finishMainUpgrade(state.bases[0]);
+}
+
+function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
   if (!validFactions(factions)) throw new TypeError('Deux factions valides sont nécessaires.');
   let s = {
     factions: [...factions],
@@ -534,8 +558,9 @@ function create({ factions = DEFAULT_FACTIONS } = {}) {
   };
   for (const mine of s.mines) mine.remaining = RULES.mineReserve;
   for (const camp of s.camps) spawnCamp(s, camp);
+  if (tutorial) tutorialStates.add(s);
   spawn(s, 'commis', 0);
-  spawn(s, 'commis', 1);
+  if (!tutorial) spawn(s, 'commis', 1);
   ensureSlots(s);
   visibility(s);
   return s;
@@ -696,7 +721,7 @@ function spawn(s, type, team, origin = null) {
     cargo: 0,
     harvest: null,
   });
-  if (type === 'commis') {
+  if (type === 'commis' && !isTutorial(s)) {
     const mine =
       s.mines
         .map((m, i) => ({ m, i }))
@@ -724,6 +749,7 @@ function matchStats(s) {
   };
 }
 function applyDamage(s, target, damage, attacker = null) {
+  if (target.base && isTutorial(s)) return;
   const attackerTeam = attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
@@ -1997,15 +2023,19 @@ function automaticTarget(s, unit, range, structures, retaliating = false) {
   }
   return selected;
 }
+function finishMainUpgrade(base) {
+  base.niveau++;
+  delete base.readyAt;
+}
+
 function tick(s, dt) {
   migrateState(s);
   if (s.winner !== null) return;
-  productionTick(s, dt);
+  productionTick(s, isTutorial(s) ? dt * 5 : dt);
   s.time += dt;
   for (const base of s.bases) {
     if (base.readyAt != null && !constructionPending(s, base, 1e-9)) {
-      base.niveau++;
-      delete base.readyAt;
+      finishMainUpgrade(base);
     }
   }
   let completedDepot = false;
@@ -2782,6 +2812,11 @@ export const CendreSim = {
   route,
   forest,
   create,
+  createTutorial,
+  isTutorial,
+  grantTutorialRubies,
+  finishTutorialConstruction,
+  finishTutorialUpgrade,
   serialize,
   restore,
   configureIncome,

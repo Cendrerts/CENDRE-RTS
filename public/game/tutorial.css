@@ -1,0 +1,155 @@
+#tutorialStart {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+#veil:is(.invitation, .match-ended) #tutorialStart,
+#veil .intro:has(#start:disabled) #tutorialStart {
+  display: none;
+}
+
+#tutorialBubble {
+  position: fixed;
+  z-index: 31;
+  left: calc(var(--game-visible-width, 100vw) / 2);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(var(--game-visible-width, 100vw) - 24px - var(--hud-safe-left, 0px) - var(--hud-safe-right, 0px));
+  padding: 3px 6px 3px 10px;
+  border: 1px solid #dfbd71;
+  border-radius: 9px;
+  background: #0d1725ed;
+  color: #fff3d4;
+  font: 14px/16px Arial, sans-serif;
+  pointer-events: none;
+}
+
+#tutorialBubble p {
+  max-width: 405px;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+#tutorialBubble output {
+  min-width: 46px;
+  text-align: center;
+  color: #ffda81;
+  font-variant-numeric: tabular-nums;
+}
+
+#tutorialBubble button,
+#tutorialEnd button {
+  min-height: 44px;
+  padding: 4px 10px;
+  font: 13px/16px Arial, sans-serif;
+  pointer-events: auto;
+}
+
+#tutorialMarker {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  color: #ffe08a;
+}
+
+#tutorialMarker::before {
+  position: absolute;
+  inset: -3px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 5px 2px #111;
+  content: '';
+  animation: tutorial-pulse 1.25s ease-in-out infinite alternate;
+}
+
+#tutorialMarker[data-shape="button"]::before {
+  inset: 1px;
+  border-radius: 9px;
+  animation-name: tutorial-button-pulse;
+}
+
+#tutorialMarker[data-shape="arrow"] {
+  transform: rotate(var(--tutorial-direction));
+}
+
+#tutorialMarker[data-shape="arrow"]::before {
+  inset: 1px;
+  border: solid currentColor;
+  border-width: 4px 4px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(1px 1px 2px #000);
+  transform: rotate(45deg);
+  animation-name: tutorial-button-pulse;
+}
+
+@keyframes tutorial-pulse {
+  from {
+    opacity: .78;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes tutorial-button-pulse {
+  from {
+    opacity: .65;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+#tutorialEnd {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: #080e14ae;
+  text-align: center;
+}
+
+#tutorialEnd section {
+  padding: 18px 24px;
+  border: 1px solid #dfbd71;
+  border-radius: 12px;
+  background: #0d1725;
+  color: #fff3d4;
+}
+
+#tutorialEnd h2 {
+  margin: 0 0 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tutorialMarker::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  #tutorialBubble {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    row-gap: 2px;
+  }
+
+  #tutorialBubble p {
+    grid-column: 1 / -1;
+    padding-top: 3px;
+  }
+
+  #tutorialBubble output {
+    grid-column: 2;
+  }
+}

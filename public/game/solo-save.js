@@ -38,6 +38,7 @@ export function readSoloSave() {
 }
 
 export function writeSoloSave({ state, player, difficulty, cameraX, cameraY, zoom }) {
+  if (Sim.isTutorial(state)) return;
   try {
     localStorage.setItem(SOLO_SAVE_KEY, JSON.stringify({
       state: Sim.serialize(state),

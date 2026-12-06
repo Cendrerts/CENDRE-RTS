@@ -63,6 +63,7 @@ const element = { style: {} };
 const context = {
   $: () => element,
   net: null,
+  tutorial: null,
   running: true,
   savedSolo: save,
   resumeSoloButton: { hidden: false },
@@ -79,6 +80,23 @@ for (const ending of ['finish();', '$(\'#quitGame\').onclick();']) {
   assert.equal(storage.has(key), false);
   assert.equal(context.resumeSoloButton.hidden, true);
 }
+
+const savedBeforeTutorial = Sim.serialize(state);
+writeSoloSave({ state, player, difficulty, ...camera });
+const tutorialElement = { style: {}, click() {}, focus() {} };
+const tutorialContext = {
+  ...context,
+  $: () => tutorialElement,
+  paused: false,
+  tutorial: {},
+  tutorialOverlay: { hide() {} },
+  panelContext: {},
+  buildGhost: null,
+  rallyArmed: null,
+};
+const quitTutorial = runInNewContext(discard + quit + "\n$('#quitGame').onclick(); tutorial;", tutorialContext);
+assert.equal(quitTutorial, null);
+assert.equal(Sim.serialize(readSoloSave().state), savedBeforeTutorial);
 
 Object.defineProperty(globalThis, 'localStorage', {
   get() {
