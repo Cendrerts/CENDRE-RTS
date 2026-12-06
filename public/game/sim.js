@@ -80,6 +80,15 @@ function stats(type, team, state) {
   if (team === NEUTRAL) return NEUTRAL_STATS[type] ?? BOAR;
   return factionConfig(state, team).unites[type];
 }
+function unitStats(state, entity) {
+  if (!entity || entity.base || entity.structure || !entity.type) return undefined;
+  return stats(entity.type, entity.team, state);
+}
+function canHit(state, attacker, target) {
+  if (!target) return false;
+  if (!unitStats(state, target)?.air) return true;
+  return unitStats(state, attacker)?.antiAir === true;
+}
 function baseSites(state, team) {
   const sites = sideBaseSites(state, team);
   sites[0].name = MAIN_LEVELS[(state.bases[team].niveau ?? 1) - 1].names[factionIndex(state, team)];
@@ -624,7 +633,14 @@ function monstersTick(s, dt) {
       continue;
     }
     let target = s.units.find((unit) => unit.id === monster.targetId && unit.hp > 0);
-    if (!target) target = s.units.find((unit) => unit.hp > 0 && Math.hypot(unit.x - camp.x, unit.y - camp.y) < aggro);
+    if (target && !canHit(s, monster, target)) {
+      monster.path = [];
+      target = null;
+    }
+    if (!target) {
+      target = s.units.find((unit) => unit.hp > 0 &&
+        Math.hypot(unit.x - camp.x, unit.y - camp.y) < aggro && canHit(s, monster, unit));
+    }
     monster.targetId = target?.id ?? null;
     if (!target) continue;
     const distance = Math.hypot(target.x - monster.x, target.y - monster.y);
@@ -633,7 +649,7 @@ function monstersTick(s, dt) {
         monster.cool = rate;
         monster.lastAttackTargetId = target.id;
         monster.lastAttackAt = s.time;
-        applyDamage(s, target, damage);
+        applyDamage(s, target, damage, monster);
       }
     } else {
       // Route around walls so the leash also works near the clearing edge.
@@ -755,7 +771,8 @@ function matchStats(s) {
 }
 function applyDamage(s, target, damage, attacker = null) {
   if (target.base && isTutorial(s)) return;
-  const attackerTeam = attacker?.team ?? null;
+  if (attacker && !canHit(s, attacker, target)) return;
+  const attackerTeam = attacker?.team === NEUTRAL ? null : attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
   const wasAlive = target.hp > 0;
@@ -773,7 +790,7 @@ function applyDamage(s, target, damage, attacker = null) {
   }
   recordDamageEvent(s, target);
   if (target.team === NEUTRAL) {
-    if (wasAlive && !target.returning && attackerTeam !== null) {
+    if (wasAlive && !target.returning && attackerTeam !== null && canHit(s, target, attacker)) {
       target.targetId = attackerId;
     }
     if (wasAlive && target.hp <= 0 && (attackerTeam === 0 || attackerTeam === 1)) {
@@ -1482,6 +1499,10 @@ function startWaypoint(s, unit, point) {
     unit.path = [];
     unit.retreat = true;
   }
+  if (unit.target && !canHit(s, unit, unit.target)) {
+    unit.target = null;
+    unit.retreat = true;
+  }
   unit.autoTargetId = null;
   unit.lastRetargetAt = null;
   unit.hold = false;
@@ -1530,16 +1551,18 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   destinations.sort(byOffset);
   units.forEach((u, index) => {
     const destination = destinations[index % destinations.length];
+    const unitTarget = target && canHit(s, u, target) ? target : null;
+    const unitRetreat = retreat || (target !== null && unitTarget === null);
     cancelDevour(u);
     clearBuildOrder(u);
     if (queue === true) {
       u.orderQueue ??= [];
       if (u.orderQueue.length >= 8) return;
-      const point = { x: destination.x, y: destination.y, attackMove: !retreat };
-      if (target) {
-        point.x = target.x;
-        point.y = target.y;
-        point.target = targetReference(target);
+      const point = { x: destination.x, y: destination.y, attackMove: !unitRetreat };
+      if (unitTarget) {
+        point.x = unitTarget.x;
+        point.y = unitTarget.y;
+        point.target = targetReference(unitTarget);
         point.attackMove = false;
       }
       u.orderQueue.push(point);
@@ -1554,7 +1577,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
       }
       return;
     }
-    resetUnitOrder(u, target, retreat, !retreat && !target ? destination : null);
+    resetUnitOrder(u, unitTarget, unitRetreat, !unitRetreat && !unitTarget ? destination : null);
     u.path = route(u.x, u.y, destination.x, destination.y);
     if (!u.path.length) u.path = [{ x: destination.x, y: destination.y }];
   });
@@ -2010,7 +2033,7 @@ function automaticTarget(s, unit, range, structures, retaliating = false) {
     if (candidate.team === NEUTRAL && (candidate.returning || !candidate.targetId || candidate.lastAttackAt === undefined)) continue;
     if (candidate.team === unit.team || candidate.hp <= 0) continue;
     const distanceSquared = (candidate.x - unit.x) ** 2 + (candidate.y - unit.y) ** 2;
-    if (distanceSquared > range * range || !canSee(s, unit.team, candidate)) continue;
+    if (distanceSquared > range * range || !canHit(s, unit, candidate) || !canSee(s, unit.team, candidate)) continue;
     const candidatePriority = targetPriority(s, candidate);
     if (retaliating && (candidatePriority !== 1 || candidate.lastAttackTargetId !== unit.id ||
         s.time - candidate.lastAttackAt > stats(candidate.type, candidate.team, s).rate + 0.1)) continue;
@@ -2140,14 +2163,15 @@ function tick(s, dt) {
     // Allow the initial approach; abandon a target that escapes both the waypoint and pursuit range.
     const activeWaypoint = u.queueActive ? u.orderQueue?.[0] : null;
     const targetedWaypoint = activeWaypoint?.target;
-    if (target && (target.returning || target.hp <= 0 || !canSee(s, u.team, target) ||
+    const incompatibleTarget = target && !canHit(s, u, target);
+    if (target && (incompatibleTarget || target.returning || target.hp <= 0 || !canSee(s, u.team, target) ||
         (target.structure && resolveTarget(s, target) !== target) ||
         (targetedWaypoint && u.chasing &&
           Math.hypot(target.x - activeWaypoint.x, target.y - activeWaypoint.y) > cfg.range + 75 +
             (target.base ? 45 : 0) &&
           Math.hypot(target.x - u.x, target.y - u.y) > cfg.range + 75 + (target.base ? 45 : 0)))) {
       target = u.target = null;
-      if (targetedWaypoint) {
+      if (targetedWaypoint || (incompatibleTarget && u.chasing)) {
         u.path = [];
         u.chasing = false;
         u.hold = false;
@@ -2155,7 +2179,7 @@ function tick(s, dt) {
     }
     if (!target && !u.retreat && !targetedWaypoint) {
       target = entities.get(u.autoTargetId);
-      if (target && (target.returning || target.hp <= 0 || !canSee(s, u.team, target) ||
+      if (target && (target.returning || target.hp <= 0 || !canHit(s, u, target) || !canSee(s, u.team, target) ||
           Math.hypot(target.x - u.x, target.y - u.y) > cfg.range + 75 + (target.base ? 45 : 0))) {
         target = null;
         if (u.chasing) u.path = [];
@@ -2878,6 +2902,7 @@ export const CendreSim = {
   TYPES,
   RULES,
   stats,
+  canHit,
   factionOf,
   factionIndex,
   validFactions,
