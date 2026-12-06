@@ -29,7 +29,9 @@ for (const [label, options] of [
 
 // Mesures du même scénario sur main (44415dc), avant #296.
 const mainOverlapRate = 93 / 780;
+const mainDuration = 2120 / 60;
 const combat = melee(Sim);
 assert(combat.peak.rate < mainOverlapRate, 'Moins de chevauchements au pic de la mêlée');
 assert.equal(combat.teamsInContact, 2, 'Les deux équipes frappent à portée de mêlée');
+assert(Math.abs(combat.duration / (mainDuration * 2) - 1) <= 0.2, 'Durée du combat doublée à ±20 %');
 reportPairs(`Pic de mêlée (combat de ${combat.duration.toFixed(2)} s)`, combat.peak);

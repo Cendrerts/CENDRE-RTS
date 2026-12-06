@@ -1,5 +1,9 @@
 import { BrigadeCuisine } from './cooks-config.js';
 
+// Compensation des PV ×2 (#388) : mettre à 1 pour revenir aux dégâts d'origine.
+export const NEUTRAL_DAMAGE_MULTIPLIER = 2;
+export const BRAZIER_DAMAGE_MULTIPLIER = 2;
+
 export const MOVING_RADII = Object.freeze({
   commis: 9,
   archer: 10,
@@ -27,7 +31,7 @@ export const NEUTRAL_SPEED_MULTIPLIERS = Object.freeze({
 
 const BOAR = {
   hp: 220,
-  damage: 12,
+  damage: 12 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: 25,
   rate: 1.2,
   speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.sanglier,
@@ -36,7 +40,7 @@ const BOAR = {
 };
 const LIZARD = {
   hp: 90,
-  damage: 7,
+  damage: 7 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: BOAR.range,
   rate: 0.8,
   speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.lezard,
@@ -45,7 +49,7 @@ const LIZARD = {
 };
 const GOINFRE = {
   hp: 900,
-  damage: 28,
+  damage: 28 * NEUTRAL_DAMAGE_MULTIPLIER,
   range: 30,
   rate: 1.5,
   speed: BrigadeCuisine.unites.commis.speed * NEUTRAL_SPEED_MULTIPLIERS.goinfre,
@@ -59,4 +63,4 @@ export const NEUTRAL_STATS = {
 };
 
 export const NEUTRAL_LEASH = 260;
-export const EMBER_BURN_DAMAGE_PER_SECOND = 2;
+export const EMBER_BURN_DAMAGE_PER_SECOND = 2 * BRAZIER_DAMAGE_MULTIPLIER;

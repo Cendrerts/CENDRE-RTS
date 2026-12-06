@@ -19,3 +19,5 @@ Les chemins sont relatifs à `public/game/`. Dans un nom, l’astérisque désig
 | Vitesse des neutres (multiple de la vitesse du Commis cuistot) | `equilibrage.js` | `NEUTRAL_SPEED_MULTIPLIERS` |
 | Laisse des neutres (distance au-delà de laquelle ils retournent au camp) | `equilibrage.js` | `NEUTRAL_LEASH` |
 | Brûlure des braises (PV perdus par seconde pour les Rats et les neutres) | `equilibrage.js` | `EMBER_BURN_DAMAGE_PER_SECOND` |
+| Compensation des PV ×2 : dégâts des neutres (multiplicateur) | `equilibrage.js` | `NEUTRAL_DAMAGE_MULTIPLIER` |
+| Compensation des PV ×2 : brûlure des braises (multiplicateur) | `equilibrage.js` | `BRAZIER_DAMAGE_MULTIPLIER` |

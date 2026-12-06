@@ -841,13 +841,12 @@ function migrateState(s, repairHarvest = true) {
   delete s[legacyProgressKey];
   for (const unit of s.units ?? []) {
     const hadProgress = Object.hasOwn(unit, 'level') || Object.hasOwn(unit, 'xp');
-    if (!hadProgress && !hadHeroProgress) continue;
-    delete unit['level'];
-    delete unit['xp'];
-    if (unit.type === 'hero') {
-      unit.max = stats('hero', unit.team, s).hp;
-      unit.hp = Math.min(unit.hp, unit.max);
+    if (hadProgress || hadHeroProgress) {
+      delete unit.level;
+      delete unit.xp;
     }
+    // À la restauration, reprendre le plafond de la faction sans modifier les PV actuels.
+    if (repairHarvest) unit.max = stats(unit.type, unit.team, s)?.hp ?? unit.max;
   }
   for (const base of s.bases) base.niveau ??= 1;
   s.watchtowers ??= createWatchtowers();
@@ -2041,6 +2040,11 @@ function isMelee(unit) {
   return unit.type !== 'archer' && unit.type !== 'mage';
 }
 
+function isContestedMelee(attacker, target) {
+  return isMelee(attacker) && target.team === 1 - attacker.team &&
+    !target.retreat && !target.structure && !target.base;
+}
+
 function meleeRing(attacker, target) {
   const targetRadius = target.base ? 45 : collisionRadius(target);
   return targetRadius + collisionRadius(attacker) + 2;
@@ -2102,7 +2106,8 @@ function tick(s, dt) {
   refillPantries(s);
   const fighting = new Set();
   const meleeClaims = new Map();
-  const meleeReservations = new Map();
+  const meleeReservations = [];
+  const contestedApproaches = new Set();
   const entities = new Map();
   const targetable = [[], []];
   for (const unit of s.units) {
@@ -2126,7 +2131,8 @@ function tick(s, dt) {
       targetable[1 - team].push(structure);
     }
   }
-  for (const unit of s.units) {
+  for (let index = 0; index < s.units.length; index++) {
+    const unit = s.units[index];
     if (unit.hp <= 0 || unit.retreat || unit.manual || unit.harvest || unit.devour ||
         unit.lastAttackTargetId == null || !isMelee(unit)) continue;
     const target = unit.target ?? entities.get(unit.autoTargetId);
@@ -2137,9 +2143,10 @@ function tick(s, dt) {
     const occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(unit, target);
     if (occupied > 1) continue;
     meleeClaims.set(target, occupied);
-    meleeReservations.set(unit, target);
+    meleeReservations[index] = target;
   }
-  for (let u of s.units) {
+  for (let index = 0; index < s.units.length; index++) {
+    const u = s.units[index];
     if (u.hp <= 0) continue;
     healFromBouillon(u, s.time - dt, s.time);
     u.cool -= dt;
@@ -2261,7 +2268,7 @@ function tick(s, dt) {
     const d = target ? Math.hypot(target.x - u.x, target.y - u.y) : Infinity;
     const range = cfg.range + (target?.base ? 45 : 0);
     const inRange = target && d <= range && !u.retreat;
-    const reserved = meleeReservations.get(u);
+    const reserved = meleeReservations[index];
     if (reserved && reserved !== target) {
       meleeClaims.set(reserved, meleeClaims.get(reserved) - meleeSpace(u, reserved));
     }
@@ -2318,9 +2325,12 @@ function tick(s, dt) {
         }
       }
     } else {
+      const contestedMelee = target && !u.hold && !u.retreat && isContestedMelee(u, target);
+      if (contestedMelee) contestedApproaches.add(u.id);
       if (target && !u.hold && !u.retreat && u.repath <= 0) {
         u.chasing = true;
-        if (isMelee(u) && d <= range + 75 && clearSegment(u, target)) {
+        // Dans la mêlée, suivre les points de passage évite de rabattre les rangs sur la même cible.
+        if (!contestedMelee && isMelee(u) && d <= range + 75 && clearSegment(u, target)) {
           u.path = [{ x: target.x, y: target.y }];
         } else {
           u.path = route(u.x, u.y, target.x, target.y);
@@ -2367,7 +2377,7 @@ function tick(s, dt) {
   for (const unit of s.units) {
     if (unit.buildOrder) checkBuildArrival(s, unit);
   }
-  separate(s.units, fighting, dt, s);
+  separate(s.units, fighting, dt, s, contestedApproaches);
   for (const u of s.units) {
     if (!u.path.length || u.hold || fighting.has(u.id)) {
       u.stuck = null;
@@ -2493,7 +2503,7 @@ function canSettleInFormation(unit, destination, neighbor, contact) {
   return clearSegment(unit, destination);
 }
 
-function separate(units, fighting, dt, state) {
+function separate(units, fighting, dt, state, contestedApproaches) {
   const maximumPush = 30 * dt;
   const maximumRestingPush = 1.2 * maximumPush;
   const maximumMovingPush = 240 * dt;
@@ -2518,6 +2528,7 @@ function separate(units, fighting, dt, state) {
     restingRadii: [],
     budget: [],
     arrived: [],
+    contested: [],
   });
   const buckets = cache.buckets;
   const candidates = cache.candidates;
@@ -2534,6 +2545,7 @@ function separate(units, fighting, dt, state) {
     cache.radii[index] = collisionRadius(unit);
     cache.fighting[index] = fighting.has(unit.id);
     cache.moving[index] = !cache.fighting[index] && Boolean(unit.path.length || unit.manual);
+    cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
     cache.restingRadii[index] = !cache.fighting[index] && isSettled(unit)
       ? RESTING_RADII[unit.type] ?? cache.radii[index]
@@ -2643,8 +2655,9 @@ function separate(units, fighting, dt, state) {
       const strongPush = hostileContact || bothFighting || (!softPush && (movingA || movingB));
       const limit = settling ? maximumRestingPush : strongPush ? maximumMovingPush : maximumPush;
       const push = Math.min(overlap / count, limit);
+      // Une poussée de mêlée sépare les rangs sans accélérer leur contournement.
       if (movableA) {
-        const sliding = movingA && !softPush;
+        const sliding = movingA && !softPush && !cache.contested[i];
         const scale = sliding ? Math.SQRT2 : 1;
         const amount = Math.min(push, cache.budget[i] / scale);
         if (sliding) pushMovingUnit(a, -dx, -dy, amount);
@@ -2652,7 +2665,7 @@ function separate(units, fighting, dt, state) {
         cache.budget[i] -= amount * scale;
       }
       if (movableB) {
-        const sliding = movingB && !softPush;
+        const sliding = movingB && !softPush && !cache.contested[j];
         const scale = sliding ? Math.SQRT2 : 1;
         const amount = Math.min(push, cache.budget[j] / scale);
         if (sliding) pushMovingUnit(b, dx, dy, amount);

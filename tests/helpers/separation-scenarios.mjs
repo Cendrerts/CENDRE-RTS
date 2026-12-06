@@ -76,7 +76,7 @@ export function melee(Sim) {
   let peakAttackers = 0;
   let firstHitAt;
   const teamsInContact = new Set();
-  for (let step = 0; step < 3600; step++) {
+  for (let step = 0; step < 7200; step++) {
     Sim.tick(state, dt);
     if (state.units.some((unit) => unit.lastAttackAt === state.time)) firstHitAt ??= state.time;
     const byId = new Map(state.units.map((unit) => [unit.id, unit]));
@@ -99,5 +99,5 @@ export function melee(Sim) {
       return { peak, teamsInContact: teamsInContact.size, duration: state.time - firstHitAt };
     }
   }
-  throw new Error('Le combat 20 contre 20 dépasse 60 s');
+  throw new Error('Le combat 20 contre 20 dépasse 120 s');
 }

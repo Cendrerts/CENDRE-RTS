@@ -97,7 +97,7 @@ function spawnKnight(state, x, y) {
   const knight = spawnKnight(state, camp.x, camp.y + 20);
   knight.retreat = true;
   Sim.tick(state, step);
-  assert.equal(knight.hp, knight.max - 7);
+  assert.equal(knight.hp, knight.max - 14);
   assert.equal(monster.cool, 0.8);
   assert.equal(monster.targetId, knight.id);
 

@@ -53,27 +53,24 @@ for (const [index, campName] of campNames.entries()) {
 
 function lizardBalance(simulation) {
   const lizard = simulation.create().monsters.find(({ type }) => type === 'lezard');
-  const { damage, rate } = simulation.stats(lizard.type, lizard.team);
-  return { hp: lizard.hp, damage, rate, reward: simulation.neutralReward(lizard.type) };
+  const { rate } = simulation.stats(lizard.type, lizard.team);
+  return { hp: lizard.hp, rate, reward: simulation.neutralReward(lizard.type) };
 }
 
-// Comparer l'équilibrage à la base de la branche, avant les changements propres à main.
-const referenceRevision = execFileSync('git', ['merge-base', 'HEAD', 'origin/main'], {
-  encoding: 'utf8',
-}).trim();
 const referenceDirectory = await mkdtemp(join(tmpdir(), 'cendre-lezards-'));
 try {
-  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', referenceRevision, 'public/game/'], {
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', 'origin/main', 'public/game/'], {
     encoding: 'utf8',
   }).trim().split('\n');
   for (const file of files.filter((name) => name.endsWith('.js'))) {
-    const content = execFileSync('git', ['show', `${referenceRevision}:${file}`]);
+    const content = execFileSync('git', ['show', `origin/main:${file}`]);
     await writeFile(join(referenceDirectory, file.slice('public/game/'.length)), content);
   }
   await writeFile(join(referenceDirectory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(referenceDirectory, 'sim.js')));
   assert.deepEqual(lizardBalance(Sim), lizardBalance(Reference));
+  assert.equal(Sim.stats('lezard', -1).damage, 14);
 } finally {
   await rm(referenceDirectory, { recursive: true, force: true });
 }
-console.log('PASS : trois Lézards-Piment espacés, retour individuel et équilibre identique à la base de la branche.');
+console.log('PASS : trois Lézards-Piment espacés, retour individuel et PV, cadence, butin et dégâts de compensation.');

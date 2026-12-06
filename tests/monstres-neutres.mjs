@@ -7,8 +7,8 @@ function advance(state, seconds) {
   const steps = Math.round(seconds / 0.05);
   for (let index = 0; index < steps; index++) S.tick(state, 0.05);
 }
-function hunter(state, team, x, y) {
-  S.spawn(state, 'knight', team);
+function hunter(state, team, x, y, type = 'knight') {
+  S.spawn(state, type, team);
   const unit = state.units.at(-1);
   Object.assign(unit, { x, y, harvest: null, path: [], hold: true });
   S.visibility(state);
@@ -37,8 +37,7 @@ function hunter(state, team, x, y) {
   const state = S.create();
   const camp = state.camps[0];
   const monster = state.monsters[0];
-  const unit = hunter(state, 0, camp.x - 110, camp.y);
-  unit.type = 'archer';
+  const unit = hunter(state, 0, camp.x - 110, camp.y, 'archer');
   S.tick(state, 0.05);
   assert.equal(monster.hp, monster.max, 'Aucun tir automatique sur un camp paisible');
   command(state, 0, { kind: 'move', ids: [unit.id], x: monster.x, y: monster.y, target: { id: monster.id } });
@@ -69,11 +68,11 @@ function hunter(state, team, x, y) {
   const unit = hunter(state, 0, monster.x, monster.y + 20);
   unit.retreat = true;
   S.tick(state, 0.05);
-  assert.equal(unit.hp, unit.max - 12);
+  assert.equal(unit.hp, unit.max - 24);
   advance(state, 1.1);
-  assert.equal(unit.hp, unit.max - 12, 'Pas de deuxième coup avant 1,2 s');
+  assert.equal(unit.hp, unit.max - 24, 'Pas de deuxième coup avant 1,2 s');
   advance(state, 0.15);
-  assert.equal(unit.hp, unit.max - 24, 'Deuxième coup après 1,2 s');
+  assert.equal(unit.hp, unit.max - 48, 'Deuxième coup après 1,2 s');
 }
 for (const team of [0, 1]) {
   const state = S.create();
@@ -108,7 +107,7 @@ for (const team of [0, 1]) {
   unit.y = monster.y + 20;
   S.visibility(state);
   S.tick(state, 0.05);
-  assert.equal(unit.hp, unit.max - 12);
+  assert.equal(unit.hp, unit.max - 24);
   assert.equal(unit.autoTargetId, monster.id, 'Riposte au sanglier qui attaque');
   monster.x = camp.x;
   monster.y = camp.y - 270;
