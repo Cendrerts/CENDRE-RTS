@@ -257,8 +257,8 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   background: #37465e;
 }
 
-#tacticalDeck button[aria-pressed="true"],
-#tacticalDeck button[aria-pressed="mixed"] {
+#tacticalDeck button[aria-pressed="true"]:not(:where(#addSelection[data-refused])),
+#tacticalDeck button[aria-pressed="mixed"]:not(:where(#addSelection[data-refused])) {
   border-color: #ffe2a2;
   background: #4b4535;
   box-shadow: inset 0 -2px #e2b970;
@@ -310,6 +310,10 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 
 #tacticalDeck #addSelection {
   font-size: 10px;
+}
+
+#tacticalDeck #addSelection[data-refused] {
+  opacity: .45;
 }
 
 #selectionHUD {

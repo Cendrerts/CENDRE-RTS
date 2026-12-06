@@ -3418,8 +3418,10 @@ const heroButton = createHUDCard(control('Héros', () => {
   updateSelection(new Set([hero.id]));
 }, { card: { name: 'Héros', effect: 'Tap : sélectionner · double-tap : centrer.' } }), null);
 heroButton.id = 'heroShortcut';
+heroButton.querySelector('.hud-label').remove();
 const heroArt = document.createElement('span');
 heroArt.className = 'hud-art';
+heroArt.setAttribute('aria-hidden', 'true');
 heroButton.prepend(heroArt);
 const heroLife = createPortraitLife();
 heroButton.append(heroLife);
@@ -3543,8 +3545,6 @@ function renderDeckGlobals(model) {
   }
   const heroAlive = Boolean(hero?.hp > 0);
   heroButton.toggleAttribute('data-refused', !heroAlive);
-  showElement(heroArt, heroSeen);
-  showElement(heroButton.querySelector('.hud-label'), !heroSeen);
   showElement(heroLife, heroAlive);
   const heroName = unitLabel('hero', 1, faction);
   setAttribute(heroButton, 'aria-label', heroSeen ? heroName + (heroAlive ? '' : ' · mort') : 'Héros');
