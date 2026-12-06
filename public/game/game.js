@@ -30,7 +30,7 @@ import { cookSVG } from './cooks.js';
 import { drawMinimap, exploredCamps } from './minimap.js';
 import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
-import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, drawTeamMarker, selectionRing, unitFeet, drawCargoRuby, drawMine, MINE_SPRITE_URL } from './unit-overlays.js';
+import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, drawTeamMarker, selectionRing, unitFeet, drawCargoRuby, drawMine, drawMineWorkerCount, MINE_SPRITE_URL } from './unit-overlays.js';
 import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
@@ -308,6 +308,8 @@ let queueSelection = '';
 
 let observedBuildSession;
 let observedBuildFailure = 0;
+let observedHarvestFeedback = 0;
+let harvestToastAt = -Infinity;
 const observedTowerLosses = new Map();
 let observedCacheCollection;
 const knownBraises = new Map();
@@ -324,6 +326,8 @@ function updateUI() {
   if (observedBuildSession !== buildSession) {
     observedBuildSession = buildSession;
     observedBuildFailure = 0;
+    observedHarvestFeedback = 0;
+    harvestToastAt = -Infinity;
   }
   const failure = state.buildFailures?.findLast((event) => event.team === player && state.time - event.time < 5);
   if (running && failure?.id > observedBuildFailure) {
@@ -338,6 +342,18 @@ function updateUI() {
   const braisesCycle = state.time >= 240 ? Math.floor((state.time - 240 + 1e-9) / 150) : -1;
   if (braisesCycle > observedBraisesCycle && state.braises?.some((foyer) => foyer.lit)) notify('Braises allumées');
   observedBraisesCycle = braisesCycle;
+  const harvestFeedback = running && (net ? state.harvestFeedback : state.harvestFeedback?.[player]);
+  const now = performance.now();
+  if (running && harvestFeedback?.id > observedHarvestFeedback) {
+    observedHarvestFeedback = harvestFeedback.id;
+    if (state.time - harvestFeedback.time < 5 && now - harvestToastAt >= 1000) {
+      harvestToastAt = now;
+      const { redirected, limit } = harvestFeedback;
+      notify(redirected
+        ? `Mine pleine (${limit}/${limit}) : ouvrier envoyé à la mine la plus proche`
+        : 'Toutes tes mines sont pleines');
+    }
+  }
   const army = state.units.filter((u) => u.team === player && u.hp > 0);
   selected = new Set([...selected].filter((id) => army.some((u) => u.id === id)));
   const stock = state.ingredients[player];
@@ -890,13 +906,18 @@ function handleFieldTap(e, duration) {
     showOrderFeedback(action, state.mines[action.index], action.ids);
     if (net) sendCommand(action);
     else Sim.gather(state, player, action.ids, action.index);
-    notify('Récolte automatique · Retour à la base pour déposer');
     updateUI();
     return;
   }
   if (action.kind === 'mine') {
     selectedMine = action.index;
     const mine = state.mines[action.index];
+    if (mine.owner === player) {
+      panelContext = { mine: action.index };
+      setDeckFolded(false);
+      updateUI();
+      return;
+    }
     notify(
       mine.name + ' · ' + (mine.boost ? 'Rendement ×2 · ' : '') + 'Base secondaire : 120 rubis',
     );
@@ -1511,11 +1532,16 @@ function draw() {
   for (const foyer of visibleBraises()) {
     drawBraises(ctx, foyer, scale, braisesNow);
   }
-  for (const mine of state.mines) {
+  const mineCounts = Sim.mineWorkerCounts(state, player);
+  const workerLimit = Sim.mineWorkerLimit(state, player);
+  for (const [index, mine] of state.mines.entries()) {
     const cellIndex = Math.floor(mine.y / CELL) * COLS + Math.floor(mine.x / CELL);
     if (state.explored[player][cellIndex]) {
       drawMine(ctx, mine, scale, performance.now() / 1000, renderCache, mineImage, buildingShadow,
         scale * canvas.width / viewWidth);
+      if (mine.owner === player) {
+        drawMineWorkerCount(ctx, mine, scale, mineCounts[index] ?? 0, workerLimit);
+      }
     }
   }
   for (let m of state.mines) {
@@ -2767,6 +2793,7 @@ function openSubmenu(name) {
 }
 
 function buildingPortrait(type) {
+  if (type === 'mine') return `<img src="${MINE_SPRITE_URL}" alt="">`;
   const art = buildingArt(type, Sim.factionIndex(state, player));
   const image = buildingImages.get(art?.name);
   return image ? `<img src="${image.src}" alt="">` : '';
@@ -3138,7 +3165,7 @@ function renderIdentity(model) {
   if (new Set(model.producers.map(({ unit }) => unit)).size > 1) {
     name = `${model.producers.length} bâtiments`;
   }
-  const signature = JSON.stringify([selectionScope, selectionPage, name, model.art,
+  const signature = JSON.stringify([selectionScope, selectionPage, name, model.art, model.harvesters,
     activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
   if (selectionHUD.dataset.signature !== signature && !held) {
@@ -3228,7 +3255,14 @@ function renderIdentity(model) {
       life.className = 'health-text';
       const bar = document.createElement('progress');
       bar.setAttribute('aria-label', 'Points de vie');
-      details.append(label, life, bar);
+      details.append(label);
+      if (model.structure || isSingle) details.append(life, bar);
+      if (model.harvesters) {
+        const harvesters = document.createElement('span');
+        harvesters.className = 'mine-harvesters';
+        harvesters.textContent = model.harvesters;
+        details.append(harvesters);
+      }
       if (queuePage) {
         const count = document.createElement('span');
         count.textContent = model.producers.length > 1

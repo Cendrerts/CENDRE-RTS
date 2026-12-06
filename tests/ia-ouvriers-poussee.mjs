@@ -73,6 +73,9 @@ function random() {
 }
 
 const state = S.create();
+// Le plafond Cuistots enlève le sixième revenu de la mine principale.
+// Préfinancer un remplacement pour maintenir la pression et le seuil à 240 s.
+state.rubies[0] += S.stats('commis', 0, state).cost;
 // Les rangs requis sont déjà débloqués pour isoler la réponse économique au push.
 state.bases[0].niveau = 3;
 state.bases[1].niveau = 2;

@@ -15,15 +15,15 @@ function scenario() {
   const before = pack(state);
   idleWorkers(state, 0);
   assert.equal(pack(state), before, 'Pure query');
-  state.mines[2].owner = 0;
-  state.mines[3].owner = 0;
+  Object.assign(state.mines[2], { owner: 0, depot: true });
+  Object.assign(state.mines[3], { owner: 0, depot: true });
   command(state, 0, { kind: 'gather', ids: [worker.id], index: 0 });
   state.mines[0].remaining = 0;
   S.tick(state, 0.05);
-  const base = state.bases[0];
+  const nearestFrom = { x: worker.x, y: worker.y };
   const nearest = [2, 3].sort((a, b) =>
-    Math.hypot(state.mines[a].x - base.x, state.mines[a].y - base.y) -
-    Math.hypot(state.mines[b].x - base.x, state.mines[b].y - base.y),
+    Math.hypot(state.mines[a].x - nearestFrom.x, state.mines[a].y - nearestFrom.y) -
+    Math.hypot(state.mines[b].x - nearestFrom.x, state.mines[b].y - nearestFrom.y),
   )[0];
   assert.equal(worker.harvest.mine, nearest);
   state.mines[nearest].hp = 0;

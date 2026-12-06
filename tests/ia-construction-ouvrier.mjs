@@ -50,7 +50,7 @@ for (const [team, difficulty] of [[0, 'normal'], [1, 'normal'], [0, 'difficile']
       assert.equal(order?.kind, 'construct');
       assert.equal(order.slotId, slot.id);
       assert.equal(order.type, slot.batiment.type);
-      starts.push({ slot, worker, time: state.time, checked: false });
+      starts.push({ slot, worker, time: state.time, resumed: false, checked: false });
     }
     if (mine) {
       assert.equal(order?.kind, 'build');
@@ -78,8 +78,10 @@ for (const [team, difficulty] of [[0, 'normal'], [1, 'normal'], [0, 'difficile']
     }
 
     for (const start of starts) {
-      if (start.checked || state.time < start.time + 30) continue;
-      assert(start.worker.harvest, faction + ' : le bâtisseur mine de nouveau après 30 s');
+      if (start.checked) continue;
+      if (start.worker.harvest) start.resumed = true;
+      if (state.time < start.time + 30) continue;
+      assert(start.resumed, faction + ' : le bâtisseur reprend la récolte dans les 30 s');
       start.checked = true;
     }
   }

@@ -32,12 +32,18 @@ function trip(withDepot, team, index) {
     assert.equal(s.rubies[team], 380);
     assert(!S.build(s, team, index));
     S.tick(s, S.RULES.depotConstructionTime);
-  } else m.owner = team;
+  } else {
+    // Same mine, with the only delivery point at the main base.
+    Object.assign(m, { owner: team, depot: true, site: { x: s.bases[team].x, y: s.bases[team].y } });
+  }
+  place(u, m.x, m.y);
+  u.harvest = null;
+  u.cargo = 0;
   assert(S.gather(s, team, [u.id], index));
   const start = s.time;
   const initial = s.rubies[team];
   for (let n = 0; n < 2400 && s.rubies[team] === initial; n++) S.tick(s, 0.05);
-  assert.equal(s.rubies[team] - initial, m.boost ? 20 : 10);
+  assert.equal(s.rubies[team] - initial, (team === 0 ? 10 : 7) * (m.boost ? 2 : 1));
   return s.time - start;
 }
 for (let team = 0; team < 2; team++)

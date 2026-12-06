@@ -1,5 +1,7 @@
 // User stats: speed and range converted to world pixels at 20 px per unit.
 export const RatsGout = {
+  mineWorkerLimit: 7,
+  harvestCapacity: 7,
   unitLimit: 45,
   nomFaction: 'Rats-Goût',
   styleDeJeu: 'Horde, nombre, vitesse de production accrue',

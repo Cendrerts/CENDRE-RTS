@@ -382,6 +382,11 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   white-space: nowrap;
 }
 
+#contextIdentity .mine-harvesters {
+  display: block;
+  margin-top: 2px;
+}
+
 #contextIdentity .identity-details > span:last-child {
   white-space: nowrap;
 }
