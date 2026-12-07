@@ -41,10 +41,12 @@ for (const team of [0, 1]) {
 
   command(state, team, { kind: 'recruit', type: 'commis', producerId: mainId });
   command(state, team, { kind: 'recruit', type: 'hero', producerId: mainId });
+  const recruitmentTime = Sim.stats('commis', team, state).production + Sim.stats('hero', team, state).production;
   Sim.tick(state, 44.9);
   assert.equal(base.niveau, 1);
   assert.equal(state.units.filter((unit) => unit.team === team && unit.type === 'commis').length, 2);
-  assert(state.units.some((unit) => unit.team === team && unit.type === 'hero'));
+  assert.equal(state.queues[team][0].type, 'hero');
+  assert.ok(Math.abs(state.queues[team][0].remaining - (recruitmentTime - 44.9)) < 1e-6);
   Sim.tick(state, 0.1);
   assert.equal(base.niveau, 2);
   assert.equal(base.readyAt, undefined);
@@ -56,7 +58,9 @@ for (const team of [0, 1]) {
   assert.equal(state.rubies[team], 0);
   assert.equal(base.readyAt, 105);
   assert.equal(panel().upgrade.name, team ? 'Palais des Ordures' : 'Grand Restaurant');
-  Sim.tick(state, 59.9);
+  Sim.tick(state, recruitmentTime - 45);
+  assert(state.units.some((unit) => unit.team === team && unit.type === 'hero'));
+  Sim.tick(state, 104.9 - recruitmentTime);
   assert.equal(base.niveau, 2);
   assert.equal(Sim.producers(state, team, 'archer').length, 1);
   Sim.tick(state, 0.1);

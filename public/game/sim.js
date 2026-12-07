@@ -650,8 +650,10 @@ function rallyBuilding(s, team, buildingId) {
   return s.slots?.[team]?.find((slot) => slot.id === buildingId && slot.occupe && !isUnderConstruction(s, slot));
 }
 function setRally(s, team, command) {
-  const building = rallyBuilding(s, team, command.buildingId);
-  if (s.winner !== null || !building) return false;
+  if (s.winner !== null) return false;
+  const ids = Array.isArray(command.buildingIds) ? command.buildingIds : [command.buildingId];
+  const buildings = [...new Set(ids)].map((id) => rallyBuilding(s, team, id)).filter(Boolean);
+  if (!buildings.length) return false;
   let rally;
   if (command.mineIndex !== undefined) {
     if (!Number.isInteger(command.mineIndex) || !availableMine(s, command.mineIndex, team)) return false;
@@ -664,7 +666,9 @@ function setRally(s, team, command) {
     if (!Number.isFinite(command.x) || !Number.isFinite(command.y)) return false;
     rally = { x: Math.max(0, Math.min(W, command.x)), y: Math.max(0, Math.min(H, command.y)) };
   }
-  building.rally = rally;
+  for (const building of buildings) {
+    building.rally = { ...rally };
+  }
   return true;
 }
 function rallyPoint(s, rally) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { CendreSim as Sim } from '../public/game/sim.js';
-import { buildingSelectionVisuals, buildingsOfType, selectedRecruitCommand, selectedRallyCommands } from '../public/game/selection.js';
+import { buildingSelectionVisuals, buildingsOfType, selectedRecruitCommand, selectedRallyCommand } from '../public/game/selection.js';
 import { panelModel } from '../public/game/panel.js';
 import { command } from '../lib/match.mjs';
 
@@ -68,21 +68,21 @@ for (const player of [0, 1]) {
       { producerId: ids[2], remaining: 20 },
     ];
     assert.equal(selectedRecruitCommand(state, player, config.unit, ids).producerId, ids[0], 'Charge en temps restant');
-    const rallies = selectedRallyCommands(state, player, ids, { x: 500, y: 500 });
-    assert.equal(rallies.length, 3);
-    for (const rally of rallies) command(state, player, rally);
+    const rally = selectedRallyCommand(state, player, ids, { x: 500, y: 500 });
+    assert.deepEqual(rally.buildingIds, ids);
+    command(state, player, rally);
     for (const slot of slots.slice(0, 3)) assert.deepEqual(slot.rally, { x: 500, y: 500 });
     assert.equal(slots[3].rally, undefined);
-    const unitRallies = selectedRallyCommands(state, player, ids, { unitId: state.units.find((unit) => unit.team === player).id });
-    for (const rally of unitRallies) command(state, player, rally);
-    for (const slot of slots.slice(0, 3)) assert.equal(slot.rally.unitId, unitRallies[0].unitId);
+    const unitRally = selectedRallyCommand(state, player, ids, { unitId: state.units.find((unit) => unit.team === player).id });
+    command(state, player, unitRally);
+    for (const slot of slots.slice(0, 3)) assert.equal(slot.rally.unitId, unitRally.unitId);
     state.queues[player] = Array.from({ length: 8 }, () => ({ producerId: ids[0], remaining: 1 }));
     assert.equal(selectedRecruitCommand(state, player, config.unit, ids).producerId, ids[1], 'Ignore les files pleines');
     slots[0].occupe = false;
     assert.equal(buildingsOfType(state, player, config.id, bounds).length, 2);
     slots[1].batiment.type = 'autre';
     assert.equal(buildingsOfType(state, player, config.id, bounds).length, 1);
-    assert.equal(selectedRallyCommands(state, player, ids, { x: 500, y: 500 }).length, 1);
+    assert.equal(selectedRallyCommand(state, player, ids, { x: 500, y: 500 }).buildingIds.length, 1);
     assert.equal(buildingSelectionVisuals(state, player, context).buildings.length, 1, 'Ignore les bâtiments disparus');
     assert.deepEqual(buildingSelectionVisuals(state, player, context).rallyLines.map(({ building }) => building.id), [ids[2]]);
   }

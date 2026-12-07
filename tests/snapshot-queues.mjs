@@ -93,7 +93,8 @@ for (let index = 0; index < 40; index++) {
 const { id: jobId, producerId } = match.sim.queues[0][0];
 command(match.sim, 0, { kind: 'cancelProduction', producerId, jobId });
 checkSnapshot(true);
-for (let index = 0; index < 49; index++) {
+const snapshotsUntilSpawn = Math.round(Sim.stats('commis', 0, match.sim).production / 0.1);
+for (let index = 0; index < snapshotsUntilSpawn - 1; index++) {
   advanceBetweenSnapshots();
   checkSnapshot(false);
 }

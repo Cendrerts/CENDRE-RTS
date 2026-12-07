@@ -113,13 +113,15 @@ try {
   // Détecter la règle par les cases visibles, y compris le rayon des dépôts terminés.
   const branchVision = buildingVision(Sim);
   const referenceHasBuildingVision = buildingVision(Reference).every((cell, index) => cell === branchVision[index]);
+  const referenceHasSameProduction = [0, 1].every((team) =>
+    Object.keys(Sim.TYPES).every((type) => Reference.stats(type, team, probe).production === Sim.stats(type, team).production));
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
-    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen
+    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

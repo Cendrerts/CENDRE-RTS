@@ -54,7 +54,7 @@ function attack(state, attacker, target) {
   assert(!state.units.includes(chef));
   state.units = [];
   assert(Sim.recruit(state, 'hero', 0, 'main_0'));
-  Sim.tick(state, 35);
+  Sim.tick(state, Sim.stats('hero', 0).production);
   const returned = state.units.find((unit) => unit.type === 'hero');
   assert.notEqual(returned.id, chef.id);
   assert.equal(returned.hp, 840);
