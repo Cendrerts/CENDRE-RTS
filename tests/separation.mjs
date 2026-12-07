@@ -130,6 +130,7 @@ S.spawn(combat, 'knight', 1);
 const [fighter, ally, enemy] = combat.units;
 ally.x = fighter.x;
 ally.y = fighter.y;
+ally.retreat = true;
 enemy.x = fighter.x + 30;
 enemy.y = fighter.y;
 fighter.target = enemy;

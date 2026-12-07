@@ -14,11 +14,12 @@ const unitFields = ['hp', 'damage', 'rate', 'range', 'speed', 'vision', 'cost', 
 for (const faction of [BrigadeCuisine, RatsGout]) {
   for (const [type, stats] of Object.entries(faction.unites)) {
     assertNumericFields(stats, unitFields, `${faction.nomFaction}.${type}`);
+    assertNumericFields(equilibrage.MOVING_RADII, [type], 'MOVING_RADII');
     assertNumericFields(equilibrage.RESTING_RADII, [type], 'RESTING_RADII');
   }
 }
 
-assertNumericFields(equilibrage.MOVING_RADII, ['knight', 'mage', 'default'], 'MOVING_RADII');
+assertNumericFields(equilibrage.MOVING_RADII, ['default'], 'MOVING_RADII');
 assertNumericFields(equilibrage, ['NEUTRAL_LEASH', 'EMBER_BURN_DAMAGE_PER_SECOND'], 'equilibrage.js');
 for (const type of ['sanglier', 'lezard', 'goinfre']) {
   assertNumericFields(equilibrage.NEUTRAL_STATS[type],
@@ -28,8 +29,9 @@ for (const type of ['sanglier', 'lezard', 'goinfre']) {
 
 const sim = await readFile(new URL('../public/game/sim.js', import.meta.url), 'utf8');
 assert.doesNotMatch(sim, /\bconst\s+(?:BOAR|LIZARD|GOINFRE|NEUTRAL_STATS|MOVING_RADII|RESTING_RADII)\s*=/);
-const movingRadius = sim.match(/cache\.radii\[index\]\s*=\s*([^;]+);/)?.[1] ?? '';
-assert.match(movingRadius, /MOVING_RADII\[unit\.type\]/);
+assert.match(sim, /cache\.radii\[index\]\s*=\s*collisionRadius\(unit\)/);
+const movingRadius = sim.match(/function collisionRadius\([^)]*\) \{\s*return ([^;]+);/)?.[1] ?? '';
+assert.match(movingRadius, /MOVING_RADII\[entity\.type\]/);
 assert.doesNotMatch(movingRadius, /\b\d/);
 const monstersTick = sim.match(/^function monstersTick\([^\n]+\n[\s\S]+?^}/m)?.[0] ?? '';
 assert.match(monstersTick, /const \{ speed, range, rate, damage, aggro \} = stats\(monster\.type, NEUTRAL\)/);

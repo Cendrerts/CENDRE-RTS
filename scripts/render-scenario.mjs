@@ -25,14 +25,24 @@ export function hordeScenario(sim) {
   const state = sim.create();
   state.units = [];
   const combatTypes = ['knight', 'archer', 'mage'];
+  const rows = 7;
+  const columnSpacing = 42;
+  const rowSpacing = 27;
+  const workerCount = 8;
   for (let team = 0; team < 2; team++) {
     const combatCount = team === 1 ? 45 : 30;
-    for (let index = 0; index < combatCount + 8; index++) {
+    const unitCount = combatCount + workerCount;
+    const columns = Math.ceil(unitCount / rows);
+    for (let index = 0; index < unitCount; index++) {
       const type = index < combatCount ? combatTypes[index % combatTypes.length] : 'commis';
       sim.spawn(state, type, team);
       const unit = state.units.at(-1);
-      unit.x = sim.W / 2 - 24 + team * 24 + (index % 5) * 4;
-      unit.y = sim.H / 2 - 15 + Math.floor(index / 5) * 3;
+      // Stagger the two grids so the armies start in contact with room to separate.
+      const column = Math.floor(index / rows) - (columns - 1) / 2;
+      const row = index % rows - (rows - 1) / 2;
+      const teamOffset = (team - 0.5) / 2;
+      unit.x = sim.W / 2 + (column + teamOffset) * columnSpacing;
+      unit.y = sim.H / 2 + (row + teamOffset) * rowSpacing;
       // Keep the full workload alive throughout warmup and measurement.
       unit.hp = 1e9;
       unit.max = 1e9;
