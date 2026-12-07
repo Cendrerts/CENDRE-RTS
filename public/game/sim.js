@@ -15,6 +15,7 @@ import {
   NEUTRAL_STATS,
   NEUTRAL_LEASH,
   EMBER_BURN_DAMAGE_PER_SECOND,
+  REGEN,
 } from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
@@ -315,7 +316,9 @@ function braisesTick(s, dt) {
         foyer.nextTickAt += 5;
       }
       for (const unit of nearby) {
-        if (!isCooks(s, unit.team)) applyDamage(s, unit, EMBER_BURN_DAMAGE_PER_SECOND * (end - cursor));
+        if (!isCooks(s, unit.team)) {
+          applyDamage(s, unit, EMBER_BURN_DAMAGE_PER_SECOND * (end - cursor), null, end);
+        }
       }
       if (holder !== NEUTRAL && !nearby.some((unit) => unit.team === holder && unit.type !== 'commis' && unit.hp > 0)) {
         foyer.holder = NEUTRAL;
@@ -698,6 +701,7 @@ function spawn(s, type, team, origin = null) {
     y: Math.floor(i / COLS) * CELL + 10,
     hp: stats(type, team, s).hp,
     max: stats(type, team, s).hp,
+    spawnedAt: s.time,
     cool: 0,
     path: [],
     target: null,
@@ -734,7 +738,7 @@ function matchStats(s) {
     duration: s.time,
   };
 }
-function applyDamage(s, target, damage, attacker = null) {
+function applyDamage(s, target, damage, attacker = null, damageAt = s.time) {
   if (target.base && isTutorial(s)) return;
   const attackerTeam = attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
@@ -746,7 +750,9 @@ function applyDamage(s, target, damage, attacker = null) {
   }
   target.hp -= damage;
   if (damage > 0) {
-    if (isMilitaryRat(s, target)) target.lastDamageAt = s.time;
+    if (wasAlive && !target.base && !target.structure && target.team !== NEUTRAL) {
+      target.lastDamageAt = Math.max(target.lastDamageAt ?? -Infinity, damageAt);
+    }
     if (target.devour?.automatic || target.devour?.startedAt != null) cancelDevour(target);
   }
   if (wasAlive && target.hp <= 0 && !target.base && !target.structure && target.type !== 'commis' && target.type !== 'lezard') {
@@ -2055,6 +2061,16 @@ function meleeSpace(attacker, target) {
   return collisionRadius(attacker) / (Math.PI * meleeRing(attacker, target));
 }
 
+function regenerateUnit(unit, time, dt) {
+  if (unit.hp <= 0 || unit.hp >= unit.max) return;
+  const lastCombat = Math.max(unit.lastAttackAt ?? -Infinity, unit.lastDamageAt ?? -Infinity);
+  const readyAt = Math.max(lastCombat, unit.spawnedAt ?? 0) + REGEN.delay;
+  const seconds = Math.min(dt, time - readyAt);
+  if (seconds > 1e-9) {
+    unit.hp = Math.min(unit.max, unit.hp + unit.max * REGEN.ratePerSecond * seconds);
+  }
+}
+
 function tick(s, dt) {
   migrateState(s, false);
   if (s.winner !== null) return;
@@ -2374,7 +2390,9 @@ function tick(s, dt) {
     }
   }
   if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
+  // Toutes les attaques du tick ont été résolues, quel que soit l'ordre des unités.
   for (const unit of s.units) {
+    regenerateUnit(unit, s.time, dt);
     if (unit.buildOrder) checkBuildArrival(s, unit);
   }
   separate(s.units, fighting, dt, s, contestedApproaches);
