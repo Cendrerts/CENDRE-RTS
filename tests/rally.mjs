@@ -50,17 +50,19 @@ function fixture() {
   S.recruit(state, 'commis', 0, 'main_0');
   advance(state, S.stats('commis', 0).production);
   const worker = state.units[0];
-  assert.equal(worker.retreat, false);
-  assert.equal(worker.attackDestination.x, 1030);
-  assert.equal(worker.attackDestination.y, 450);
+  assert.equal(worker.attackDestination, null);
   assert(worker.path.length > 0, 'The produced worker has a path to its ground rally');
   assert.deepEqual(worker.path.at(-1), { x: 1030, y: 450 });
   S.spawn(state, 'commis', 1);
   const enemy = state.units.at(-1);
-  Object.assign(enemy, { x: 870, y: 450, hp: 1, harvest: null, hold: true, retreat: true, path: [] });
+  Object.assign(enemy, { x: 870, y: 470, harvest: null, hold: true, retreat: true, path: [] });
   S.visibility(state);
-  advance(state, 20);
-  assert.equal(worker.lastAttackTargetId, enemy.id, 'The worker attacks an enemy on its way');
+  for (let tick = 0; tick < 400; tick++) {
+    S.tick(state, 0.05);
+    assert.equal(worker.target, null, 'The worker never targets the nearby enemy');
+    assert.equal(worker.autoTargetId, null, 'The worker never acquires an automatic target');
+    assert.equal(worker.lastAttackTargetId, undefined, 'The worker never attacks on its way');
+  }
   assert(Math.hypot(worker.x - 1030, worker.y - 450) < 25, 'The worker reaches its ground rally');
 }
 {
@@ -154,4 +156,25 @@ function fixture() {
   assert.equal(state.bases[1].rally, undefined);
   assert.throws(() => command(state, 0, { ...point, kind: 'setRally', buildingIds: ['main_1'] }));
 }
-console.log('PASS: rally production, worker and combat unit attack move, harvest, ownership, bounds, defaults and following.');
+{
+  const { state, slot } = fixture();
+  const point = { x: slot.x + 1500, y: slot.y };
+  command(state, 0, { ...point, kind: 'setRally', buildingIds: [slot.id] });
+  S.recruit(state, 'knight', 0, slot.id);
+  advance(state, S.stats('knight', 0).production);
+  const guard = state.units[0];
+  assert.equal(guard.retreat, false);
+  assert.equal(guard.attackDestination.x, point.x);
+  assert.equal(guard.attackDestination.y, point.y);
+  assert(guard.path.length > 0);
+
+  const encounter = guard.path[Math.floor(guard.path.length / 3)];
+  S.spawn(state, 'commis', 1);
+  const enemy = state.units.at(-1);
+  Object.assign(enemy, { ...encounter, hp: 1, harvest: null, hold: true, path: [] });
+  S.visibility(state);
+  advance(state, 30);
+  assert.equal(guard.lastAttackTargetId, enemy.id, 'The guard attacks the enemy encountered on its way');
+  assert(Math.hypot(guard.x - point.x, guard.y - point.y) < 25, 'The guard resumes and reaches its rally');
+}
+console.log('PASS: rally production, worker movement without combat, attack move, harvest, ownership, bounds, defaults and following.');

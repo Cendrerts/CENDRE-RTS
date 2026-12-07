@@ -85,8 +85,9 @@ export function melee(Sim) {
       const target = unit.target ?? byId.get(unit.autoTargetId);
       if (!target || target.team === unit.team || target.hp <= 0) continue;
       const distance = Math.hypot(target.x - unit.x, target.y - unit.y);
-      if (distance <= Sim.stats(unit.type, unit.team).range) attackers++;
-      if (unit.lastAttackAt === state.time && distance <= contactDistance &&
+      const range = Sim.stats(unit.type, unit.team).range;
+      if (distance <= range) attackers++;
+      if (unit.lastAttackAt === state.time && distance <= range + 2 &&
           unit.lastAttackTargetId === target.id) teamsInContact.add(unit.team);
     }
     // Premier tick qui atteint le maximum d'unités à portée de leur cible.

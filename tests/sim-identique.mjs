@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pack } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
+import { REGEN } from '../public/game/equilibrage.js';
 import { createAI } from '../public/game/ai.js';
 import { createMatch } from '../scripts/ia-diagnostic.mjs';
 import { loadedScenario } from '../scripts/render-scenario.mjs';
@@ -85,6 +86,9 @@ try {
   }
   await writeFile(join(directory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(directory, 'sim.js')));
+  const { REGEN: referenceRegen } = await import(pathToFileURL(join(directory, 'equilibrage.js')));
+  const referenceHasSameRegen = referenceRegen?.delay === REGEN.delay &&
+    referenceRegen.ratePerSecond === REGEN.ratePerSecond;
   const probe = Reference.create();
   const referenceHasSimpleHeroes = !Object.hasOwn(probe, 'heroProgress');
   const referenceHasRaidPlacement = Sim.create().pantries.every(({ x, y }, team) =>
@@ -98,6 +102,8 @@ try {
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasMineLimits = [0, 1].every((team) =>
     Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));
+  const referenceHasMovingSpacing = Object.entries(Sim.MOVING_RADII).every(([type, radius]) =>
+    Reference.MOVING_RADII?.[type] === radius);
   // Les nouveaux PV modifient les deux scénarios dès l'état initial.
   const referenceHasSameHealth = [0, 1].every((team) =>
     Object.keys(Sim.TYPES).every((type) => Reference.stats(type, team, probe).hp === Sim.stats(type, team).hp));
@@ -114,8 +120,8 @@ try {
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
-    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameProduction
+    referenceHasGuardedVein && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
+    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

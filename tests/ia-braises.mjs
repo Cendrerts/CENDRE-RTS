@@ -33,6 +33,9 @@ function advance(state, controller, seconds) {
 try {
   for (const team of [0, 1]) {
     const { state, rally, foyer, controller } = setup(team);
+    // Isoler le retour au ralliement des combats contre les camps sur le trajet.
+    state.monsters = [];
+    state.camps = [];
     controller.update(state);
     const departure = orders.find(([, , x, y]) => x === foyer.x && y === foyer.y);
     assert(departure);
@@ -103,6 +106,9 @@ try {
   }
   {
     const { state, foyer, controller } = setup(1, 'normal', 'archer');
+    // Mesurer la survie à la brûlure pendant la mission et le repli.
+    state.monsters = [];
+    state.camps = [];
     controller.update(state);
     const ids = orders.find(([, , x, y]) => x === foyer.x && y === foyer.y)[1];
     const members = state.units.filter((unit) => ids.includes(unit.id));
@@ -185,6 +191,9 @@ try {
     assert(ids.every((id) => orders.some(([, units, x, y, , retreat]) => retreat &&
       units.includes(id) && x === rally.x && y === rally.y)));
     state.units = state.units.filter((unit) => unit.team !== 1 || unit.type === 'commis');
+    // Isoler le prochain allumage des pertes contre les camps pendant l'attente.
+    state.monsters = [];
+    state.camps = [];
     const returned = new Set();
     for (let step = 0; step < 300; step++) {
       advance(state, controller, 0.1);

@@ -103,8 +103,8 @@ try {
     Object.assign(invader, { x: base.x - 100, y: base.y, cool: Infinity, hold: true });
     orders = [];
     advanceObserved(1.5);
-    assert(orders.some(([, ids, x, y]) => ids.includes(capturer.id) &&
-      x === invader.x && y === invader.y), 'La défense interrompt la riposte');
+    assert(orders.some(([, ids, , , target]) => ids.includes(capturer.id) &&
+      target === invader), 'La défense interrompt la riposte');
     invader.hp = 0;
     orders = [];
     let departure;

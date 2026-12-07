@@ -1,12 +1,17 @@
 import { BrigadeCuisine } from './cooks-config.js';
 
+export const REGEN = Object.freeze({ delay: 5, ratePerSecond: 0.02 });
+
 // Compensation des PV ×2 (#388) : mettre à 1 pour revenir aux dégâts d'origine.
 export const NEUTRAL_DAMAGE_MULTIPLIER = 2;
 export const BRAZIER_DAMAGE_MULTIPLIER = 2;
 
 export const MOVING_RADII = Object.freeze({
-  knight: 12,
-  mage: 11,
+  commis: 9,
+  archer: 10,
+  mage: 12,
+  knight: 13,
+  hero: 14,
   default: 9,
 });
 
