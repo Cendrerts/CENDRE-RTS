@@ -1,5 +1,7 @@
 const FACTION_COLORS = ['#74b9ff', '#b6ed63'];
 
+export const ATTACK_ONE_ICON_PATH = 'm5 19 13-13 2-2v6L9 21M3 14l7 7M6 18l-3 3';
+
 // Shared button icons: no font or external asset required.
 const paths = {
   "festin": "M3 11h18v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM7 7V3m5 4V1m5 6V3M1 13h2m18 0h2",
@@ -7,6 +9,10 @@ const paths = {
   "scavenge": "M7 13l6-6a3 3 0 1 1 5-3 3 3 0 1 1-1 6l-7 7a3 3 0 1 1-6 1 3 3 0 1 1 3-5Z",
   "ragout": "M4 10h16v5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6ZM8 7c-3-2 3-3 0-5m8 5c-3-2 3-3 0-5M1 12h3m16 0h3",
   "minus": "M4 12h16",
+  "attaque1": ATTACK_ONE_ICON_PATH,
+  "attaque2": "m3 3 5 1 12 12-4 4L4 8ZM14 22l8-8M18 18l3 3M21 3l-5 1-5 5m-2 2-5 5 4 4 5-5m2-2 5-5 1-5M2 14l8 8m-4-4-3 3",
+  "defense1": "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z",
+  "defense2": "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6ZM8 12l3 3 5-6",
   "hold": "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z",
   "stop": "M5 5h14v14H5Z",
   "crossedSwords": "m3 3 5 1 12 12-4 4L4 8ZM14 22l8-8M18 18l3 3M21 3l-5 1-5 5m-2 2-5 5 4 4 5-5m2-2 5-5 1-5M2 14l8 8m-4-4-3 3",

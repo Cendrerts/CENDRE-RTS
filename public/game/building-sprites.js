@@ -9,6 +9,7 @@ const FACTION_ART = [
     depot: sprite('cuistots-boucherie', 76, 14, 253, 236),
     garde_manger: sprite('cuistots-four', 54, 10, 262, 247),
     boucherie: sprite('cuistots-epices', 54, 10, 252, 243),
+    coutellerie: sprite('cuistots-boucherie', 54, 10, 253, 236),
     ecole_brigade: sprite('cuistots-banquet', 54, 10, 317, 238),
   },
   {
@@ -16,6 +17,7 @@ const FACTION_ART = [
     depot: sprite('rats-decharge', 76, 14, 264, 213),
     niche_ordures: sprite('rats-forge', 54, 10, 273, 227),
     atelier_ferraille: sprite('rats-os', 54, 10, 263, 213),
+    bric_a_brac: sprite('rats-decharge', 54, 10, 264, 213),
     autel_peste: sprite('rats-autel', 54, 10, 344, 261),
   },
 ];

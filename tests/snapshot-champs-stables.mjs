@@ -5,7 +5,7 @@ import { RealtimeClient } from '../public/game/realtime.js';
 import { resourceChanges, resourceStock } from '../public/game/resource-feedback.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 
-const stableFields = ['camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback'];
+const stableFields = ['upgrades', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback'];
 
 class Socket {
   messages = [];
@@ -466,3 +466,32 @@ checkPlayer([]);
 match.sim.visible[player.team][cacheCell] = 0;
 checkPlayer(['caches']);
 assert.equal(received.at(-1).caches[0].capturingTeam, -1);
+
+const researchTeam = player.team;
+match.sim.rubies[researchTeam] = 300;
+const researchBuilding = Sim.buildingsFor(match.sim, researchTeam).find(({ research }) => research);
+assert(Sim.construct(match.sim, researchTeam, researchBuilding.id));
+match.sim.time += researchBuilding.constructionTime;
+
+// Même avec le bâtiment visible, la recherche ne modifie que le flux privé.
+match.sim.visible[opponent.team].fill(1);
+match.snapshot(opponentSocket);
+assert(!Object.hasOwn(JSON.parse(opponentSocket.messages.at(-1)).state, 'upgrades'));
+opponentClient.socket.receive(opponentSocket.messages.at(-1));
+assert.equal(opponentState.upgrades[researchTeam], null);
+command(match.sim, researchTeam, { kind: 'research', id: 'attaque1' });
+for (const transition of ['start', 'unchanged', 'cancel']) {
+  if (transition === 'cancel') command(match.sim, researchTeam, { kind: 'cancelResearch', id: 'attaque1' });
+  match.snapshot(replacement);
+  const raw = replacement.messages.at(-1);
+  const wire = JSON.parse(raw).state;
+  assert.equal(Object.hasOwn(wire, 'upgrades'), transition !== 'unchanged');
+  if (wire.upgrades) assert.equal(wire.upgrades[opponent.team], null);
+  client.socket.receive(raw);
+  assert.deepEqual(received.at(-1).upgrades, view(match.sim, researchTeam).upgrades);
+  match.snapshot(opponentSocket);
+  const opponentRaw = opponentSocket.messages.at(-1);
+  assert(!Object.hasOwn(JSON.parse(opponentRaw).state, 'upgrades'));
+  opponentClient.socket.receive(opponentRaw);
+  assert.equal(opponentState.upgrades[researchTeam], null);
+}

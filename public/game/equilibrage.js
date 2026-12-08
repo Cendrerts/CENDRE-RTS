@@ -66,3 +66,18 @@ export const NEUTRAL_STATS = {
 
 export const NEUTRAL_LEASH = 260;
 export const EMBER_BURN_DAMAGE_PER_SECOND = 2 * BRAZIER_DAMAGE_MULTIPLIER;
+
+export const UPGRADES = Object.freeze({
+  attaque1: { name: 'Attaque 1', stat: 'attaque', level: 1, multiplier: 1.10, cost: 150, duration: 45, towerLevel: 2 },
+  attaque2: { name: 'Attaque 2', stat: 'attaque', level: 2, multiplier: 1.20, cost: 350, duration: 60, towerLevel: 3, previous: 'attaque1' },
+  defense1: { name: 'Défense 1', stat: 'defense', level: 1, multiplier: 0.90, cost: 150, duration: 45, towerLevel: 2 },
+  defense2: { name: 'Défense 2', stat: 'defense', level: 2, multiplier: 0.80, cost: 350, duration: 60, towerLevel: 3, previous: 'defense1' },
+});
+
+export const RESEARCH_BUILDING = Object.freeze({
+  research: true,
+  rank: 2,
+  towerLevel: 2,
+  cost: 150,
+  constructionTime: 30,
+});

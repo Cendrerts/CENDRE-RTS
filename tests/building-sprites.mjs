@@ -27,8 +27,8 @@ const worldDraws = [];
 const context = { drawImage: (...args) => worldDraws.push(args) };
 const shadow = {};
 const expected = [
-  ['base-cuistots', 'cuistots-boucherie', 'cuistots-four', 'cuistots-epices', 'cuistots-banquet'],
-  ['base-rats', 'rats-decharge', 'rats-forge', 'rats-os', 'rats-autel'],
+  ['base-cuistots', 'cuistots-boucherie', 'cuistots-four', 'cuistots-epices', 'cuistots-banquet', 'cuistots-boucherie'],
+  ['base-rats', 'rats-decharge', 'rats-forge', 'rats-os', 'rats-autel', 'rats-decharge'],
 ];
 const shared = {
   watchtower: 'tour-de-guet',

@@ -43,7 +43,7 @@ for (const team of [0, 1])
     const s = S.create(),
       slot = s.slots[team][3];
     s.rubies[team] = cfg.cost - 1;
-    s.bases[team].niveau = cfg.rank - 1;
+    s.bases[team].niveau = cfg.towerLevel ?? cfg.rank - 1;
     assert.throws(() => startNearbyConstruction(s, team, { kind: 'construct', type: cfg.id, slotId: slot.id }));
     assert.equal(s.rubies[team], cfg.cost - 1);
     assert(!slot.occupe);
@@ -58,5 +58,5 @@ for (const team of [0, 1])
     assert.equal(s.rubies[team], cfg.cost);
   }
 console.log(
-  'PASS: all six building prices, insufficient funds, exact balance and no charges on rejected construction.',
+  'PASS: all eight building prices, insufficient funds, exact balance and no charges on rejected construction.',
 );
