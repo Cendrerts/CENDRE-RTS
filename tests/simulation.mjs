@@ -74,18 +74,18 @@ assert.equal(s.units.filter((u) => u.type === 'commis').length, 2);
 assert(S.recruit(s, 'commis', 0));
 assert.equal(s.rubies[0], 60);
 assert(S.recruit(s, 'commis', 1));
-assert.equal(s.queues[1][0].remaining, 5);
-assert.equal(s.queues[0][0].remaining, 5);
+assert.equal(s.queues[1][0].remaining, S.stats('commis', 1, s).production);
+assert.equal(s.queues[0][0].remaining, S.stats('commis', 0, s).production);
 assert.equal(s.units.length, 2);
 
 // Timed production, reserved population and faction stats.
 s = idle();
 S.recruit(s, 'commis', 1);
-S.tick(s, 4.9);
+S.tick(s, S.stats('commis', 1, s).production - 0.1);
 assert.equal(s.units.filter((u) => u.team === 1).length, 1);
 S.tick(s, 0.1);
 assert.equal(s.units.filter((u) => u.team === 1).length, 2);
-assert.equal(s.units.at(-1).max, 45);
+assert.equal(s.units.at(-1).max, 90);
 s = idle();
 s.rubies[1] = 99999;
 for (let i = 0; i < 8; i++) assert(S.recruit(s, 'mage', 1));
@@ -130,25 +130,23 @@ S.tick(s, 0.05);
 assert.equal(ah - a.hp, 18);
 assert.equal(bh - b.hp, 18);
 assert.equal(ally.hp, fh);
-assert.equal(S.stats('knight', 1).hp, 110);
+assert.equal(S.stats('knight', 1).hp, 220);
 assert.equal(S.stats('archer', 1).damage, 11);
 console.log('PASS: Rats-Goût queue, timings, stats, splash, no friendly fire.');
 
 // Both factions finish each unit only after its full production duration.
-for (const [team, times] of [
-  [0, [5, 20, 24, 45]],
-  [1, [5, 10, 12, 22]],
-])
-  for (const [i, type] of ['commis', 'knight', 'archer', 'mage'].entries()) {
+for (const team of [0, 1]) {
+  for (const type of ['commis', 'knight', 'archer', 'mage']) {
     const state = idle();
     assert(S.recruit(state, type, team));
-    S.tick(state, times[i] - 0.1);
+    S.tick(state, S.stats(type, team, state).production - 0.1);
     assert.equal(state.units.filter((u) => u.team === team).length, 1);
     S.tick(state, 0.1);
     assert.equal(state.units.filter((u) => u.team === team).length, 2);
     assert.equal(state.units.at(-1).max, S.stats(type, team).hp);
     assert.equal(state.queues[team].length, 0);
   }
+}
 // Elite chef splashes nearby foes but never allies.
 {
   const state = idle();
@@ -175,9 +173,9 @@ for (const [team, times] of [
   S.tick(state, 0.01);
   assert.deepEqual(
     foes.map((u) => u.hp),
-    [75, 75],
+    [185, 185],
   );
-  assert.equal(friend.hp, 200);
+  assert.equal(friend.hp, 400);
 }
 console.log('PASS: asymmetric production for all eight units and elite chef splash.');
 

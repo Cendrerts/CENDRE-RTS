@@ -74,7 +74,7 @@ function random() {
 
 const state = S.create();
 // Le plafond Cuistots enlève le sixième revenu de la mine principale.
-// Préfinancer un remplacement pour maintenir la pression et le seuil à 240 s.
+// Préfinancer un remplacement pour maintenir la pression économique.
 state.rubies[0] += S.stats('commis', 0, state).cost;
 // Les rangs requis sont déjà débloqués pour isoler la réponse économique au push.
 state.bases[0].niveau = 3;
@@ -90,13 +90,16 @@ S.visibility(state);
 
 const brutal = createAI(0, 'brutal');
 const opponent = scriptedPush(1);
-while (state.time < 240 && state.winner === null) {
+// La production ralentie décale la défense, la reprise de la deuxième mine
+// puis la formation des remplaçants. Maintenir le push pendant la récupération.
+const deadline = 300;
+while (state.time < deadline && state.winner === null) {
   brutal.update(state);
   opponent(state);
   S.tick(state, 0.1);
 }
 
-assert(state.time >= 240, 'La partie doit atteindre 240 s');
+assert(state.time >= deadline, `La partie doit atteindre ${deadline} s`);
 const workers = state.units.filter((unit) => unit.team === 0 && unit.type === 'commis');
-assert(workers.length >= 8, `Push 2 à 240 s : ${workers.length} ouvriers Brutal sur les 8 attendus`);
-console.log(`Push 2 à 240 s : ${workers.length} ouvriers Brutal`);
+assert(workers.length >= 8, `Push 2 à ${deadline} s : ${workers.length} ouvriers Brutal sur les 8 attendus`);
+console.log(`Push 2 à ${deadline} s : ${workers.length} ouvriers Brutal`);

@@ -15,7 +15,7 @@ import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
 import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
-import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommands, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
+import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
 import { createGestures } from './gestures.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
@@ -849,15 +849,17 @@ function handleFieldTap(e, duration) {
   if (openedBuilding && rallyArmed === openedBuilding.id) {
     let target = null;
     resolveTap(state, player, new Set(), p, scale, (candidate) => { target = candidate; });
-    const command = { kind: 'setRally', buildingId: openedBuilding.id, x: p.x, y: p.y };
+    const destination = { x: p.x, y: p.y };
     if (target?.category === 'mine' && target.target.owner === player && !Sim.isDepotUnderConstruction(target.target)) {
-      command.mineIndex = state.mines.indexOf(target.target);
+      destination.mineIndex = state.mines.indexOf(target.target);
     } else if (target?.action.kind === 'select') {
-      command.unitId = target.target.id;
+      destination.unitId = target.target.id;
     }
     rallyArmed = null;
-    const ids = panelContext.producerIds || [openedBuilding.id];
-    for (const rallyCommand of selectedRallyCommands(state, player, ids, command)) panelCommand(rallyCommand);
+    const command = panelContext.producerIds
+      ? selectedRallyCommand(state, player, panelContext.producerIds, destination)
+      : { ...destination, kind: 'setRally', buildingId: openedBuilding.id };
+    panelCommand(command);
     return;
   }
   if (duration >= 550 && isEmptyTap(state, player, p, scale)) {

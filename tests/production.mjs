@@ -56,7 +56,7 @@ for (let team = 0; team < 2; team++) {
   assert.equal(p.baseId, 'mine_2');
   assert(S.recruit(s, 'archer', 0, p.id));
   assert(S.recruit(s, 'commis', 0, 'mine_2'));
-  advance(s, 5);
+  advance(s, S.stats('commis', 0).production);
   const worker = s.units.at(-1);
   assert.equal(worker.type, 'commis');
   assert(Math.hypot(worker.x - m.site.x, worker.y - m.site.y) < 60);

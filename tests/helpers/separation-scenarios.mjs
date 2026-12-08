@@ -76,7 +76,7 @@ export function melee(Sim) {
   let peakAttackers = 0;
   let firstHitAt;
   const teamsInContact = new Set();
-  for (let step = 0; step < 3600; step++) {
+  for (let step = 0; step < 7200; step++) {
     Sim.tick(state, dt);
     if (state.units.some((unit) => unit.lastAttackAt === state.time)) firstHitAt ??= state.time;
     const byId = new Map(state.units.map((unit) => [unit.id, unit]));
@@ -85,8 +85,9 @@ export function melee(Sim) {
       const target = unit.target ?? byId.get(unit.autoTargetId);
       if (!target || target.team === unit.team || target.hp <= 0) continue;
       const distance = Math.hypot(target.x - unit.x, target.y - unit.y);
-      if (distance <= Sim.stats(unit.type, unit.team).range) attackers++;
-      if (unit.lastAttackAt === state.time && distance <= contactDistance &&
+      const range = Sim.stats(unit.type, unit.team).range;
+      if (distance <= range) attackers++;
+      if (unit.lastAttackAt === state.time && distance <= range + 2 &&
           unit.lastAttackTargetId === target.id) teamsInContact.add(unit.team);
     }
     // Premier tick qui atteint le maximum d'unités à portée de leur cible.
@@ -98,5 +99,5 @@ export function melee(Sim) {
       return { peak, teamsInContact: teamsInContact.size, duration: state.time - firstHitAt };
     }
   }
-  throw new Error('Le combat 20 contre 20 dépasse 60 s');
+  throw new Error('Le combat 20 contre 20 dépasse 120 s');
 }

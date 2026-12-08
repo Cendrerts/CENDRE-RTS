@@ -132,4 +132,49 @@ function fixture() {
   assert.throws(() => command(state, 0, { kind: 'setRally', buildingId: 'mine_2', x: 10, y: 10 }));
   assert.throws(() => command(state, 0, { kind: 'setRally', buildingId: 'main_0', unitId: state.units[1].id }));
 }
+{
+  const state = S.create();
+  state.rubies[0] = 9999;
+  const mine = state.mines[2];
+  Object.assign(state.units[0], { x: mine.x, y: mine.y });
+  assert(S.build(state, 0, 2));
+  S.tick(state, S.RULES.depotConstructionTime);
+  for (const baseId of ['main_0', 'mine_2']) {
+    for (let index = 0; index < 7; index++) {
+      assert(S.construct(state, 0, S.BUILDINGS[0][0].id, baseId));
+    }
+  }
+  const slots = state.slots[0].filter((slot) => slot.occupe);
+  state.time = Math.max(...slots.map((slot) => slot.batiment.readyAt));
+  assert.equal(slots.length, 14, 'La sélection dépasse la limite de 12 commandes par requête HTTP');
+  const point = { x: 2210, y: 430 };
+  const buildingIds = slots.map((slot) => slot.id);
+  command(state, 0, { ...point, kind: 'setRally', buildingIds: [...buildingIds, 'main_1'] });
+  for (const slot of slots) {
+    assert.deepEqual(slot.rally, point);
+  }
+  assert.equal(state.bases[1].rally, undefined);
+  assert.throws(() => command(state, 0, { ...point, kind: 'setRally', buildingIds: ['main_1'] }));
+}
+{
+  const { state, slot } = fixture();
+  const point = { x: slot.x + 1500, y: slot.y };
+  command(state, 0, { ...point, kind: 'setRally', buildingIds: [slot.id] });
+  S.recruit(state, 'knight', 0, slot.id);
+  advance(state, S.stats('knight', 0).production);
+  const guard = state.units[0];
+  assert.equal(guard.retreat, false);
+  assert.equal(guard.attackDestination.x, point.x);
+  assert.equal(guard.attackDestination.y, point.y);
+  assert(guard.path.length > 0);
+
+  const encounter = guard.path[Math.floor(guard.path.length / 3)];
+  S.spawn(state, 'commis', 1);
+  const enemy = state.units.at(-1);
+  Object.assign(enemy, { ...encounter, hp: 1, harvest: null, hold: true, path: [] });
+  S.visibility(state);
+  advance(state, 30);
+  assert.equal(guard.lastAttackTargetId, enemy.id, 'The guard attacks the enemy encountered on its way');
+  assert(Math.hypot(guard.x - point.x, guard.y - point.y) < 25, 'The guard resumes and reaches its rally');
+}
 console.log('PASS: rally production, worker movement without combat, attack move, harvest, ownership, bounds, defaults and following.');

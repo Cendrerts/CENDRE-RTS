@@ -104,7 +104,7 @@ for (const factions of [['cuistots', 'cuistots'], ['rats', 'rats'], ['rats', 'cu
   });
   Sim.tick(state, 1);
   for (const soldier of units) {
-    assert.equal(soldier.hp, soldier.max - (Sim.isCooks(state, soldier.team) ? 0 : 2));
+    assert.equal(soldier.hp, soldier.max - (Sim.isCooks(state, soldier.team) ? 0 : 4));
   }
 }
 

@@ -22,7 +22,7 @@ for (const team of [0, 1]) {
     if (difficulty === 'normal') {
       assert(state.time - readyAt < 10);
       // La mort autorise une nouvelle production, sans second héros vivant.
-      Sim.tick(state, 35);
+      Sim.tick(state, Sim.stats('hero', team).production);
       assert(state.units.some((unit) => unit.team === team && unit.type === 'hero'));
       state.units = state.units.filter((unit) => unit.team !== team || unit.type !== 'hero');
       state.rubies[team] = 150;

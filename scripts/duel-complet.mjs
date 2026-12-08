@@ -174,7 +174,7 @@ function verifierSnapshot(joueur, { state, team, status }) {
   }
 }
 
-function jouer(joueur, equipe, attaquer, aleatoire) {
+function jouer(joueur, equipe, attaquer, aleatoire, pointDeCombat) {
   if (joueur.statut !== 'playing') return;
   const envoyer = (ordre) => {
     if (!joueur.client.command(ordre, ++joueur.sequence)) {
@@ -226,7 +226,10 @@ function jouer(joueur, equipe, attaquer, aleatoire) {
     const ids = joueur.unitesPourOrdres
       .filter((unite) => unite.team === equipe && unite.hp > 0 && unite.type !== 'commis')
       .map(({ id }) => id);
-    const { x, y } = joueur.etat.bases[attaquer ? 1 - equipe : equipe];
+    const destination = attaquer
+      ? pointDeCombat ?? joueur.etat.bases[1 - equipe]
+      : joueur.etat.bases[equipe];
+    const { x, y } = destination;
     if (ids.length) envoyer({ kind: 'attackMove', ids, x, y });
   }
 }
@@ -265,7 +268,7 @@ function mesurer(receptions, debut, fin) {
   };
 }
 
-export async function mesurerDuelComplet(minutes = 10, { factions } = {}) {
+export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat } = {}) {
   if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * MINUTE + DELAI)) {
     throw new Error('--minutes attend un entier strictement positif.');
   }
@@ -325,7 +328,10 @@ export async function mesurerDuelComplet(minutes = 10, { factions } = {}) {
     const fin = minute * MINUTE;
     for (let instant = fin - MINUTE + 5000; instant <= fin; instant += 5000) {
       await horloge.avancer(instant);
-      for (const joueur of joueurs) jouer(joueur, joueur.equipe, instant >= 30_000 && instant % 20_000 === 10_000, aleatoire);
+      const attaquer = instant >= 30_000 && instant % 20_000 === 10_000;
+      for (const joueur of joueurs) {
+        jouer(joueur, joueur.equipe, attaquer, aleatoire, pointDeCombat);
+      }
     }
     const vivantes = match.sim.units.filter(({ hp }) => hp > 0).length;
     // Toutes les trames émises jusqu'à la borne sont livrées 40 ms plus tard.

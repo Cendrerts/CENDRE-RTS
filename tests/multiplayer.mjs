@@ -59,7 +59,7 @@ await sync(a, { seq: 1, command: { kind: 'recruit', type: 'commis' } });
 r = await sync(a, { seq: 1, command: { kind: 'recruit', type: 'commis' } });
 assert.equal(r.state.units.length, 1);
 assert.equal(r.state.queues[0].length, 1);
-assert.equal(r.state.queues[0][0].remaining, 5);
+assert.equal(r.state.queues[0][0].remaining, S.stats('commis', 0).production);
 const results = await Promise.all([
   sync(a, { seq: 2, command: { kind: 'recruit', type: 'knight' } }),
   sync(b, { seq: 1, command: { kind: 'recruit', type: 'archer' } }),
@@ -141,7 +141,7 @@ const cr = await handle(
   now + 4000,
 );
 assert.equal(cr.state.units.filter((u) => u.type === 'commis').length, 1);
-assert.equal(cr.state.queues[0][0].remaining, 5);
+assert.equal(cr.state.queues[0][0].remaining, S.stats('commis', 0).production);
 const dr = await handle(
   db,
   {
@@ -155,7 +155,7 @@ const dr = await handle(
 );
 assert(!dr.error);
 assert.equal(dr.state.queues[1][0].type, 'commis');
-assert.equal(dr.state.queues[1][0].remaining, 5);
+assert.equal(dr.state.queues[1][0].remaining, S.stats('commis', 1).production);
 assert.equal(cr.state.queues[1].length, 0);
 
 // Multiple commands processed in one transaction, in order, without duplicate spend.

@@ -32,7 +32,7 @@ function checkMembers(state) {
   assert.deepEqual([camp.x, camp.y], [2000, 1100]);
   checkMembers(state);
   const { damage, rate, range, speed, aggro } = Sim.stats('goinfre', -1);
-  assert.deepEqual([damage, rate, range, speed, aggro], [28, 1.5, 30, Sim.stats('commis', 0).speed * 0.7, 110]);
+  assert.deepEqual([damage, rate, range, speed, aggro], [56, 1.5, 30, Sim.stats('commis', 0).speed * 0.7, 110]);
 
   const worker = state.units[0];
   const veinIndex = state.mines.findIndex((mine) => mine.boost);

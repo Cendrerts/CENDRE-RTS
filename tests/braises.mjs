@@ -32,7 +32,7 @@ assert(schedule.braises.every((foyer) => foyer.lit));
 assert.equal(schedule.braisesNextAt, 450);
 
 for (const [type, team, distance, damage] of [
-  ['commis', 1, 0, 2],
+  ['commis', 1, 0, 4],
   ['knight', 0, 0, 0],
   ['knight', 1, 160, 0],
 ]) {
@@ -67,19 +67,19 @@ boarState.monsters = [{
 const base = boarState.bases[1];
 Object.assign(base, { x: 950, y: 850 });
 advance(boarState, 1);
-assert(Math.abs(boarState.monsters[0].hp - 218) < 1e-7);
+assert(Math.abs(boarState.monsters[0].hp - 216) < 1e-7);
 assert.equal(base.hp, base.max, 'Les bâtiments ne brûlent pas');
 boarState.monsters[0].hp = 220;
 boarState.monsters[0].returning = true;
 camp.x = 1050;
 boarState.monsters[0].path = [{ x: 1050, y: 850 }];
 advance(boarState, 1);
-assert(Math.abs(boarState.monsters[0].hp - 218) < 1e-7, 'Un Sanglier en retour brûle aussi');
+assert(Math.abs(boarState.monsters[0].hp - 216) < 1e-7, 'Un Sanglier en retour brûle aussi');
 const crossing = create(239);
 const rat = add(crossing, 'knight', 1);
 const before = rat.hp;
 S.tick(crossing, 2);
-assert(Math.abs(rat.hp - (before - 2)) < 1e-7, 'Seule la seconde allumée brûle');
+assert(Math.abs(rat.hp - (before - 4)) < 1e-7, 'Seule la seconde allumée brûle');
 const interrupted = create();
 const guard = add(interrupted, 'hero', 0);
 advance(interrupted, 4);

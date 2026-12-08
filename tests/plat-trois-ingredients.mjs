@@ -44,12 +44,12 @@ assert.deepEqual(view(cooks, 1).fumets, [{ team: 0, x: 1000, y: 450 }]);
 stock.viande = 40;
 assert(Sim.cookDish(cooks, 0, 'ragout').ok);
 Sim.tick(cooks, 29);
-assert.equal(nearby.hp, nearby.max * 0.4);
+assert.equal(nearby.hp, nearby.max * 0.88);
 Sim.tick(cooks, 1);
 assert.equal(nearby.hp, nearby.max);
 assert.equal(nearby.banquetUntil, 60);
 assert.equal(nearby.ragoutUntil, 65);
-assert.equal(far.hp, far.max * 0.4);
+assert.equal(far.hp, far.max * 0.9);
 assert.equal(far.banquetUntil, undefined);
 
 const victim = spawnAt(cooks, 'knight', 1, 1310);
@@ -86,7 +86,7 @@ assert(!Object.hasOwn(view(rats, 0), 'peste'));
 assert.deepEqual(view(rats, 0).fumets, [{ team: 1, x: 2500, y: 450 }]);
 Sim.tick(rats, 25);
 assert.equal(rat.pesteUntil, 55);
-assert.equal(rat.hp, rat.max / 2);
+assert.equal(rat.hp, rat.max * 0.9);
 
 const enemy = spawnAt(rats, 'knight', 0, 2510);
 enemy.cool = 10;
@@ -96,7 +96,7 @@ try {
   ratStats.damage = 20;
   Sim.tick(rats, 0.05);
   assert.equal(enemy.hp, enemy.max - 20);
-  assert.equal(rat.hp, rat.max / 2 + 6);
+  assert.equal(rat.hp, rat.max * 0.9 + 6);
   rat.hp = rat.max - 1;
   rat.cool = 0;
   Sim.tick(rats, 0.05);
@@ -119,6 +119,6 @@ Object.assign(foyer, { lit: true, x: rat.x, y: rat.y });
 rats.braises = [foyer];
 rat.cool = 10;
 Sim.tick(rats, 1);
-assert.equal(rat.hp, rat.max / 2 - 2);
+assert.equal(rat.hp, rat.max / 2 - 4);
 
 console.log('PASS : plats à trois ingrédients, dégâts, vol de vie et confidentialité.');

@@ -12,7 +12,8 @@ for (const team of [0, 1]) {
   assert.equal(state.units.filter((unit) => unit.team === team && unit.type === 'commis').length, 8);
 }
 const startingHealth = state.units.reduce((sum, unit) => sum + unit.hp, 0);
-for (let frame = 0; frame < 600; frame++) {
+// Cover both warmup and measurement in the render benchmark.
+for (let frame = 0; frame < 1200; frame++) {
   sim.tick(state, 1 / 60);
   assert.equal(state.units.length, 91, 'The full workload survives the battle');
   for (const team of [0, 1]) {
@@ -33,4 +34,4 @@ for (const team of [0, 1]) {
   assert(state.units.some((unit) => unit.team === team && unit.hp < unit.max), 'Both sides take damage');
 }
 assert(state.units.reduce((sum, unit) => sum + unit.hp, 0) < startingHealth);
-console.log('horde-scenario: 45 rats, 30 cooks, 16 workers, 600 ticks with damage passed');
+console.log('horde-scenario: 45 rats, 30 cooks, 16 workers, 1200 ticks with damage passed');
