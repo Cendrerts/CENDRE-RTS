@@ -6,7 +6,7 @@ import { panelModel } from '../public/game/panel.js';
 import { resolveTap } from '../public/game/tap.js';
 import { BrigadeCuisine } from '../public/game/cooks-config.js';
 import { RatsGout } from '../public/game/rats-config.js';
-import { NEUTRAL_STATS } from '../public/game/equilibrage.js';
+import { NEUTRAL_STATS, UPGRADES } from '../public/game/equilibrage.js';
 
 for (const factions of [['cuistots', 'rats'], ['rats', 'cuistots']]) {
   const state = Sim.create({ factions });
@@ -23,6 +23,8 @@ for (const factions of [['cuistots', 'rats'], ['rats', 'cuistots']]) {
       assert.deepEqual(card.cost, { rubies: stats.cost });
       assert.equal(card.hp, stats.hp);
       assert.ok(card.effect);
+      const speed = new Intl.NumberFormat('fr', { maximumFractionDigits: 2 }).format(stats.speed);
+      assert.ok(card.lines[0].endsWith(`vitesse ${speed}\u00a0px/s`));
       assert.equal(card.lines.includes('Tire sur les unités aériennes'), type === 'archer');
       assert.equal(card.lines.some((line) => line.startsWith('Charognard')), faction === 1 && type !== 'commis');
     }
@@ -36,7 +38,20 @@ for (const factions of [['cuistots', 'rats'], ['rats', 'cuistots']]) {
       assert.deepEqual(card.cost, { rubies: building.cost });
       assert.equal(card.hp, slot.batiment.max);
       assert.equal(card.duration, `${building.constructionTime} s de construction`);
-      assert.deepEqual(types.filter((type) => Sim.producers(state, team, type).some(({ id }) => id === slot.id)), [building.unit]);
+      const recruitedTypes = types.filter((type) => Sim.producers(state, team, type).some(({ id }) => id === slot.id));
+      if (building.research) {
+        assert.equal(building.id, faction ? 'bric_a_brac' : 'coutellerie');
+        assert.ok(card.effect);
+        assert.deepEqual(card.lines, ['Vision 150 px · tour de niv. 2 requise']);
+        assert.deepEqual(recruitedTypes, []);
+        assert.equal(card.production, undefined);
+        const effects = ['+10 % de dégâts', '+20 % de dégâts', '-10 % de dégâts reçus', '-20 % de dégâts reçus'];
+        assert.equal(card.researches.length, 4);
+        assert.deepEqual(card.researches, Object.values(UPGRADES).map(({ name, cost, duration }, index) =>
+          `${name} · ${costText({ rubies: cost })} · ${duration} s · ${effects[index]}`));
+        continue;
+      }
+      assert.deepEqual(recruitedTypes, [building.unit]);
       const unit = unitCard(state, team, building.unit);
       assert.deepEqual(card.production, [`${unit.name} · ${costText(unit.cost)} · ${Sim.unitPopulation(state, team, building.unit)} pop.`]);
       assert.ok(unit.lines.includes(`${building.name} · tour de niv. ${building.rank - 1} requise`));

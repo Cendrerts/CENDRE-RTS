@@ -29,6 +29,16 @@ for (const player of [0, 1]) {
     assert.deepEqual(chantier.recruits, []);
     state.time = slot.batiment.readyAt;
     const specialized = panelModel(state, player, empty, { producerId: slot.id });
+    if (building.research) {
+      assert.equal(specialized.mode, 'research');
+      assert.equal(specialized.name, building.name);
+      assert.deepEqual(specialized.recruits, []);
+      assert.deepEqual(specialized.dishes, []);
+      assert.equal(specialized.upgrade, undefined);
+      assert.throws(() => command(state, player, { kind: 'recruit', type: 'knight', producerId: slot.id }));
+      assert.equal(state.queues[player].length, 0);
+      continue;
+    }
     assert.deepEqual(specialized.recruits, [building.unit]);
     assert.deepEqual(specialized.dishes, []);
     assert.equal(specialized.upgrade, undefined);

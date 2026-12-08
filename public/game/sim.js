@@ -16,6 +16,7 @@ import {
   NEUTRAL_LEASH,
   EMBER_BURN_DAMAGE_PER_SECOND,
   REGEN,
+  UPGRADES,
 } from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
@@ -559,6 +560,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
     factions: [...factions],
     matchCounters: [emptyMatchCounters(), emptyMatchCounters()],
     queues: [[], []],
+    upgrades: createUpgrades(),
     controlGroups: [[], [], [], []],
     time: 0,
     id: 0,
@@ -722,7 +724,8 @@ function rallyBuilding(s, team, buildingId) {
   const mine = s.mines.find((mine, index) =>
     buildingId === 'mine_' + index && mine.depot && mine.owner === team && !isDepotUnderConstruction(mine));
   if (mine) return mine.site;
-  return s.slots?.[team]?.find((slot) => slot.id === buildingId && slot.occupe && !isUnderConstruction(s, slot));
+  const slot = s.slots?.[team]?.find((slot) => slot.id === buildingId && slot.occupe && !isUnderConstruction(s, slot));
+  return slot?.batiment?.type === researchBuilding(s, team)?.id ? null : slot;
 }
 function setRally(s, team, command) {
   if (s.winner !== null) return false;
@@ -823,6 +826,9 @@ function applyDamage(s, target, damage, attacker = null, damageAt = s.time) {
   const attackerTeam = attacker?.team === NEUTRAL ? null : attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
+  if (attacker && attackerTeam !== target.team) {
+    damage *= militaryUpgradeMultiplier(s, target, 'defense');
+  }
   const wasAlive = target.hp > 0;
   if (wasAlive && damage > 0 && !target.base && !target.structure && attacker?.pesteUntil > s.time + 1e-9) {
     const stolenHp = Math.min(target.hp, damage) * 0.3;
@@ -884,6 +890,7 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
+    if (researchBuilding(s, target.team)?.id === target.type) s.upgrades[target.team].recherche = null;
     releaseSlot(slot);
     visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
     s.queues[target.team] = s.queues[target.team].filter((job) => job.producerId !== slot.id);
@@ -921,6 +928,7 @@ function destroyStructure(s, target, refreshVisibility = true) {
 // Shared migration for saved solo states and persisted server matches.
 function migrateState(s, repairHarvest = true) {
   s.factions ??= [...DEFAULT_FACTIONS];
+  s.upgrades ??= createUpgrades();
   // Ancienne clé de sauvegarde, retirée du schéma courant.
   const legacyProgressKey = 'hero' + 'Progress';
   const hadHeroProgress = Object.hasOwn(s, legacyProgressKey);
@@ -1271,7 +1279,7 @@ function ensureSlots(s) {
   });
 }
 function constructionLevel(building) {
-  return building.rank - 1;
+  return building.towerLevel ?? building.rank - 1;
 }
 function constructionTierReason(s, team, building) {
   const requiredLevel = constructionLevel(building);
@@ -1286,12 +1294,70 @@ function availableSlot(s, team, baseId, slotId) {
 function buildingsFor(state, team) {
   return BUILDINGS[factionIndex(state, team)];
 }
+function createUpgrades() {
+  return [0, 1].map(() => ({ attaque: 0, defense: 0, recherche: null }));
+}
+function researchBuilding(s, team) {
+  return buildingsFor(s, team).find((building) => building.research);
+}
+function researchBlockReason(s, team, id) {
+  if (s.winner !== null) return 'La partie est terminée.';
+  if (typeof id !== 'string' || !Object.hasOwn(UPGRADES, id)) return 'Recherche inconnue.';
+  const upgrade = UPGRADES[id];
+  const building = researchBuilding(s, team);
+  const available = s.slots[team].some((slot) =>
+    slot.batiment?.type === building.id && slot.batiment.hp > 0 && !isUnderConstruction(s, slot));
+  if (!available) return `Bâtiment de recherche terminé requis (${building.name}).`;
+  if (s.bases[team].niveau < upgrade.towerLevel) {
+    return `Tour principale de niveau ${upgrade.towerLevel} requise.`;
+  }
+  const levels = s.upgrades[team];
+  if (upgrade.previous && levels[upgrade.stat] < UPGRADES[upgrade.previous].level) {
+    return `${UPGRADES[upgrade.previous].name} requise.`;
+  }
+  if (levels[upgrade.stat] >= upgrade.level) return 'Amélioration déjà acquise.';
+  if (levels.recherche) return 'Recherche en cours';
+  if (!(s.rubies[team] >= upgrade.cost)) return `${upgrade.cost} rubis nécessaires.`;
+  return null;
+}
+function research(s, team, id) {
+  const reason = researchBlockReason(s, team, id);
+  if (reason) return reason;
+  const { cost, duration } = UPGRADES[id];
+  s.rubies[team] -= cost;
+  s.upgrades[team].recherche = { id, readyAt: s.time + duration, cout: cost };
+  return null;
+}
+function cancelResearch(s, team, id) {
+  if (s.winner !== null) return 'La partie est terminée.';
+  const current = s.upgrades[team].recherche;
+  if (!current || (id !== undefined && current.id !== id)) return 'Recherche indisponible.';
+  s.rubies[team] += current.cout;
+  s.upgrades[team].recherche = null;
+  return null;
+}
+function finishResearch(s, team) {
+  const levels = s.upgrades[team];
+  const current = levels.recherche;
+  if (!current || current.readyAt > s.time + 1e-9) return;
+  const { stat, level } = UPGRADES[current.id];
+  levels[stat] = level;
+  levels.recherche = null;
+}
+function militaryUpgradeMultiplier(s, unit, stat) {
+  if (unit.base || unit.structure || unit.type === 'commis') return 1;
+  const level = s.upgrades[unit.team]?.[stat];
+  return level ? UPGRADES[stat + level].multiplier : 1;
+}
 function constructBlockReason(s, team, type, baseId, slotId = null) {
   if (s.winner !== null) return 'La partie est terminée.';
   const building = buildingsFor(s, team)?.find((item) => item.id === type);
   if (!building) return 'Type de bâtiment inconnu.';
   const tierReason = constructionTierReason(s, team, building);
   if (tierReason) return tierReason;
+  if (building.research && s.slots[team].some((slot) => slot.batiment?.type === type)) {
+    return `Un seul bâtiment ${building.name} par équipe.`;
+  }
   if (!availableSlot(s, team, baseId, slotId)) {
     const occupied = slotId && s.slots?.[team]?.some((slot) =>
       slot.id === slotId && (!baseId || slot.baseId === baseId) && slot.occupe,
@@ -1403,7 +1469,7 @@ function buildingProfile(s, team, type) {
   if (config) {
     return {
       ...config, level: constructionLevel(config),
-      hp: PRODUCTION_HP, vision: PRODUCTION_VISION, recruits: [config.unit],
+      hp: PRODUCTION_HP, vision: PRODUCTION_VISION, recruits: config.unit ? [config.unit] : [],
     };
   }
   return null;
@@ -1417,7 +1483,7 @@ function producers(s, team, type) {
   if (BASE_RECRUITS.includes(type)) {
     return baseSites(s, team).map((base) => ({ ...base, unit: type }));
   }
-  const cfg = buildingsFor(s, team)?.find((b) => b.unit === type);
+  const cfg = buildingsFor(s, team)?.find((b) => b.unit && b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
     .filter((p) => p.occupe && p.batiment.type === cfg.id && !isUnderConstruction(s, p))
@@ -2231,6 +2297,7 @@ function tick(s, dt) {
     if (unit.hp > 0) assignHarvest(s, unit, index);
   }
   for (const team of [0, 1]) {
+    finishResearch(s, team);
     const kitchen = abilityState(s, team);
     if (isCooks(s, team)) {
       ragoutTick(s, team, kitchen.ragout);
@@ -2451,7 +2518,7 @@ function tick(s, dt) {
         u.cool = cfg.rate;
         u.lastAttackTargetId = target.id ?? null;
         u.lastAttackAt = s.time;
-        const damage = cfg.damage * dishDamageMultiplier(s, u);
+        const damage = cfg.damage * dishDamageMultiplier(s, u) * militaryUpgradeMultiplier(s, u, 'attaque');
         applyDamage(s, target, damage, u);
         if (cfg.splash) {
           for (const v of [...s.units, ...s.monsters])
@@ -3247,6 +3314,9 @@ export const CendreSim = {
   issueBuildOrder,
   cancelBuildOrder,
   constructionTierReason,
+  researchBlockReason,
+  research,
+  cancelResearch,
   nextMainLevel,
   upgradeMain,
   upgradeMainBlockReason,

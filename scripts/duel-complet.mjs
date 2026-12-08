@@ -12,7 +12,7 @@ const MINUTE = 60_000;
 const TICKS_PAR_SECONDE = 20;
 const GRAINE = 42;
 const CHAMPS_STABLES = [
-  'factions', 'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
+  'factions', 'upgrades', 'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
   'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason',
 ];
 

@@ -702,3 +702,33 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   filter: grayscale(1);
   opacity: .65;
 }
+
+#contextPanel[data-layout="research"] #contextGrid button:has(small) .hud-art {
+  flex-basis: 18px;
+}
+
+#contextPanel[data-layout="research"] #contextGrid button:has(small) .hud-art svg {
+  height: 18px !important;
+}
+
+#contextPanel[data-layout="research"] #contextGrid button:has(progress) {
+  padding-bottom: 5px;
+}
+
+#contextPanel[data-layout="research"] #contextGrid progress {
+  appearance: none;
+  background: #191d27;
+  border: 0;
+}
+
+#contextPanel[data-layout="research"] #contextGrid progress::-webkit-progress-bar {
+  background: #191d27;
+}
+
+#contextPanel[data-layout="research"] #contextGrid progress::-webkit-progress-value {
+  background: #f4ce7e;
+}
+
+#contextPanel[data-layout="research"] #contextGrid progress::-moz-progress-bar {
+  background: #f4ce7e;
+}

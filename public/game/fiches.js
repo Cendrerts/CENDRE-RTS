@@ -1,3 +1,4 @@
+import { UPGRADES } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { costText, dishOptions } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
@@ -25,6 +26,8 @@ const buildingRoles = {
   ecole_brigade: 'Forme tes spécialistes des attaques de zone.',
   niche_ordures: 'Rassemble tes éboueurs pour submerger le front.',
   atelier_ferraille: 'Équipe tes tireurs pour arroser le champ de bataille.',
+  coutellerie: 'Affine tes lames et renforce les protections de ta brigade.',
+  bric_a_brac: 'Améliore les armes et les protections de ta horde avec de la récup.',
   autel_peste: 'Invoque tes chamans pour disperser les groupes ennemis.',
 };
 
@@ -35,6 +38,11 @@ const recruitLine = (state, team, type) => {
   return `${name} · ${costText(rubies(cost))} · ${Sim.unitPopulation(state, team, type)} pop.`;
 };
 
+export function researchEffect({ stat, multiplier }) {
+  const percent = Math.round(Math.abs(multiplier - 1) * 100);
+  return stat === 'attaque' ? `+${percent} % de dégâts` : `-${percent} % de dégâts reçus`;
+}
+
 export function unitCard(state, team, type) {
   const stats = Sim.stats(type, team, state);
   const neutral = team === -1;
@@ -42,7 +50,7 @@ export function unitCard(state, team, type) {
   const building = neutral ? null : Sim.buildingsFor(state, team).find((option) => option.unit === type);
   const producer = neutral ? null : Sim.buildingProfile(state, team, building?.id ?? 'base');
   const lines = [
-    `${number.format(stats.damage)} dégâts / ${number.format(stats.rate)} s · portée ${stats.range} px · vitesse ${number.format(stats.speed)} px/s`,
+    `${number.format(stats.damage)} dégâts / ${number.format(stats.rate)} s · portée ${stats.range} px · vitesse ${number.format(stats.speed)}\u00a0px/s`,
   ];
   if (producer) {
     const level = building ? producer.level : 1;
@@ -99,6 +107,9 @@ export function buildingCard(state, team, type) {
     duration: profile.constructionTime ? `${profile.constructionTime} s de construction` : 'Pose immédiate',
     effect: buildingRoles[type],
     lines: [`Vision ${profile.vision} px · tour de niv. ${profile.level} requise`],
-    production,
+    ...(profile.research ? {
+      researches: Object.values(UPGRADES).map((upgrade) =>
+        `${upgrade.name} · ${costText(rubies(upgrade.cost))} · ${upgrade.duration} s · ${researchEffect(upgrade)}`),
+    } : { production }),
   };
 }

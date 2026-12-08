@@ -46,6 +46,13 @@ export function panelModel(state, player, selection, context = {}) {
     model.art = 'fieldKitchen';
     model.name = 'Cuisine de campagne';
     model.dishes = dishOptions[faction];
+  } else if (slot?.batiment && Sim.buildingsFor(state, player).some(
+    (building) => building.research && building.id === slot.batiment.type,
+  )) {
+    model.mode = 'research';
+    model.structure = slot.batiment;
+    model.art = slot.batiment.type;
+    model.name = unitLabel(model.art, 1, faction);
   } else if (producers.length) {
     model.mode = 'producer';
     const productionSlots = slots.filter((item) => producers.some((producer) => producer.id === item.id));

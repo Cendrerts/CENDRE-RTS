@@ -1,8 +1,8 @@
 import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
-import { iconSvg } from './icons.js';
-import { buildingCard, unitCard } from './fiches.js';
+import { ATTACK_ONE_ICON_PATH, iconSvg } from './icons.js';
+import { buildingCard, researchEffect, unitCard } from './fiches.js';
 import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
 import { bindAudioUnlock } from './audio-unlock.js';
@@ -35,6 +35,7 @@ import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
+import { UPGRADES } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvailable } from './tutorial.js';
@@ -971,9 +972,10 @@ function handleFieldTap(e, duration) {
   if (action.kind === 'production') {
     selected.clear();
     const slot = state.slots[player].find((candidate) => candidate.id === action.id);
-    if (Sim.isUnderConstruction(state, slot)) {
+    const config = Sim.buildingsFor(state, player).find(({ id }) => id === slot.batiment.type);
+    if (Sim.isUnderConstruction(state, slot) || config?.research) {
       fieldDoubleTap.reset();
-      panelContext = { baseId: slot.baseId, slotId: slot.id };
+      panelContext = config?.research ? { slotId: slot.id } : { baseId: slot.baseId, slotId: slot.id };
       setDeckFolded(false);
       updateUI();
       return;
@@ -1384,13 +1386,38 @@ function bar(x, y, hp, max, w = 30, height = 4, color = hp / max > 0.35 ? '#91bf
   ctx.fillStyle = color;
   ctx.fillRect(x - w / 2, y, w * Math.max(0, hp / max), height);
 }
+const researchBuildingSword = new Path2D(ATTACK_ONE_ICON_PATH);
+
+function drawResearchBuildingMedallion(right, top) {
+  ctx.save();
+  ctx.translate(right - 4 / scale, top + 9 / scale);
+  ctx.scale(1 / scale, 1 / scale);
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#101819';
+  ctx.fill();
+  ctx.strokeStyle = '#fff0c2';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.translate(-8, -8);
+  ctx.scale(16 / 24, 16 / 24);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(researchBuildingSword);
+  ctx.restore();
+}
+
 function paintBuilding(type, team, x, y, { empty = false, ghost = false } = {}) {
   const faction = Sim.factionIndex(state, team);
   const top = drawBuildingSprite(ctx, renderCache, buildingImages, buildingShadow,
     type, team, x, y, scale * canvas.width / viewWidth, empty, faction);
   if (top === null || ghost || !TEAM_COLORS[team]) return top;
 
-  const foot = y + buildingArt(type, faction).foot;
+  const art = buildingArt(type, faction);
+  if (type === 'coutellerie' || type === 'bric_a_brac') {
+    drawResearchBuildingMedallion(x + art.width / 2, top);
+  }
+  const foot = y + art.foot;
   const halfWidth = 8 / scale;
   const halfHeight = 4.5 / scale;
   ctx.beginPath();
@@ -2815,13 +2842,14 @@ function describeAction(button, card, refusal = () => null, activate = () => {},
       paragraph.textContent = line;
       actionCard.append(paragraph);
     }
-    if (card.production?.length) {
+    const entries = card.researches ?? card.production;
+    if (entries?.length) {
       const label = document.createElement('p');
-      label.textContent = 'Production';
+      label.textContent = card.researches ? 'Recherches' : 'Production';
       const list = document.createElement('ul');
-      for (const product of card.production) {
+      for (const text of entries) {
         const entry = document.createElement('li');
-        entry.textContent = product;
+        entry.textContent = text;
         list.append(entry);
       }
       actionCard.append(label, list);
@@ -2935,6 +2963,18 @@ function panelCommand(command) {
     updateUI();
     return;
   }
+  if (command.kind === 'research' || command.kind === 'cancelResearch') {
+    if (net) {
+      sendCommand(command);
+    } else {
+      const reason = command.kind === 'research'
+        ? trackResourceSpend(state, player, () => Sim.research(state, player, command.id))
+        : Sim.cancelResearch(state, player, command.id);
+      if (reason) notify(reason);
+    }
+    updateUI();
+    return;
+  }
   if (command.kind === 'cancelProduction') {
     cancelQueueJob({ id: command.jobId, producerId: command.producerId });
     return;
@@ -3003,7 +3043,33 @@ function recruitControls(model) {
   return items;
 }
 
+function researchPage() {
+  const levels = state.upgrades[player];
+  const items = Object.entries(UPGRADES).map(([id, upgrade], index) => {
+    const current = levels.recherche?.id === id ? levels.recherche : null;
+    const acquired = levels[upgrade.stat] >= upgrade.level;
+    return order(upgrade.name, { kind: current ? 'cancelResearch' : 'research', id }, {
+      id: 'research-' + id,
+      art: iconSvg(id),
+      slot: index * 2 + 1,
+      columnSpan: 2,
+      detail: current ? 'Annuler' : acquired ? 'Acquise' : undefined,
+      reason: current ? null : Sim.researchBlockReason(state, player, id),
+      progress: current ? upgrade.duration - (current.readyAt - state.time) : undefined,
+      duration: upgrade.duration,
+      card: {
+        name: current ? `Annuler ${upgrade.name}` : upgrade.name,
+        cost: current || acquired ? undefined : { rubies: upgrade.cost },
+        duration: `${upgrade.duration} s`,
+        effect: current ? `Rembourse ${current.cout} rubis.` : researchEffect(upgrade),
+      },
+    });
+  });
+  return { ...page('Améliorations', items), layout: 'research' };
+}
+
 function buildingPages(model) {
+  if (model.mode === 'research') return [researchPage()];
   const pages = [];
   const primary = recruitControls(model);
   if (primary.length) pages.push(page('Unités', primary));
@@ -3068,7 +3134,8 @@ function buildControls(model) {
   };
   const items = Sim.buildingsFor(state, player).map((building) => control(
     ({ garde_manger: 'G.-m.', boucherie: 'Bouch.', ecole_brigade: 'École',
-      niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel' })[building.id],
+      niche_ordures: 'Niche', atelier_ferraille: 'Atelier', autel_peste: 'Autel',
+      coutellerie: 'Coutell.', bric_a_brac: 'Bric-à-B.' })[building.id],
     () => startPlacement(building, 'Touchez un emplacement libre sur la carte.'), {
       id: 'build-' + building.id,
       art: buildingPortrait(building.id),
@@ -3337,8 +3404,12 @@ function renderIdentity(model) {
   if (new Set(model.producers.map(({ unit }) => unit)).size > 1) {
     name = `${model.producers.length} bâtiments`;
   }
+  const isSingle = model.mode === 'units' && model.units.length === 1;
+  const levels = isSingle && singleUnit.type !== 'commis' ? state.upgrades?.[player] : null;
+  const identityNote = model.mode === 'research' ? 'Améliorations'
+    : isSingle ? `Att ${levels?.attaque ?? 0} · Déf ${levels?.defense ?? 0}` : '';
   const signature = JSON.stringify([selectionScope, selectionPage, name, model.art, model.harvesters,
-    identityCard, activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
+    identityNote, identityCard, activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
   if (selectionHUD.dataset.signature !== signature && !held) {
     if (selectionHUD.contains(actionCardAnchor)) closeActionCard();
@@ -3441,6 +3512,11 @@ function renderIdentity(model) {
       bar.setAttribute('aria-label', 'Points de vie');
       details.append(label);
       if (model.structure || singleUnit) details.append(life, bar);
+      if (identityNote) {
+        const note = document.createElement('span');
+        note.textContent = identityNote;
+        details.append(note);
+      }
       if (model.harvesters) {
         const harvesters = document.createElement('span');
         harvesters.className = 'mine-harvesters';
@@ -3751,7 +3827,9 @@ function renderContextPanel() {
     return;
   }
   const selectedSlot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
-  if (selectedSlot?.occupe && !Sim.isUnderConstruction(state, selectedSlot)) {
+  const selectedBuilding = selectedSlot?.occupe && Sim.buildingsFor(state, player)
+    .find(({ id }) => id === selectedSlot.batiment.type);
+  if (selectedBuilding?.unit && !Sim.isUnderConstruction(state, selectedSlot)) {
     panelContext = { producerId: selectedSlot.id };
   }
   if (rallyArmed && openedRallyBuilding()?.id !== rallyArmed) rallyArmed = null;

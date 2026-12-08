@@ -1,3 +1,5 @@
+import { RESEARCH_BUILDING } from './equilibrage.js';
+
 export const MAIN_LEVELS = [
   { names: ['Cuisine', 'Décharge'], cost: 0, constructionTime: 0 },
   { names: ['Brasserie', 'Grande Décharge'], cost: 250, constructionTime: 45 },
@@ -9,11 +11,13 @@ export const BUILDINGS = [
     { id: 'garde_manger', name: 'Garde-manger', unit: 'knight', rank: 2, cost: 100, constructionTime: 20 },
     { id: 'boucherie', name: 'Boucherie', unit: 'archer', rank: 3, cost: 150, constructionTime: 30 },
     { id: 'ecole_brigade', name: 'École de brigade', unit: 'mage', rank: 4, cost: 200, constructionTime: 40 },
+    { ...RESEARCH_BUILDING, id: 'coutellerie', name: 'Coutellerie' },
   ],
   [
     { id: 'niche_ordures', name: 'Niche à Ordures', unit: 'knight', rank: 2, cost: 100, constructionTime: 20 },
     { id: 'atelier_ferraille', name: 'Atelier de Ferraille', unit: 'archer', rank: 3, cost: 150, constructionTime: 30 },
     { id: 'autel_peste', name: 'Autel de la Peste', unit: 'mage', rank: 4, cost: 200, constructionTime: 40 },
+    { ...RESEARCH_BUILDING, id: 'bric_a_brac', name: 'Bric-à-Brac' },
   ],
 ];
 export function isDepotUnderConstruction(mine) {
