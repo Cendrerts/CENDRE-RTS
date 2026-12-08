@@ -47,6 +47,7 @@ export const RatsGout = {
       vision: 155,
     },
     archer: {
+      antiAir: true,
       id: 'rat_balance_dechets',
       tier: 3,
       name: 'Rat-Balance-Déchets',

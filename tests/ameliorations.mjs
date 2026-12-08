@@ -58,6 +58,23 @@ function measure(state, team, expected, {
   near(1000 - target.hp, Sim.stats(attackerType, from, fight).damage * expected);
 }
 
+function measureBoarHit(state, team, targetType, multiplier) {
+  const fight = structuredClone(state);
+  fight.units = [];
+  Sim.spawn(fight, targetType, team);
+  const [defender] = fight.units;
+  const camp = { name: 'camp-test', x: defender.x, y: defender.y };
+  fight.camps = [camp];
+  fight.monsters = [{
+    id: 'boar-test', type: 'sanglier', team: -1, x: camp.x + 15, y: camp.y,
+    hp: 220, max: 220, camp: camp.name, cool: 0, path: [], returning: false,
+  }];
+  defender.cool = 10;
+  const hp = defender.hp;
+  Sim.tick(fight, 0.01);
+  near(hp - defender.hp, Sim.stats('sanglier', -1).damage * multiplier);
+}
+
 for (const team of [0, 1]) {
   const state = arena();
   const config = Sim.buildingsFor(state, team).find(({ research }) => research);
@@ -116,6 +133,7 @@ for (const team of [0, 1]) {
   assert.match(Sim.researchBlockReason(state, team, 'attaque2'), /niveau 3/);
   finish(state, team, 'defense1', 45);
   measure(state, team, 0.90, { incoming: true });
+  measureBoarHit(state, team, 'knight', 0.90);
   state.bases[team].niveau = 3;
   finish(state, team, 'attaque2', 60);
   measure(state, team, 1.20);
@@ -138,22 +156,12 @@ for (const team of [0, 1]) {
   measure(saved, team, 0.80, { incoming: true, targetType: 'hero' });
   measure(saved, team, 1, { incoming: true, targetType: 'commis' });
 
-  Sim.spawn(saved, 'knight', team);
-  const defender = saved.units.at(-1);
-  const camp = { name: 'camp-test', x: defender.x, y: defender.y };
-  saved.camps = [camp];
-  saved.monsters = [{
-    id: 'boar-test', type: 'sanglier', team: -1, x: camp.x + 15, y: camp.y,
-    hp: 220, max: 220, camp: camp.name, cool: 0, path: [], returning: false,
-  }];
-  defender.cool = 10;
-  const hp = defender.hp;
-  Sim.tick(saved, 0.01);
-  near(hp - defender.hp, Sim.stats('sanglier', -1).damage * 0.80);
+  measureBoarHit(saved, team, 'knight', 0.80);
+  measureBoarHit(saved, team, 'commis', 1);
 
   if (team === 1) {
-    saved.monsters = [];
-    saved.camps = [];
+    Sim.spawn(saved, 'knight', team);
+    const defender = saved.units.at(-1);
     saved.time = 240;
     const foyer = saved.braises[0];
     foyer.lit = true;

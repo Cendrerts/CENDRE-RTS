@@ -1,7 +1,7 @@
 import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
-import { iconSvg } from './icons.js';
+import { ATTACK_ONE_ICON_PATH, iconSvg } from './icons.js';
 import { recruitToastText } from './production.js';
 import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
@@ -1372,13 +1372,38 @@ function bar(x, y, hp, max, w = 30, height = 4, color = hp / max > 0.35 ? '#91bf
   ctx.fillStyle = color;
   ctx.fillRect(x - w / 2, y, w * Math.max(0, hp / max), height);
 }
+const researchBuildingSword = new Path2D(ATTACK_ONE_ICON_PATH);
+
+function drawResearchBuildingMedallion(right, top) {
+  ctx.save();
+  ctx.translate(right - 4 / scale, top + 9 / scale);
+  ctx.scale(1 / scale, 1 / scale);
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#101819';
+  ctx.fill();
+  ctx.strokeStyle = '#fff0c2';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.translate(-8, -8);
+  ctx.scale(16 / 24, 16 / 24);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(researchBuildingSword);
+  ctx.restore();
+}
+
 function paintBuilding(type, team, x, y, { empty = false, ghost = false } = {}) {
   const faction = Sim.factionIndex(state, team);
   const top = drawBuildingSprite(ctx, renderCache, buildingImages, buildingShadow,
     type, team, x, y, scale * canvas.width / viewWidth, empty, faction);
   if (top === null || ghost || !TEAM_COLORS[team]) return top;
 
-  const foot = y + buildingArt(type, faction).foot;
+  const art = buildingArt(type, faction);
+  if (type === 'coutellerie' || type === 'bric_a_brac') {
+    drawResearchBuildingMedallion(x + art.width / 2, top);
+  }
+  const foot = y + art.foot;
   const halfWidth = 8 / scale;
   const halfHeight = 4.5 / scale;
   ctx.beginPath();
