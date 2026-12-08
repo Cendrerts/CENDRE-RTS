@@ -87,4 +87,4 @@ for (const player of [0, 1]) {
     assert.deepEqual(buildingSelectionVisuals(state, player, context).rallyLines.map(({ building }) => building.id), [ids[2]]);
   }
 }
-console.log('PASS: double-tap bâtiments, sélection pure, charge, lot ×5 et ralliements, deux factions.');
+console.log('PASS: double-tap bâtiments, sélection pure, charge, cinq commandes de recrutement et ralliements, deux factions.');

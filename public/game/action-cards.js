@@ -74,7 +74,7 @@ export function costText(cost) {
   return Object.entries(cost).map(([resource, amount]) => `${amount} ${resourceLabels[resource]}`).join(' · ') || 'Gratuit';
 }
 
-export function bindActionCard(button, show, hide, activate, { onHold } = {}) {
+export function bindActionCard(button, show, hide, activate, { onHold, holdDelay = 450 } = {}) {
   let press = null;
   let suppressClick = false;
   const finish = (event, cancelled = false) => {
@@ -99,8 +99,8 @@ export function bindActionCard(button, show, hide, activate, { onHold } = {}) {
       suppressClick = true;
       if (!button.isConnected || button.disabled) return;
       press.held = true;
-      show?.();
-    }, 450);
+      show?.({ x, y });
+    }, holdDelay);
     press = { id, x, y, timer };
     button.classList.add('action-card-pressed');
   });

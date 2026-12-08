@@ -83,6 +83,21 @@ export function panelModel(state, player, selection, context = {}) {
     model.mode = 'units';
     model.name = counts.length > 1 ? `${units.length} unités` : unitLabel(counts[0].type, units.length, faction);
     model.type = counts[0].type;
+  } else if (context.pantryTeam != null) {
+    const pantry = state.pantries?.[context.pantryTeam];
+    if (pantry && Sim.visibleAt(state, player, pantry.x, pantry.y)) {
+      model.mode = 'pantry';
+      model.art = 'pantry';
+      model.name = Sim.buildingProfile(state, context.pantryTeam, 'pantry').name;
+    }
+  } else if (context.inspectedUnitId != null) {
+    const inspected = [...state.units, ...(state.monsters || [])].find((unit) =>
+      unit.id === context.inspectedUnitId && unit.hp > 0 && Sim.canSee(state, player, unit));
+    if (inspected) {
+      model.mode = 'inspection';
+      model.inspectedUnit = inspected;
+      model.name = Sim.stats(inspected.type, inspected.team, state).name;
+    }
   }
   return model;
 }

@@ -1,12 +1,5 @@
 import assert from 'node:assert/strict';
 import { CendreSim as Sim, canRecruit, recruitBlockReason } from '../public/game/sim.js';
-import { recruitToastText } from '../public/game/production.js';
-
-assert.equal(recruitToastText(0, 'Files pleines'), 'Files pleines');
-assert.equal(recruitToastText(1, 'Files pleines'), '1 lancée · Files pleines');
-assert.equal(recruitToastText(2, 'Files pleines'), '2 lancées · Files pleines');
-assert.equal(recruitToastText(3, 'Files pleines'), '3 lancées · Files pleines');
-
 for (const team of [0, 1]) {
   function check(state, type, expected, producerId = null) {
     const before = structuredClone(state);
@@ -59,12 +52,10 @@ for (const team of [0, 1]) {
   check(state, 'archer', 'queues', producerId);
   state.queues[team] = [];
   state.rubies[team] = Sim.stats('archer', team).cost * 2;
-  let launched = 0;
-  while (launched < 5 && !recruitBlockReason(state, team, 'archer')) {
-    assert(Sim.recruit(state, 'archer', team));
-    launched++;
-  }
-  assert.equal(launched, 2);
+  assert(Sim.recruit(state, 'archer', team));
+  assert.equal(state.queues[team].length, 1);
+  assert(Sim.recruit(state, 'archer', team));
+  assert.equal(state.queues[team].length, 2);
   check(state, 'archer', 'rubies');
 }
-console.log('PASS: raisons de refus, priorités, lecture seule et lot partiel pour les deux factions.');
+console.log('PASS: raisons de refus, priorités, lecture seule et recrutement unitaire pour les deux factions.');

@@ -2,7 +2,7 @@ import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } f
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { iconSvg } from './icons.js';
-import { recruitToastText } from './production.js';
+import { buildingCard, unitCard } from './fiches.js';
 import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
 import { bindAudioUnlock } from './audio-unlock.js';
@@ -198,10 +198,12 @@ let selectionBox = null;
 let holdIndicator = null;
 let viewWidth = canvas.clientWidth,
   viewHeight = canvas.clientHeight;
-function portraitFor(type) {
+function portraitFor(type, team = player) {
+  const monster = monsterSprites.get(type);
+  if (monster) return `<img src="${monster.image.src}" alt="">`;
   if (type === 'fieldKitchen') return iconSvg('ragout');
   const portraitType = type === 'hero' ? 'knight' : type;
-  return Sim.isRats(state, player) ? ratSVG(portraitType) : cookSVG(portraitType);
+  return Sim.isRats(state, team) ? ratSVG(portraitType) : cookSVG(portraitType);
 }
 let addingSelection = false;
 let deckFolded = false;
@@ -940,13 +942,25 @@ function handleFieldTap(e, duration) {
     updateUI();
     return;
   }
-  if (action.kind === 'enemyPantry') {
-    notify('Garde-manger adverse');
+  if (action.kind === 'pantry' || action.kind === 'enemyPantry') {
+    const team = action.kind === 'pantry' ? player : 1 - player;
+    selected.clear();
+    selectedMine = null;
+    panelContext = { pantryTeam: team };
+    setDeckFolded(false);
+    updateUI();
     return;
   }
-  if (action.kind === 'neutral') {
-    const monster = state.monsters.find((candidate) => candidate.id === action.id);
-    notify(neutralInfoText(monster));
+  if (action.kind === 'neutral' || action.kind === 'inspectUnit') {
+    selected.clear();
+    selectedMine = null;
+    panelContext = { inspectedUnitId: action.id };
+    if (action.kind === 'neutral') {
+      const monster = state.monsters.find((candidate) => candidate.id === action.id);
+      notify(neutralInfoText(monster));
+    }
+    setDeckFolded(false);
+    updateUI();
     return;
   }
   if (action.kind === 'enemyBase') {
@@ -2670,7 +2684,7 @@ commandDeck.addEventListener('pointerdown', (event) => {
   suppressDeckClick = false;
   if (!event.isPrimary || event.target.closest('#joystick')) return;
   deckSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, target: event.target };
-  const target = event.target.closest('button') || commandDeck;
+  const target = event.target.closest('button, [aria-keyshortcuts]') || commandDeck;
   if (!target.hasPointerCapture(event.pointerId)) target.setPointerCapture(event.pointerId);
 });
 commandDeck.addEventListener('pointerup', (event) => {
@@ -2762,22 +2776,56 @@ function closeActionCard() {
   actionCardAnchor = null;
 }
 
-document.addEventListener('pointerdown', closeActionCard, true);
+let cardDismissPointer = null;
+document.addEventListener('pointerdown', (event) => {
+  if (cardDismissPointer === event.pointerId) cardDismissPointer = null;
+  if (actionCard.hidden) return;
+  closeActionCard();
+  cardDismissPointer = event.pointerId;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+for (const type of ['pointerup', 'click']) {
+  document.addEventListener(type, (event) => {
+    if (cardDismissPointer !== event.pointerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+}
 window.addEventListener('blur', closeActionCard);
 
-function describeAction(button, card, refusal, activate, onHold) {
+function describeAction(button, card, refusal = () => null, activate = () => {}, onHold) {
   button.setAttribute('aria-keyshortcuts', 'F1');
-  bindActionCard(button, () => {
+  bindActionCard(button, (point) => {
     if (button.closest('[hidden]')) return;
     const title = document.createElement('strong');
     title.textContent = card.name;
     const details = document.createElement('p');
     details.className = 'action-card-details';
-    details.textContent = [card.cost && costText(card.cost), card.duration].filter(Boolean).join(' · ');
+    details.textContent = [
+      card.cost && costText(card.cost), card.duration, card.hp && `${card.hp} PV`,
+    ].filter(Boolean).join(' · ');
     details.hidden = !details.textContent;
     const effect = document.createElement('p');
-    effect.textContent = card.effect;
+    effect.textContent = card.effect || '';
+    effect.hidden = !effect.textContent;
     actionCard.replaceChildren(title, details, effect);
+    for (const line of card.lines || []) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      actionCard.append(paragraph);
+    }
+    if (card.production?.length) {
+      const label = document.createElement('p');
+      label.textContent = 'Production';
+      const list = document.createElement('ul');
+      for (const product of card.production) {
+        const entry = document.createElement('li');
+        entry.textContent = product;
+        list.append(entry);
+      }
+      actionCard.append(label, list);
+    }
     const reason = refusal();
     if (reason) {
       const note = document.createElement('p');
@@ -2793,10 +2841,13 @@ function describeAction(button, card, refusal, activate, onHold) {
     const min = parseFloat(style.marginLeft);
     const max = innerWidth - parseFloat(style.marginRight) - actionCard.offsetWidth;
     actionCard.style.left = `${Math.max(min, Math.min(max, bounds.left + (bounds.width - actionCard.offsetWidth) / 2)) - min}px`;
-    const top = Math.min(bounds.top,
-      commandDeck.contains(button) ? commandDeck.getBoundingClientRect().top : bounds.top);
-    actionCard.style.top = `${Math.max(parseFloat(style.marginTop), top - actionCard.offsetHeight - 8) - parseFloat(style.marginTop)}px`;
-  }, closeActionCard, activate, { onHold });
+    const minTop = parseFloat(style.marginTop);
+    const maxTop = innerHeight - parseFloat(style.marginBottom) - actionCard.offsetHeight;
+    const deckTop = commandDeck.contains(button) ? commandDeck.getBoundingClientRect().top : bounds.top;
+    let top = Math.min(bounds.top, deckTop, point?.y ?? Infinity) - actionCard.offsetHeight - 8;
+    if (top < minTop && point) top = point.y - actionCard.offsetHeight - 8;
+    actionCard.style.top = `${Math.max(minTop, Math.min(maxTop, top)) - minTop}px`;
+  }, closeActionCard, activate, { onHold, holdDelay: card.hp || card.production ? 400 : undefined });
 }
 
 function fieldKitchenReason() {
@@ -2825,22 +2876,16 @@ $('#baseAction').onclick = () => {
   centerCamera(state.bases[player]);
   updateUI();
 };
-function requestRecruit(command, count = 1, producerIds = null) {
+function requestRecruit(command, producerIds = null) {
   if (!running || paused) return;
-  const preview = net ? structuredClone(state) : state;
-  let launched = 0;
-  let reason = null;
-  for (let index = 0; index < count; index++) {
-    if (producerIds?.length) command = selectedRecruitCommand(preview, player, command.type, producerIds);
-    reason = Sim.recruitBlockReason(preview, player, command.type, command.producerId);
-    if (reason) break;
-    if (net && !sendCommand(command)) break;
-    const recruit = () => Sim.recruit(preview, command.type, player, command.producerId);
-    if (!(net ? recruit() : trackResourceSpend(state, player, recruit))) break;
-    launched++;
-  }
+  if (producerIds?.length) command = selectedRecruitCommand(state, player, command.type, producerIds);
+  const reason = Sim.recruitBlockReason(state, player, command.type, command.producerId);
   if (reason) {
-    notify(recruitToastText(launched, recruitReasonText(preview, command.type, reason)));
+    notify(recruitReasonText(state, command.type, reason));
+  } else if (net) {
+    sendCommand(command);
+  } else {
+    trackResourceSpend(state, player, () => Sim.recruit(state, command.type, player, command.producerId));
   }
   updateUI();
 }
@@ -2944,17 +2989,14 @@ function recruitControls(model) {
     ? { commis: 'Essuyeur', hero: 'Roi-Rat', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
     : { commis: 'Commis', hero: 'G. Chef', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
   const items = model.recruits.map((type) => {
-    const stats = Sim.stats(type, player, state);
     const ids = model.producers.map((producer) => producer.id);
     const { producerId } = selectedRecruitCommand(state, player, type, ids);
     const command = { kind: 'recruit', type, producerId };
-    return control(captions[type], () => requestRecruit(command, 1, ids), {
+    return control(captions[type], () => requestRecruit(command, ids), {
       id: type === 'hero' ? 'heroAction' : 'recruit-' + type,
       art: portraitFor(type),
-      detail: `+${type === 'hero' ? 3 : 1} pop`,
-      onHold: type === 'hero' ? undefined : () => requestRecruit(command, 5, ids),
-      card: { name: stats.name, cost: { rubies: stats.cost }, duration: `${stats.production} s · ${stats.hp} PV`,
-        effect: type === 'hero' ? 'Recrute le héros.' : 'Tap : une unité. Appui long : jusqu’à cinq unités.' },
+      detail: `+${Sim.unitPopulation(state, player, type)} pop`,
+      card: unitCard(state, player, type),
       reason: recruitReasonText(state, type, Sim.recruitBlockReason(state, player, type, producerId)),
     });
   });
@@ -3030,17 +3072,16 @@ function buildControls(model) {
     () => startPlacement(building, 'Touchez un emplacement libre sur la carte.'), {
       id: 'build-' + building.id,
       art: buildingPortrait(building.id),
-      card: { name: building.name, cost: { rubies: building.cost },
-        duration: `${building.constructionTime} s`, effect: 'L’ouvrier commence le chantier et paie en arrivant.' },
+      card: buildingCard(state, player, building.id),
       reason: Sim.constructBlockReason(state, player, building.id),
     },
   ));
   const cost = Sim.RULES.mineCost;
   items.push(control('Base', () => startPlacement({ id: 'depot' }, 'Touchez une mine libre déjà explorée.'), {
     id: 'build-depot',
+    ariaLabel: 'Base',
     art: buildingPortrait('depot'),
-    card: { name: 'Base', cost: { rubies: cost }, duration: `${Sim.RULES.depotConstructionTime} s`,
-      effect: 'L’ouvrier commence le chantier et paie en arrivant à la mine.' },
+    card: buildingCard(state, player, 'depot'),
     reason: state.rubies[player] < cost ? `${cost} rubis nécessaires.` : null,
   }));
   return items;
@@ -3217,11 +3258,11 @@ function updatePortraitLife(life, unit) {
 }
 
 function portraitButton(unit, activate, swipe = null) {
-  const label = unitLabel(unit.type, 1, Sim.factionIndex(state, player));
-  const button = createHUDCard(control(label, activate, {
-    art: portraitFor(unit.type),
-    card: { name: label, effect: swipe ? 'Tap : isoler · glisser à gauche : retirer · à droite ou double-tap : garder le type.' :
-      'Tap : centrer · double-tap : suivre.' },
+  const card = unitCard(state, unit.team, unit.type);
+  const button = createHUDCard(control(card.name, activate, {
+    art: portraitFor(unit.type, unit.team),
+    card,
+    showCost: false,
   }), selectionScope);
   button.dataset.unit = unit.id;
   button.append(createPortraitLife());
@@ -3272,9 +3313,11 @@ function cancelQueueJob(job) {
 
 function renderIdentity(model) {
   const isMulti = model.mode === 'units' && model.units.length > 1;
-  const isSingle = model.mode === 'units' && model.units.length === 1;
+  const singleUnit = model.inspectedUnit || (model.mode === 'units' && model.units.length === 1 ? model.units[0] : null);
   const isProducer = model.mode === 'producer';
   const ordered = model.units;
+  const identityCard = singleUnit ? unitCard(state, singleUnit.team, singleUnit.type)
+    : model.art && buildingCard(state, player, model.art);
   const activeTypes = [...model.counts].sort((a, b) => a.type.localeCompare(b.type));
   const portraitCapacity = activeTypes.length === 5 ? 3 : 4;
   const portraitStart = selectionPage * portraitCapacity;
@@ -3295,9 +3338,10 @@ function renderIdentity(model) {
     name = `${model.producers.length} bâtiments`;
   }
   const signature = JSON.stringify([selectionScope, selectionPage, name, model.art, model.harvesters,
-    activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
+    identityCard, activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
   if (selectionHUD.dataset.signature !== signature && !held) {
+    if (selectionHUD.contains(actionCardAnchor)) closeActionCard();
     selectionHUD.dataset.signature = signature;
     identity.hidden = model.mode === 'empty';
     selectionDetails.hidden = !isMulti && (!isProducer || !jobs.length);
@@ -3355,27 +3399,38 @@ function renderIdentity(model) {
         selectionDetails.append(more);
       }
     } else {
-      if (isSingle) {
-        const id = model.units[0].id;
-        identity.append(portraitButton(model.units[0], () => {
-          const unit = state.units.find((candidate) => candidate.id === id && candidate.hp > 0);
+      if (singleUnit) {
+        const { id } = singleUnit;
+        identity.append(portraitButton(singleUnit, () => {
+          const unit = model.inspectedUnit
+            ? panelModel(state, player, selected, panelContext).inspectedUnit
+            : state.units.find((candidate) => candidate.id === id && candidate.hp > 0);
           if (!unit) return;
           if (completePortraitDoubleTap()) return;
           const follow = singlePortraitTap.tap(id, performance.now()).center;
           centerCamera(unit);
-          if (follow) followedUnit = id;
+          if (follow && !model.inspectedUnit) followedUnit = id;
         }));
       } else {
         const icon = document.createElement('span');
         icon.className = 'identity-art';
         icon.innerHTML = buildingPortrait(model.art);
+        if (identityCard) {
+          icon.tabIndex = 0;
+          describeAction(icon, identityCard);
+        }
         identity.append(icon);
       }
       const details = document.createElement(producerPages.length > 1 ? 'button' : 'div');
       if (details instanceof HTMLButtonElement) {
         details.type = 'button';
-        bindActionCard(details, null, closeActionCard, () => cycleSelectionPage(producerPages.length));
         details.title = 'Afficher la file suivante';
+      }
+      if (identityCard) {
+        details.tabIndex = 0;
+        describeAction(details, identityCard, undefined, () => {
+          if (producerPages.length > 1) cycleSelectionPage(producerPages.length);
+        });
       }
       details.className = 'identity-details';
       const label = document.createElement('strong');
@@ -3385,7 +3440,7 @@ function renderIdentity(model) {
       const bar = document.createElement('progress');
       bar.setAttribute('aria-label', 'Points de vie');
       details.append(label);
-      if (model.structure || isSingle) details.append(life, bar);
+      if (model.structure || singleUnit) details.append(life, bar);
       if (model.harvesters) {
         const harvesters = document.createElement('span');
         harvesters.className = 'mine-harvesters';
@@ -3430,8 +3485,8 @@ function renderIdentity(model) {
       }
     }
   }
-  if (model.structure || isSingle) {
-    const { hp, max, maxHp } = model.structure || model.units[0];
+  if (model.structure || singleUnit) {
+    const { hp, max, maxHp } = model.structure || singleUnit;
     const health = identity.querySelector('.health-text');
     if (health) {
       const limit = Math.ceil(max ?? maxHp);
@@ -3442,7 +3497,7 @@ function renderIdentity(model) {
   for (const button of identity.querySelectorAll('[data-subgroup]')) {
     setAttribute(button, 'aria-pressed', String(button.dataset.subgroup === activeUnitType));
   }
-  const visibleUnits = new Map(model.units.map((unit) => [String(unit.id), unit]));
+  const visibleUnits = new Map((model.inspectedUnit ? [model.inspectedUnit] : model.units).map((unit) => [String(unit.id), unit]));
   for (const portrait of selectionHUD.querySelectorAll('[data-unit]')) {
     const unit = visibleUnits.get(portrait.dataset.unit);
     if (!unit) continue;
@@ -3467,7 +3522,7 @@ function createHUDCard(item, scope) {
   button.type = 'button';
   if (item.id) button.id = item.id;
   const card = item.card || { name: item.label, effect: '' };
-  button.setAttribute('aria-label', item.label === 'Améliorer' ? item.label : card.name);
+  button.setAttribute('aria-label', item.ariaLabel ?? (item.label === 'Améliorer' ? item.label : card.name));
   if (card.name !== item.label) button.title = card.name;
   if (item.reason) {
     button.dataset.refused = '';
@@ -3485,7 +3540,7 @@ function createHUDCard(item, scope) {
   label.className = 'hud-label';
   label.textContent = item.label;
   button.append(label);
-  if (item.detail || card.cost) {
+  if (item.detail || (item.showCost !== false && card.cost)) {
     const details = document.createElement('small');
     if (item.detail) details.textContent = item.detail;
     for (const [resource, amount] of Object.entries(card.cost || {})) {
@@ -3517,8 +3572,8 @@ function createHUDCard(item, scope) {
     if (item.reason) notify(item.reason);
     else item.activate(event);
     updateUI();
-  }, !item.reason && item.onHold && (() => {
-    if (canActivate()) item.onHold();
+  }, item.onHold && (() => {
+    if (canActivate() && !item.reason) item.onHold();
   }));
   return button;
 }
@@ -3802,7 +3857,7 @@ function renderContextPanel() {
   }))]);
   const grid = $('#contextGrid');
   if (signature !== panelSignature) {
-    closeActionCard();
+    if (panelRoot.contains(actionCardAnchor)) closeActionCard();
     panelSignature = signature;
     const title = $('#contextTitle');
     title.textContent = active.title;
