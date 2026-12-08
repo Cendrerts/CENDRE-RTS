@@ -46,6 +46,7 @@ export const BrigadeCuisine = {
       vision: 155,
     },
     archer: {
+      antiAir: true,
       id: 'boucher_tireur',
       tier: 3,
       name: 'Boucher-Tireur',
