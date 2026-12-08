@@ -1,12 +1,12 @@
-#tutorialStart {
+:is(#tutorialStart, #tutorialCookingStart) {
   display: block;
   width: 100%;
   min-height: 44px;
   margin-top: 6px;
 }
 
-#veil:is(.invitation, .match-ended) #tutorialStart,
-#veil .intro:has(#start:disabled) #tutorialStart {
+#veil:is(.invitation, .match-ended) :is(#tutorialStart, #tutorialCookingStart),
+#veil .intro:has(#start:disabled) :is(#tutorialStart, #tutorialCookingStart) {
   display: none;
 }
 
@@ -43,7 +43,7 @@
 }
 
 #tutorialBubble button,
-#tutorialEnd button {
+:is(#tutorialEnd, #tutorialIngredients) button {
   min-height: 44px;
   padding: 4px 10px;
   font: 13px/16px Arial, sans-serif;
@@ -109,7 +109,7 @@
   }
 }
 
-#tutorialEnd {
+:is(#tutorialEnd, #tutorialIngredients) {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -119,15 +119,17 @@
   text-align: center;
 }
 
-#tutorialEnd section {
+:is(#tutorialEnd, #tutorialIngredients) section {
+  max-width: calc(100vw - 32px);
   padding: 18px 24px;
+  font: 14px/1.45 Arial, sans-serif;
   border: 1px solid #dfbd71;
   border-radius: 12px;
   background: #0d1725;
   color: #fff3d4;
 }
 
-#tutorialEnd h2 {
+:is(#tutorialEnd, #tutorialIngredients) h2 {
   margin: 0 0 14px;
 }
 
@@ -152,4 +154,28 @@
   #tutorialBubble output {
     grid-column: 2;
   }
+}
+
+#tutorialIngredients ul {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+#tutorialIngredients li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#tutorialIngredients li svg {
+  flex: none;
+}
+
+#tutorialIngredients button,
+#tutorialEnd button {
+  min-width: 88px;
 }

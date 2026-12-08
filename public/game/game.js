@@ -41,6 +41,7 @@ import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvai
 let soloAI = null;
 let tutorial = null;
 let tutorialCameraMoved = false;
+let tutorialIngredientsRead = false;
 let tutorialConfirmedUntil = 0;
 let soloDifficulty = 'normal';
 const soloSaveInterval = 15;
@@ -453,17 +454,22 @@ const tutorialOverlay = createTutorialOverlay({
   bubble: $('#tutorialBubble'),
   marker: $('#tutorialMarker'),
   end: $('#tutorialEnd'),
+  ingredients: $('#tutorialIngredients'),
   onExit: quitSolo,
+  onContinue: () => {
+    if (Sim.isCooks(state, player)) launchTutorial(2, state.factions);
+    else quitSolo();
+  },
+  onRead: () => {
+    if (tutorial?.step.id !== 'ingredients') return;
+    tutorialIngredientsRead = true;
+    paused = false;
+    updateTutorial(performance.now());
+    updateUI();
+  },
 });
-$('#tutorialStart').onclick = () => {
-  if (!tutorialAvailable({
-    duel: Boolean(net),
-    invitation: $('#veil').classList.contains('invitation'),
-    running,
-    connecting: $('#joinRoom').disabled,
-  })) return;
-
-  const lesson = Sim.createTutorial(menuFactions());
+function launchTutorial(chapter, factions) {
+  const lesson = Sim.createTutorial(factions, chapter);
   beginSolo({
     state: lesson,
     player: 0,
@@ -472,6 +478,22 @@ $('#tutorialStart').onclick = () => {
     cameraY: lesson.bases[0].y,
     zoom: 2.6,
   }, false);
+}
+
+function canLaunchTutorial() {
+  return tutorialAvailable({
+    duel: Boolean(net),
+    invitation: $('#veil').classList.contains('invitation'),
+    running,
+    connecting: $('#joinRoom').disabled,
+  });
+}
+
+$('#tutorialStart').onclick = () => {
+  if (canLaunchTutorial()) launchTutorial(1, menuFactions());
+};
+$('#tutorialCookingStart').onclick = () => {
+  if (canLaunchTutorial()) launchTutorial(2, ['cuistots', menuFactions()[1]]);
 };
 
 function beginSolo(save, startPaused) {
@@ -492,6 +514,7 @@ function beginSolo(save, startPaused) {
   tutorial = Sim.isTutorial(state) ? createTutorial(state) : null;
   if (tutorial) {
     tutorialCameraMoved = false;
+    tutorialIngredientsRead = false;
     tutorialConfirmedUntil = 0;
     panelContext = {};
     buildGhost = null;
@@ -504,7 +527,7 @@ function beginSolo(save, startPaused) {
   }
   nextSoloSaveAt = state.time + soloSaveInterval;
   running = true;
-  paused = startPaused;
+  paused = startPaused || tutorial?.chapter === 2;
   zoom = save.zoom;
   cameraX = save.cameraX;
   cameraY = save.cameraY;
@@ -514,6 +537,10 @@ function beginSolo(save, startPaused) {
   $('#pause').innerHTML = iconSvg('pause');
   if (startPaused) openPauseMenu();
   updateUI();
+  if (tutorial?.chapter === 2) {
+    updateTutorial(performance.now());
+    $('#tutorialIngredients button').focus();
+  }
   if (!startPaused && !tutorial) {
     notify('Explorez avec vos unités. Glisser : caméra · Maintenir + glisser : sélection · 2 doigts : zoom');
   }
@@ -656,6 +683,7 @@ function quitSolo() {
   closePauseMenu();
   running = false;
   if (tutorial) {
+    const menuButton = tutorial.chapter === 2 ? '#tutorialCookingStart' : '#tutorialStart';
     tutorial = null;
     tutorialOverlay.hide();
     paused = false;
@@ -663,7 +691,7 @@ function quitSolo() {
     buildGhost = null;
     rallyArmed = null;
     $('#matchMenu').click();
-    $('#tutorialStart').focus();
+    $(menuButton).focus();
   } else {
     discardSoloSave();
     $('#veil').style.display = 'flex';
@@ -1830,6 +1858,7 @@ requestAnimationFrame(frame);
 function updateTutorial(now) {
   const ui = {
     cameraMoved: tutorialCameraMoved,
+    ingredientsRead: tutorialIngredientsRead,
     selected,
     context: panelContext,
     submenu,
@@ -1890,6 +1919,7 @@ function lobbyControls(connected) {
   if (connected) $('#veil').classList.remove('invitation');
   $('#lobby').hidden = !connected;
   $('#tutorialStart').hidden = connected;
+  $('#tutorialCookingStart').hidden = connected;
   for (const id of ['start', 'createRoom', 'joinRoom', 'chooseHuman', 'chooseGhost', 'opponentFaction', 'roomInput'])
     $('#' + id).disabled = connected;
   $('#leaveMatch').hidden = true;
@@ -2083,6 +2113,7 @@ async function enterRoom(action) {
   $('#createRoom').disabled = true;
   $('#joinRoom').disabled = true;
   $('#tutorialStart').hidden = true;
+  $('#tutorialCookingStart').hidden = true;
   try {
     const parameters = {
       action,
@@ -2110,6 +2141,7 @@ async function enterRoom(action) {
     $('#createRoom').disabled = false;
     $('#joinRoom').disabled = false;
     $('#tutorialStart').hidden = false;
+    $('#tutorialCookingStart').hidden = false;
   }
 }
 $('#createRoom').onclick = () => enterRoom('create');
@@ -2768,8 +2800,7 @@ function describeAction(button, card, refusal, activate, onHold) {
 }
 
 function fieldKitchenReason() {
-  // The simulation only exposes the command. Preview it on a copy to keep the same refusal rules.
-  return Sim.fieldKitchen(structuredClone(state), player).reason;
+  return Sim.fieldKitchen(state, player, { preview: true }).reason;
 }
 
 let lastIdleWorkerId = null;

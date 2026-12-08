@@ -83,7 +83,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
   }
   const kitchenHit = candidates.length > pantryCandidates;
   const ownKitchen = candidates.find((candidate) =>
-    candidate.action.kind === 'fieldKitchen' && candidate.distance <= 10);
+    candidate.action.kind === 'fieldKitchen' && candidate.distance <= 22);
   function add(target, category, radius, action, bounds = null, sprite = false) {
     const center = sprite
       ? { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
