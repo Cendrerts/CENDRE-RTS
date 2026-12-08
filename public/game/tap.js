@@ -73,6 +73,10 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     add(pantry, 'pantry', 22, action, bounds);
     pantryHit = candidates.length > 0;
   }
+  const ownPantry = state.pantries?.[player];
+  if (!selected.length && ownPantry && Sim.visibleAt(state, player, ownPantry.x, ownPantry.y)) {
+    add(ownPantry, 'pantry', 22, { kind: 'pantry' }, buildingHitbox(ownPantry, 'pantry', scale));
+  }
   const pantryCandidates = candidates.length;
   for (const kitchen of kitchens) {
     const bounds = buildingHitbox(kitchen, 'fieldKitchen', scale);
@@ -111,7 +115,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     } else {
       const action = selected.length
         ? { kind: 'attack', target: unit }
-        : unit.team === -1 ? { kind: 'neutral', id: unit.id } : { kind: 'none' };
+        : unit.team === -1 ? { kind: 'neutral', id: unit.id } : { kind: 'inspectUnit', id: unit.id };
       add(unit, combat && !workers.length ? 'enemy' : 'unit', 26, action, unitHitbox(unit), true);
     }
   }

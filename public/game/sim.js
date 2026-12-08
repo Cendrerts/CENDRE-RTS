@@ -34,6 +34,8 @@ const BASE_SITE_VISION = 180;
 const PRODUCTION_VISION = 150;
 const DEPOT_CONSTRUCTION_VISION = 130;
 const FIELD_KITCHEN_VISION = 120;
+const FIELD_KITCHEN_HP = 250;
+const BASE_RECRUITS = Object.freeze(['commis', 'hero']);
 const MINE_VISION = 105;
 const DEFAULT_FACTIONS = ['cuistots', 'rats'];
 function validFactions(factions) {
@@ -413,6 +415,7 @@ function cachesTick(s, dt) {
 }
 const PANTRY_CAPACITY = 40;
 const PANTRY_REFILL_PERIOD = 6;
+const PANTRY_REFILL_AMOUNT = 1;
 const PANTRY_RAID_RADIUS = 110;
 const PANTRY_RAID_RATE = 2;
 
@@ -444,7 +447,7 @@ function refillPantries(s) {
   for (const [owner, pantry] of s.pantries.entries()) {
     const timers = s.pantryTimers[owner];
     while (s.time + 1e-9 >= timers.refillAt) {
-      pantry.stock = Math.min(PANTRY_CAPACITY, pantry.stock + 1);
+      pantry.stock = Math.min(PANTRY_CAPACITY, pantry.stock + PANTRY_REFILL_AMOUNT);
       timers.refillAt += PANTRY_REFILL_PERIOD;
     }
   }
@@ -1051,7 +1054,7 @@ function fieldKitchen(s, team, { preview = false } = {}) {
   migrateState(s, false);
   removeFieldKitchen(s, team);
   const kitchen = {
-    x, y, hp: 250, maxHp: 250, placedAt: s.time,
+    x, y, hp: FIELD_KITCHEN_HP, maxHp: FIELD_KITCHEN_HP, placedAt: s.time,
     team, structure: 'fieldKitchen', structureId: s.time,
   };
   s.fieldKitchens[team] = kitchen;
@@ -1275,8 +1278,11 @@ function ensureSlots(s) {
     }
   });
 }
+function constructionLevel(building) {
+  return building.towerLevel ?? building.rank - 1;
+}
 function constructionTierReason(s, team, building) {
-  const requiredLevel = building.towerLevel ?? building.rank - 1;
+  const requiredLevel = constructionLevel(building);
   if ((s.bases[team].niveau ?? 1) >= requiredLevel) return null;
   return `Tour principale de niveau ${requiredLevel} requise (bâtiment de rang ${building.rank}).`;
 }
@@ -1432,8 +1438,49 @@ function releaseSlot(slot) {
   slot.batiment = null;
   delete slot.rally;
 }
+function buildingProfile(s, team, type) {
+  if (type === 'pantry') {
+    return {
+      name: 'Garde-manger', refillAmount: PANTRY_REFILL_AMOUNT,
+      refillPeriod: PANTRY_REFILL_PERIOD, capacity: PANTRY_CAPACITY,
+    };
+  }
+  if (type === 'base') {
+    const level = s.bases[team].niveau ?? 1;
+    const config = MAIN_LEVELS[level - 1];
+    return {
+      ...config, name: config.names[factionIndex(s, team)], level,
+      hp: s.bases[team].max, vision: BASE_SITE_VISION, recruits: BASE_RECRUITS,
+    };
+  }
+  if (type === 'depot') {
+    return {
+      name: 'Dépôt', cost: RULES.mineCost, constructionTime: RULES.depotConstructionTime,
+      level: 1, hp: DEPOT_HP, vision: BASE_SITE_VISION, recruits: BASE_RECRUITS,
+    };
+  }
+  if (type === 'fieldKitchen') {
+    return {
+      name: 'Cuisine de campagne', cost: FIELD_KITCHEN_COST, constructionTime: 0,
+      level: 1, hp: FIELD_KITCHEN_HP, vision: FIELD_KITCHEN_VISION, recruits: [],
+    };
+  }
+  const config = buildingsFor(s, team)?.find((building) => building.id === type);
+  if (config) {
+    return {
+      ...config, level: constructionLevel(config),
+      hp: PRODUCTION_HP, vision: PRODUCTION_VISION, recruits: config.unit ? [config.unit] : [],
+    };
+  }
+  return null;
+}
+
+function unitPopulation(state, team, type) {
+  return stats(type, team, state)?.population ?? 1;
+}
+
 function producers(s, team, type) {
-  if (type === 'hero' || type === 'commis') {
+  if (BASE_RECRUITS.includes(type)) {
     return baseSites(s, team).map((base) => ({ ...base, unit: type }));
   }
   const cfg = buildingsFor(s, team)?.find((b) => b.unit && b.unit === type);
@@ -1448,7 +1495,7 @@ export function populationCap(state, team) {
 export function populationUsed(state, team) {
   const units = state.units.filter((unit) => unit.team === team);
   const jobs = state.queues?.[team] || [];
-  return [...units, ...jobs].reduce((total, unit) => total + (unit.type === 'hero' ? 3 : 1), 0);
+  return [...units, ...jobs].reduce((total, unit) => total + unitPopulation(state, team, unit.type), 0);
 }
 function heroBlockReason(state, team) {
   if (state.units.some((unit) => unit.team === team && unit.type === 'hero' && unit.hp > 0)) return 'heroAlive';
@@ -1462,7 +1509,7 @@ export function canRecruit(s, team, type, producerId = null) {
   const queue = s.queues[team];
   if (type === 'hero' && heroBlockReason(s, team)) return false;
   return s.rubies[team] >= stats(type, team, s).cost &&
-    populationUsed(s, team) + (type === 'hero' ? 3 : 1) <= populationCap(s, team) &&
+    populationUsed(s, team) + unitPopulation(s, team, type) <= populationCap(s, team) &&
     producers(s, team, type).some((producer) =>
       (!producerId || producer.id === producerId) &&
       queue.filter((job) => job.producerId === producer.id).length < 8);
@@ -1481,7 +1528,7 @@ export function recruitBlockReason(state, team, type, producerId = null) {
   const buildings = producers(snapshot, team, type).filter((producer) =>
     !producerId || producer.id === producerId);
   if (config && !buildings.length) return 'producer';
-  if (population + (type === 'hero' ? 3 : 1) > populationCap(snapshot, team)) return 'population';
+  if (population + unitPopulation(snapshot, team, type) > populationCap(snapshot, team)) return 'population';
   if (type === 'hero' && heroBlockReason(snapshot, team)) return heroBlockReason(snapshot, team);
   if (!buildings.length) return 'producer';
   if (buildings.every((producer) =>
@@ -3249,6 +3296,9 @@ export const CendreSim = {
   isDepotUnderConstruction,
   cancelProduction,
   producers,
+  buildingProfile,
+  unitPopulation,
+  isMilitaryRat,
   gather,
   mineWorkerCounts,
   mineWorkerLimit,

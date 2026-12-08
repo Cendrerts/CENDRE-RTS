@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { extname, join } from 'node:path';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const publicDirectory = new URL('../public/', import.meta.url);
@@ -18,15 +18,67 @@ window.prepareActionCardsCapture = () => {
   state.bases[player].niveau = 3;
   Object.assign(state.ingredients[player], { viande: 100, epices: 60, conserves: 0 });
   state.rubies[player] = 1000;
-  toastTime = 0;
+  selected.clear();
+  panelContext = { baseId: 'main_' + player };
+  setDeckFolded(false);
   $('#toast').textContent = '';
   updateUI();
 };
 window.actionCardsCaptureState = () => ({
   rubies: state.rubies[player],
-  queued: state.queues[player].length,
+  viande: state.ingredients[player].viande,
   roti: state.roti.readyAt,
   banquet: state.banquet.readyAt,
+});
+window.prepareEntityCard = (mode, team = 0) => {
+  player = team;
+  state = Sim.create();
+  state.rubies[player] = 1000;
+  state.bases[player].niveau = 3;
+  selected.clear();
+  panelContext = {};
+  buildGhost = null;
+  state.visible[player].fill(1);
+  const base = state.bases[player];
+  if (mode === 'producer') {
+    if (!Sim.construct(state, player, 'boucherie')) throw new Error('Boucherie de test indisponible.');
+    const slot = state.slots[player].find(({ occupe }) => occupe);
+    state.time = slot.batiment.readyAt;
+    panelContext = { producerId: slot.id };
+  } else if (mode === 'worker') {
+    selected.add(state.units.find((unit) => unit.team === player).id);
+  } else if (mode === 'base') {
+    state.bases[player].niveau = 1;
+    panelContext = { baseId: 'main_' + player };
+  } else if (mode === 'pantry') {
+    panelContext = { pantryTeam: player };
+  } else {
+    const unit = mode === 'neutral' ? state.monsters[0] : state.units.find((unit) => unit.team !== player);
+    Object.assign(unit, { x: base.x + 180, y: base.y + 100 });
+  }
+  net = { begun: true, team: player };
+  motion = new RealtimeMotion();
+  window.entityCardCommands = [];
+  realtime = { command(order) {
+    window.entityCardCommands.push(structuredClone(order));
+    return true;
+  } };
+  cameraX = base.x + (player ? -65 : 65);
+  cameraY = base.y + (player ? -45 : 45);
+  zoom = 1.65;
+  $('#toast').textContent = '';
+  setDeckFolded(false);
+  layout();
+  updateUI();
+  if (mode === 'enemy' || mode === 'neutral') {
+    const unit = mode === 'neutral' ? state.monsters[0] : state.units.find((unit) => unit.team !== player);
+    return { x: unit.x * scale + ox, y: (unit.y - 10) * scale + oy };
+  }
+};
+window.entityCardState = () => ({
+  sent: window.entityCardCommands,
+  placement: buildGhost?.option.id ?? null,
+  queued: state.queues[player].length,
 });
 window.creditActionCardsCapture = (amount = 15) => {
   state.ingredients[player].conserves += amount;
@@ -45,13 +97,14 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
+  page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.install();
   await page.goto(`http://127.0.0.1:${server.address().port}/game/`);
   await page.locator('#start').tap();
   await page.evaluate(() => window.prepareActionCardsCapture());
-  await page.locator('#baseAction').tap();
+  await page.locator('#contextNext').tap();
 
   const device = await page.context().newCDPSession(page);
   async function touchStart(locator) {
@@ -59,6 +112,7 @@ try {
     assert(box && box.width >= 44 && box.height >= 44);
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await device.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    return point;
   }
   async function touchEnd() {
     await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -91,59 +145,71 @@ try {
   await card.waitFor({ state: 'hidden' });
   assert.equal((await page.evaluate(() => window.actionCardsCaptureState())).banquet, null);
 
-  await page.evaluate(() => { document.querySelector('#toast').textContent = ''; });
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await page.clock.pauseAt(new Date(Date.now() + 100));
+  const beforeDish = await page.evaluate(() => window.actionCardsCaptureState());
   await touchStart(page.locator('#rotiAction'));
   await touchEnd();
-  assert.notEqual((await page.evaluate(() => window.actionCardsCaptureState())).roti, null);
-  await touchStart(banquet);
-  await page.clock.runFor(420);
-  assert.equal(await card.isVisible(), true);
-  const debit = page.locator('.resource-change', { hasText: '−30 Viande' });
-  assert.equal(await debit.count(), 1);
-  assert.equal(await card.locator('p').first().isVisible(), true);
-  const fontSizes = await page.locator('#actionCard strong, #actionCard p, .resource-change').evaluateAll((items) =>
-    items.map((item) => parseFloat(getComputedStyle(item).fontSize)));
-  assert(fontSizes.every((size) => size >= 9));
-  // Freeze the existing CSS animation mid-flight for a reproducible still image.
-  await page.locator('.resource-change').evaluateAll((numbers) => {
-    for (const number of numbers) {
-      for (const animation of number.getAnimations()) {
-        animation.pause();
-        animation.currentTime = 500;
-      }
-    }
-  });
-  const overlaps = await page.locator('.resource-change').evaluateAll((numbers) => numbers.some((number) => {
-    const box = number.getBoundingClientRect();
-    return [...document.querySelectorAll('button')].some((button) => {
-      const target = button.getBoundingClientRect();
-      return target.width && target.height && box.left < target.right && box.right > target.left &&
-        box.top < target.bottom && box.bottom > target.top;
-    });
-  }));
-  assert.equal(overlaps, false);
-  await mkdir('docs/issue-294', { recursive: true });
-  await page.screenshot({ path: 'docs/issue-294/depense-et-fiche-844x390.png' });
-  await touchEnd();
-  await page.clock.resume();
+  const afterDish = await page.evaluate(() => window.actionCardsCaptureState());
+  assert.notEqual(afterDish.roti, null);
+  assert.equal(afterDish.viande, beforeDish.viande - 30);
 
-  await page.locator('#productionToggle').tap();
-  const before = await page.evaluate(() => window.actionCardsCaptureState());
-  await touchStart(page.locator('#productionBar [data-type="commis"]'));
-  await page.waitForFunction((queued) => window.actionCardsCaptureState().queued === queued + 5, before.queued);
-  await touchEnd();
-  assert.equal((await page.evaluate(() => window.actionCardsCaptureState())).queued, before.queued + 5);
-  assert.equal(await card.isVisible(), false);
+  await mkdir('docs/issue-382', { recursive: true });
+  const prepare = (mode, team = 0) => page.evaluate(([mode, team]) => window.prepareEntityCard(mode, team), [mode, team]);
+  const readState = () => page.evaluate(() => window.entityCardState());
 
-  const conserves = page.locator('[data-resource="conserves"] .resource-change');
-  await conserves.first().waitFor({ state: 'hidden' });
-  await page.evaluate(() => {
-    for (const amount of [1, 2, 3, 4]) window.creditActionCardsCapture(amount);
-  });
-  assert.deepEqual(await conserves.allTextContents(), ['+1 Conserves', '+2 Conserves', '+7 Conserves']);
+  async function checkHold(selector, content, filename, delay = 400) {
+    const before = await readState();
+    const point = await touchStart(page.locator(selector));
+    await page.clock.runFor(delay - 1);
+    assert.equal(await card.isVisible(), false);
+    await page.clock.runFor(1);
+    assert.equal(await card.isVisible(), true);
+    assert.match(await card.textContent(), content);
+    assert.deepEqual(await readState(), before);
+    const bounds = await card.boundingBox();
+    assert(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 844);
+    assert(bounds.y + bounds.height <= Math.min(390, point.y - 8));
+    const sizes = await card.locator('strong, p, li').evaluateAll((items) =>
+      items.map((element) => parseFloat(getComputedStyle(element).fontSize)));
+    assert(sizes.every((size) => size >= 11));
+    if (filename) await page.screenshot({ path: join('docs/issue-382', filename) });
+    await touchEnd();
+    assert.equal(await card.isVisible(), false);
+    assert.deepEqual(await readState(), before);
+  }
+
+  await prepare('producer');
+  await checkHold('#recruit-archer', /Boucher-Tireur.*Tire sur les unités aériennes/, 'boucher-tireur-844x390.png');
+  await checkHold('#contextIdentity .identity-art', /Boucherie.*Production.*Boucher-Tireur/);
+  await checkHold('#contextIdentity .identity-details', /Boucherie/);
+  await page.locator('#recruit-archer').tap();
+  assert.deepEqual((await readState()).sent.map(({ kind, type }) => ({ kind, type })), [{ kind: 'recruit', type: 'archer' }]);
+
+  await prepare('worker', 1);
+  await checkHold('#contextIdentity [data-unit]', /Rat-Essuyeur/);
+  await checkHold('#contextIdentity .identity-details', /Rat-Essuyeur/);
+  await page.locator('#buildAction').tap();
+  await checkHold('#build-atelier_ferraille', /Atelier de Ferraille.*Production.*Rat-Balance-Déchets/, 'atelier-ferraille-844x390.png');
+  await page.locator('#build-atelier_ferraille').tap();
+  assert.equal((await readState()).placement, 'atelier_ferraille');
+
+  await prepare('base');
+  await checkHold('#heroAction', /Grand Chef.*Cuisine de campagne/);
+  await checkHold('#mainUpgradeAction', /Brasserie/, null, 450);
+  await page.locator('#mainUpgradeAction').tap();
+  assert.deepEqual((await readState()).sent, [{ kind: 'upgradeMain' }]);
+
+  await prepare('pantry');
+  await checkHold('#contextIdentity .identity-details', /Garde-manger.*Production.*Viande/);
+
+  for (const [mode, name] of [['enemy', /Rat-Essuyeur/], ['neutral', /Sanglier des cendres|Lézard-Piment|Goinfre des Cendres/]]) {
+    const { x, y } = await prepare(mode);
+    await page.touchscreen.tap(x, y);
+    await checkHold('#contextIdentity [data-unit]', name);
+  }
   assert.deepEqual(errors, []);
-  console.log('PASS : fiche tactile, refus, dépenses, fermeture et production ×5 à 844×390.');
+  console.log('PASS : fiches tactiles à 844×390, appuis longs sans commande et taps de recrutement et de construction.');
+
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

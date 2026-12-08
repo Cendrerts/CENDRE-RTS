@@ -72,23 +72,6 @@
 .productionBadge[hidden] {
   display: none;
 }
-#productionBar button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: #bca57466;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-#productionBar button.productionHolding::before {
-  animation: productionHold 450ms linear forwards;
-}
-@keyframes productionHold {
-  to {
-    transform: scaleX(1);
-  }
-}
 #productionBar button:disabled {
   opacity: 0.45;
 }

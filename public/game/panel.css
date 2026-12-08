@@ -102,6 +102,12 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   font-size: 12px;
 }
 
+#actionCard ul {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
 #toast, .base-open #toast {
   z-index: 27;
   top: calc(var(--hud-top) + 49px);
@@ -341,6 +347,8 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   flex: 1 1 auto;
   min-width: 0;
   align-items: flex-start;
+  min-height: 44px;
+  align-content: center;
   padding: 1px 4px;
   text-align: left;
   font: 11px/1.1 Arial, sans-serif;
@@ -358,13 +366,15 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #contextIdentity .identity-art {
-  flex: 0 0 36px;
+  flex: 0 0 44px;
+  min-height: 44px;
   display: grid;
   place-items: center;
 }
 
 .identity-art svg,
-.identity-art img {
+.identity-art img,
+#selectionHUD .hud-art img {
   width: 32px;
   height: 32px;
   object-fit: contain;
