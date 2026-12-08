@@ -155,6 +155,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   color: var(--hud-ink);
   box-shadow: inset 0 1px #ac915f, 0 -3px 12px #060a1580;
   font: 12px/1.1 Arial, sans-serif;
+  transition: top 120ms ease-out;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;

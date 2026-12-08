@@ -17,6 +17,7 @@ import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
 import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
 import { createGestures } from './gestures.js';
+import { createDeckActivity, deckPointerZone, finishDeckGesture, trackDeckMovement } from './deck-gesture.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
 import { initTouchUI } from './mobile.js';
@@ -208,12 +209,14 @@ function portraitFor(type, team = player) {
 }
 let addingSelection = false;
 let deckFolded = false;
+const deckActivity = createDeckActivity(setDeckFolded);
 let followedUnit = null;
 let portraitHintShown = false;
 let heroSeen = false;
 function setupPortraits() {
   addingSelection = false;
   deckFolded = false;
+  deckActivity.press(performance.now());
   followedUnit = null;
   portraitHintShown = false;
   heroSeen = false;
@@ -291,6 +294,7 @@ function selectType(t, scope = 'all') {
     units = scope === 'all' ? groups.total : groups.visible;
   selected = new Set(units.map((u) => u.id));
   selectedMine = null;
+  revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
   updateUI();
   notify(
@@ -553,6 +557,7 @@ $('#all').onclick = () => {
   panelContext = {};
   const units = state.units.filter((u) => u.team === player);
   selected = new Set(units.map((u) => u.id));
+  revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
   updateUI();
 };
@@ -753,9 +758,39 @@ function world(e) {
     y: (e.clientY - rect.top - oy) / scale,
   };
 }
-function handleFieldPointer(e, type) {
+const deckBandPointers = new Map();
+function handleDeckBand(e, type) {
+  const { pointerId, clientX: x, clientY: y } = e;
   if (type === 'down') {
-    if (!running || paused) return;
+    if (e.pointerType !== 'touch' || deckZone(e) !== 'band') return false;
+    deckBandPointers.set(pointerId, { x, y, time: performance.now() });
+    canvas.setPointerCapture(pointerId);
+    return true;
+  }
+  const start = deckBandPointers.get(pointerId);
+  if (!start) return false;
+  if (type === 'move') {
+    trackDeckMovement(start, x, y);
+  } else {
+    deckBandPointers.delete(pointerId);
+    if (type === 'up' && e.isPrimary && running && !paused) {
+      const now = performance.now();
+      const gesture = finishDeckGesture(start, x, y, now);
+      if (gesture === 'tap') {
+        if ($('#selectionToggle').getAttribute('aria-pressed') === 'true') fieldDoubleTap.reset();
+        handleFieldTap(e, now - start.time);
+      } else {
+        applyDeckSwipe(gesture);
+      }
+    }
+  }
+  return true;
+}
+
+function handleFieldPointer(e, type) {
+  if (type === 'down' && (!running || paused)) return;
+  if (handleDeckBand(e, type)) return;
+  if (type === 'down') {
     if ($('#selectionToggle')?.getAttribute('aria-pressed') === 'true') fieldDoubleTap.reset();
     fieldPointers.add(e.pointerId);
     canvas.setPointerCapture(e.pointerId);
@@ -819,6 +854,7 @@ function applyFieldGesture(action) {
       buildGhost = null;
       selected = nextSelection;
       selectedMine = null;
+      revealDeckSelection(selected.size > 0);
       portraitTap.reset();
       fieldDoubleTap.reset();
       playSelectionVoice(units);
@@ -904,6 +940,7 @@ function handleFieldTap(e, duration) {
       panelContext = {};
       selectedMine = null;
       selected = toggleUnitSelection(selected, pick.id);
+      revealDeckSelection(selected.size > 0);
       updateUI();
       return;
     }
@@ -931,7 +968,7 @@ function handleFieldTap(e, duration) {
     }
     selected.clear();
     panelContext = action.context;
-    if (!action.context.slotId) setDeckFolded(false);
+    revealDeckSelection(true);
     updateUI();
     return;
   }
@@ -939,7 +976,7 @@ function handleFieldTap(e, duration) {
     selected.clear();
     selectedMine = null;
     panelContext = { fieldKitchenId: action.id };
-    setDeckFolded(false);
+    revealDeckSelection(true);
     updateUI();
     return;
   }
@@ -948,7 +985,7 @@ function handleFieldTap(e, duration) {
     selected.clear();
     selectedMine = null;
     panelContext = { pantryTeam: team };
-    setDeckFolded(false);
+    revealDeckSelection(true);
     updateUI();
     return;
   }
@@ -960,7 +997,7 @@ function handleFieldTap(e, duration) {
       const monster = state.monsters.find((candidate) => candidate.id === action.id);
       notify(neutralInfoText(monster));
     }
-    setDeckFolded(false);
+    revealDeckSelection(true);
     updateUI();
     return;
   }
@@ -976,7 +1013,7 @@ function handleFieldTap(e, duration) {
     if (Sim.isUnderConstruction(state, slot) || config?.research) {
       fieldDoubleTap.reset();
       panelContext = config?.research ? { slotId: slot.id } : { baseId: slot.baseId, slotId: slot.id };
-      setDeckFolded(false);
+      revealDeckSelection(true);
       updateUI();
       return;
     }
@@ -985,7 +1022,7 @@ function handleFieldTap(e, duration) {
       ? buildingsOfType(state, player, slot.batiment.type, cameraBounds(ox, oy, scale, viewWidth, viewHeight))
       : [slot];
     panelContext = { producerId: action.id, producerIds: buildings.map((building) => building.id) };
-    setDeckFolded(false);
+    revealDeckSelection(true);
     updateUI();
     return;
   }
@@ -999,6 +1036,7 @@ function handleFieldTap(e, duration) {
     panelContext = {};
     buildGhost = null;
     selected = new Set([action.id]);
+    revealDeckSelection(true);
     playSelectionVoice(state.units.filter((unit) => unit.id === action.id));
     updateUI();
     return;
@@ -1021,7 +1059,7 @@ function handleFieldTap(e, duration) {
     const mine = state.mines[action.index];
     if (mine.owner === player) {
       panelContext = { mine: action.index };
-      setDeckFolded(false);
+      revealDeckSelection(true);
       updateUI();
       return;
     }
@@ -1843,6 +1881,7 @@ function frame(t) {
   let dt = Math.min((t - last) / 1000, 0.05);
   last = t;
   touchUI?.tick(dt);
+  updateDeckActivity(t);
   if (running && !paused) applyFieldGesture(gestures.tick(t, dt));
   if (running && !paused) {
     if (!net) {
@@ -2571,6 +2610,7 @@ controlGroupsUI = initControlGroups({
     panelContext = {};
     selected = new Set(units.map((unit) => unit.id));
     selectedMine = null;
+    revealDeckSelection(selected.size > 0);
     if (center && units.length) centerCamera(groupCenter(units));
     playSelectionVoice(units);
     updateUI();
@@ -2592,6 +2632,7 @@ bindActionCard(armyButton, null, closeActionCard, () => {
   selected = new Set(units.map((unit) => unit.id));
   selectedMine = null;
   portraitTap.reset();
+  revealDeckSelection(selected.size > 0);
   fieldDoubleTap.reset();
   if (armyTap.tap(player, performance.now()).center) centerCamera(groupCenter(units));
   playSelectionVoice(units);
@@ -2682,14 +2723,31 @@ const deckHandle = $('#deckHandle');
 const addSelection = $('#addSelection');
 const deckSummary = $('#deckSummary');
 
+function updateDeckActivity(now) {
+  if (!running) return;
+  deckActivity.tick(now, {
+    folded: deckFolded,
+    buildGhost,
+    page: submenu ?? panelRoot.dataset.page,
+    cardOpen: !actionCard.hidden,
+    paused,
+    tutorial,
+    pressing: deckPresses.size > 0,
+  });
+}
+
+function revealDeckSelection(hasTarget) {
+  deckActivity.select(hasTarget);
+}
+
 function setDeckFolded(folded) {
-  if (!running || paused || buildGhost || folded === deckFolded) return;
+  if (!running || paused || buildGhost || !actionCard.hidden || folded === deckFolded) return;
   deckFolded = folded;
+  if (!folded) deckActivity.press(performance.now());
   if (folded) {
     isolatedPortrait = null;
     touchUI.cancel();
   }
-  closeActionCard();
   renderContextPanel();
 }
 bindActionCard(deckHandle, null, closeActionCard, () => setDeckFolded(!deckFolded));
@@ -2704,26 +2762,47 @@ bindActionCard(addSelection, null, closeActionCard, () => {
   renderContextPanel();
 });
 
+function deckZone(event) {
+  const { target, clientX, clientY } = event;
+  if (target === mini) return 'minimap';
+  if (commandDeck.contains(target)) return 'deck';
+  if (target !== canvas) return 'control';
+  const bounds = commandDeck.hidden ? null : commandDeck.getBoundingClientRect();
+  return deckPointerZone(clientX, clientY, bounds);
+}
+
+function applyDeckSwipe(gesture) {
+  if (gesture === 'fold' || gesture === 'unfold') setDeckFolded(gesture === 'fold');
+}
+
 let deckSwipe = null;
+const deckPresses = new Set();
 let suppressDeckClick = false;
 commandDeck.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
   suppressDeckClick = false;
   if (!event.isPrimary || event.target.closest('#joystick')) return;
-  deckSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, target: event.target };
+  deckSwipe = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    target: event.target,
+    time: performance.now(),
+  };
   const target = event.target.closest('button, [aria-keyshortcuts]') || commandDeck;
   if (!target.hasPointerCapture(event.pointerId)) target.setPointerCapture(event.pointerId);
 });
+commandDeck.addEventListener('pointermove', (event) => {
+  if (event.pointerId === deckSwipe?.id) trackDeckMovement(deckSwipe, event.clientX, event.clientY);
+}, true);
 commandDeck.addEventListener('pointerup', (event) => {
   // A touch action can replace its own button before Chromium dispatches the click.
   if (event.pointerType !== 'mouse' && event.target.closest('.action-card-pressed')) suppressDeckClick = true;
   if (event.pointerId !== deckSwipe?.id) return;
-  const dx = event.clientX - deckSwipe.x;
-  const dy = event.clientY - deckSwipe.y;
   const start = deckSwipe;
   deckSwipe = null;
-  const moved = Math.hypot(dx, dy) > 12;
-  if (!moved && isolatedPortrait && selectionHUD.contains(start.target)
+  const gesture = finishDeckGesture(start, event.clientX, event.clientY, performance.now());
+  if (!start.moved && isolatedPortrait && selectionHUD.contains(start.target)
     && !start.target.closest('button')) {
     const { left, right, top, bottom } = isolatedPortrait.bounds;
     if (start.x >= left && start.x <= right && start.y >= top && start.y <= bottom
@@ -2733,12 +2812,14 @@ commandDeck.addEventListener('pointerup', (event) => {
       return;
     }
   }
-  if (moved) suppressDeckClick = true;
-  if (Math.abs(dy) >= 18 && Math.abs(dy) > Math.abs(dx)) setDeckFolded(dy > 0);
+  if (start.moved) suppressDeckClick = true;
+  applyDeckSwipe(gesture);
 }, true);
-commandDeck.addEventListener('pointercancel', () => {
-  deckSwipe = null;
-});
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  commandDeck.addEventListener(type, (event) => {
+    if (event.pointerId === deckSwipe?.id) deckSwipe = null;
+  });
+}
 commandDeck.addEventListener('click', (event) => {
   if (!suppressDeckClick || (event.detail === 0 && !event.pointerType)) return;
   event.stopPropagation();
@@ -2804,21 +2885,54 @@ function closeActionCard() {
 }
 
 let cardDismissPointer = null;
+let cardDismissStart = null;
 document.addEventListener('pointerdown', (event) => {
-  if (cardDismissPointer === event.pointerId) cardDismissPointer = null;
+  const { pointerId, clientX: x, clientY: y } = event;
+  const zone = deckZone(event);
+  if (zone === 'deck' && event.button === 0) {
+    deckActivity.press(performance.now());
+    deckPresses.add(pointerId);
+  }
+  if (cardDismissPointer === pointerId) {
+    cardDismissPointer = null;
+    cardDismissStart = null;
+  }
   if (actionCard.hidden) return;
-  closeActionCard();
-  cardDismissPointer = event.pointerId;
+  if (zone === 'deck' || (zone === 'band' && event.pointerType === 'touch')) {
+    // A tap still dismisses the card. A drag starting here leaves it open.
+    cardDismissStart = { x, y };
+    event.target.setPointerCapture(pointerId);
+  } else {
+    closeActionCard();
+  }
+  cardDismissPointer = pointerId;
   event.preventDefault();
   event.stopPropagation();
 }, true);
-for (const type of ['pointerup', 'click']) {
+document.addEventListener('pointermove', (event) => {
+  if (cardDismissPointer === event.pointerId && cardDismissStart) {
+    trackDeckMovement(cardDismissStart, event.clientX, event.clientY);
+  }
+}, true);
+for (const type of ['pointerup', 'pointercancel']) {
   document.addEventListener(type, (event) => {
+    deckPresses.delete(event.pointerId);
     if (cardDismissPointer !== event.pointerId) return;
+    if (cardDismissStart && type === 'pointerup') {
+      trackDeckMovement(cardDismissStart, event.clientX, event.clientY);
+      if (!cardDismissStart.moved) closeActionCard();
+    }
+    cardDismissStart = null;
     event.preventDefault();
     event.stopPropagation();
   }, true);
 }
+document.addEventListener('click', (event) => {
+  if (cardDismissPointer !== event.pointerId) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+window.addEventListener('blur', () => deckPresses.clear());
 window.addEventListener('blur', closeActionCard);
 
 function describeAction(button, card, refusal = () => null, activate = () => {}, onHold) {
@@ -2895,6 +3009,7 @@ function selectIdleWorkers(all = false) {
   lastIdleWorkerId = next.id;
   selectedMine = null;
   panelContext = {};
+  revealDeckSelection(selected.size > 0);
   centerCamera(next);
   updateUI();
 }
@@ -2902,6 +3017,7 @@ $('#baseAction').onclick = () => {
   selected.clear();
   panelContext = { baseId: 'main_' + player };
   centerCamera(state.bases[player]);
+  revealDeckSelection(true);
   updateUI();
 };
 function requestRecruit(command, producerIds = null) {
@@ -3300,6 +3416,7 @@ function setProgress(bar, value, max = bar.max) {
 function updateSelection(ids) {
   fieldDoubleTap.reset();
   selected = ids;
+  revealDeckSelection(selected.size > 0);
   updateUI();
 }
 
@@ -3723,7 +3840,7 @@ bindActionCard(productionButton, null, closeActionCard, () => {
   rallyArmed = null;
   pageIndex = 0;
   submenu = null;
-  setDeckFolded(false);
+  revealDeckSelection(true);
   updateUI();
 });
 $('#mapShortcuts').append(towerButton, attackButton, productionButton);
