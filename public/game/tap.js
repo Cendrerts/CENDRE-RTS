@@ -48,7 +48,7 @@ export function mineHitbox(mine) {
 }
 
 // Resolves input intent only; commands and UI effects remain with the caller.
-export function resolveTap(state, player, selection, point, scale = 1, onTarget = null) {
+export function resolveTap(state, player, selection, point, scale = 1, onTarget = null, { rally = false } = {}) {
   const selected = state.units.filter(
     (unit) => unit.team === player && unit.hp > 0 && selection.has(unit.id),
   );
@@ -56,7 +56,7 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
   const combat = selected.some((unit) => unit.type !== 'commis');
   const ratMilitary = Sim.isRats(state, player) && combat;
   const candidates = [];
-  const priorities = workers.length
+  const priorities = workers.length || rally
     ? ['mine', 'unit', 'enemy', 'building', 'slot']
     : combat ? ['enemy', 'unit', 'building', 'mine', 'slot'] : ['unit', 'enemy', 'building', 'slot', 'mine'];
   if (ratMilitary) priorities.splice(priorities.indexOf('enemy') + 1, 0, 'corpse');
@@ -188,7 +188,8 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
     }
   });
   if (!candidates.length) return { kind: selected.length ? 'move' : 'none' };
-  const ownUnits = selected.length ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');
+  // Ralliement : une mine visible reste accessible à côté d'un ouvrier.
+  const ownUnits = selected.length || rally ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');
   const eligible = ownUnits.length ? ownUnits : candidates;
   const nearest = Math.min(...eligible.map((candidate) => candidate.distance));
   const tied = eligible.filter((candidate) => candidate.distance <= nearest + 6);

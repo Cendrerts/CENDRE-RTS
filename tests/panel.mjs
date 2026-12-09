@@ -84,3 +84,8 @@ for (const [faction, expectedDishes] of [
     assert.equal(model.upgrade.name, Sim.nextMainLevel(state, team).names[Sim.factionIndex(state, team)]);
   }
 }
+
+// Le parcours tactile et les captures utilisent Chromium avec Playwright.
+if (process.argv.includes('--hud-mobile')) {
+  await import('../scripts/hud-400-captures.mjs');
+}

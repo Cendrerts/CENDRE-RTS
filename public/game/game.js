@@ -16,7 +16,7 @@ import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
 import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
-import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
+import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection } from './selection.js';
 import { createGestures } from './gestures.js';
 import { createDeckActivity, deckPointerZone, finishDeckGesture, startDeckBand, trackDeckMovement } from './deck-gesture.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
@@ -133,7 +133,6 @@ let state = Sim.create(),
   attackMoveArmed = false,
   selectedMine = null;
 const portraitTap = createPortraitTap();
-const heroPortraitTap = createGroupTap();
 const armyTap = createGroupTap();
 let isolatedPortrait = null;
 const fieldDoubleTap = createFieldDoubleTap();
@@ -208,20 +207,13 @@ function portraitFor(type, team = player) {
   const portraitType = type === 'hero' ? 'knight' : type;
   return Sim.isRats(state, team) ? ratSVG(portraitType) : cookSVG(portraitType);
 }
-let addingSelection = false;
 let deckFolded = false;
 const deckActivity = createDeckActivity(setDeckFolded);
 let followedUnit = null;
-let portraitHintShown = false;
-let heroSeen = false;
 function setupPortraits() {
-  addingSelection = false;
   deckFolded = false;
   deckActivity.press(performance.now());
   followedUnit = null;
-  portraitHintShown = false;
-  heroSeen = false;
-  heroPortraitTap.reset();
   armyTap.reset();
   isolatedPortrait = null;
   voices.reset();
@@ -314,7 +306,6 @@ function selectType(t, scope = 'all') {
 let panelContext = {};
 let panelRoot = null;
 let panelSignature = '';
-let rallyArmed = null;
 let patrolArmed = false;
 let queueArmed = false;
 let queueSelection = '';
@@ -527,7 +518,6 @@ function beginSolo(save, startPaused) {
     panelContext = {};
     buildGhost = null;
     selectedMine = null;
-    rallyArmed = null;
     attackMoveArmed = false;
     patrolArmed = false;
     queueArmed = false;
@@ -556,7 +546,8 @@ function beginSolo(save, startPaused) {
 $('#all').onclick = () => {
   fieldDoubleTap.reset();
   panelContext = {};
-  const units = state.units.filter((u) => u.team === player);
+  selectedMine = null;
+  const units = state.units.filter((u) => u.team === player && u.hp > 0);
   selected = new Set(units.map((u) => u.id));
   revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
@@ -698,7 +689,6 @@ function quitSolo() {
     paused = false;
     panelContext = {};
     buildGhost = null;
-    rallyArmed = null;
     $('#matchMenu').click();
     $(menuButton).focus();
   } else {
@@ -739,17 +729,17 @@ $('#home').onclick = () => {
 };
 $('#fullscreen').onclick = async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen)
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen();
-    else
-      notify(
-        navigator.standalone || matchMedia('(display-mode: standalone)').matches
-          ? 'Mode application actif · Les barres système restent gérées par iOS.'
-          : 'Safari → Partager → Sur l’écran d’accueil, puis lancez CENDRE depuis son icône.',
-      );
+    } else {
+      $('#pauseStatus').textContent = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+        ? 'Mode application actif · Les barres système restent gérées par iOS.'
+        : 'Safari → Partager → Sur l’écran d’accueil, puis lancez CENDRE depuis son icône.';
+    }
   } catch {
-    notify('Plein écran indisponible dans cette vue. Ouvrez le lien dans votre navigateur.');
+    $('#pauseStatus').textContent = 'Plein écran indisponible dans cette vue. Ouvrez le lien dans votre navigateur.';
   }
 };
 function world(e) {
@@ -849,9 +839,9 @@ function applyFieldGesture(action) {
     if (action.final) {
       const start = { x: (action.start.x - ox) / scale, y: (action.start.y - oy) / scale };
       const end = { x: (action.end.x - ox) / scale, y: (action.end.y - oy) / scale };
-      const units = unitsInBox(state.units, player, start, end, addingSelection);
+      const units = unitsInBox(state.units, player, start, end);
       selectionBox = null;
-      const nextSelection = boxSelection(selected, units, addingSelection);
+      const nextSelection = boxSelection(selected, units);
       if (nextSelection === selected) return;
       panelContext = {};
       buildGhost = null;
@@ -909,42 +899,33 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 let tapFlash = null;
 function handleFieldTap(e, duration) {
-  if (buildGhost || rallyArmed) fieldDoubleTap.reset();
   const p = world(e);
   if (buildGhost) {
+    fieldDoubleTap.reset();
     if (duration < 550) chooseBuildTarget(p);
-    return;
-  }
-  const openedBuilding = openedRallyBuilding();
-  if (openedBuilding && rallyArmed === openedBuilding.id) {
-    let target = null;
-    resolveTap(state, player, new Set(), p, scale, (candidate) => { target = candidate; });
-    const destination = { x: p.x, y: p.y };
-    if (target?.category === 'mine' && target.target.owner === player && !Sim.isDepotUnderConstruction(target.target)) {
-      destination.mineIndex = state.mines.indexOf(target.target);
-    } else if (target?.action.kind === 'select') {
-      destination.unitId = target.target.id;
-    }
-    rallyArmed = null;
-    const command = panelContext.producerIds
-      ? selectedRallyCommand(state, player, panelContext.producerIds, destination)
-      : { ...destination, kind: 'setRally', buildingId: openedBuilding.id };
-    panelCommand(command);
     return;
   }
   if (duration >= 550 && isEmptyTap(state, player, p, scale)) {
     clearSelection();
     return;
   }
-  if (addingSelection && duration < 550) {
-    const pick = resolveTap(state, player, new Set(), p, scale);
-    if (pick.kind === 'select') {
+  const buildingId = selected.size ? null : openedRallyBuildingId();
+  if (buildingId && duration < 550) {
+    let hit = null;
+    resolveTap(state, player, selected, p, scale, (candidate) => { hit = candidate; }, { rally: true });
+    const destination = { x: p.x, y: p.y };
+    if (hit?.category === 'mine' && Sim.availableMine(state, hit.action.index, player)) {
+      destination.mineIndex = hit.action.index;
+    } else if (hit?.action.kind === 'select') {
+      destination.unitId = hit.target.id;
+    }
+    if (!hit || destination.mineIndex !== undefined || destination.unitId !== undefined) {
       fieldDoubleTap.reset();
-      panelContext = {};
-      selectedMine = null;
-      selected = toggleUnitSelection(selected, pick.id);
-      revealDeckSelection(selected.size > 0);
-      updateUI();
+      closeOrderPage();
+      const command = panelContext.producerIds
+        ? selectedRallyCommand(state, player, panelContext.producerIds, destination)
+        : { ...destination, kind: 'setRally', buildingId };
+      panelCommand(command);
       return;
     }
   }
@@ -1186,9 +1167,12 @@ function updateAttackAlerts() {
   const mapBottom = attackAlerts.length
     ? $('#tacticalDeck:not([hidden])')?.getBoundingClientRect().top ?? rect.bottom
     : rect.bottom;
-  const combatBounds = deckFolded && !mapHUD.hidden && attackAlerts.length
-    ? [combatGroups, combatAttack, $('#mapShortcuts')].map((element) => element.getBoundingClientRect())
-    : [];
+  const combatBounds = [];
+  if (!mapHUD.hidden && attackAlerts.length) {
+    const controls = [selectionToggle, mini, cameraShortcuts, $('#controlGroups')];
+    if (deckFolded) controls.push(combatGroups, combatAttack, $('#mapShortcuts'));
+    combatBounds.push(...controls.map((element) => element.getBoundingClientRect()));
+  }
   // A rotated 48 px alert can extend 34 px from its centre.
   const alertRadius = 34;
   for (const alert of attackAlerts) {
@@ -1970,7 +1954,6 @@ function updateTutorial(now) {
     context: panelContext,
     submenu,
     placement: buildGhost?.option.id,
-    rally: rallyArmed,
     deckFolded,
   };
   let finished = false;
@@ -2362,12 +2345,12 @@ function drawCook(u) {
   drawUnitEffectIcons(u, x, headY);
 }
 
-function openedRallyBuilding() {
+function openedRallyBuildingId() {
   const id = (panelContext.producerIds
     ? selectedProducers(state, player, panelContext.producerIds)[0]?.id
     : panelContext.producerId) || (!panelContext.slotId && panelContext.baseId);
   const building = id && Sim.rallyBuilding(state, player, id);
-  return building ? { id, building } : null;
+  return building && (building.batiment?.hp ?? building.hp) > 0 ? id : null;
 }
 function drawOrderQueues() {
   ctx.save();
@@ -2629,10 +2612,13 @@ touchUI = initTouchUI({
 
 const selectionToggle = document.createElement('button');
 selectionToggle.id = 'selectionToggle';
-selectionToggle.innerHTML = iconSvg('selection') + ' Sélection';
-selectionToggle.hidden = true;
+selectionToggle.type = 'button';
+selectionToggle.innerHTML = iconSvg('selection');
+selectionToggle.setAttribute('aria-label', 'Rectangle');
+selectionToggle.title = 'Sélection rectangle';
 selectionToggle.setAttribute('aria-pressed', 'false');
 selectionToggle.onclick = () => {
+  if (!running || paused || buildGhost) return;
   const active = selectionToggle.getAttribute('aria-pressed') !== 'true';
   selectionToggle.setAttribute('aria-pressed', String(active));
   fieldDoubleTap.reset();
@@ -2640,7 +2626,6 @@ selectionToggle.onclick = () => {
   selectionBox = null;
   holdIndicator = null;
 };
-$('#touchControls').append(selectionToggle);
 controlGroupsUI = initControlGroups({
   explicitAssignment: true,
   enabled: () => running && !paused && !buildGhost,
@@ -2663,9 +2648,12 @@ controlGroupsUI = initControlGroups({
   },
 });
 
+$('header').append($('#controlGroups'));
+
 const armyButton = document.createElement('button');
 armyButton.id = 'armySelect';
 armyButton.type = 'button';
+armyButton.setAttribute('aria-description', 'Appui long pour sélectionner toutes les unités, ouvriers compris.');
 bindActionCard(armyButton, null, closeActionCard, () => {
   if (!running || paused) return;
   const units = armyUnits(state.units, player);
@@ -2684,6 +2672,12 @@ bindActionCard(armyButton, null, closeActionCard, () => {
   playSelectionVoice(units);
   updateUI();
   notify(armyToastText(units.length));
+}, {
+  onHold: () => {
+    if (!running || paused) return;
+    armyTap.reset();
+    $('#all').click();
+  },
 });
 
 
@@ -2744,10 +2738,10 @@ function drawBuildGhost() {
 }
 const mapHUD = document.createElement('section');
 mapHUD.id = 'mapHUD';
-mapHUD.setAttribute('aria-label', 'Carte et groupes');
-mapHUD.innerHTML = '<div id="mapShortcuts"></div><div id="combatGroups" hidden></div>';
+mapHUD.setAttribute('aria-label', 'Carte et raccourcis');
+mapHUD.innerHTML = '<div id="mapShortcuts"><div id="cameraShortcuts"></div></div><div id="combatGroups" hidden></div>';
 document.body.append(mapHUD);
-mapHUD.prepend($('#minimap'));
+mapHUD.prepend(selectionToggle, $('#minimap'));
 
 const commandDeck = document.createElement('section');
 commandDeck.id = 'tacticalDeck';
@@ -2758,7 +2752,6 @@ commandDeck.innerHTML = `
   <div id="selectionHUD"></div>
   <div id="deckControls">
     <button type="button" id="deckHandle" aria-expanded="true" aria-label="Replier le panneau"></button>
-    <button type="button" id="addSelection" aria-pressed="false">Ajouter</button>
   </div>
   <div id="deckSummary"></div>
 `;
@@ -2766,11 +2759,15 @@ document.body.append(commandDeck);
 const commandGlobals = $('#commandGlobals');
 const selectionHUD = $('#selectionHUD');
 const deckHandle = $('#deckHandle');
-const addSelection = $('#addSelection');
 const deckSummary = $('#deckSummary');
 
 function updateDeckActivity(now) {
-  if (!running) return;
+  if (!running || paused) return;
+  if (orderPageDeadline && now >= orderPageDeadline && !deckPresses.size) {
+    closeOrderPage();
+    deckActivity.press(now);
+    renderContextPanel();
+  }
   deckActivity.tick(now, {
     folded: deckFolded,
     buildGhost,
@@ -2783,6 +2780,7 @@ function updateDeckActivity(now) {
 }
 
 function revealDeckSelection(hasTarget) {
+  resetSubmenu();
   deckActivity.select(hasTarget);
 }
 
@@ -2791,23 +2789,13 @@ function setDeckFolded(folded) {
   deckFolded = folded;
   if (!folded) deckActivity.press(performance.now());
   if (folded) {
+    closeOrderPage();
     isolatedPortrait = null;
     touchUI.cancel();
   }
   renderContextPanel();
 }
 bindActionCard(deckHandle, null, closeActionCard, () => setDeckFolded(!deckFolded));
-bindActionCard(addSelection, null, closeActionCard, () => {
-  if (!running || paused) return;
-  if (addSelection.hasAttribute('data-refused')) {
-    notify('Sélectionnez des unités');
-    return;
-  }
-  addingSelection = !addingSelection;
-  fieldDoubleTap.reset();
-  renderContextPanel();
-});
-
 function deckZone(event) {
   const { target, clientX, clientY } = event;
   if (target === mini) return 'minimap';
@@ -2905,15 +2893,16 @@ bindActionCard(closeSelection, null, closeActionCard, () => {
   attackMoveArmed = false;
   patrolArmed = false;
   queueArmed = false;
-  rallyArmed = null;
-  submenu = null;
   closeActionCard();
   touchUI.cancel();
   clearSelection();
 });
-const selectionDetails = document.createElement('div');
-selectionDetails.id = 'selectionDetails';
-selectionHUD.append(identity, selectionDetails);
+const queueStrip = document.createElement('div');
+queueStrip.id = 'queueStrip';
+const selectionStrip = document.createElement('div');
+selectionStrip.id = 'selectionStrip';
+selectionStrip.append(identity, queueStrip);
+selectionHUD.append(selectionStrip, closeSelection);
 document.body.append(cancelPlacement);
 
 const actionCard = document.createElement('div');
@@ -2938,6 +2927,7 @@ document.addEventListener('pointerdown', (event) => {
   if (zone === 'deck' && event.button === 0) {
     deckActivity.press(performance.now());
     deckPresses.add(pointerId);
+    if (orderPageDeadline) orderPageDeadline = performance.now() + 5000;
   }
   if (cardDismissPointer === pointerId) {
     cardDismissPointer = null;
@@ -2962,7 +2952,9 @@ document.addEventListener('pointermove', (event) => {
 }, true);
 for (const type of ['pointerup', 'pointercancel']) {
   document.addEventListener(type, (event) => {
-    deckPresses.delete(event.pointerId);
+    if (deckPresses.delete(event.pointerId) && orderPageDeadline) {
+      orderPageDeadline = performance.now() + 5000;
+    }
     if (cardDismissPointer !== event.pointerId) return;
     if (cardDismissStart && type === 'pointerup') {
       trackDeckMovement(cardDismissStart, event.clientX, event.clientY);
@@ -3165,10 +3157,22 @@ let pageIndex = 0;
 let selectionScope = '';
 let submenu = null;
 let subpage = 0;
+let orderPageDeadline = 0;
+
+function resetSubmenu() {
+  submenu = null;
+  subpage = 0;
+  orderPageDeadline = 0;
+}
+
+function closeOrderPage() {
+  if (orderPageDeadline) resetSubmenu();
+}
 
 function openSubmenu(name) {
+  resetSubmenu();
   submenu = name;
-  subpage = 0;
+  if (name === 'Suite' || name === 'Plats') orderPageDeadline = performance.now() + 5000;
   updateUI();
 }
 
@@ -3194,8 +3198,8 @@ function recruitReasonText(snapshot, type, reason) {
 
 function recruitControls(model) {
   const captions = Sim.isRats(state, player)
-    ? { commis: 'Essuyeur', hero: 'Roi-Rat', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
-    : { commis: 'Commis', hero: 'G. Chef', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
+    ? { commis: 'Ouvrier', hero: 'Héros', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
+    : { commis: 'Ouvrier', hero: 'Héros', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
   const items = model.recruits.map((type) => {
     const ids = model.producers.map((producer) => producer.id);
     const { producerId } = selectedRecruitCommand(state, player, type, ids);
@@ -3213,14 +3217,12 @@ function recruitControls(model) {
 
 function researchPage(title, options) {
   const levels = state.upgrades[player];
-  const items = Object.entries(options).map(([id, upgrade], index) => {
+  const items = Object.entries(options).map(([id, upgrade]) => {
     const current = levels.recherche?.id === id ? levels.recherche : null;
     const acquired = levels[upgrade.stat] >= upgrade.level;
     return order(upgrade.name, { kind: current ? 'cancelResearch' : 'research', id }, {
       id: 'research-' + id,
       art: iconSvg(id),
-      slot: index * 2 + 1,
-      columnSpan: 2,
       detail: current ? 'Annuler' : acquired ? 'Acquise' : undefined,
       reason: current ? null : Sim.researchBlockReason(state, player, id),
       progress: current ? upgrade.duration - (current.readyAt - state.time) : undefined,
@@ -3236,29 +3238,31 @@ function researchPage(title, options) {
   return { ...page(title, items), layout: 'research' };
 }
 
+function dishControls(model) {
+  const at = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
+  return model.dishes.map((card) => {
+    const recipe = Sim.abilityState(state, player)[card.dish];
+    const remaining = recipe?.at === at || (at === 'tour' && !recipe?.at)
+      ? Math.max(0, (recipe?.readyAt ?? 0) - state.time) : 0;
+    const duration = parseInt(card.duration, 10);
+    return order(card.shortName || ({ banquet: 'Banquet', peste: 'Peste' }[card.dish]) || card.name,
+      { kind: 'cookDish', dish: card.dish, at }, {
+        id: card.dish + 'Action', art: iconSvg(card.icon), card,
+        reason: Sim.cookDishBlockReason(state, player, card.dish, { at }),
+        progress: remaining ? duration - remaining : undefined, duration,
+      });
+  });
+}
+
 function buildingPages(model) {
   if (model.mode === 'research') return [researchPage('Améliorations', UPGRADES)];
-  const pages = [];
+  if (model.mode === 'fieldKitchen') return [page('Plats', dishControls(model))];
   const primary = recruitControls(model);
-  if (primary.length) pages.push(page('Unités', primary));
   if (model.spellResearch) {
-    pages.push(researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison }));
+    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
   }
-  if (model.shieldResearch) pages.push(researchPage('Bouclier', { bouclier: SPELLS.bouclier }));
-  if (model.dishes.length) {
-    const at = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
-    pages.push(page('Plats', model.dishes.map((card) => {
-      const recipe = Sim.abilityState(state, player)[card.dish];
-      const remaining = recipe?.at === at || (at === 'tour' && !recipe?.at)
-        ? Math.max(0, (recipe?.readyAt ?? 0) - state.time) : 0;
-      const duration = parseInt(card.duration, 10);
-      return order(card.shortName || ({ banquet: 'Banquet', peste: 'Peste' }[card.dish]) || card.name,
-        { kind: 'cookDish', dish: card.dish, at }, {
-          id: card.dish + 'Action', art: iconSvg(card.icon), card,
-          reason: Sim.cookDishBlockReason(state, player, card.dish, { at }),
-          progress: remaining ? duration - remaining : undefined, duration,
-        });
-    })));
+  if (model.shieldResearch) {
+    return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];
   }
   if (model.art === 'base' && model.mode === 'producer') {
     const upgrade = model.upgrade;
@@ -3271,29 +3275,9 @@ function buildingPages(model) {
         ? upgrade.duration - Math.max(0, upgrade.readyAt - state.time) : undefined,
       duration: upgrade?.duration,
     }));
+    primary.push(control('Plats', () => openSubmenu('Plats'), { id: 'dishesAction', art: iconSvg('right') }));
   }
-  const opened = openedRallyBuilding();
-  if (opened) {
-    if (!primary.length && !pages.length) pages.push(page('Unités', primary));
-    primary.push(control('Rallier', () => {
-      rallyArmed = rallyArmed === opened.id ? null : opened.id;
-      notify(rallyArmed ? 'Ralliement · Touchez le sol, une mine ou une unité alliée' : 'Ralliement annulé');
-      updateUI();
-    }, { id: 'rallyAction', art: iconSvg('rally'), pressed: rallyArmed === opened.id,
-      slot: 7, card: { name: 'Rallier', effect: 'Touchez le sol, une mine ou une unité alliée.' } }));
-  }
-  for (const jobs of paginateActions(model.queue)) {
-    pages.push(page('File', jobs.map((job) => order('Annuler', {
-      kind: 'cancelProduction', producerId: job.producerId, jobId: job.id,
-    }, {
-      id: 'file-job-' + job.id,
-      art: portraitFor(job.type),
-      card: { name: 'Annuler · ' + Sim.stats(job.type, player, state).name,
-        duration: `${job.total} s de production`, effect: 'Annule cette unité et rembourse les rubis.' },
-      progress: job.total - job.remaining, duration: job.total,
-    }))));
-  }
-  return pages;
+  return paginateActions(primary, primary.length > 4 ? 3 : 4).map((items) => page('Unités', items));
 }
 
 function buildControls(model) {
@@ -3338,29 +3322,31 @@ function unitAbilityControl(model, ability, caption, icon, card) {
   const { reason, remaining, readyAt } = Sim.unitAbility(state, player, ability, ids, { preview: true });
   const label = remaining ? `${caption} · ${remaining} s` : caption;
   return order(label, { kind: 'unitAbility', ability, ids }, {
-    id: ability + 'Action', slot: 6, art: iconSvg(icon), card, reason,
+    id: ability + 'Action', art: iconSvg(icon), card, reason,
     ...cooldownProgress(readyAt, cooldown),
   });
 }
 
-function unitPages(model) {
-  const patrol = control('Patr.', () => {
+function extraOrders() {
+  const patrol = control('Patrouiller', () => {
     patrolArmed = !patrolArmed;
     attackMoveArmed = false;
     notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
-    updateUI();
   }, {
-    slot: 1, art: iconSvg('patrol'),
+    id: 'patrolAction', art: iconSvg('patrol'),
     card: { name: 'Patrouiller', effect: 'Fait des allers-retours vers le point touché.' },
     pressed: patrolArmed,
   });
-  const queue = control('Ench.', () => {
+  const queue = control('Enchaîner', () => {
     queueArmed = !queueArmed;
-    updateUI();
   }, {
-    id: 'queueOrders', slot: 2, art: iconSvg('queue'),
+    id: 'queueOrders', art: iconSvg('queue'),
     card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file.' },
     pressed: queueArmed,
+  });
+  const hold = control('Tenir', () => $('#hold').click(), {
+    id: 'holdAction', art: iconSvg('hold'),
+    card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
   });
   const stop = control('Stop', () => {
     attackMoveArmed = false;
@@ -3369,123 +3355,93 @@ function unitPages(model) {
     if (net) sendCommand({ kind: 'stop', ids });
     else Sim.stop(state, player, ids);
   }, {
-    art: iconSvg('stop'),
+    id: 'stopAction', art: iconSvg('stop'),
     card: { name: 'Stop', effect: 'Arrête les unités et vide leur file d’ordres.' },
   });
-  const hold = control('Tenir', () => $('#hold').click(), {
-    art: iconSvg('hold'),
-    card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
-  });
+  return [patrol, queue, hold, stop];
+}
+
+function unitActions(model) {
   const attack = control('Attaquer', () => $('#attackAction').click(), {
-    art: iconSvg('crossedSwords'),
+    id: 'armyAttack', art: iconSvg('crossedSwords'),
     card: { name: 'Attaquer', effect: 'Avance en attaquant vers le point touché.' },
     pressed: attackMoveArmed,
   });
-  const subgroup = model.units.filter(({ type }) => type === activeUnitType);
-  const hero = model.units.some(({ type }) => type === 'hero');
-  const workerOnly = activeUnitType === 'commis';
-  const build = control('Construire', () => openSubmenu('Construire'), {
-    id: 'buildAction', art: iconSvg('build'),
+  const suite = control('Suite', () => openSubmenu('Suite'), {
+    id: 'contextNext', art: iconSvg('right'),
+    pressed: queueArmed || patrolArmed,
   });
-  const secondary = [hold, stop];
-  const rats = Sim.isRats(state, player) && !workerOnly ? subgroup : [];
-  if (rats.length) {
-    const active = rats.filter((unit) => !unit.scavengeDisabled).length;
-    secondary.push(order('Charogn.', { kind: 'setScavenge', ids: rats.map(({ id }) => id), enabled: active !== rats.length },
-      { id: 'scavengeAction', art: iconSvg('scavenge'),
-        card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' }, pressed: active === rats.length || (active ? 'mixed' : false) }));
-  }
-  const builders = workerOnly ? subgroup.filter((unit) => unit.buildOrder) : [];
-  build.slot = 1;
-  const workerActions = [build];
-  if (builders.length) {
-    workerActions.push(control('Annuler', () => {
-      for (const worker of builders) panelCommand({ kind: 'cancelBuildOrder', workerId: worker.id });
-    }, { id: 'cancelBuildOrder', slot: 2, card: { name: 'Annuler le trajet de construction' } }));
-  }
-  const primary = [patrol, queue, { ...attack, id: 'armyAttack', slot: 7, columnSpan: 2 }];
-  const shamans = activeUnitType === 'mage' && Sim.isRats(state, player) ? subgroup : [];
-  if (shamans.length) {
-    const active = shamans.filter((unit) => !unit.spellsDisabled).length;
-    primary.push(order('Sorts auto', {
-      kind: 'setSpells',
-      ids: shamans.map(({ id }) => id),
-      enabled: active !== shamans.length,
-    }, {
-      id: 'autoSpellsAction', slot: 6, art: iconSvg('special'), card: autoSpellsCard,
-      pressed: active === shamans.length || (active ? 'mixed' : false),
-    }));
-  }
-  const abilities = hero && !workerOnly && !shamans.length ? Sim.abilityState(state, player) : null;
-  if (abilities && Sim.isRats(state, player)) {
-    primary.push(order('Curée', { kind: 'kingFeast' }, {
-      id: 'kingFeastAction', slot: 6, art: iconSvg('curee'), card: kingFeastCard,
-      ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
-      reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
-    }));
-  }
-  const cooksAbilities = [];
-  if (Sim.isCooks(state, player)) {
-    const heal = unitAbilityControl(model, 'groupHeal', 'Soin', 'groupHeal', groupHealCard);
-    const shield = unitAbilityControl(model, 'shield', 'Bouclier', 'bouclier', shieldCard);
-    if (heal) cooksAbilities.push({ type: 'mage', control: heal });
-    if (shield) cooksAbilities.push({ type: 'knight', control: shield });
-  }
-  if (abilities && Sim.isCooks(state, player)) {
-    const kitchen = order('Camp.', { kind: 'fieldKitchen' }, {
-      id: 'fieldKitchenAction', slot: 6, art: buildingPortrait('fieldKitchen'),
-      card: fieldKitchenCard, ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown), reason: fieldKitchenReason(),
+  if (activeUnitType === 'commis') {
+    const build = control('Construire', () => openSubmenu('Construire'), {
+      id: 'buildAction', art: iconSvg('build'),
     });
-    cooksAbilities.push({ type: 'hero', control: kitchen });
+    return [attack, build, null, suite];
   }
-  const groups = Array.from({ length: 4 }, (_, index) => control('Assigner ' + (index + 1), () => {
-    const units = assignGroup(controlGroups(), index, selected, state.units, player);
-    notify(groupToastText(index, units.length));
-    controlGroupsUI.refresh();
-  }));
-  const preferred = cooksAbilities.find(({ type }) => type === activeUnitType) ?? cooksAbilities[0];
-  const orders = page('', preferred ? [...primary, preferred.control] : primary);
-  orders.layout = 'army-orders';
-  const secondaryOrders = page('Ordres', [...secondary, ...groups]);
-  secondaryOrders.layout = 'army-orders';
-  let pages = [orders, secondaryOrders];
-  if (workerOnly) {
-    const workerOrders = [{ ...stop, slot: 5 }, { ...hold, slot: 6 }, { ...attack, slot: 8 }];
-    const workerSuite = page('', [patrol, queue, ...workerOrders]);
-    workerSuite.layout = 'army-orders';
-    pages = [page('Ouvrier', [...workerActions, ...workerOrders]), workerSuite];
+
+  let ability = null;
+  let scavenge = null;
+  const rats = Sim.isRats(state, player);
+  if (activeUnitType === 'hero') {
+    const abilities = Sim.abilityState(state, player);
+    ability = rats
+      ? order('Curée', { kind: 'kingFeast' }, {
+        id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
+        ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
+        reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
+      })
+      : order('Campagne', { kind: 'fieldKitchen' }, {
+        id: 'fieldKitchenAction', art: buildingPortrait('fieldKitchen'), card: fieldKitchenCard,
+        ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown),
+        reason: fieldKitchenReason(),
+      });
   }
-  const additionalAbilities = cooksAbilities.filter((entry) => workerOnly || entry !== preferred);
-  for (const { control: action } of additionalAbilities) {
-    pages.splice(pages.length - 1, 0, { ...page(action.card.name, [...primary, action]), layout: 'army-orders' });
+  if (rats) {
+    const subgroup = model.units.filter(({ type }) => type === activeUnitType);
+    if (activeUnitType === 'mage' && subgroup.length) {
+      const active = subgroup.filter((unit) => !unit.spellsDisabled).length;
+      ability = order('Sorts auto', {
+        kind: 'setSpells',
+        ids: subgroup.map(({ id }) => id),
+        enabled: active !== subgroup.length,
+      }, {
+        id: 'autoSpellsAction', art: iconSvg('special'), card: autoSpellsCard,
+        pressed: active === subgroup.length || (active ? 'mixed' : false),
+      });
+    }
+    const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
+    const allActive = active === subgroup.length;
+    scavenge = order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
+      id: 'scavengeAction', art: iconSvg('scavenge'),
+      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' },
+      pressed: allActive || (active ? 'mixed' : false),
+    });
   }
-  if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
-  if (workerOnly) pages.push(page('Groupes', groups));
-  return pages;
+  if (!rats) {
+    const heal = ability ?? unitAbilityControl(model, 'groupHeal', 'Soin', 'groupHeal', groupHealCard);
+    const shield = unitAbilityControl(model, 'shield', 'Bouclier', 'bouclier', shieldCard);
+    return [attack, heal, shield, suite];
+  }
+  return [attack, ability, scavenge, suite];
 }
 
 function submenuPages(model) {
+  if (submenu === 'Suite') return [page('Suite', extraOrders())];
+  if (submenu === 'Plats') return [page('Plats', dishControls(model))];
   if (submenu === 'Construire') {
-    return [page('Construire', buildControls(model))];
-  }
-  if (submenu === 'Outils') {
-    const tools = [
-      control('Base', () => $('#baseAction').click(), { art: buildingPortrait('base') }),
-      control('Rectangle', () => selectionToggle.click(), { art: iconSvg('selection'), pressed: selectionToggle.getAttribute('aria-pressed') }),
-      control('Tous', () => $('#all').click(), { card: { name: 'Toutes les unités', effect: 'Sélectionne aussi les ouvriers.' } }),
-    control('Plein écran', () => $('#fullscreen').click(), { art: iconSvg('fullscreen') }),
-    ];
-
-    for (const site of Sim.baseSites(state, player).filter((site) => !site.base)) {
-      tools.push(control('Dépôt ' + (site.mine + 1), () => centerCamera(site), { art: buildingPortrait('depot') }));
+    const items = buildControls(model);
+    const builders = model.units.filter((unit) => unit.type === 'commis' && unit.buildOrder);
+    if (builders.length) {
+      items.unshift(control('Annuler', () => {
+        for (const worker of builders) panelCommand({ kind: 'cancelBuildOrder', workerId: worker.id });
+      }, { id: 'cancelBuildOrder', card: { name: 'Annuler le trajet de construction' } }));
     }
-    return paginateActions(tools).map((items) => page('Outils', items));
+    return paginateActions(items, 3).map((batch) => page('Construire', batch));
   }
   return [];
 }
 
 let activeUnitType = null;
-let selectionPage = 0;
+let inspectedType = null;
 const singlePortraitTap = createGroupTap();
 const pendingCancellations = new Map();
 
@@ -3534,7 +3490,7 @@ function updatePortraitLife(life, unit) {
   setAttribute(life, 'data-health', ratio >= 0.6 ? 'high' : ratio >= 0.3 ? 'medium' : 'low');
 }
 
-function portraitButton(unit, activate, swipe = null) {
+function portraitButton(unit, activate) {
   const card = unitCard(state, unit.team, unit.type);
   const button = createHUDCard(control(card.name, activate, {
     art: portraitFor(unit.type, unit.team),
@@ -3543,21 +3499,6 @@ function portraitButton(unit, activate, swipe = null) {
   }), selectionScope);
   button.dataset.unit = unit.id;
   button.append(createPortraitLife());
-  if (swipe) {
-    let start;
-    button.addEventListener('pointerdown', (event) => {
-      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    });
-    button.addEventListener('pointerup', (event) => {
-      if (start?.id !== event.pointerId || paused) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
-      start = null;
-      if (Math.abs(dx) < 24 || Math.abs(dx) <= Math.abs(dy)) return;
-      swipe(dx);
-    });
-    button.addEventListener('pointercancel', () => { start = null; });
-  }
   return button;
 }
 
@@ -3571,10 +3512,11 @@ function completePortraitDoubleTap() {
   return true;
 }
 
-function cycleSelectionPage(count) {
-  isolatedPortrait = null;
-  selectionPage = (selectionPage + 1) % count;
-  renderContextPanel();
+function showUnitType(type) {
+  resetSubmenu();
+  inspectedType = type;
+  if (type) activeUnitType = type;
+  selectionStrip.scrollLeft = 0;
 }
 
 function cancelQueueJob(job) {
@@ -3590,96 +3532,67 @@ function cancelQueueJob(job) {
 
 function renderIdentity(model) {
   const isMulti = model.mode === 'units' && model.units.length > 1;
-  const singleUnit = model.inspectedUnit || (model.mode === 'units' && model.units.length === 1 ? model.units[0] : null);
-  const isProducer = model.mode === 'producer';
-  const ordered = model.units;
+  const singleUnit = model.inspectedUnit || (model.mode === 'units' && !isMulti ? model.units[0] : null);
   const identityCard = singleUnit ? unitCard(state, singleUnit.team, singleUnit.type)
     : model.art && buildingCard(state, player, model.art);
-  const activeTypes = [...model.counts].sort((a, b) => a.type.localeCompare(b.type));
-  const portraitCapacity = activeTypes.length === 5 ? 3 : 4;
-  const portraitStart = selectionPage * portraitCapacity;
-  const portraits = ordered.slice(portraitStart, portraitStart + portraitCapacity);
-  const portraitPages = Math.ceil(ordered.length / portraitCapacity);
-  const producerPages = model.producers.flatMap(({ id }, index) => {
-    const queue = model.queue.filter((job) => job.producerId === id);
-    return Array.from({ length: Math.max(1, Math.ceil(queue.length / 5)) }, (_, part) => ({
-      index, jobCount: queue.length, jobs: queue.slice(part * 5, part * 5 + 5), part,
-    }));
-  });
-  if (isProducer && selectionPage >= producerPages.length) selectionPage = 0;
-  const queuePage = producerPages[selectionPage];
-  const jobs = queuePage?.jobs || [];
+  const showTypes = model.counts.length > 1 && !inspectedType;
+  const portraits = isMulti && !showTypes
+    ? model.units.filter(({ type }) => !inspectedType || type === inspectedType) : [];
+  const jobs = model.queue;
+  const firstJobs = model.producers.map(({ id }) => jobs.find((job) => job.producerId === id)).filter(Boolean);
   let name = model.name;
   if (model.art === 'base') name += ` · Niv. ${model.structure.niveau ?? 1}`;
   if (new Set(model.producers.map(({ unit }) => unit)).size > 1) {
     name = `${model.producers.length} bâtiments`;
   }
-  const isSingle = model.mode === 'units' && model.units.length === 1;
-  const levels = isSingle && singleUnit.type !== 'commis' ? state.upgrades?.[player] : null;
-  const identityNote = model.mode === 'research' ? 'Améliorations'
-    : isSingle ? `Att ${levels?.attaque ?? 0} · Déf ${levels?.defense ?? 0}` : '';
-  const signature = JSON.stringify([selectionScope, selectionPage, name, model.art, model.harvesters,
-    identityNote, identityCard, activeTypes, portraits.map(({ id }) => id), producerPages.length, queuePage?.jobCount, jobs.map(({ id }) => id)]);
+  const signature = JSON.stringify([selectionScope, inspectedType, name, model.art, model.harvesters,
+    identityCard, model.counts, portraits.map(({ id }) => id), jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
   if (selectionHUD.dataset.signature !== signature && !held) {
     if (selectionHUD.contains(actionCardAnchor)) closeActionCard();
     selectionHUD.dataset.signature = signature;
-    identity.hidden = model.mode === 'empty';
-    selectionDetails.hidden = !isMulti && (!isProducer || !jobs.length);
+    closeSelection.hidden = model.mode === 'empty';
+    queueStrip.hidden = !jobs.length;
+    identity.hidden = false;
     identity.replaceChildren();
-    selectionDetails.replaceChildren();
-    if (identity.hidden) {
+    queueStrip.replaceChildren();
+    if (model.mode === 'empty') {
       const empty = document.createElement('span');
       empty.className = 'empty-selection';
       empty.textContent = 'Aucune sélection';
-      identity.hidden = false;
       identity.append(empty);
-      return;
-    }
-    if (isMulti) {
-      for (const { type, count } of activeTypes) {
-        const typeButton = createHUDCard(control(String(count), () => {
-          activeUnitType = type;
-          pageIndex = 0;
-          submenu = null;
-        }, {
+    } else if (showTypes) {
+      for (const { type, count } of model.counts) {
+        const label = `${unitLabel(type, 1, Sim.factionIndex(state, player))} ×${count}`;
+        const typeButton = createHUDCard(control(label, () => showUnitType(type), {
           art: portraitFor(type),
-          card: { name: unitLabel(type, count, Sim.factionIndex(state, player)), effect: 'Active les commandes de ce type.' },
+          card: { name: label, effect: 'Affiche les unités de ce type.' },
         }), selectionScope);
         typeButton.dataset.subgroup = type;
         identity.append(typeButton);
       }
+    } else if (isMulti) {
+      if (inspectedType && model.counts.length > 1) {
+        identity.append(createHUDCard(control('‹', () => showUnitType(null), {
+          id: 'backToTypes', ariaLabel: 'Revenir aux types',
+        }), selectionScope));
+      }
       for (const unit of portraits) {
-        const keepType = () => updateSelection(filterSelection(selected, state.units, unit.type));
         const button = portraitButton(unit, (event) => {
-          if (event?.ctrlKey) {
-            keepType();
-            return;
-          }
           const origin = new Set(selected);
           const bounds = button.getBoundingClientRect();
           const time = performance.now();
           updateSelection(new Set([unit.id]));
           if (event?.detail === 0 && !event.pointerType) return;
-          // The redraw moves the isolated portrait to the identity row.
           isolatedPortrait = { origin, bounds, time, id: unit.id, type: unit.type };
-        }, (dx) => {
-          if (!selected.has(unit.id)) return;
-          isolatedPortrait = null;
-          if (dx < 0) updateSelection(toggleUnitSelection(selected, unit.id));
-          else keepType();
         });
-        selectionDetails.append(button);
-      }
-      if (portraitPages > 1) {
-        const more = createHUDCard(control(`+${ordered.length - portraitCapacity}`,
-          () => cycleSelectionPage(portraitPages), {
-            card: { name: `Portraits · ${selectionPage + 1}/${portraitPages}`, effect: 'Affiche les portraits suivants.' },
-          }), selectionScope);
-        more.id = 'morePortraits';
-        selectionDetails.append(more);
+        identity.append(button);
       }
     } else {
+      const returnToOrders = () => {
+        closeOrderPage();
+        renderContextPanel();
+      };
       if (singleUnit) {
         const { id } = singleUnit;
         identity.append(portraitButton(singleUnit, () => {
@@ -3687,6 +3600,7 @@ function renderIdentity(model) {
             ? panelModel(state, player, selected, panelContext).inspectedUnit
             : state.units.find((candidate) => candidate.id === id && candidate.hp > 0);
           if (!unit) return;
+          resetSubmenu();
           if (completePortraitDoubleTap()) return;
           const follow = singlePortraitTap.tap(id, performance.now()).center;
           centerCamera(unit);
@@ -3698,76 +3612,49 @@ function renderIdentity(model) {
         icon.innerHTML = buildingPortrait(model.art);
         if (identityCard) {
           icon.tabIndex = 0;
-          describeAction(icon, identityCard);
+          describeAction(icon, identityCard, undefined, returnToOrders);
         }
         identity.append(icon);
       }
-      const details = document.createElement(producerPages.length > 1 ? 'button' : 'div');
-      if (details instanceof HTMLButtonElement) {
-        details.type = 'button';
-        details.title = 'Afficher la file suivante';
-      }
+      const details = document.createElement('div');
       if (identityCard) {
         details.tabIndex = 0;
-        describeAction(details, identityCard, undefined, () => {
-          if (producerPages.length > 1) cycleSelectionPage(producerPages.length);
-        });
+        describeAction(details, identityCard, undefined, returnToOrders);
       }
       details.className = 'identity-details';
       const label = document.createElement('strong');
       label.textContent = name;
-      const life = document.createElement('span');
-      life.className = 'health-text';
-      const bar = document.createElement('progress');
-      bar.setAttribute('aria-label', 'Points de vie');
       details.append(label);
-      if (model.structure || singleUnit) details.append(life, bar);
-      if (identityNote) {
+      if (model.structure || singleUnit) {
+        const life = document.createElement('span');
+        life.className = 'health-text';
+        const bar = document.createElement('progress');
+        bar.setAttribute('aria-label', 'Points de vie');
+        details.append(life, bar);
+      }
+      const levels = model.mode === 'units' && singleUnit?.type !== 'commis' ? state.upgrades[player] : null;
+      const noteText = [model.harvesters, jobs.length ? `File ×${jobs.length}` : null,
+        levels ? `Att ${levels.attaque} · Déf ${levels.defense}` : null].filter(Boolean).join(' · ');
+      if (noteText) {
         const note = document.createElement('span');
-        note.textContent = identityNote;
+        note.textContent = noteText;
         details.append(note);
       }
-      if (model.harvesters) {
-        const harvesters = document.createElement('span');
-        harvesters.className = 'mine-harvesters';
-        harvesters.textContent = model.harvesters;
-        details.append(harvesters);
-      }
-      if (queuePage) {
-        const count = document.createElement('span');
-        count.textContent = model.producers.length > 1
-          ? `File ${queuePage.index + 1}/${model.producers.length} · ${queuePage.jobCount}`
-          : `File · ${queuePage.jobCount}`;
-        if (producerPages.length > model.producers.length) count.textContent += ` · ${selectionPage + 1}/${producerPages.length}`;
-        if (producerPages.length > 1) count.textContent += ' · Suite';
-        details.append(count);
-      }
       identity.append(details);
-    }
-    const closeRow = activeTypes.length === 5 ? selectionDetails : identity;
-    closeRow.append(closeSelection);
-    if (isProducer && jobs.length) {
-      for (let index = 0; index < 5; index++) {
-        const job = jobs[index];
-        if (!job) {
-          const slot = document.createElement('span');
-          slot.className = 'queue-empty';
-          selectionDetails.append(slot);
-          continue;
-        }
+      for (const job of jobs) {
         const button = createHUDCard(control('', () => cancelQueueJob(job), {
           art: portraitFor(job.type),
           card: { name: 'Annuler · ' + Sim.stats(job.type, player, state).name, effect: 'Retire cette unité de la file et rembourse les rubis.' },
         }), selectionScope);
         button.dataset.job = job.id;
-        if (index === 0 && !queuePage.part) {
+        if (firstJobs.includes(job)) {
           const timer = document.createElement('span');
           timer.className = 'queue-time';
           const progress = document.createElement('progress');
           progress.setAttribute('aria-label', 'Production');
           button.append(timer, progress);
         }
-        selectionDetails.append(button);
+        queueStrip.append(button);
       }
     }
   }
@@ -3784,23 +3671,18 @@ function renderIdentity(model) {
     setAttribute(button, 'aria-pressed', String(button.dataset.subgroup === activeUnitType));
   }
   const visibleUnits = new Map((model.inspectedUnit ? [model.inspectedUnit] : model.units).map((unit) => [String(unit.id), unit]));
-  for (const portrait of selectionHUD.querySelectorAll('[data-unit]')) {
+  for (const portrait of identity.querySelectorAll('[data-unit]')) {
     const unit = visibleUnits.get(portrait.dataset.unit);
-    if (!unit) continue;
-    updatePortraitLife(portrait.querySelector('.portrait-life'), unit);
+    if (unit) updatePortraitLife(portrait.querySelector('.portrait-life'), unit);
   }
-  const first = jobs[0];
-  const firstTile = first && selectionDetails.querySelector(`[data-job="${first.id}"]`);
-  const timer = firstTile?.querySelector('.queue-time');
-  if (timer) {
-    setText(timer, `${Math.ceil(first.remaining)} s`);
-    setProgress(firstTile.querySelector('progress'), first.total - first.remaining, first.total);
+  for (const job of firstJobs) {
+    const tile = queueStrip.querySelector(`[data-job="${job.id}"]`);
+    const timer = tile?.querySelector('.queue-time');
+    if (timer) {
+      setText(timer, `${Math.ceil(job.remaining)} s`);
+      setProgress(tile.querySelector('progress'), job.total - job.remaining, job.total);
+    }
   }
-}
-
-function placeCommandCell(node, slot) {
-  node.style.gridRowStart = Math.ceil(slot / 4);
-  node.style.gridColumnStart = (slot - 1) % 4 + 1;
 }
 
 function createHUDCard(item, scope) {
@@ -3856,7 +3738,10 @@ function createHUDCard(item, scope) {
   describeAction(button, card, () => item.reason, (event) => {
     if (!canActivate()) return;
     if (item.reason) notify(item.reason);
-    else item.activate(event);
+    else {
+      if (button.closest('#contextGrid')) closeOrderPage();
+      item.activate(event);
+    }
     updateUI();
   }, item.onHold && (() => {
     if (canActivate() && !item.reason) item.onHold();
@@ -3864,10 +3749,6 @@ function createHUDCard(item, scope) {
   return button;
 }
 
-const toolsButton = createHUDCard(
-  control('Outils', () => openSubmenu(submenu === 'Outils' ? null : 'Outils'), { art: iconSvg('build') }),
-  null,
-);
 armyButton.innerHTML = iconSvg('crossedSwords') + '<span>Armée <b></b></span>';
 const idleButton = createHUDCard(control('Inactifs', () => selectIdleWorkers(), {
   art: portraitFor('commis'), onHold: () => selectIdleWorkers(true),
@@ -3876,30 +3757,7 @@ const idleButton = createHUDCard(control('Inactifs', () => selectIdleWorkers(), 
 idleButton.id = 'idleWorkerShortcut';
 idleButton.append(document.createElement('b'));
 
-const heroButton = createHUDCard(control('Héros', () => {
-  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero' && unit.hp > 0);
-  if (!hero) {
-    notify('Aucun héros en vie');
-    return;
-  }
-  panelContext = {};
-  selectedMine = null;
-  if (heroPortraitTap.tap(hero.id, performance.now()).center) centerCamera(hero);
-  updateSelection(new Set([hero.id]));
-}, { card: { name: 'Héros', effect: 'Tap : sélectionner · double-tap : centrer.' } }), null);
-heroButton.id = 'heroShortcut';
-heroButton.querySelector('.hud-label').remove();
-const heroArt = document.createElement('span');
-heroArt.className = 'hud-art';
-heroArt.setAttribute('aria-hidden', 'true');
-heroButton.prepend(heroArt);
-const heroLife = createPortraitLife();
-heroButton.append(heroLife);
-const heroTime = document.createElement('span');
-heroTime.className = 'hero-time';
-heroButton.append(heroTime);
-
-commandGlobals.append(armyButton, toolsButton, idleButton, heroButton, $('#controlGroups'));
+commandGlobals.append(armyButton, idleButton);
 
 const towerButton = document.createElement('button');
 towerButton.textContent = 'Tour';
@@ -3930,16 +3788,41 @@ bindActionCard(productionButton, null, closeActionCard, () => {
   selected.clear();
   selectedMine = null;
   panelContext = { producerId: producerIds[0], producerIds };
-  rallyArmed = null;
   pageIndex = 0;
-  submenu = null;
   revealDeckSelection(true);
   updateUI();
 });
 $('#mapShortcuts').append(towerButton, attackButton, productionButton);
 
+const cameraShortcuts = $('#cameraShortcuts');
+const baseShortcut = document.createElement('button');
+baseShortcut.id = 'baseShortcut';
+baseShortcut.type = 'button';
+baseShortcut.textContent = 'Base';
+baseShortcut.onclick = () => {
+  if (running && !paused) $('#baseAction').click();
+};
+cameraShortcuts.append(baseShortcut);
+
+function renderCameraShortcuts() {
+  const depots = Sim.baseSites(state, player).filter((site) => !site.base);
+  const depotIds = depots.map((site) => site.id).join(' ');
+  if (cameraShortcuts.dataset.depots === depotIds) return;
+  cameraShortcuts.dataset.depots = depotIds;
+  cameraShortcuts.replaceChildren(baseShortcut, ...depots.map((site) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.depot = site.mine + 1;
+    button.textContent = 'Dépôt ' + (site.mine + 1);
+    button.onclick = () => {
+      const point = state.mines[site.mine]?.site;
+      if (running && !paused && point) centerCamera(point);
+    };
+    return button;
+  }));
+}
+
 const combatGroups = $('#combatGroups');
-const groupsElement = $('#controlGroups');
 const combatAttack = document.createElement('button');
 combatAttack.id = 'combatAttack';
 combatAttack.type = 'button';
@@ -3977,7 +3860,6 @@ function renderCombatHUD() {
   const parent = deckFolded ? combatGroups : commandGlobals;
   if (armyButton.parentElement !== parent) {
     parent.prepend(armyButton);
-    parent.append(groupsElement);
   }
   if (deckFolded) {
     const military = hasSelectedMilitary();
@@ -3991,11 +3873,7 @@ function renderCombatHUD() {
   syncAttackButtons();
 }
 
-function renderDeckGlobals(model) {
-  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero');
-  if (hero) heroSeen = true;
-  const buildingSelected = model.mode !== 'units' && model.mode !== 'empty';
-  if (buildingSelected) addingSelection = false;
+function renderDeckGlobals() {
   const idle = Sim.idleWorkers(state, player).length;
   setText(deckSummary, `${selected.size} unité${selected.size === 1 ? '' : 's'} · ${idle} inactif${idle === 1 ? '' : 's'}`);
   setAttribute(deckHandle, 'aria-expanded', String(!deckFolded));
@@ -4004,26 +3882,11 @@ function renderDeckGlobals(model) {
   setText(armyButton.querySelector('b'), String(army.length));
   if (deckFolded) return;
   setText(idleButton.querySelector('b'), String(idle));
-  addSelection.toggleAttribute('data-refused', buildingSelected);
-  setAttribute(addSelection, 'aria-pressed', String(addingSelection));
-  setAttribute(toolsButton, 'aria-pressed', String(submenu === 'Outils'));
-  const faction = Sim.factionIndex(state, player);
-  if (heroArt.dataset.faction !== String(faction)) {
-    heroArt.dataset.faction = faction;
-    heroArt.innerHTML = portraitFor('hero');
+  const faction = String(Sim.factionIndex(state, player));
+  if (idleButton.dataset.faction !== faction) {
+    idleButton.dataset.faction = faction;
     idleButton.querySelector('.hud-art').innerHTML = portraitFor('commis');
   }
-  const heroAlive = Boolean(hero?.hp > 0);
-  heroButton.toggleAttribute('data-refused', !heroAlive);
-  showElement(heroLife, heroAlive);
-  const heroName = unitLabel('hero', 1, faction);
-  setAttribute(heroButton, 'aria-label', heroSeen ? heroName + (heroAlive ? '' : ' · mort') : 'Héros');
-  if (heroAlive) updatePortraitLife(heroLife, hero);
-  const heroJob = state.queues[player].find(({ type }) => type === 'hero');
-  const remaining = heroJob && state.queues[player]
-    .filter((job) => job.producerId === heroJob.producerId && job.id <= heroJob.id)
-    .reduce((time, job) => time + job.remaining, 0);
-  setText(heroTime, remaining ? `${Math.ceil(remaining)} s` : '');
 }
 
 function renderContextPanel() {
@@ -4042,7 +3905,6 @@ function renderContextPanel() {
   if (selectedBuilding?.unit && !Sim.isUnderConstruction(state, selectedSlot)) {
     panelContext = { producerId: selectedSlot.id };
   }
-  if (rallyArmed && openedRallyBuilding()?.id !== rallyArmed) rallyArmed = null;
   const selectionKey = [...selected].sort((first, second) => first - second).join(',');
   if (selectionKey !== queueSelection || !selectionKey) queueArmed = false;
   queueSelection = selectionKey;
@@ -4056,13 +3918,12 @@ function renderContextPanel() {
   const scope = JSON.stringify([player, model.mode, panelContext, selectionKey]);
   if (scope !== selectionScope) {
     pageIndex = 0;
-    subpage = 0;
-    submenu = null;
+    resetSubmenu();
     selectionScope = scope;
-    selectionPage = 0;
-    if (!model.counts.some(({ type }) => type === activeUnitType)) {
-      activeUnitType = model.counts.find(({ type }) => type !== 'commis')?.type ?? model.counts[0]?.type ?? null;
-    }
+    inspectedType = null;
+    selectionStrip.scrollLeft = 0;
+    const firstId = selected.values().next().value;
+    activeUnitType = model.units.find(({ id }) => id === firstId)?.type ?? model.units[0]?.type ?? null;
     singlePortraitTap.reset();
     isolatedPortrait = null;
     buildGhost = null;
@@ -4075,21 +3936,18 @@ function renderContextPanel() {
     return;
   }
   showElement(mapHUD, true);
+  renderCameraShortcuts();
   showElement(attackButton, Boolean(recentAttack()));
   showElement(towerButton, state.watchtowers.some((tower) => tower.owner === player));
   showElement(commandDeck, true);
   commandDeck.toggleAttribute('data-folded', deckFolded);
-  for (const region of [commandGlobals, selectionHUD, addSelection, panelRoot]) showElement(region, !deckFolded);
+  for (const region of [commandGlobals, selectionHUD, panelRoot]) showElement(region, !deckFolded);
   showElement(deckSummary, deckFolded);
   renderCombatHUD();
-  renderDeckGlobals(model);
+  renderDeckGlobals();
   if (deckFolded) return;
   renderIdentity(model);
-  if (model.mode === 'units' && model.units.length > 1 && !portraitHintShown) {
-    portraitHintShown = true;
-    queueMicrotask(() => notify('Portrait : tap = isoler · ← retirer · → garder le type'));
-  }
-  const pages = model.mode === 'units' ? unitPages(model) : buildingPages(model);
+  const pages = model.mode === 'units' ? [page('', unitActions(model))] : buildingPages(model);
   if (model.mode === 'construction') {
     const time = model.art === 'depot' ? Sim.RULES.depotConstructionTime
       : Sim.buildingsFor(state, player).find(({ id }) => id === model.art).constructionTime;
@@ -4099,50 +3957,33 @@ function renderContextPanel() {
       card: { name: 'Annuler le chantier', duration: `${time} s de construction`, effect: model.name },
     })]));
   }
-  const nested = submenuPages(model);
-  const activePages = submenu ? nested : pages;
+  const activePages = submenu ? submenuPages(model) : pages;
   const index = Math.min(submenu ? subpage : pageIndex, Math.max(0, activePages.length - 1));
-  if (submenu) subpage = index;
-  else pageIndex = index;
-  const active = activePages[index] || page(submenu || '', []);
+  const active = activePages[index] || page('', []);
   if (panelRoot.querySelector('.action-card-pressed')) return;
-  const items = [...active.items];
-  if (submenu) items.unshift(control('Retour', () => {
-    buildGhost = null;
-    openSubmenu(null);
-  }));
-  if (!submenu && index > 0 && active.layout !== 'army-orders') {
-    items.push(control('Retour', () => {
-      pageIndex = index - 1;
-      updateUI();
-    }, { id: 'contextPrevious', slot: 8 }));
-  }
-  if (activePages.length > 1 && !(active.layout === 'research' && activePages.length === 2)) {
-    const next = activePages[(index + 1) % activePages.length];
-    const label = active.layout !== 'army-orders' && ['Capacités', 'Sorts', 'Bouclier'].includes(next.title) ? next.title : 'Suite';
-    const effect = next.title && active.layout === 'army-orders'
-      ? `Ouvre la page « ${next.title} ».`
-      : next.title || 'Ouvre la page suivante.';
-    const nextControl = control(label, () => {
-      if (submenu) subpage = (index + 1) % activePages.length;
-      else pageIndex = (index + 1) % activePages.length;
-      updateUI();
+  const items = Array.from({ length: 4 }, (_, slot) => active.items[slot]);
+  if (submenu === 'Construire' || activePages.length > 1) {
+    const next = (index + 1) % activePages.length;
+    const closesBuild = submenu === 'Construire' && next === 0;
+    const researchTitles = ['Sorts', 'Bouclier'];
+    const returnsFromResearch = researchTitles.includes(active.title);
+    const nextTitle = activePages[next]?.title;
+    const label = researchTitles.includes(nextTitle) ? nextTitle : returnsFromResearch ? 'Retour' : '';
+    items[3] = control(label, () => {
+      if (closesBuild) resetSubmenu();
+      else if (submenu === 'Construire') subpage = next;
+      else pageIndex = next;
     }, {
       id: 'contextNext',
-      slot: active.title === 'Sorts' ? 7 : 4,
-      art: active.layout === 'army-orders' ? iconSvg('right') : undefined,
-      detail: active.layout || next.title === label || !next.title ? undefined
-        : next.title === active.title ? `${(index + 1) % activePages.length + 1}/${activePages.length}`
-          : next.title,
-      card: { name: label, effect },
+      art: iconSvg(returnsFromResearch ? 'back' : 'right'),
+      card: { name: label || (closesBuild ? 'Fermer Construire' : 'Page suivante') },
     });
-    items.push(nextControl);
   }
-  const signature = JSON.stringify([scope, activeUnitType, index, paused, active.title, items.map((item) => ({
+  const signature = JSON.stringify([scope, activeUnitType, index, paused, active.title, items.map((item) => item && {
     ...item, progress: item.progress === undefined ? null : true,
     missing: Object.entries(item.card?.cost || {}).map(([resource, amount]) =>
       amount > (resource === 'rubies' ? state.rubies[player] : state.ingredients[player][resource])),
-  }))]);
+  })]);
   const grid = $('#contextGrid');
   if (signature !== panelSignature) {
     if (panelRoot.contains(actionCardAnchor)) closeActionCard();
@@ -4150,35 +3991,18 @@ function renderContextPanel() {
     const title = $('#contextTitle');
     title.textContent = active.title;
     title.hidden = !active.title;
-    panelRoot.dataset.layout = active.layout || (items.some(({ id }) => id === 'rallyAction') ? 'building-rally' : '');
+    panelRoot.dataset.layout = active.layout || '';
     panelRoot.setAttribute('aria-label', active.title || 'Commandes');
     if (active.title) panelRoot.setAttribute('aria-labelledby', title.id);
     else panelRoot.removeAttribute('aria-labelledby');
     panelRoot.dataset.page = active.title;
-    const stick = $('#joystick');
-    if (grid.contains(stick)) {
-      touchUI.stop();
-      $('#touchControls').append(stick);
-    }
-    grid.replaceChildren(...items.map((item) => item.joystick ? stick : createHUDCard(item, scope)));
-    const occupied = new Set();
-    for (const { slot, columnSpan = 1 } of items) {
-      if (!slot) continue;
-      for (let offset = 0; offset < columnSpan; offset++) occupied.add(slot + offset);
-    }
-    const free = Array.from({ length: 8 }, (_, index) => index + 1).filter((slot) => !occupied.has(slot));
-    for (const [index, child] of [...grid.children].entries()) {
-      const item = items[index];
-      placeCommandCell(child, item.slot ?? free.shift());
-      if (item.columnSpan) child.style.gridColumnEnd = `span ${item.columnSpan}`;
-    }
-    for (const slot of free) {
+    grid.replaceChildren(...items.map((item) => {
+      if (item) return createHUDCard(item, scope);
       const tile = document.createElement('span');
       tile.className = 'command-empty';
       tile.setAttribute('aria-hidden', 'true');
-      placeCommandCell(tile, slot);
-      grid.append(tile);
-    }
+      return tile;
+    }));
   }
   for (const [position, item] of items.entries()) {
     const progress = grid.children[position]?.querySelector('progress');

@@ -45,25 +45,25 @@ try {
     icon: (type) => `<svg>${type}</svg>`,
   });
   const buttons = touchControls.children[0].children;
-  assert.equal(buttons.length, 4);
+  assert.equal(buttons.length, 6);
   controls.refresh();
   for (const button of buttons) {
     assert.ok(button.classList.contains('empty'));
-    assert.equal(button.querySelector('b').textContent, '');
+    assert.equal(button.querySelector('b').textContent, '0');
     assert.equal(button.querySelector('.group-icon').innerHTML, '');
   }
   units = [{ type: 'knight' }, { type: 'knight' }, { type: 'archer' }];
   controls.refresh();
   assert.equal(buttons[0].classList.contains('empty'), false);
-  assert.equal(buttons[0].querySelector('b').textContent, 3);
+  assert.equal(buttons[0].querySelector('b').textContent, '3');
   assert.equal(buttons[0].querySelector('.group-icon').innerHTML, '<svg>knight</svg>');
   units = [];
   controls.refresh();
   assert.ok(buttons[0].classList.contains('empty'));
-  assert.equal(buttons[0].querySelector('b').textContent, '');
+  assert.equal(buttons[0].querySelector('b').textContent, '0');
   assert.equal(buttons[0].querySelector('.group-icon').innerHTML, '');
 } finally {
   globalThis.document = originalDocument;
   globalThis.addEventListener = originalAddEventListener;
 }
-console.log('PASS: empty groups have no icon or count; populated groups show the dominant type and count.');
+console.log('PASS: empty groups show a zero count and no icon; populated groups show the dominant type and count.');

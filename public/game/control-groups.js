@@ -1,6 +1,8 @@
 // Control groups describe local selection, never simulation orders.
+export const CONTROL_GROUP_COUNT = 6;
+
 export function createControlGroups() {
-  return [[], [], [], []];
+  return Array.from({ length: CONTROL_GROUP_COUNT }, () => []);
 }
 
 export function groupUnits(groups, index, units, team) {
@@ -102,10 +104,10 @@ export function initControlGroups(api) {
     if (press) clearTimeout(press.timer);
     press = null;
   }
-  const buttons = Array.from({ length: 4 }, (_, index) => {
+  const buttons = Array.from({ length: CONTROL_GROUP_COUNT }, (_, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.innerHTML = `<strong>${index + 1}</strong><span class="group-icon"></span><b></b><span class="group-add" aria-hidden="true">+</span>`;
+    button.innerHTML = `<strong>${index + 1}</strong><span class="group-icon"></span><b></b>`;
     button.addEventListener('contextmenu', (event) => event.preventDefault());
     button.addEventListener('pointerdown', (event) => {
       if (press || event.button !== 0 || !api.enabled()) return;
@@ -154,9 +156,9 @@ export function initControlGroups(api) {
       if (api.hideEmpty) button.hidden = units.length === 0;
       button.classList.toggle('empty', units.length === 0);
       button.classList.toggle('can-assign', units.length === 0 && hasSelection());
-      const count = units.length || '';
+      const count = String(units.length);
       const badge = button.querySelector('b');
-      if (String(badge.textContent) !== String(count)) badge.textContent = count;
+      if (badge.textContent !== count) badge.textContent = count;
       const icon = button.querySelector('.group-icon');
       const type = dominantType(units);
       if (icon.dataset.type !== String(type)) {
