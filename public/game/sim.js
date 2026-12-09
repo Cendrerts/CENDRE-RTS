@@ -16,6 +16,7 @@ import {
   NEUTRAL_LEASH,
   EMBER_BURN_DAMAGE_PER_SECOND,
   REGEN,
+  TOWER_BOOSTS,
   UPGRADES,
 } from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
@@ -569,6 +570,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
     pantries: createPantries(),
     pantryTimers: createPantryTimers(0),
     ragout: { readyAt: null, expiresAt: 0 },
+    towerBoost: [{ until: 0, readyAt: 0 }, { until: 0, readyAt: 0 }],
     fieldKitchens: [null, null],
     fieldKitchenReadyAt: 0,
     festin: { readyAt: null },
@@ -962,6 +964,7 @@ function migrateState(s, repairHarvest = true) {
     for (const timers of s.pantryTimers ?? []) timers.raidTime = {};
   }
   s.pantryTimers ??= createPantryTimers(s.time);
+  s.towerBoost ??= [{ until: 0, readyAt: 0 }, { until: 0, readyAt: 0 }];
   s.fieldKitchens ??= [null, null];
   const factions = s.factions;
   migrateCooking(s, s.bases[Math.max(0, factions.indexOf('cuistots'))]);
@@ -1027,6 +1030,47 @@ const RAGOUT_COOKING_TIME = 20;
 const RAGOUT_EFFECT_TIME = 45;
 const FESTIN_COOKING_TIME = 15;
 const RAGOUT_RADIUS = 350;
+
+function towerBoostActive(s, team) {
+  return (s.towerBoost?.[team]?.until ?? 0) - s.time > 1e-9;
+}
+
+function towerBoostBlockReason(s, team) {
+  if (s.winner !== null) return 'La partie est terminée.';
+  const tower = s.bases[team];
+  if (!(tower?.hp > 0)) return 'Tour principale détruite.';
+  if ((tower.niveau ?? 1) < TOWER_BOOSTS.minLevel) {
+    return `Tour principale de niveau ${TOWER_BOOSTS.minLevel} requise.`;
+  }
+  if (towerBoostActive(s, team)) return 'Boost déjà actif.';
+  const remaining = Math.ceil((s.towerBoost?.[team]?.readyAt ?? 0) - s.time - 1e-9);
+  if (remaining > 0) return `Boost disponible dans ${remaining} s.`;
+  const cost = TOWER_BOOSTS[factionOf(s, team)].cost;
+  if (s.rubies[team] < cost) return `Rubis insuffisants · ${cost} rubis nécessaires.`;
+  return null;
+}
+
+function activateTowerBoost(s, team) {
+  const reason = towerBoostBlockReason(s, team);
+  if (reason) return { ok: false, reason };
+  const boost = TOWER_BOOSTS[factionOf(s, team)];
+  s.rubies[team] -= boost.cost;
+  s.towerBoost ??= [{ until: 0, readyAt: 0 }, { until: 0, readyAt: 0 }];
+  s.towerBoost[team] = { until: s.time + boost.duration, readyAt: s.time + TOWER_BOOSTS.cooldown };
+  return { ok: true };
+}
+
+function boostedSeconds(boost, duration, start, dt) {
+  if (!boost?.until) return 0;
+  return Math.max(0, Math.min(start + dt, boost.until) - Math.max(start, boost.until - duration));
+}
+
+function productionWork(s, team, start, dt) {
+  if (!isRats(s, team)) return dt;
+  const { duration, productionTimeFactor } = TOWER_BOOSTS.rats;
+  const boosted = boostedSeconds(s.towerBoost?.[team], duration, start, dt);
+  return dt + boosted * (1 / productionTimeFactor - 1);
+}
 
 function fieldKitchen(s, team, { preview = false } = {}) {
   if (!isCooks(s, team)) return { ok: false, reason: 'Seuls les Cuistots ont un Grand Chef.' };
@@ -1602,8 +1646,9 @@ function productionTick(s, dt) {
     }
     const uniqueProducers = available.filter((producer, index) =>
       available.findIndex((item) => item.id === producer.id) === index);
+    const work = productionWork(s, t, s.time, dt) * (isTutorial(s) ? 5 : 1);
     for (const p of uniqueProducers) {
-      let left = dt;
+      let left = work;
       while (left > 0) {
         const index = q.findIndex((j) => j.producerId === p.id);
         if (index < 0) break;
@@ -2276,7 +2321,12 @@ function regenerateUnit(unit, time, dt) {
 function tick(s, dt) {
   migrateState(s, false);
   if (s.winner !== null) return;
-  productionTick(s, isTutorial(s) ? dt * 5 : dt);
+  const harvestTimes = s.towerBoost.map((boost, team) => {
+    if (!isCooks(s, team)) return dt;
+    const { duration, harvestRate } = TOWER_BOOSTS.cuistots;
+    return dt + boostedSeconds(boost, duration, s.time, dt) * (harvestRate - 1);
+  });
+  productionTick(s, dt);
   s.time += dt;
   for (const base of s.bases) {
     if (base.readyAt != null && !constructionPending(s, base, 1e-9)) {
@@ -2386,7 +2436,7 @@ function tick(s, dt) {
       continue;
     }
     if (u.harvest) {
-      harvestTick(s, u, dt);
+      harvestTick(s, u, harvestTimes[u.team]);
       continue;
     }
     if (u.followId) {
@@ -3269,6 +3319,10 @@ export const CendreSim = {
   FIELD_KITCHEN_COST,
   RAGOUT_RADIUS,
   fieldKitchen,
+  activateTowerBoost,
+  towerBoostActive,
+  towerBoostBlockReason,
+  productionWork,
   targetReference,
   resolveTarget,
   devour,

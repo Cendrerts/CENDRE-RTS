@@ -1,4 +1,4 @@
-import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
+import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { ATTACK_ONE_ICON_PATH, iconSvg } from './icons.js';
@@ -36,7 +36,7 @@ import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
-import { UPGRADES } from './equilibrage.js';
+import { TOWER_BOOSTS, UPGRADES } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvailable } from './tutorial.js';
@@ -1447,8 +1447,24 @@ function drawResearchBuildingMedallion(right, top) {
   ctx.restore();
 }
 
-function paintBuilding(type, team, x, y, { empty = false, ghost = false } = {}) {
+function drawBoostRing(type, faction, x, y) {
+  const art = buildingArt(type, faction);
+  const pulse = (1 + Math.sin(state.time * 9)) / 2;
+  ctx.save();
+  ctx.globalAlpha = 0.65 + pulse * 0.35;
+  ctx.lineWidth = (2 + pulse) / scale;
+  ctx.strokeStyle = faction === 1 ? '#b6ed63' : '#ffdc95';
+  ctx.shadowColor = ctx.strokeStyle;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.ellipse(x, y + art.foot, art.width * (0.53 + pulse * 0.05), type === 'base' ? 26 : 16, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function paintBuilding(type, team, x, y, { empty = false, ghost = false, boosted = false } = {}) {
   const faction = Sim.factionIndex(state, team);
+  if (boosted) drawBoostRing(type, faction, x, y);
   const top = drawBuildingSprite(ctx, renderCache, buildingImages, buildingShadow,
     type, team, x, y, scale * canvas.width / viewWidth, empty, faction);
   if (top === null || ghost || !TEAM_COLORS[team]) return top;
@@ -1532,6 +1548,19 @@ function drawDishIcons(unit, x, headY) {
   }
   ctx.restore();
 }
+function drawHarvestRush(u) {
+  const boosted = net ? u.towerBoosted :
+    u.harvest && Sim.isCooks(state, u.team) && Sim.towerBoostActive(state, u.team);
+  if (!boosted) return;
+  const phase = (state.time * 2 + u.id * 0.37) % 1;
+  ctx.save();
+  for (const offset of [-6, 5]) {
+    ctx.globalAlpha = 0.85 * (1 - phase);
+    ellipse(u.x + offset + phase * 5, u.y - 21 - phase * 16, 3 + phase * 3, 3 + phase * 2, '#fff0c7');
+  }
+  ctx.restore();
+}
+
 function unit(u) {
   if (u.type === 'hero' && Sim.isCooks(state, u.team) && u.team === player && u.hp > 0 &&
       (Sim.abilityState(state, u.team)?.ragout?.expiresAt || 0) > state.time + 1e-9) {
@@ -1545,6 +1574,7 @@ function unit(u) {
     ctx.restore();
   }
   drawCook(u);
+  drawHarvestRush(u);
   if (Sim.ragoutActive(state, u)) {
     for (const offset of [-7, 7]) {
       ctx.beginPath();
@@ -2034,8 +2064,14 @@ function showSnapshot(data) {
   player = data.team;
   seq = Math.max(seq, data.ack || 0);
   if (data.state) {
+    const previousBoost = net.towerBoost?.[player]?.readyAt ?? 0;
+    net.towerBoost = data.state.towerBoost ?? net.towerBoost;
+    if (net.towerBoost) data.state.towerBoost = net.towerBoost;
     motion.receive(data.state.units, performance.now(), data.state.time);
     state = data.state;
+    if ((state.towerBoost?.[player]?.readyAt ?? 0) > previousBoost && Sim.towerBoostActive(state, player)) {
+      notify(towerBoostCards[Sim.factionOf(state, player)].toast);
+    }
   }
   if (data.error) notify(data.error);
   const labels = {
@@ -2099,6 +2135,7 @@ async function pollRoom() {
       action: 'sync',
       code: current.code,
       token: current.token,
+      towerBoostReadyAt: current.towerBoost?.[player]?.readyAt,
       ...(batch.length ? { commands: batch } : {}),
     });
     if (net !== current) return;
@@ -2427,12 +2464,16 @@ function drawBaseBuildings() {
   for (const building of buildings) {
     const { x, y, team } = building;
     if (building.base) {
-      paintBuilding('base', team, x, y);
+      const boosted = building.hp > 0 && (net ? building.towerBoosted : Sim.towerBoostActive(state, team));
+      paintBuilding('base', team, x, y, { boosted });
       continue;
     }
     const underConstruction = Sim.isUnderConstruction(state, building);
     if (underConstruction) ctx.globalAlpha = 0.55;
-    paintBuilding(building.batiment.type, team, x, y);
+    const boosted = !underConstruction && (net ? building.batiment.towerBoosted :
+      Sim.isRats(state, team) && Sim.towerBoostActive(state, team) &&
+      Sim.buildingProfile(state, team, building.batiment.type)?.recruits?.length);
+    paintBuilding(building.batiment.type, team, x, y, { boosted });
     if (underConstruction) ctx.globalAlpha = 1;
   }
 }
@@ -2522,8 +2563,11 @@ function drawExpansionSites() {
     const { x, y } = m.site;
     ctx.save();
     if (m.depot) {
-      if (Sim.isDepotUnderConstruction(m)) ctx.globalAlpha = 0.55;
-      paintBuilding('depot', m.owner, x, y);
+      const underConstruction = Sim.isDepotUnderConstruction(m);
+      if (underConstruction) ctx.globalAlpha = 0.55;
+      const boosted = !underConstruction && (net ? m.site.towerBoosted :
+        Sim.isRats(state, m.owner) && Sim.towerBoostActive(state, m.owner));
+      paintBuilding('depot', m.owner, x, y, { boosted });
     } else {
       ctx.setLineDash([4, 4]);
       poly(
@@ -3037,6 +3081,16 @@ function requestRecruit(command, producerIds = null) {
 }
 function panelCommand(command) {
   if (!running || paused) return;
+  if (command.kind === 'towerBoost') {
+    if (net) {
+      sendCommand(command);
+    } else {
+      const result = trackResourceSpend(state, player, () => Sim.activateTowerBoost(state, player));
+      notify(result.ok ? towerBoostCards[Sim.factionOf(state, player)].toast : result.reason);
+    }
+    updateUI();
+    return;
+  }
   if (command.kind === 'kingFeast') {
     if (net) {
       sendCommand(command);
@@ -3216,6 +3270,15 @@ function buildingPages(model) {
       progress: upgrade?.readyAt != null
         ? upgrade.duration - Math.max(0, upgrade.readyAt - state.time) : undefined,
       duration: upgrade?.duration,
+    }));
+  }
+  if (model.towerBoost) {
+    const { card, readyAt, reason } = model.towerBoost;
+    const remaining = Math.ceil(readyAt - state.time - 1e-9);
+    const label = remaining > 0 ? `${card.shortName} · ${remaining} s` : card.shortName;
+    primary.push(order(label, { kind: 'towerBoost' }, {
+      id: 'towerBoostAction', slot: 6, art: iconSvg(card.icon), card, reason,
+      ...cooldownProgress(readyAt, TOWER_BOOSTS.cooldown),
     }));
   }
   const opened = openedRallyBuilding();

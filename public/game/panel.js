@@ -1,6 +1,6 @@
 import { selectedProducers, unitLabel } from './selection.js';
 import { CendreSim as Sim } from './sim.js';
-import { dishOptions } from './action-cards.js';
+import { dishOptions, towerBoostCards } from './action-cards.js';
 
 export function paginateActions(items, capacity = 6) {
   const pages = [];
@@ -70,6 +70,11 @@ export function panelModel(state, player, selection, context = {}) {
     if (model.recruits.includes('commis')) model.recruits.push('hero');
     if (main) {
       model.dishes = dishOptions[faction];
+      model.towerBoost = {
+        card: towerBoostCards[Sim.factionOf(state, player)],
+        readyAt: state.towerBoost?.[player]?.readyAt ?? 0,
+        reason: Sim.towerBoostBlockReason(state, player),
+      };
       const next = Sim.nextMainLevel(state, player);
       if (next) {
         model.upgrade = {

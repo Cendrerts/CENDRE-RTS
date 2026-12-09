@@ -1,3 +1,4 @@
+import { TOWER_BOOSTS } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { actionCardValues as values } from './action-card-values.js';
 import { resourceLabels } from './resource-feedback.js';
@@ -57,6 +58,27 @@ export const fieldKitchenCard = {
   cost: { rubies: Sim.FIELD_KITCHEN_COST },
   duration: `Pose immédiate · ${values.kitchenCooldown} s de recharge`,
   effect: 'Pose une cuisine près du Grand Chef, loin de la base adverse. Les plats préparés sur place sont servis aux militaires proches.',
+};
+
+export const towerBoostCards = {
+  cuistots: {
+    name: "C'est le rush en cuisine !",
+    shortName: 'Rush',
+    toast: 'Rush en cuisine !',
+    icon: 'rushCuisine',
+    cost: { rubies: TOWER_BOOSTS.cuistots.cost },
+    duration: `${TOWER_BOOSTS.cuistots.duration} s · ${TOWER_BOOSTS.cooldown} s de recharge`,
+    effect: `Les récolteurs minent et marchent ${percent(TOWER_BOOSTS.cuistots.harvestRate - 1)} plus vite.`,
+  },
+  rats: {
+    name: 'Ruée des égouts',
+    shortName: 'Ruée',
+    toast: 'Ruée des égouts !',
+    icon: 'rueeEgouts',
+    cost: { rubies: TOWER_BOOSTS.rats.cost },
+    duration: `${TOWER_BOOSTS.rats.duration} s · ${TOWER_BOOSTS.cooldown} s de recharge`,
+    effect: `Réduit de ${percent(1 - TOWER_BOOSTS.rats.productionTimeFactor)} le temps de production des unités, y compris celles en file.`,
+  },
 };
 
 export function rankCard(upgrade, faction) {

@@ -5,6 +5,8 @@ export const ATTACK_ONE_ICON_PATH = 'm5 19 13-13 2-2v6L9 21M3 14l7 7M6 18l-3 3';
 // Shared button icons: no font or external asset required.
 const paths = {
   "festin": "M3 11h18v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM7 7V3m5 4V1m5 6V3M1 13h2m18 0h2",
+  "rushCuisine": "M5 11h17v3a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6ZM10 8c-4-2 3-3 0-6m7 6c-4-2 3-3 0-6M1 13h2m-1 4h3",
+  "rueeEgouts": "M2 8 12 3l10 5-10 5Zm0 0v8l10 5 10-5V8M7 9l10-5M7 5l10 5m-5 3v8",
   "curee": "M3 5h18v3l-3 5-3-5-3 5-3-5-3 5-3-5ZM4 17q8 8 16 0",
   "scavenge": "M7 13l6-6a3 3 0 1 1 5-3 3 3 0 1 1-1 6l-7 7a3 3 0 1 1-6 1 3 3 0 1 1 3-5Z",
   "ragout": "M4 10h16v5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6ZM8 7c-3-2 3-3 0-5m8 5c-3-2 3-3 0-5M1 12h3m16 0h3",

@@ -13,7 +13,7 @@ const TICKS_PAR_SECONDE = 20;
 const GRAINE = 42;
 const CHAMPS_STABLES = [
   'factions', 'upgrades', 'slots', 'mines', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent',
-  'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason',
+  'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'ingredients', 'kingFeastReadyAt', 'kingFeastReason', 'towerBoost',
 ];
 
 function creerSocket(match, horloge, sockets, joueurs) {
@@ -39,6 +39,10 @@ function creerSocket(match, horloge, sockets, joueurs) {
           let octetsTirs = 0;
           const message = JSON.parse(data);
           if (message.type === 'snapshot') {
+            if (message.state.towerBoost) {
+              joueur.envoisBoost++;
+              if (message.state.towerBoost[1 - equipe] != null) joueur.fuitesBoost++;
+            }
             octetsUnites = Buffer.byteLength(JSON.stringify(message.state.units));
             octetsTirs = Buffer.byteLength(JSON.stringify(message.state.shots));
             const vue = view(match.sim, equipe, { compactUnits: false });
@@ -174,7 +178,7 @@ function verifierSnapshot(joueur, { state, team, status }) {
   }
 }
 
-function jouer(joueur, equipe, attaquer, aleatoire, pointDeCombat) {
+function jouer(joueur, equipe, attaquer, aleatoire, pointDeCombat, activerBoost) {
   if (joueur.statut !== 'playing') return;
   const envoyer = (ordre) => {
     if (!joueur.client.command(ordre, ++joueur.sequence)) {
@@ -183,6 +187,11 @@ function jouer(joueur, equipe, attaquer, aleatoire, pointDeCombat) {
   };
   // Réserver les dépenses de la rafale sur une copie de la vue client.
   const budget = structuredClone({ ...joueur.etat, units: joueur.unitesPourOrdres });
+  if (activerBoost) {
+    const ordre = { kind: 'towerBoost' };
+    command(budget, equipe, ordre);
+    envoyer(ordre);
+  }
   const batiment = Sim.buildingsFor(budget, equipe)[0];
   const slot = budget.slots[equipe].find(({ occupe }) => !occupe);
   const ouvriersDisponibles = budget.units.filter(({ team, type, hp }) =>
@@ -268,7 +277,7 @@ function mesurer(receptions, debut, fin) {
   };
 }
 
-export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat } = {}) {
+export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat, boosts = false } = {}) {
   if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * MINUTE + DELAI)) {
     throw new Error('--minutes attend un entier strictement positif.');
   }
@@ -277,13 +286,21 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
   const attentes = [];
   const joueurs = [0, 1].map((equipe) => ({
     equipe, token: `duel-complet-${equipe}`, sequence: 0, receptions: [], ecarts: 0,
-    dernierTotalEcarts: 0, premierEcart: null, degatsVus: [],
+    dernierTotalEcarts: 0, premierEcart: null, degatsVus: [], envoisBoost: 0, fuitesBoost: 0,
   }));
   let graine = GRAINE;
   const aleatoire = () => {
     graine = (Math.imul(1664525, graine) + 1013904223) >>> 0;
     return graine / 2 ** 32;
   };
+  const etatInitial = createMatchState(factions);
+  if (boosts) {
+    for (const equipe of [0, 1]) {
+      etatInitial.bases[equipe].niveau = 2;
+      etatInitial.rubies[equipe] = 500;
+      command(etatInitial, equipe, { kind: 'recruit', type: 'hero' });
+    }
+  }
   const salon = {
     code: CODE,
     created: 0,
@@ -292,7 +309,7 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
     players: await Promise.all(joueurs.map(async ({ equipe, token }) => ({
       team: equipe, hash: await digest(token), seen: 0, seq: 0,
     }))),
-    state: pack(createMatchState(factions)),
+    state: pack(etatInitial),
   };
   const match = new Match({
     storage: {
@@ -330,7 +347,7 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
       await horloge.avancer(instant);
       const attaquer = instant >= 30_000 && instant % 20_000 === 10_000;
       for (const joueur of joueurs) {
-        jouer(joueur, joueur.equipe, attaquer, aleatoire, pointDeCombat);
+        jouer(joueur, joueur.equipe, attaquer, aleatoire, pointDeCombat, boosts && instant === 5000);
       }
     }
     const vivantes = match.sim.units.filter(({ hp }) => hp > 0).length;
@@ -360,8 +377,9 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
     vainqueur: match.sim.winner,
     unitesProduites: stats.teams.reduce((total, equipe) => total + equipe.unitsProduced, 0),
     unitesMortes: stats.teams.reduce((total, equipe) => total + equipe.unitsLost, 0),
-    clients: joueurs.map(({ equipe, receptions, ecarts, premierEcart }) => ({
+    clients: joueurs.map(({ equipe, receptions, ecarts, premierEcart, envoisBoost, fuitesBoost }) => ({
       equipe, ...mesurer(receptions, DELAI, minutes * MINUTE + DELAI), ecarts, premierEcart,
+      ...(boosts ? { envoisBoost, fuitesBoost } : {}),
     })),
   };
   return { tableau, resume };
