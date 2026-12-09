@@ -147,37 +147,39 @@ for (const team of [0, 1]) {
     assert.equal(state.queues[team].length, 0);
   }
 }
-// Elite chef splashes nearby foes but never allies.
+// Seul le Chaman (Rats) fait des dégâts de zone : il touche les ennemis proches, jamais ses alliés, et le Chef de Brigade n'en fait plus.
 {
   const state = idle();
   state.units = [];
   for (const [type, team] of [
+    ['knight', 1],
     ['knight', 0],
-    ['knight', 1],
-    ['knight', 1],
-    ['mage', 0],
+    ['knight', 0],
+    ['mage', 1],
   ])
     S.spawn(state, type, team);
-  const chef = state.units.find((u) => u.team === 0 && u.type === 'mage'),
-    foes = state.units.filter((u) => u.team === 1 && u.type === 'knight').slice(0, 2),
+  const shaman = state.units.find((u) => u.team === 1 && u.type === 'mage'),
+    foes = state.units.filter((u) => u.team === 0 && u.type === 'knight').slice(0, 2),
     friend = state.units[0];
-  state.units = [chef, ...foes, friend];
+  state.units = [shaman, ...foes, friend];
   for (const [i, u] of state.units.entries()) {
     u.x = 600 + i * 15;
     u.y = 500;
     u.hold = true;
     u.cool = 99;
   }
-  chef.cool = 0;
+  shaman.cool = 0;
   S.visibility(state);
   S.tick(state, 0.01);
+  const damage = S.stats('mage', 1).damage;
   assert.deepEqual(
     foes.map((u) => u.hp),
-    [192, 192],
+    foes.map((u) => u.max - damage),
   );
-  assert.equal(friend.hp, 400);
+  assert.equal(friend.hp, friend.max);
+  assert.equal(S.stats('mage', 0).splash, undefined);
 }
-console.log('PASS: asymmetric production for all eight units and elite chef splash.');
+console.log('PASS: asymmetric production for all eight units and shaman splash only.');
 
 {
   const state = idle();

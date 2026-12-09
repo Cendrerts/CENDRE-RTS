@@ -47,10 +47,10 @@ const chef = unit(fight, 'mage', 0, 850);
 const target = unit(fight, 'knight', 1, 950);
 const splash = unit(fight, 'knight', 1, 995);
 const outsideSplash = unit(fight, 'commis', 1, 996);
-assert.equal(Sim.stats('mage', 0, fight).splash, 45);
+assert.equal(Sim.stats('mage', 0, fight).splash, undefined);
 volley(fight, chef, target);
-near(target.max - target.hp, 28, 0.28);
-near(splash.max - splash.hp, 28, 0.28);
+near(target.max - target.hp, 50, 0.5);
+assert.equal(splash.hp, splash.max);
 assert.equal(outsideSplash.hp, outsideSplash.max);
 
 for (const count of [1, 5]) {

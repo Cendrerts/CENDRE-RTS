@@ -44,6 +44,7 @@ function traverseNorth(kind, deadline, reachedGoal) {
   const state = Sim.create();
   Sim.spawn(state, 'knight', 0);
   const unit = state.units.at(-1);
+  unit.max = unit.hp = 400; // PV de référence : le test vérifie les camps, pas le Garde-Manger (300 PV depuis #405)
   for (const [index, [x, y]] of waypoints.entries()) {
     const tolerance = index === waypoints.length - 1 ? 150 : 25;
     command(state, 0, { kind, ids: [unit.id], x, y });
