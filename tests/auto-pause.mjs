@@ -56,7 +56,7 @@ for (const mode of ['solo', 'duel', 'didacticiel']) {
       soloAI: { update() {} },
       Sim: { tick(current, dt) { current.time += dt; } },
       gestures: { tick() {} }, applyFieldGesture() {},
-      updateUI() {}, updateAttackAlerts() {}, draw() {}, updateTutorial() {},
+      updateUI() {}, updateDeckActivity() {}, updateAttackAlerts() {}, draw() {}, updateTutorial() {},
       preparedUnits: [], prepareDrawList() { return []; }, player: 0,
       requestAnimationFrame() {},
     });
