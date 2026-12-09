@@ -87,6 +87,7 @@ try {
   await writeFile(join(directory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(directory, 'sim.js')));
   const { REGEN: referenceRegen } = await import(pathToFileURL(join(directory, 'equilibrage.js')));
+  const referenceHasUnitAbilities = typeof Reference.unitAbility === 'function';
   const referenceHasSameRegen = referenceRegen?.delay === REGEN.delay &&
     referenceRegen.ratePerSecond === REGEN.ratePerSecond;
   const probe = Reference.create();
@@ -123,7 +124,7 @@ try {
   const loadedReferenceSim = referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
-    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
+    referenceHasUnitAbilities && referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {

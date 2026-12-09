@@ -463,6 +463,10 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   font-size: clamp(9px, 1.5vw, 13px);
 }
 
+#contextGrid #shieldAction:has(progress) .hud-label {
+  font-size: 9px;
+}
+
 #contextGrid button:has(small) .hud-label {
   font-size: clamp(9px, calc(var(--deck-order-width) / 22), 10px);
 }

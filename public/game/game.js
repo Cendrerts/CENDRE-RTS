@@ -1,7 +1,8 @@
-import { autoSpellsCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
+import { restorePrivateAbilities } from './snapshot-units.js';
+import { autoSpellsCard, groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
-import { ATTACK_ONE_ICON_PATH, POISON_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
+import { ATTACK_ONE_ICON_PATH, GROUP_HEAL_ICON_PATH, POISON_ICON_PATH, SHIELD_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
 import { buildingCard, researchEffect, unitCard } from './fiches.js';
 import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
@@ -1507,6 +1508,8 @@ const dishIcons = {
 };
 const slowIcon = new Path2D(SLOW_ICON_PATH);
 const poisonIcon = new Path2D(POISON_ICON_PATH);
+const shieldIcon = new Path2D(SHIELD_ICON_PATH);
+const healIcon = new Path2D(GROUP_HEAL_ICON_PATH);
 
 function drawUnitEffectIcons(unit, x, headY) {
   const effects = Sim.activeDishEffects(state, unit);
@@ -1514,7 +1517,9 @@ function drawUnitEffectIcons(unit, x, headY) {
   const firstIcon = hasRagout ? 1 : 0;
   const slowed = unit.slowUntil > state.time;
   const poisoned = unit.poisonUntil > state.time;
-  const count = effects.length - firstIcon + Number(slowed) + Number(poisoned);
+  const shielded = unit.shieldUntil > state.time;
+  const healing = unit.healUntil > state.time;
+  const count = effects.length - firstIcon + Number(slowed) + Number(poisoned) + Number(shielded) + Number(healing);
   if (!count) return;
 
   let overlayTop = headY - HEALTH_BAR_TOP_OFFSET / scale;
@@ -1537,6 +1542,8 @@ function drawUnitEffectIcons(unit, x, headY) {
   }
   if (slowed) drawSpellIcon(slowIcon, '#69ddf2');
   if (poisoned) drawSpellIcon(poisonIcon, '#b2f64d');
+  if (shielded) drawSpellIcon(shieldIcon, '#a6e6ff');
+  if (healing) drawSpellIcon(healIcon, '#9ef2b2');
   ctx.restore();
 }
 function drawSpellIcon(path, color) {
@@ -2012,7 +2019,8 @@ async function requestMatch(body) {
 }
 function persistRoom() {
   try {
-    sessionStorage.setItem(savedKey, JSON.stringify({ ...net, seq }));
+    const { abilityVersion, ...room } = net;
+    sessionStorage.setItem(savedKey, JSON.stringify({ ...room, seq }));
   } catch {}
 }
 function lobbyControls(connected) {
@@ -2110,16 +2118,23 @@ async function pollRoom() {
   netBusy = true;
   const current = net,
     batch = pending.slice(0, 12),
-    started = performance.now();
+    started = performance.now(),
+    previous = state,
+    abilityVersion = current.abilityVersion ?? null;
   let failed = false;
   try {
     const data = await requestMatch({
       action: 'sync',
       code: current.code,
       token: current.token,
+      abilityVersion,
       ...(batch.length ? { commands: batch } : {}),
     });
     if (net !== current) return;
+    if (data.abilityVersion === abilityVersion && abilityVersion && data.state) {
+      restorePrivateAbilities(data.state, previous);
+    }
+    current.abilityVersion = data.abilityVersion;
     lastRtt = performance.now() - started;
     pending = pending.filter((item) => item.seq > (data.ack || 0));
     showSnapshot(data);
@@ -2185,7 +2200,7 @@ function sendCommand(command) {
   }
   if (realtime) {
     if (!realtime.command(command, ++seq)) return false;
-    motion.predict(command, state, player, performance.now());
+    if (command.kind !== 'unitAbility') motion.predict(command, state, player, performance.now());
     persistRoom();
     return true;
   }
@@ -2305,6 +2320,16 @@ try {
   sessionStorage.removeItem(savedKey);
 }
 
+function drawShieldRing(feet, size) {
+  ctx.save();
+  ctx.strokeStyle = '#a6e6ff';
+  ctx.lineWidth = 2 / scale;
+  ctx.beginPath();
+  ctx.ellipse(feet.x, feet.y, size * 0.46, size * 0.20, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawCook(u) {
   let { x, y } = net ? motion.position(u, performance.now()) : u;
   const size = u.type === 'hero' ? 46 * 1.3 : u.type === 'commis' ? 34 : u.type === 'archer' ? 52 : u.type === 'mage' ? 49 : 46;
@@ -2316,6 +2341,7 @@ function drawCook(u) {
   const faction = Sim.factionIndex(state, u.team);
   const feet = unitFeet(x, y, size, faction);
   if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team);
+  if (u.shieldUntil > state.time) drawShieldRing(feet, size);
   const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
   const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, 'none', faction);
   if (sprite) ctx.drawImage(sprite, x - size / 2, y - size + 5 + bob, size, size * 1.125);
@@ -3125,6 +3151,9 @@ function panelCommand(command) {
   else if (command.kind === 'setSpells') {
     const refusal = Sim.setSpells(state, player, command.ids, command.enabled);
     if (refusal) notify(refusal);
+  } else if (command.kind === 'unitAbility') {
+    const { reason: refusal } = Sim.unitAbility(state, player, command.ability, command.ids);
+    if (refusal) notify(refusal);
   } else if (command.kind === 'cancelConstruction')
     Sim.cancelConstruction(state, player, command.slotId);
   updateUI();
@@ -3212,7 +3241,10 @@ function buildingPages(model) {
   const pages = [];
   const primary = recruitControls(model);
   if (primary.length) pages.push(page('Unités', primary));
-  if (model.spellResearch) pages.push(researchPage('Sorts', SPELLS));
+  if (model.spellResearch) {
+    pages.push(researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison }));
+  }
+  if (model.shieldResearch) pages.push(researchPage('Bouclier', { bouclier: SPELLS.bouclier }));
   if (model.dishes.length) {
     const at = model.mode === 'fieldKitchen' ? 'campagne' : 'tour';
     pages.push(page('Plats', model.dishes.map((card) => {
@@ -3299,6 +3331,18 @@ function cooldownProgress(readyAt, duration) {
   return remaining > 0 ? { progress: duration - remaining, duration } : {};
 }
 
+function unitAbilityControl(model, ability, caption, icon, card) {
+  const { unit, cooldown } = SPELLS[ability];
+  const ids = model.units.filter(({ type }) => type === unit).map(({ id }) => id);
+  if (!ids.length) return null;
+  const { reason, remaining, readyAt } = Sim.unitAbility(state, player, ability, ids, { preview: true });
+  const label = remaining ? `${caption} · ${remaining} s` : caption;
+  return order(label, { kind: 'unitAbility', ability, ids }, {
+    id: ability + 'Action', slot: 6, art: iconSvg(icon), card, reason,
+    ...cooldownProgress(readyAt, cooldown),
+  });
+}
+
 function unitPages(model) {
   const patrol = control('Patr.', () => {
     patrolArmed = !patrolArmed;
@@ -3380,18 +3424,27 @@ function unitPages(model) {
       reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
     }));
   }
+  const cooksAbilities = [];
+  if (Sim.isCooks(state, player)) {
+    const heal = unitAbilityControl(model, 'groupHeal', 'Soin', 'groupHeal', groupHealCard);
+    const shield = unitAbilityControl(model, 'shield', 'Bouclier', 'bouclier', shieldCard);
+    if (heal) cooksAbilities.push({ type: 'mage', control: heal });
+    if (shield) cooksAbilities.push({ type: 'knight', control: shield });
+  }
   if (abilities && Sim.isCooks(state, player)) {
-    primary.push(order('Camp.', { kind: 'fieldKitchen' }, {
+    const kitchen = order('Camp.', { kind: 'fieldKitchen' }, {
       id: 'fieldKitchenAction', slot: 6, art: buildingPortrait('fieldKitchen'),
       card: fieldKitchenCard, ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown), reason: fieldKitchenReason(),
-    }));
+    });
+    cooksAbilities.push({ type: 'hero', control: kitchen });
   }
   const groups = Array.from({ length: 4 }, (_, index) => control('Assigner ' + (index + 1), () => {
     const units = assignGroup(controlGroups(), index, selected, state.units, player);
     notify(groupToastText(index, units.length));
     controlGroupsUI.refresh();
   }));
-  const orders = page('', primary);
+  const preferred = cooksAbilities.find(({ type }) => type === activeUnitType) ?? cooksAbilities[0];
+  const orders = page('', preferred ? [...primary, preferred.control] : primary);
   orders.layout = 'army-orders';
   const secondaryOrders = page('Ordres', [...secondary, ...groups]);
   secondaryOrders.layout = 'army-orders';
@@ -3401,6 +3454,10 @@ function unitPages(model) {
     const workerSuite = page('', [patrol, queue, ...workerOrders]);
     workerSuite.layout = 'army-orders';
     pages = [page('Ouvrier', [...workerActions, ...workerOrders]), workerSuite];
+  }
+  const additionalAbilities = cooksAbilities.filter((entry) => workerOnly || entry !== preferred);
+  for (const { control: action } of additionalAbilities) {
+    pages.splice(pages.length - 1, 0, { ...page(action.card.name, [...primary, action]), layout: 'army-orders' });
   }
   if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
   if (workerOnly) pages.push(page('Groupes', groups));
@@ -4060,9 +4117,9 @@ function renderContextPanel() {
       updateUI();
     }, { id: 'contextPrevious', slot: 8 }));
   }
-  if (activePages.length > 1 && !(active.title === 'Sorts' && activePages.length === 2)) {
+  if (activePages.length > 1 && !(active.layout === 'research' && activePages.length === 2)) {
     const next = activePages[(index + 1) % activePages.length];
-    const label = active.layout !== 'army-orders' && ['Capacités', 'Sorts'].includes(next.title) ? next.title : 'Suite';
+    const label = active.layout !== 'army-orders' && ['Capacités', 'Sorts', 'Bouclier'].includes(next.title) ? next.title : 'Suite';
     const effect = next.title && active.layout === 'army-orders'
       ? `Ouvre la page « ${next.title} ».`
       : next.title || 'Ouvre la page suivante.';
