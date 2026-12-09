@@ -17,6 +17,7 @@ import {
   EMBER_BURN_DAMAGE_PER_SECOND,
   REGEN,
   UPGRADES,
+  SPELLS,
 } from './equilibrage.js';
 import { LIZARD_SPRITE_WIDTH } from './monster-sprites.js';
 const W = 4000;
@@ -820,17 +821,20 @@ function matchStats(s) {
     duration: s.time,
   };
 }
-function applyDamage(s, target, damage, attacker = null, damageAt = s.time) {
+function applyDamage(s, target, damage, attacker = null, damageAt = s.time, kind = 'hit') {
+  const isHit = kind === 'hit';
   if (target.base && isTutorial(s)) return;
-  if (attacker && !canHit(s, attacker, target)) return;
+  if (isHit && attacker && !canHit(s, attacker, target)) return;
   const attackerTeam = attacker?.team === NEUTRAL ? null : attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
-  if (attacker && attackerTeam !== target.team) {
+  if (isHit && attacker && attackerTeam !== target.team) {
     damage *= militaryUpgradeMultiplier(s, target, 'defense');
+    if (target.shieldUntil > damageAt + 1e-9) damage *= SPELLS.shield.damageMultiplier;
   }
   const wasAlive = target.hp > 0;
-  if (wasAlive && damage > 0 && !target.base && !target.structure && attacker?.pesteUntil > s.time + 1e-9) {
+  if (isHit && wasAlive && damage > 0 && !target.base && !target.structure &&
+      attacker?.pesteUntil > s.time + 1e-9) {
     const stolenHp = Math.min(target.hp, damage) * 0.3;
     attacker.hp = Math.min(attacker.max, attacker.hp + stolenHp);
   }
@@ -890,7 +894,11 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
-    if (researchBuilding(s, target.team)?.id === target.type) s.upgrades[target.team].recherche = null;
+    const current = s.upgrades[target.team].recherche;
+    if (current && researchBuilding(s, target.team, current.id)?.id === target.type &&
+        !s.slots[target.team].some((entry) => entry !== slot && readyResearchBuilding(s, entry, target.type))) {
+      s.upgrades[target.team].recherche = null;
+    }
     releaseSlot(slot);
     visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
     s.queues[target.team] = s.queues[target.team].filter((job) => job.producerId !== slot.id);
@@ -1196,7 +1204,11 @@ function healFromBouillon(unit, start, end) {
 }
 function movementSpeed(s, unit) {
   const speed = stats(unit.type, unit.team, s).speed;
-  return unit.rotiUntil > s.time + 1e-9 ? speed * 1.2 : speed;
+  const speedWithDish = unit.rotiUntil > s.time + 1e-9 ? speed * 1.2 : speed;
+  return speedWithDish * slowMultiplier(s, unit);
+}
+function slowMultiplier(s, unit) {
+  return unit.slowUntil > s.time + 1e-9 ? SPELLS.ralentissement.speedMultiplier : 1;
 }
 function festinTick(s, team, cooking) {
   if (cooking.readyAt === null || s.time + 1e-9 < cooking.readyAt) return;
@@ -1297,23 +1309,39 @@ function buildingsFor(state, team) {
 function createUpgrades() {
   return [0, 1].map(() => ({ attaque: 0, defense: 0, recherche: null }));
 }
-function researchBuilding(s, team) {
-  return buildingsFor(s, team).find((building) => building.research);
+const RESEARCHES = Object.freeze({
+  ...UPGRADES,
+  ralentissement: SPELLS.ralentissement,
+  poison: SPELLS.poison,
+  bouclier: SPELLS.bouclier,
+});
+function researchBuilding(s, team, id) {
+  const buildings = buildingsFor(s, team);
+  const required = RESEARCHES[id]?.building;
+  if (required) return buildings.find((building) => building.id === required);
+  return buildings.find((building) => building.research);
+}
+function readyResearchBuilding(s, slot, type) {
+  return slot.batiment?.type === type && slot.batiment.hp > 0 && !isUnderConstruction(s, slot);
 }
 function researchBlockReason(s, team, id) {
   if (s.winner !== null) return 'La partie est terminée.';
-  if (typeof id !== 'string' || !Object.hasOwn(UPGRADES, id)) return 'Recherche inconnue.';
-  const upgrade = UPGRADES[id];
-  const building = researchBuilding(s, team);
-  const available = s.slots[team].some((slot) =>
-    slot.batiment?.type === building.id && slot.batiment.hp > 0 && !isUnderConstruction(s, slot));
-  if (!available) return `Bâtiment de recherche terminé requis (${building.name}).`;
+  if (typeof id !== 'string' || !Object.hasOwn(RESEARCHES, id)) return 'Recherche inconnue.';
+  const upgrade = RESEARCHES[id];
+  const building = researchBuilding(s, team, id);
+  if (!building || !s.slots[team].some((slot) => readyResearchBuilding(s, slot, building.id))) {
+    const name = building?.name ?? BUILDINGS.flat().find(({ id }) => id === upgrade.building)?.name;
+    return `Bâtiment de recherche terminé requis (${name}).`;
+  }
   if (s.bases[team].niveau < upgrade.towerLevel) {
     return `Tour principale de niveau ${upgrade.towerLevel} requise.`;
   }
   const levels = s.upgrades[team];
-  if (upgrade.previous && levels[upgrade.stat] < UPGRADES[upgrade.previous].level) {
-    return `${UPGRADES[upgrade.previous].name} requise.`;
+  if (upgrade.previous) {
+    const previous = RESEARCHES[upgrade.previous];
+    if ((levels[previous.stat] ?? 0) < previous.level) {
+      return `${previous.name} ${Object.hasOwn(SPELLS, id) ? 'requis' : 'requise'}.`;
+    }
   }
   if (levels[upgrade.stat] >= upgrade.level) return 'Amélioration déjà acquise.';
   if (levels.recherche) return 'Recherche en cours';
@@ -1323,7 +1351,7 @@ function researchBlockReason(s, team, id) {
 function research(s, team, id) {
   const reason = researchBlockReason(s, team, id);
   if (reason) return reason;
-  const { cost, duration } = UPGRADES[id];
+  const { cost, duration } = RESEARCHES[id];
   s.rubies[team] -= cost;
   s.upgrades[team].recherche = { id, readyAt: s.time + duration, cout: cost };
   return null;
@@ -1340,7 +1368,7 @@ function finishResearch(s, team) {
   const levels = s.upgrades[team];
   const current = levels.recherche;
   if (!current || current.readyAt > s.time + 1e-9) return;
-  const { stat, level } = UPGRADES[current.id];
+  const { stat, level } = RESEARCHES[current.id];
   levels[stat] = level;
   levels.recherche = null;
 }
@@ -1792,6 +1820,108 @@ function setScavenge(s, team, ids, enabled) {
     }
   }
 }
+function unitAbility(s, team, kind, ids, { preview = false } = {}) {
+  if (s.winner !== null) return { reason: 'La partie est terminée.' };
+  if (kind !== 'groupHeal' && kind !== 'shield') return { reason: 'Capacité inconnue.' };
+  const ability = SPELLS[kind];
+  if (!isCooks(s, team)) return { reason: 'Capacité réservée aux Cuistots-Furieux.' };
+  const selectedIds = new Set(ids);
+  const allies = s.units.filter((unit) => unit.team === team && unit.hp > 0);
+  const casters = allies.filter((unit) => unit.type === ability.unit && selectedIds.has(unit.id));
+  if (!casters.length) return { reason: `Sélectionnez : ${stats(ability.unit, team, s).name}.` };
+
+  const cooldownKey = kind === 'shield' ? 'shieldReadyAt' : 'groupHealReadyAt';
+  const readyAt = Math.min(...casters.map((unit) => unit[cooldownKey] ?? 0));
+  const remaining = Math.max(0, Math.ceil(readyAt - s.time - 1e-9));
+  if (ability.research) {
+    const research = RESEARCHES[ability.research];
+    if (!(s.upgrades[team][research.stat] >= research.level)) return { reason: 'Recherche Bouclier requise.' };
+  }
+  if (remaining) return { readyAt, remaining, reason: `${ability.name} dans ${remaining} s` };
+  if (preview) return { readyAt, remaining, reason: null };
+
+  const until = s.time + ability.effectDuration;
+  const healRate = SPELLS.groupHeal.healing / SPELLS.groupHeal.effectDuration;
+  for (const caster of casters) {
+    if ((caster[cooldownKey] ?? 0) > s.time + 1e-9) continue;
+    caster[cooldownKey] = s.time + ability.cooldown;
+    if (kind === 'shield') {
+      caster.shieldUntil = until;
+      continue;
+    }
+    for (const ally of allies) {
+      if (distanceSquared(caster, ally) > ability.radius ** 2) continue;
+      if (ally.healUntil > s.time && ally.healRate > healRate) continue;
+      ally.healUntil = until;
+      ally.healRate = healRate;
+    }
+  }
+  return { reason: null };
+}
+
+function tickGroupHeal(unit, time, dt) {
+  if (unit.healUntil == null) return;
+  const start = Math.max(time - dt, unit.healUntil - SPELLS.groupHeal.effectDuration);
+  const seconds = Math.min(time, unit.healUntil) - start;
+  if (seconds > 0 && unit.hp > 0) {
+    unit.hp = Math.min(unit.max, unit.hp + unit.healRate * seconds);
+  }
+  if (unit.healUntil <= time + 1e-9) {
+    delete unit.healUntil;
+    delete unit.healRate;
+  }
+}
+
+function setSpells(s, team, ids, enabled) {
+  if (s.winner !== null) return 'La partie est terminée.';
+  if (!isRats(s, team) || typeof enabled !== 'boolean') return 'Commande de sorts indisponible.';
+  const selectedIds = new Set(ids);
+  const shamans = s.units.filter((unit) =>
+    unit.team === team && unit.type === 'mage' && unit.hp > 0 && selectedIds.has(unit.id));
+  if (!shamans.length) return 'Sélectionnez un Chaman à vous.';
+  for (const unit of shamans) {
+    if (enabled) delete unit.spellsDisabled;
+    else unit.spellsDisabled = true;
+  }
+  return null;
+}
+
+function applyShamanSpells(s, shaman, target) {
+  if (shaman.type !== 'mage' || shaman.spellsDisabled || !isRats(s, shaman.team) ||
+      target.hp <= 0 || target.team !== 1 - shaman.team || target.base || target.structure) return;
+  const levels = s.upgrades[shaman.team];
+  const slow = SPELLS.ralentissement;
+  const poison = SPELLS.poison;
+  const slowReady = levels.ralentissement >= slow.level && (shaman.slowReadyAt ?? 0) <= s.time + 1e-9;
+  const poisonReady = levels.poison >= poison.level && (shaman.poisonReadyAt ?? 0) <= s.time + 1e-9;
+  const newSlow = slowReady && !(target.slowUntil > s.time + 1e-9);
+  const newPoison = poisonReady && !(target.poisonUntil > s.time + 1e-9);
+  // Privilégier les nouveaux effets, puis rafraîchir ceux déjà actifs.
+  if (poisonReady && (newPoison || !newSlow)) {
+    shaman.poisonReadyAt = s.time + poison.cooldown;
+    target.poisonUntil = s.time + poison.effectDuration;
+    target.poisonSource = { id: shaman.id, team: shaman.team };
+  }
+  if (slowReady && (newSlow || !newPoison)) {
+    shaman.slowReadyAt = s.time + slow.cooldown;
+    target.slowUntil = s.time + slow.effectDuration;
+  }
+}
+
+function tickPoison(s, unit, start) {
+  if (unit.poisonUntil == null) return;
+  const activeFrom = unit.poisonUntil - SPELLS.poison.effectDuration;
+  const end = Math.min(s.time, unit.poisonUntil);
+  const seconds = end - Math.max(start, activeFrom);
+  if (unit.hp > 0 && seconds > 0) {
+    applyDamage(s, unit, seconds * SPELLS.poison.damagePerSecond, unit.poisonSource, end, 'poison');
+  }
+  if (unit.poisonUntil <= s.time + 1e-9) {
+    delete unit.poisonUntil;
+    delete unit.poisonSource;
+  }
+}
+
 function scavengeThreat(s, rat) {
   return s.units.some((enemy) => enemy.team !== rat.team && enemy.hp > 0 &&
     targetPriority(s, enemy) === 1 && distanceSquared(rat, enemy) < SCAVENGE_DANGER_RADIUS ** 2);
@@ -1916,7 +2046,7 @@ function devourTick(s, unit, dt) {
       unit.path = [];
       unit.devour.startedAt = s.time;
     } else {
-      let remaining = stats(unit.type, unit.team, s).speed * dt;
+      let remaining = stats(unit.type, unit.team, s).speed * slowMultiplier(s, unit) * dt;
       while (remaining > 0 && unit.path.length) {
         const point = unit.path[0];
         const distance = Math.hypot(point.x - unit.x, point.y - unit.y);
@@ -2291,6 +2421,7 @@ function tick(s, dt) {
   }
   if (completedDepot) ensureSlots(s);
   for (const unit of s.units) {
+    tickGroupHeal(unit, s.time, dt);
     const index = unit.harvestAfterBuild;
     if (index === undefined || isDepotUnderConstruction(s.mines[index])) continue;
     delete unit.harvestAfterBuild;
@@ -2330,6 +2461,8 @@ function tick(s, dt) {
   const entities = new Map();
   const targetable = [[], []];
   for (const unit of s.units) {
+    tickPoison(s, unit, s.time - dt);
+    if (unit.slowUntil <= s.time + 1e-9) delete unit.slowUntil;
     entities.set(unit.id, unit);
     targetable[1 - unit.team].push(unit);
   }
@@ -2520,6 +2653,7 @@ function tick(s, dt) {
         u.lastAttackAt = s.time;
         const damage = cfg.damage * dishDamageMultiplier(s, u) * militaryUpgradeMultiplier(s, u, 'attaque');
         applyDamage(s, target, damage, u);
+        applyShamanSpells(s, u, target);
         if (cfg.splash) {
           for (const v of [...s.units, ...s.monsters])
             if (
@@ -2596,6 +2730,7 @@ function tick(s, dt) {
   if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
   // Toutes les attaques du tick ont été résolues, quel que soit l'ordre des unités.
   for (const unit of s.units) {
+    if (unit.shieldUntil <= s.time + 1e-9) delete unit.shieldUntil;
     regenerateUnit(unit, s.time, dt);
     if (unit.buildOrder) checkBuildArrival(s, unit);
   }
@@ -3075,6 +3210,7 @@ function harvestTick(s, u, dt) {
     (!s.mines[h.depot]?.depot || s.mines[h.depot].owner !== u.team || isDepotUnderConstruction(s.mines[h.depot]))
   )
     returnToDepot(s, u);
+  const speed = RULES.harvestSpeed * slowMultiplier(s, u);
   let left = dt;
   while (left > 0 && u.harvest) {
     h = u.harvest;
@@ -3094,14 +3230,14 @@ function harvestTick(s, u, dt) {
         dx = p.x - u.x,
         dy = p.y - u.y,
         d = Math.hypot(dx, dy),
-        time = d / RULES.harvestSpeed;
+        time = d / speed;
       if (time <= left) {
         moveSafely(u, p.x - u.x, p.y - u.y);
         if (Math.hypot(p.x - u.x, p.y - u.y) >= 0.01) break;
         u.path.shift();
         left -= time;
       } else {
-        moveSafely(u, (dx / d) * RULES.harvestSpeed * left, (dy / d) * RULES.harvestSpeed * left);
+        moveSafely(u, (dx / d) * speed * left, (dy / d) * speed * left);
         left = 0;
       }
     }
@@ -3273,6 +3409,8 @@ export const CendreSim = {
   resolveTarget,
   devour,
   setScavenge,
+  setSpells,
+  unitAbility,
   kingFeast,
   kingFeastBlockReason,
   cancelDevour,

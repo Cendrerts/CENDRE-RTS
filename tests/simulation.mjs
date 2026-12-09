@@ -173,7 +173,7 @@ for (const team of [0, 1]) {
   S.tick(state, 0.01);
   assert.deepEqual(
     foes.map((u) => u.hp),
-    [185, 185],
+    [192, 192],
   );
   assert.equal(friend.hp, 400);
 }

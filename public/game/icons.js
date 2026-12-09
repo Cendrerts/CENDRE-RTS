@@ -3,7 +3,17 @@ const FACTION_COLORS = ['#74b9ff', '#b6ed63'];
 export const ATTACK_ONE_ICON_PATH = 'm5 19 13-13 2-2v6L9 21M3 14l7 7M6 18l-3 3';
 
 // Shared button icons: no font or external asset required.
+export const SLOW_ICON_PATH = 'M2 19h15a5 5 0 0 0 5-5v-2h-4l-2 3h-2a6 6 0 1 0-11 0l-1 4Zm9-7a2 2 0 1 0-2 2m10-2-1-4m4 4 1-4';
+export const POISON_ICON_PATH = 'M12 2c3 5 8 9 8 13a8 8 0 0 1-16 0c0-4 5-8 8-13Z';
+
+export const GROUP_HEAL_ICON_PATH = 'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z';
+export const SHIELD_ICON_PATH = 'M12 1 1 5v6c0 6 5 10 11 12 6-2 11-6 11-12V5Z';
+
 const paths = {
+  groupHeal: GROUP_HEAL_ICON_PATH,
+  bouclier: SHIELD_ICON_PATH,
+  ralentissement: SLOW_ICON_PATH,
+  poison: POISON_ICON_PATH,
   "festin": "M3 11h18v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM7 7V3m5 4V1m5 6V3M1 13h2m18 0h2",
   "curee": "M3 5h18v3l-3 5-3-5-3 5-3-5-3 5-3-5ZM4 17q8 8 16 0",
   "scavenge": "M7 13l6-6a3 3 0 1 1 5-3 3 3 0 1 1-1 6l-7 7a3 3 0 1 1-6 1 3 3 0 1 1 3-5Z",

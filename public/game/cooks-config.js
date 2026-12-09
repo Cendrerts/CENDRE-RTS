@@ -65,7 +65,7 @@ export const BrigadeCuisine = {
       name: 'Chef de Brigade',
       hp: 300,
       speed: 70,
-      damage: 35,
+      damage: 28,
       range: 100,
       production: 67.5,
       cost: 100,
