@@ -66,7 +66,7 @@ export class RealtimeClient {
     const snapshotFields = {};
     let snapshotMines;
     let queueSnapshot;
-    let snapshotUnits = new Map();
+    let snapshotUnits = null;
     let damageEvents = [];
     socket.onopen = () => {
       if (socket === this.socket && !this.closed) {
@@ -100,8 +100,12 @@ export class RealtimeClient {
           damageEvents.push(...(state.damageEvents ?? []));
           damageEvents = damageEvents.filter((event) => state.time - event.time < 2);
           state.damageEvents = structuredClone(damageEvents);
-          if (Array.isArray(state.unitIds)) {
-            if (state.resetUnits) snapshotUnits.clear();
+          const hasUnitIds = Array.isArray(state.unitIds);
+          if (hasUnitIds || snapshotUnits) {
+            if (state.resetUnits || !snapshotUnits) snapshotUnits = new Map();
+            if (!hasUnitIds && state.units.some(({ id }) => !snapshotUnits.has(id))) {
+              throw new Error('Snapshot WebSocket : delta pour une unité inconnue sans unitIds.');
+            }
             for (const { unset, ...change } of state.units) {
               const unit = snapshotUnits.get(change.id) ?? {};
               Object.assign(unit, change);
@@ -110,7 +114,9 @@ export class RealtimeClient {
               }
               snapshotUnits.set(change.id, unit);
             }
-            snapshotUnits = new Map(state.unitIds.map((id) => [id, snapshotUnits.get(id)]));
+            if (hasUnitIds) {
+              snapshotUnits = new Map(state.unitIds.map((id) => [id, snapshotUnits.get(id)]));
+            }
             state.units = structuredClone(Array.from(snapshotUnits.values()));
             delete state.unitIds;
             delete state.resetUnits;

@@ -154,8 +154,16 @@ export class Match {
       if (Object.keys(change).length > 1) changes.push(change);
     }
     state.units = changes;
-    state.unitIds = Array.from(units.keys());
-    if (!previousUnits) state.resetUnits = true;
+    const unitIds = [...units.keys()];
+    if (!previousUnits) {
+      state.resetUnits = true;
+      state.unitIds = unitIds;
+    } else {
+      const previousIds = previousUnits.keys();
+      if (units.size !== previousUnits.size || unitIds.some((id) => id !== previousIds.next().value)) {
+        state.unitIds = unitIds;
+      }
+    }
     const sent = this.send(socket, {
       type: 'snapshot',
       code: this.room.code,

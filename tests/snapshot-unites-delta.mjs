@@ -90,13 +90,20 @@ async function connectPeer(player) {
 }
 
 function snapshot(peer) {
+  const previousIds = peer.decoded?.units.map((unit) => unit.id);
   match.snapshot(peer.socket);
   const raw = peer.socket.messages.pop();
   peer.client.socket.receive(raw);
   const { state } = JSON.parse(raw);
   const expected = view(match.sim, peer.player.team, { compactUnits: false }).units;
   assert.deepEqual(peer.decoded.units, expected);
-  assert.deepEqual(state.unitIds, expected.map((unit) => unit.id));
+  const expectedIds = expected.map((unit) => unit.id);
+  if (state.resetUnits || JSON.stringify(expectedIds) !== JSON.stringify(previousIds)) {
+    assert.deepEqual(state.unitIds, expectedIds);
+  } else {
+    assert(!Object.hasOwn(state, 'unitIds'));
+    assert(state.units.every(({ id }) => previousIds.includes(id)));
+  }
   return state;
 }
 
@@ -124,7 +131,9 @@ try {
       const wire = snapshot(peer);
       before += Buffer.byteLength(JSON.stringify(fullUnits));
       after += Buffer.byteLength(JSON.stringify(wire.units));
-      idsOverhead += Buffer.byteLength(`,"unitIds":${JSON.stringify(wire.unitIds)}`);
+      if (Object.hasOwn(wire, 'unitIds')) {
+        idsOverhead += Buffer.byteLength(`,"unitIds":${JSON.stringify(wire.unitIds)}`);
+      }
       count++;
     }
   }
@@ -141,7 +150,7 @@ for (const peer of peers) {
   assert(previous.length > 0);
   const stable = snapshot(peer);
   assert.deepEqual(stable.units, []);
-  assert.deepEqual(stable.unitIds, previous.map((unit) => unit.id));
+  assert(!Object.hasOwn(stable, 'unitIds'));
   for (const [index, unit] of peer.decoded.units.entries()) {
     assert.notStrictEqual(unit, previous[index]);
     assert.notStrictEqual(unit.orderQueue, previous[index].orderQueue);
@@ -237,7 +246,6 @@ for (let tick = 1; tick <= 40; tick++) {
   Sim.tick(match.sim, 0.05);
   if (tick % 2 !== 0) continue;
   const wire = snapshot(observer);
-  assert(wire.unitIds.includes(miner.id));
   assert(!wire.units.some((unit) => unit.id === miner.id));
   assert.deepEqual(getVisibleMiner(), initialMinerView);
 }
