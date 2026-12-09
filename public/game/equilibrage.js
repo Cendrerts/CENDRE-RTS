@@ -81,3 +81,29 @@ export const RESEARCH_BUILDING = Object.freeze({
   cost: 150,
   constructionTime: 30,
 });
+
+export const SPELLS = Object.freeze({
+  ralentissement: {
+    name: 'Ralentissement',
+    stat: 'ralentissement',
+    level: 1,
+    cost: 150,
+    duration: 40,
+    towerLevel: 3,
+    effectDuration: 4,
+    cooldown: 6,
+    speedMultiplier: 0.70,
+  },
+  poison: {
+    name: 'Poison',
+    stat: 'poison',
+    level: 1,
+    cost: 250,
+    duration: 50,
+    towerLevel: 3,
+    previous: 'ralentissement',
+    effectDuration: 6,
+    cooldown: 8,
+    damagePerSecond: 6,
+  },
+});
