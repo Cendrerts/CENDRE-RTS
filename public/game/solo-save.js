@@ -1,3 +1,4 @@
+import { CONTROL_GROUP_COUNT } from './control-groups.js';
 import { DIFFICULTIES } from './ai-config.js';
 import { CendreSim as Sim } from './sim.js';
 
@@ -21,8 +22,8 @@ export function restoreSoloSave(text) {
     if (![cameraX, cameraY, zoom].every(Number.isFinite) || zoom < 1 || zoom > 3.5) return null;
     const state = Sim.restore(save.state);
     if (!state || state.winner !== null || state.time < 0) return null;
-    // Les quatre groupes de contrôle font partie de l'état sérialisé par Sim.
-    if (state.controlGroups.length !== 4 || !state.controlGroups.every(Array.isArray)) return null;
+    // Les groupes de contrôle font partie de l'état sérialisé par Sim.
+    if (state.controlGroups.length !== CONTROL_GROUP_COUNT || !state.controlGroups.every(Array.isArray)) return null;
     return { state, player, difficulty, cameraX, cameraY, zoom };
   } catch {
     return null;

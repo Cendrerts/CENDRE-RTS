@@ -85,11 +85,10 @@ function tutorialSteps(state) {
     },
     {
       id: 'rally',
-      texte: (s, ui) => ui.rally === building(s)?.id
+      texte: (s, ui) => ui.context.producerId === building(s)?.id
         ? 'Touche le terrain pour poser le point de ralliement.'
-        : 'On termine le chantier pour toi. Touche le bâtiment, puis Rallier.',
-      cible: (s, ui) => ui.rally === building(s)?.id
-        ? null : producer(s, ui, 'rallyAction'),
+        : 'On termine le chantier pour toi. Touche le bâtiment, puis le terrain.',
+      cible: (s, ui) => ui.context.producerId === building(s)?.id ? null : world(building(s), 29),
       terminee: (s) => Boolean(building(s)?.rally),
       suivant: (s) => Sim.grantTutorialRubies(s, 200),
     },
@@ -155,7 +154,7 @@ function cookingSteps(state) {
       texte: (s) => {
         const dish = Sim.abilityState(s, 0)[id];
         const action = dish?.readyAt != null && dish.at !== 'campagne'
-          ? `${name} en cuisson.` : `À la tour, ouvre Plats et lance ${name}.`;
+          ? `${name} en cuisson.` : `À la tour, ouvre Cuisine et lance ${name}.`;
         return action + ' ' + advice;
       },
       cible: (s, ui) => towerButton(ui, id + 'Action'),
@@ -346,7 +345,7 @@ function targetBounds(target, viewport, bottom, ui) {
   if (!target) return null;
   if (target.id) {
     const id = ui.deckFolded && target.id !== 'minimap' ? 'deckHandle' : target.id;
-    const element = [id, 'contextNext', 'contextPrevious']
+    const element = [id, 'contextNext']
       .map((candidate) => document.getElementById(candidate))
       .find((candidate) => candidate?.getClientRects().length);
     if (!element) return null;

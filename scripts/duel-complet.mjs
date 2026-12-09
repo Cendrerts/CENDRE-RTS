@@ -277,7 +277,7 @@ function mesurer(receptions, debut, fin) {
   };
 }
 
-export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat, boosts = false } = {}) {
+export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat, scenario, boosts = false } = {}) {
   if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * MINUTE + DELAI)) {
     throw new Error('--minutes attend un entier strictement positif.');
   }
@@ -293,14 +293,15 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
     graine = (Math.imul(1664525, graine) + 1013904223) >>> 0;
     return graine / 2 ** 32;
   };
-  const etatInitial = createMatchState(factions);
+  const initial = createMatchState(factions);
   if (boosts) {
     for (const equipe of [0, 1]) {
-      etatInitial.bases[equipe].niveau = 2;
-      etatInitial.rubies[equipe] = 500;
-      command(etatInitial, equipe, { kind: 'recruit', type: 'hero' });
+      initial.bases[equipe].niveau = 2;
+      initial.rubies[equipe] = 500;
+      command(initial, equipe, { kind: 'recruit', type: 'hero' });
     }
   }
+  scenario?.preparer(initial);
   const salon = {
     code: CODE,
     created: 0,
@@ -309,7 +310,7 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
     players: await Promise.all(joueurs.map(async ({ equipe, token }) => ({
       team: equipe, hash: await digest(token), seen: 0, seq: 0,
     }))),
-    state: pack(etatInitial),
+    state: pack(initial),
   };
   const match = new Match({
     storage: {
@@ -333,7 +334,10 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
       onStatus: (statut) => {
         if (statut !== 'connected') throw new Error(`Équipe ${joueur.equipe} : ${statut}`);
       },
-      onSnapshot: (snapshot) => verifierSnapshot(joueur, snapshot),
+      onSnapshot: (snapshot) => {
+        verifierSnapshot(joueur, snapshot);
+        scenario?.observer(snapshot);
+      },
     });
     return joueur.client.connect({ code: CODE, token: joueur.token });
   }));
@@ -347,7 +351,14 @@ export async function mesurerDuelComplet(minutes = 10, { factions, pointDeCombat
       await horloge.avancer(instant);
       const attaquer = instant >= 30_000 && instant % 20_000 === 10_000;
       for (const joueur of joueurs) {
-        jouer(joueur, joueur.equipe, attaquer, aleatoire, pointDeCombat, boosts && instant === 5000);
+        const ordre = scenario?.ordre(joueur.etat, joueur.equipe, instant);
+        if (ordre) {
+          if (!joueur.client.command(ordre, ++joueur.sequence)) {
+            throw new Error(`Commande impossible à envoyer pour l’équipe ${joueur.equipe}.`);
+          }
+        } else {
+          jouer(joueur, joueur.equipe, attaquer, aleatoire, pointDeCombat, boosts && instant === 5000);
+        }
       }
     }
     const vivantes = match.sim.units.filter(({ hp }) => hp > 0).length;

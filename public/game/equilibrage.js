@@ -96,3 +96,58 @@ export const RESEARCH_BUILDING = Object.freeze({
   cost: 150,
   constructionTime: 30,
 });
+
+const SHIELD_NAME = 'Bouclier';
+
+export const SPELLS = Object.freeze({
+  ralentissement: {
+    name: 'Ralentissement',
+    building: 'autel_peste',
+    stat: 'ralentissement',
+    level: 1,
+    cost: 150,
+    duration: 40,
+    towerLevel: 3,
+    effectDuration: 4,
+    cooldown: 6,
+    speedMultiplier: 0.70,
+  },
+  poison: {
+    name: 'Poison',
+    building: 'autel_peste',
+    stat: 'poison',
+    level: 1,
+    cost: 250,
+    duration: 50,
+    towerLevel: 3,
+    previous: 'ralentissement',
+    effectDuration: 6,
+    cooldown: 8,
+    damagePerSecond: 6,
+  },
+  groupHeal: {
+    name: 'Soin de groupe',
+    unit: 'mage',
+    cooldown: 20,
+    effectDuration: 4,
+    radius: 150,
+    healing: 80,
+  },
+  shield: {
+    name: SHIELD_NAME,
+    unit: 'knight',
+    research: 'bouclier',
+    cooldown: 25,
+    effectDuration: 5,
+    damageMultiplier: 0.40,
+  },
+  bouclier: {
+    name: SHIELD_NAME,
+    building: 'garde_manger',
+    stat: 'bouclier',
+    level: 1,
+    cost: 200,
+    duration: 40,
+    towerLevel: 2,
+  },
+});

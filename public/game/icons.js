@@ -3,7 +3,17 @@ const FACTION_COLORS = ['#74b9ff', '#b6ed63'];
 export const ATTACK_ONE_ICON_PATH = 'm5 19 13-13 2-2v6L9 21M3 14l7 7M6 18l-3 3';
 
 // Shared button icons: no font or external asset required.
+export const SLOW_ICON_PATH = 'M2 19h15a5 5 0 0 0 5-5v-2h-4l-2 3h-2a6 6 0 1 0-11 0l-1 4Zm9-7a2 2 0 1 0-2 2m10-2-1-4m4 4 1-4';
+export const POISON_ICON_PATH = 'M12 2c3 5 8 9 8 13a8 8 0 0 1-16 0c0-4 5-8 8-13Z';
+
+export const GROUP_HEAL_ICON_PATH = 'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z';
+export const SHIELD_ICON_PATH = 'M12 1 1 5v6c0 6 5 10 11 12 6-2 11-6 11-12V5Z';
+
 const paths = {
+  groupHeal: GROUP_HEAL_ICON_PATH,
+  bouclier: SHIELD_ICON_PATH,
+  ralentissement: SLOW_ICON_PATH,
+  poison: POISON_ICON_PATH,
   "festin": "M3 11h18v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM7 7V3m5 4V1m5 6V3M1 13h2m18 0h2",
   "rushCuisine": "M5 11h17v3a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6ZM10 8c-4-2 3-3 0-6m7 6c-4-2 3-3 0-6M1 13h2m-1 4h3",
   "rueeEgouts": "M2 8 12 3l10 5-10 5Zm0 0v8l10 5 10-5V8M7 9l10-5M7 5l10 5m-5 3v8",

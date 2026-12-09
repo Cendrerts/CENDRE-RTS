@@ -87,6 +87,7 @@ try {
   await writeFile(join(directory, 'package.json'), '{"type":"module"}');
   const { CendreSim: Reference } = await import(pathToFileURL(join(directory, 'sim.js')));
   const { REGEN: referenceRegen } = await import(pathToFileURL(join(directory, 'equilibrage.js')));
+  const referenceHasUnitAbilities = typeof Reference.unitAbility === 'function';
   const referenceHasSameRegen = referenceRegen?.delay === REGEN.delay &&
     referenceRegen.ratePerSecond === REGEN.ratePerSecond;
   const probe = Reference.create();
@@ -101,6 +102,7 @@ try {
   const referenceHasLizardHomes = probe.monsters.some((monster) => monster.type === 'lezard' && monster.home);
   const referenceHasCaches = Array.isArray(probe.caches);
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
+  const referenceHasSpells = typeof Reference.setSpells === 'function';
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasMineLimits = [0, 1].every((team) =>
     Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));
@@ -122,8 +124,8 @@ try {
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
-    referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
+    referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
+    referenceHasUnitAbilities && referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.
   const unlockAllRanks = (state) => {
@@ -155,6 +157,10 @@ try {
       peste: expectedPeste = { readyAt: null },
       ...expectedState
     } = expected;
+    // #400 ajoute deux groupes vides à l’état initial et aux anciennes sauvegardes.
+    if (expectedState.controlGroups.length === 4) {
+      expectedState.controlGroups = [...expectedState.controlGroups, [], []];
+    }
     assert.equal(
       pack({ ...initialCaches, ...actualState, roti, bouillon, banquet, peste }),
       pack({ ...initialCaches, ...expectedState, ingredients, roti: expectedRoti, bouillon: expectedBouillon,

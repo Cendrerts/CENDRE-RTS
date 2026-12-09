@@ -9,7 +9,7 @@ Les chemins sont relatifs à `public/game/`. Dans un nom, l’astérisque désig
 | Cadence (délai entre deux coups) | `cooks-config.js` / `rats-config.js` | `unites.*.rate` |
 | Vitesse (pixels par seconde) | `cooks-config.js` / `rats-config.js` | `unites.*.speed` |
 | Portée d’attaque | `cooks-config.js` / `rats-config.js` | `unites.*.range` |
-| Rayon des dégâts de zone | `cooks-config.js` / `rats-config.js` | `unites.mage.splash` |
+| Rayon des dégâts de zone (Chaman seul, le Chef de Brigade n'en a plus) | `rats-config.js` | `unites.mage.splash` |
 | Vision | `cooks-config.js` / `rats-config.js` | `unites.*.vision` |
 | Coût en rubis | `cooks-config.js` / `rats-config.js` | `unites.*.cost` |
 | Temps d’entraînement | `cooks-config.js` / `rats-config.js` | `unites.*.production` |

@@ -71,7 +71,7 @@ assert.equal(S.matchStats(forest).teams[0].unitsLost, 1);
 assert.equal(S.matchStats(forest).teams[1].unitsKilled, 0);
 
 // One area attack can kill several units; subsequent ticks must not recount them.
-const splash = S.create();
+const splash = S.create({ factions: ['rats', 'cuistots'] });
 splash.units = [];
 S.spawn(splash, 'mage', 0);
 S.spawn(splash, 'knight', 1);

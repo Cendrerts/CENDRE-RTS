@@ -1,3 +1,16 @@
+export const PRIVATE_UNIT_ABILITY_FIELDS = Object.freeze(['groupHealReadyAt', 'shieldReadyAt']);
+
+export function restorePrivateAbilities(state, previous) {
+  state.upgrades = previous.upgrades;
+  const units = new Map(previous.units.map((unit) => [unit.id, unit]));
+  for (const unit of state.units) {
+    const before = units.get(unit.id);
+    for (const field of PRIVATE_UNIT_ABILITY_FIELDS) {
+      if (before?.[field] != null) unit[field] = before[field];
+    }
+  }
+}
+
 // Snapshot defaults for freshly spawned units before any automatic orders.
 export const SNAPSHOT_UNIT_DEFAULTS = Object.freeze({
   path: Object.freeze([]),

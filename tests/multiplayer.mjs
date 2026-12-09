@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { handle, pack, unpack, view, command } from '../lib/match.mjs';
 import { CendreSim as S } from '../public/game/sim.js';
+import { restorePrivateAbilities } from '../public/game/snapshot-units.js';
 import { decodeSnapshotFog } from '../public/game/snapshot-fog.js';
 const sql = new DatabaseSync(':memory:');
 sql.exec(
@@ -235,3 +236,40 @@ assert.equal(readyAt, activated.state.time + 60);
 assert.equal((await boostSync(mirrorHost, { towerBoostReadyAt: readyAt })).state.towerBoost, undefined);
 assert.equal((await boostSync(mirrorGuest)).state.towerBoost, undefined);
 assert.deepEqual((await boostSync(mirrorHost)).state.towerBoost, activated.state.towerBoost);
+
+const shieldRoom = await handle(db, { action: 'create' }, now);
+const shieldOpponent = await handle(db, { action: 'join', code: shieldRoom.code }, now + 10);
+const roomRow = JSON.parse(sql.prepare('SELECT data FROM matches WHERE code=?').get(shieldRoom.code).data);
+const prepared = unpack(roomRow.state);
+prepared.upgrades[0].bouclier = 1;
+S.spawn(prepared, 'knight', 0);
+const shieldGuard = prepared.units.at(-1);
+Object.assign(shieldGuard, { x: 850, y: 850 });
+Object.assign(prepared.units.find(({ team }) => team === 1), { x: 930, y: 850 });
+S.visibility(prepared);
+roomRow.state = pack(prepared);
+sql.prepare('UPDATE matches SET data=? WHERE code=?').run(JSON.stringify(roomRow), shieldRoom.code);
+const shieldSync = (who, extra) => handle(db, {
+  action: 'sync', code: shieldRoom.code, token: who.token, abilityVersion: null, ...extra,
+}, now + 4000);
+const initialShield = await shieldSync(shieldRoom);
+const castShield = await shieldSync(shieldRoom, {
+  abilityVersion: initialShield.abilityVersion,
+  seq: 1,
+  command: { kind: 'unitAbility', ability: 'shield', ids: [shieldGuard.id] },
+});
+assert.notEqual(castShield.abilityVersion, initialShield.abilityVersion);
+assert.equal(castShield.state.upgrades[0].bouclier, 1);
+assert.ok(castShield.state.units.find(({ id }) => id === shieldGuard.id).shieldReadyAt > 0);
+const unchanged = await shieldSync(shieldRoom, { abilityVersion: castShield.abilityVersion });
+assert.equal(unchanged.abilityVersion, castShield.abilityVersion);
+assert.equal(unchanged.state.upgrades, undefined);
+assert.equal(unchanged.state.units.find(({ id }) => id === shieldGuard.id).shieldReadyAt, undefined);
+restorePrivateAbilities(unchanged.state, castShield.state);
+assert.deepEqual(unchanged.state.upgrades, castShield.state.upgrades);
+assert.deepEqual(unchanged.state.units, castShield.state.units);
+const shieldOpponentSnapshot = await shieldSync(shieldOpponent);
+assert.equal(shieldOpponentSnapshot.state.upgrades[0], null);
+const observed = shieldOpponentSnapshot.state.units.find(({ id }) => id === shieldGuard.id);
+assert.ok(observed.shieldUntil > 0);
+assert.equal(observed.shieldReadyAt, undefined);

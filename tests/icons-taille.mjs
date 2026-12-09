@@ -15,7 +15,7 @@ function declaration(selector, property) {
 }
 for (const dimension of ['width', 'height']) {
   assert.equal(declaration('.hud-art svg', dimension), '24px !important');
-  assert(parseFloat(declaration('#contextGrid button', 'min-' + dimension)) >= 44);
+  assert(parseFloat(declaration('#tacticalDeck button', 'min-' + dimension)) >= 44);
   assert(parseFloat(declaration('#mapHUD button', 'min-' + dimension)) >= 44);
 }
 assert.equal(declaration('#contextGrid button svg[data-icon="selection"]', 'stroke-width'), '2.2');
