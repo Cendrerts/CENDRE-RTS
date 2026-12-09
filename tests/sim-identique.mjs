@@ -100,6 +100,7 @@ try {
   const referenceHasLizardHomes = probe.monsters.some((monster) => monster.type === 'lezard' && monster.home);
   const referenceHasCaches = Array.isArray(probe.caches);
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
+  const referenceHasSpells = typeof Reference.setSpells === 'function';
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasMineLimits = [0, 1].every((team) =>
     Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));
@@ -121,7 +122,7 @@ try {
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
   const loadedReferenceSim = referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
-    referenceHasGuardedVein && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
+    referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
     referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction
     ? Reference : Sim;
   // Les rangs sont débloqués pour comparer le scénario chargé avec une référence antérieure à D67.

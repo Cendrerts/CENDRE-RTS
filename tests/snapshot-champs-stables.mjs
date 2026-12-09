@@ -495,3 +495,59 @@ for (const transition of ['start', 'unchanged', 'cancel']) {
   opponentClient.socket.receive(opponentRaw);
   assert.equal(opponentState.upgrades[researchTeam], null);
 }
+
+const spellTeam = opponent.team;
+match.sim.rubies[spellTeam] = 1000;
+const altar = Sim.buildingsFor(match.sim, spellTeam).find(({ id }) => id === 'autel_peste');
+assert(Sim.construct(match.sim, spellTeam, altar.id));
+match.sim.time += altar.constructionTime;
+
+for (const id of ['ralentissement', 'poison']) {
+  command(match.sim, spellTeam, { kind: 'research', id });
+  for (const transition of ['start', 'unchanged', 'finish']) {
+    if (transition === 'finish') {
+      const readyAt = match.sim.upgrades[spellTeam].recherche.readyAt;
+      match.sim.time = readyAt - 0.05;
+      Sim.tick(match.sim, 0.05);
+      assert.equal(match.sim.upgrades[spellTeam][id], 1);
+    }
+    match.snapshot(opponentSocket);
+    const ownRaw = opponentSocket.messages.at(-1);
+    const wire = JSON.parse(ownRaw).state;
+    assert.equal(Object.hasOwn(wire, 'upgrades'), transition !== 'unchanged');
+    if (wire.upgrades) assert.equal(wire.upgrades[player.team], null);
+    opponentClient.socket.receive(ownRaw);
+    assert.deepEqual(opponentState.upgrades, view(match.sim, spellTeam).upgrades);
+
+    match.snapshot(replacement);
+    const rivalRaw = replacement.messages.at(-1);
+    assert(!Object.hasOwn(JSON.parse(rivalRaw).state, 'upgrades'));
+    client.socket.receive(rivalRaw);
+    assert.equal(received.at(-1).upgrades[spellTeam], null);
+  }
+}
+
+Sim.spawn(match.sim, 'mage', spellTeam);
+Sim.spawn(match.sim, 'knight', player.team);
+const [shaman, guard] = match.sim.units.slice(-2);
+Object.assign(shaman, { x: 870, y: 850, target: guard, hold: true });
+Object.assign(guard, { x: 950, y: 850, hold: true, cool: 100 });
+Sim.visibility(match.sim);
+Sim.tick(match.sim, 0.05);
+assert(guard.slowUntil > match.sim.time && guard.poisonUntil > match.sim.time);
+match.snapshot(replacement);
+client.socket.receive(replacement.messages.at(-1));
+const afflicted = received.at(-1).units.find(({ id }) => id === guard.id);
+const publicGuard = view(match.sim, player.team).units.find(({ id }) => id === guard.id);
+for (const field of ['slowUntil', 'poisonUntil']) {
+  assert.equal(afflicted[field], publicGuard[field]);
+  assert(Math.abs(afflicted[field] - guard[field]) <= 0.051);
+}
+assert.equal(received.at(-1).upgrades[spellTeam], null);
+match.sim.time = guard.poisonUntil - 0.05;
+Sim.tick(match.sim, 0.05);
+match.snapshot(replacement);
+client.socket.receive(replacement.messages.at(-1));
+const recovered = received.at(-1).units.find(({ id }) => id === guard.id);
+assert.equal(recovered.slowUntil, undefined);
+assert.equal(recovered.poisonUntil, undefined);
