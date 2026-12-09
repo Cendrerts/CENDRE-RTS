@@ -419,17 +419,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   white-space: nowrap;
 }
 
-#tacticalDeck #armyAttack {
-  border-color: #e2b970;
-  background: linear-gradient(#805b32, #5d3d25);
-}
-
-#tacticalDeck #armyAttack.action-card-pressed,
-#tacticalDeck #armyAttack[aria-pressed="true"] {
-  border-color: #ffe2a2;
-  background: #976a39;
-}
-
 #contextGrid .hud-label {
   white-space: nowrap;
   font-size: clamp(9px, 1.5vw, 13px);
@@ -623,16 +612,15 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   justify-items: center;
   align-content: center;
   gap: 4px;
-  border: 2px solid #dbad65;
+  border: 2px solid;
   border-radius: 50%;
-  background: radial-gradient(#504155, #211d30 75%);
   box-shadow: 0 3px 10px #0009;
   font-weight: 700;
 }
 
 #combatAttack svg {
-  width: 30px;
-  height: 30px;
+  width: 30px !important;
+  height: 30px !important;
 }
 
 #mapHUD button {
@@ -640,15 +628,67 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   -webkit-tap-highlight-color: transparent;
 }
 
-#mapHUD #combatAttack[aria-pressed="true"] {
-  border-color: #ffe3a0;
-  background: radial-gradient(#a94d2c, #572536 75%);
-  box-shadow: 0 0 10px #ffcf7d, inset 0 0 0 2px #fff0c455;
-}
-
 #mapHUD button[data-refused] {
   filter: grayscale(1);
   opacity: .65;
+}
+
+[data-action-tone="attack"] {
+  --action-bg: #762728;
+  --action-icon: #ffaaa4;
+}
+
+[data-action-tone="stop"] {
+  --action-bg: #414650;
+  --action-icon: #d6dbe2;
+}
+
+[data-action-tone="hold"] {
+  --action-bg: #244b78;
+  --action-icon: #a9d9ff;
+}
+
+[data-action-tone="patrol"] {
+  --action-bg: #24573d;
+  --action-icon: #a2e8b5;
+}
+
+[data-action-tone="queue"] {
+  --action-bg: #614415;
+  --action-icon: #ffd379;
+}
+
+[data-action-tone="ability"] {
+  --action-bg: #573b75;
+  --action-icon: #e2bbff;
+}
+
+#tacticalDeck #contextGrid button[data-action-tone],
+#mapHUD #combatAttack[data-action-tone] {
+  background: var(--action-bg);
+  border-color: var(--action-icon);
+  color: #fff;
+}
+
+#contextGrid button[data-action-tone] .hud-art,
+#mapHUD #combatAttack[data-action-tone] svg {
+  color: var(--action-icon);
+}
+
+#tacticalDeck #contextGrid button[data-action-tone][data-refused],
+#mapHUD #combatAttack[data-action-tone][data-refused] {
+  border-style: dashed;
+  filter: none;
+  opacity: 1;
+}
+
+#tacticalDeck #contextGrid button[data-action-tone][data-refused] .hud-art {
+  filter: none;
+}
+
+#tacticalDeck #contextGrid button[data-action-tone]:is(:active, .action-card-pressed, [aria-pressed="true"], [aria-pressed="mixed"]),
+#mapHUD #combatAttack[data-action-tone]:is(:active, .action-card-pressed, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px var(--action-icon);
 }
 
 #contextPanel[data-layout="research"] #contextGrid button:has(small) .hud-art {

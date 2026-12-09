@@ -2975,6 +2975,7 @@ window.addEventListener('blur', closeActionCard);
 
 function describeAction(button, card, refusal = () => null, activate = () => {}, onHold) {
   button.setAttribute('aria-keyshortcuts', 'F1');
+  const holdDelay = button.dataset.actionTone || card.hp || card.production ? 400 : undefined;
   bindActionCard(button, (point) => {
     if (button.closest('[hidden]')) return;
     const title = document.createElement('strong');
@@ -3027,7 +3028,7 @@ function describeAction(button, card, refusal = () => null, activate = () => {},
     let top = Math.min(bounds.top, deckTop, point?.y ?? Infinity) - actionCard.offsetHeight - 8;
     if (top < minTop && point) top = point.y - actionCard.offsetHeight - 8;
     actionCard.style.top = `${Math.max(minTop, Math.min(maxTop, top)) - minTop}px`;
-  }, closeActionCard, activate, { onHold, holdDelay: card.hp || card.production ? 400 : undefined });
+  }, closeActionCard, activate, { onHold, holdDelay });
 }
 
 function fieldKitchenReason() {
@@ -3322,10 +3323,15 @@ function unitAbilityControl(model, ability, caption, icon, card) {
   const { reason, remaining, readyAt } = Sim.unitAbility(state, player, ability, ids, { preview: true });
   const label = remaining ? `${caption} · ${remaining} s` : caption;
   return order(label, { kind: 'unitAbility', ability, ids }, {
-    id: ability + 'Action', art: iconSvg(icon), card, reason,
+    id: ability + 'Action', art: iconSvg(icon), actionTone: 'ability', card, reason,
     ...cooldownProgress(readyAt, cooldown),
   });
 }
+
+const attackCard = {
+  name: 'Attaquer',
+  effect: 'Fais avancer tes unités vers le point touché en attaquant les ennemis rencontrés.',
+};
 
 function extraOrders() {
   const patrol = control('Patrouiller', () => {
@@ -3333,20 +3339,20 @@ function extraOrders() {
     attackMoveArmed = false;
     notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
   }, {
-    id: 'patrolAction', art: iconSvg('patrol'),
-    card: { name: 'Patrouiller', effect: 'Fait des allers-retours vers le point touché.' },
+    id: 'patrolAction', art: iconSvg('patrol'), actionTone: 'patrol',
+    card: { name: 'Patrouiller', effect: 'Fais patrouiller tes unités entre leur position et le point touché.' },
     pressed: patrolArmed,
   });
   const queue = control('Enchaîner', () => {
     queueArmed = !queueArmed;
   }, {
-    id: 'queueOrders', art: iconSvg('queue'),
-    card: { name: 'Enchaîner', effect: 'Ajoute les prochains ordres à la file.' },
+    id: 'queueOrders', art: iconSvg('queue'), actionTone: 'queue',
+    card: { name: 'Enchaîner', effect: 'Ajoute tes prochains ordres à la file de tes unités.' },
     pressed: queueArmed,
   });
   const hold = control('Tenir', () => $('#hold').click(), {
-    id: 'holdAction', art: iconSvg('hold'),
-    card: { name: 'Tenir', effect: 'Tient la position et attaque à portée.' },
+    id: 'holdAction', art: iconSvg('hold'), actionTone: 'hold',
+    card: { name: 'Tenir', effect: 'Garde tes unités sur place et fais-les attaquer les ennemis à portée.' },
   });
   const stop = control('Stop', () => {
     attackMoveArmed = false;
@@ -3355,16 +3361,16 @@ function extraOrders() {
     if (net) sendCommand({ kind: 'stop', ids });
     else Sim.stop(state, player, ids);
   }, {
-    id: 'stopAction', art: iconSvg('stop'),
-    card: { name: 'Stop', effect: 'Arrête les unités et vide leur file d’ordres.' },
+    id: 'stopAction', art: iconSvg('stop'), actionTone: 'stop',
+    card: { name: 'Stop', effect: 'Arrête tes unités et vide leur file d’ordres.' },
   });
   return [patrol, queue, hold, stop];
 }
 
 function unitActions(model) {
   const attack = control('Attaquer', () => $('#attackAction').click(), {
-    id: 'armyAttack', art: iconSvg('crossedSwords'),
-    card: { name: 'Attaquer', effect: 'Avance en attaquant vers le point touché.' },
+    id: 'armyAttack', art: iconSvg('crossedSwords'), actionTone: 'attack',
+    card: attackCard,
     pressed: attackMoveArmed,
   });
   const suite = control('Suite', () => openSubmenu('Suite'), {
@@ -3385,12 +3391,12 @@ function unitActions(model) {
     const abilities = Sim.abilityState(state, player);
     ability = rats
       ? order('Curée', { kind: 'kingFeast' }, {
-        id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
+        id: 'kingFeastAction', art: iconSvg('curee'), actionTone: 'ability', card: kingFeastCard,
         ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
         reason: net && Object.hasOwn(state, 'kingFeastReason') ? state.kingFeastReason : Sim.kingFeastBlockReason(state, player),
       })
       : order('Campagne', { kind: 'fieldKitchen' }, {
-        id: 'fieldKitchenAction', art: buildingPortrait('fieldKitchen'), card: fieldKitchenCard,
+        id: 'fieldKitchenAction', art: iconSvg('festin'), actionTone: 'ability', card: fieldKitchenCard,
         ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown),
         reason: fieldKitchenReason(),
       });
@@ -3404,15 +3410,15 @@ function unitActions(model) {
         ids: subgroup.map(({ id }) => id),
         enabled: active !== subgroup.length,
       }, {
-        id: 'autoSpellsAction', art: iconSvg('special'), card: autoSpellsCard,
+        id: 'autoSpellsAction', art: iconSvg('special'), actionTone: 'ability', card: autoSpellsCard,
         pressed: active === subgroup.length || (active ? 'mixed' : false),
       });
     }
     const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
     const allActive = active === subgroup.length;
     scavenge = order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
-      id: 'scavengeAction', art: iconSvg('scavenge'),
-      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres.' },
+      id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
+      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
       pressed: allActive || (active ? 'mixed' : false),
     });
   }
@@ -3689,6 +3695,7 @@ function createHUDCard(item, scope) {
   const button = document.createElement('button');
   button.type = 'button';
   if (item.id) button.id = item.id;
+  if (item.actionTone) button.dataset.actionTone = item.actionTone;
   const card = item.card || { name: item.label, effect: '' };
   button.setAttribute('aria-label', item.ariaLabel ?? (item.label === 'Améliorer' ? item.label : card.name));
   if (card.name !== item.label) button.title = card.name;
@@ -3826,12 +3833,15 @@ const combatGroups = $('#combatGroups');
 const combatAttack = document.createElement('button');
 combatAttack.id = 'combatAttack';
 combatAttack.type = 'button';
+combatAttack.dataset.actionTone = 'attack';
 combatAttack.hidden = true;
 combatAttack.innerHTML = iconSvg('crossedSwords') + '<span>Attaquer</span>';
-bindActionCard(combatAttack, null, closeActionCard, () => {
+const combatAttackRefusal = () => hasSelectedMilitary() ? null : 'Sélectionnez des unités militaires';
+describeAction(combatAttack, attackCard, combatAttackRefusal, () => {
   if (!running || paused || !deckFolded) return;
-  if (!hasSelectedMilitary()) {
-    notify('Sélectionnez des unités militaires');
+  const reason = combatAttackRefusal();
+  if (reason) {
+    notify(reason);
     return;
   }
   $('#attackAction').click();
@@ -3862,12 +3872,12 @@ function renderCombatHUD() {
     parent.prepend(armyButton);
   }
   if (deckFolded) {
-    const military = hasSelectedMilitary();
-    if (!military) attackMoveArmed = false;
+    const attackRefusal = combatAttackRefusal();
+    if (attackRefusal) attackMoveArmed = false;
     const hasProduction = productionIds().length > 0;
-    combatAttack.toggleAttribute('data-refused', !military);
+    combatAttack.toggleAttribute('data-refused', Boolean(attackRefusal));
     productionButton.toggleAttribute('data-refused', !hasProduction);
-    setAttribute(combatAttack, 'aria-description', military ? '' : 'Sélectionnez des unités militaires');
+    setAttribute(combatAttack, 'aria-description', attackRefusal ?? '');
     setAttribute(productionButton, 'aria-description', hasProduction ? '' : 'Aucun bâtiment de production');
   }
   syncAttackButtons();
