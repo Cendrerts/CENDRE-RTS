@@ -56,6 +56,15 @@ for (const player of [0, 1]) {
   worker.y = mine.y;
   assert.deepEqual(resolveTap(state, player, empty, { x: mine.x + 7, y: mine.y }),
     { kind: 'select', id: worker.id });
+  const initialState = Sim.create();
+  const initialMine = initialState.mines[player];
+  const initialWorker = initialState.units.find(({ team }) => team === player);
+  const minePoint = { x: initialMine.x, y: initialMine.y - 9 };
+  const workerPoint = { x: initialWorker.x, y: initialWorker.y - 13 };
+  assert.deepEqual(resolveTap(initialState, player, empty, minePoint, 0.7, null, { rally: true }),
+    { kind: 'mine', index: player });
+  assert.deepEqual(resolveTap(initialState, player, empty, workerPoint, 0.7, null, { rally: true }),
+    { kind: 'select', id: initialWorker.id });
 
   // Workers prioritize their mine when distances are equal.
   worker.x = mine.x;

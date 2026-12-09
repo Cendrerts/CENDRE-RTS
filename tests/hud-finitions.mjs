@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../public/game/panel.css', import.meta.url), 'utf8');
+const game = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
 
-const refused = css.match(/(?:#addSelection|#tacticalDeck button)\[data-refused\]\s*\{([^}]*)\}/g) ?? [];
-const opacities = refused.map((rule) => Number(rule.match(/opacity:\s*(\d*\.?\d+)\s*;/)?.[1]));
-assert(opacities.some((opacity) => opacity <= 0.5), 'Ajouter doit être atténué en cas de refus');
+assert(!game.includes('addSelection'), 'Ajouter a été retiré du panneau');
+assert(!game.includes('rallyAction'), 'Le ralliement se fait directement sur le terrain');
+assert.match(css, /#contextGrid\s*\{\s*grid-template-columns: repeat\(4, minmax\(44px, 1fr\)\)/);
