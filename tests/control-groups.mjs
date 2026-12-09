@@ -16,8 +16,9 @@ const units = [
 ];
 const groups = createControlGroups();
 const selection = new Set([1, 2, 3, 4, 5]);
-for (let index = 0; index < 4; index++) {
+for (let index = 0; index < 6; index++) {
   assert.deepEqual(assignGroup(groups, index, selection, units, 0).map((unit) => unit.id), [1, 2, 3]);
+  assert.deepEqual(groupUnits(groups, index, units, 0).map((unit) => unit.id), [1, 2, 3]);
 }
 selection.clear();
 assert.deepEqual(groups[0], [1, 2, 3], 'assignment copies selection');
@@ -48,7 +49,7 @@ assert.deepEqual(groups, beforePortrait, 'portrait selection leaves control grou
 const state = Sim.create();
 state.controlGroups = groups;
 const restored = JSON.parse(JSON.stringify(state));
-assert.deepEqual(restored.controlGroups, groups, 'solo state retains all four groups');
+assert.deepEqual(restored.controlGroups, groups, 'solo state retains all six groups');
 console.log('PASS: assignment, living selection, pruning, dominant type, hold threshold, double tap camera request, independent portraits and solo serialization.');
 
 // Exercise the real pointer handlers with a minimal DOM and deterministic timers.

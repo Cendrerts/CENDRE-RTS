@@ -154,6 +154,10 @@ try {
       peste: expectedPeste = { readyAt: null },
       ...expectedState
     } = expected;
+    // #400 ajoute deux groupes vides à l’état initial et aux anciennes sauvegardes.
+    if (expectedState.controlGroups.length === 4) {
+      expectedState.controlGroups = [...expectedState.controlGroups, [], []];
+    }
     assert.equal(
       pack({ ...initialCaches, ...actualState, roti, bouillon, banquet, peste }),
       pack({ ...initialCaches, ...expectedState, ingredients, roti: expectedRoti, bouillon: expectedBouillon,

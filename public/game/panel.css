@@ -61,9 +61,24 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   pointer-events: none;
 }
 
-#mapHUD #minimap {
+#mapHUD #selectionToggle {
   position: fixed;
   top: calc(var(--hud-top) + 40px);
+  left: var(--hud-left);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+
+#mapHUD #selectionToggle[aria-pressed="true"] {
+  background: #356451;
+  border-color: #8ef1ce;
+}
+
+#mapHUD #minimap {
+  position: fixed;
+  top: calc(var(--hud-top) + 88px);
   left: var(--hud-left);
   width: auto;
   height: min(66px, 22dvh);
@@ -124,6 +139,14 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   position: fixed;
   top: calc(var(--hud-top) + 114px);
   right: var(--hud-right);
+  display: flex;
+  gap: 4px;
+}
+
+#cameraShortcuts {
+  position: fixed;
+  top: calc(var(--hud-top) + 92px + min(66px, 22dvh));
+  left: var(--hud-left);
   display: flex;
   gap: 4px;
 }
@@ -191,7 +214,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   pointer-events: none;
 }
 
-/* The upper part of the folded band is transparent, but still shields the map from swipes. */
 #commandGlobals,
 #contextGrid,
 #deckControls,
@@ -202,41 +224,14 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   min-width: 0;
 }
 
-#commandGlobals,
-#contextGrid,
-#commandGlobals #controlGroups {
+#commandGlobals {
+  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  grid-template-rows: 44px;
+  align-self: end;
+}
+
+#contextGrid {
   grid-template-columns: repeat(4, minmax(44px, 1fr));
-}
-
-#commandGlobals #controlGroups {
-  position: static;
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 0;
-}
-
-#commandGlobals #controlGroups .group-add {
-  display: none;
-}
-
-#commandGlobals #controlGroups button {
-  width: 100%;
-  height: 44px;
-  border-radius: 3px;
-}
-
-#commandGlobals #controlGroups strong {
-  top: 4px;
-  left: 5px;
-}
-
-#commandGlobals #controlGroups b {
-  bottom: 3px;
-  right: 4px;
-}
-
-#commandGlobals #controlGroups button.empty {
-  opacity: .62;
 }
 
 #tacticalDeck button,
@@ -504,11 +499,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   border-style: dashed;
 }
 
-#heroShortcut .hud-art {
-  border: 1px solid #edc77a;
-  border-radius: 50%;
-}
-
 #commandGlobals #armySelect {
   font-size: 10px;
   font-weight: 700;
@@ -517,7 +507,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #idleWorkerShortcut .hud-label,
-#heroShortcut .hero-time,
 #contextGrid small,
 .queue-time {
   font-size: 9px;
@@ -621,28 +610,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   left: var(--hud-left);
   display: flex;
   gap: 4px;
-}
-
-#combatGroups #controlGroups {
-  position: static;
-  pointer-events: none;
-}
-
-#combatGroups #controlGroups button {
-  height: 44px;
-  padding: 0;
-}
-
-#combatGroups #controlGroups .group-add {
-  display: none;
-}
-
-#combatGroups #controlGroups button.empty b {
-  display: block;
-}
-
-#combatGroups #controlGroups button.empty b::after {
-  content: '0';
 }
 
 #mapHUD #armySelect {

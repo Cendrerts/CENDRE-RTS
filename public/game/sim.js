@@ -6,6 +6,7 @@ import {
   isDepotUnderConstruction,
   ensureSlots as syncSlots,
 } from './slots.js';
+import { createControlGroups } from './control-groups.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
@@ -561,7 +562,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
     matchCounters: [emptyMatchCounters(), emptyMatchCounters()],
     queues: [[], []],
     upgrades: createUpgrades(),
-    controlGroups: [[], [], [], []],
+    controlGroups: createControlGroups(),
     time: 0,
     id: 0,
     rubies: [100, 100],
@@ -929,6 +930,10 @@ function destroyStructure(s, target, refreshVisibility = true) {
 function migrateState(s, repairHarvest = true) {
   s.factions ??= [...DEFAULT_FACTIONS];
   s.upgrades ??= createUpgrades();
+  s.controlGroups ??= createControlGroups();
+  if (Array.isArray(s.controlGroups) && s.controlGroups.length === 4) {
+    s.controlGroups.push([], []);
+  }
   // Ancienne clé de sauvegarde, retirée du schéma courant.
   const legacyProgressKey = 'hero' + 'Progress';
   const hadHeroProgress = Object.hasOwn(s, legacyProgressKey);

@@ -21,7 +21,7 @@ import { createDeckActivity, deckPointerZone, finishDeckGesture, startDeckBand, 
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
 import { initTouchUI } from './mobile.js';
-import { createControlGroups, groupUnits, assignGroup, initControlGroups, createGroupTap } from './control-groups.js';
+import { CONTROL_GROUP_COUNT, createControlGroups, groupUnits, assignGroup, initControlGroups, createGroupTap } from './control-groups.js';
 import { NetworkMotion, pollDelay } from './network-motion.js';
 import { RealtimeClient, RealtimeMotion, normalizeRoomCode, networkQuality } from './realtime.js';
 import { decodeSnapshotFog } from './snapshot-fog.js';
@@ -132,7 +132,6 @@ let state = Sim.create(),
   attackMoveArmed = false,
   selectedMine = null;
 const portraitTap = createPortraitTap();
-const heroPortraitTap = createGroupTap();
 const armyTap = createGroupTap();
 let isolatedPortrait = null;
 const fieldDoubleTap = createFieldDoubleTap();
@@ -212,15 +211,12 @@ let deckFolded = false;
 const deckActivity = createDeckActivity(setDeckFolded);
 let followedUnit = null;
 let portraitHintShown = false;
-let heroSeen = false;
 function setupPortraits() {
   addingSelection = false;
   deckFolded = false;
   deckActivity.press(performance.now());
   followedUnit = null;
   portraitHintShown = false;
-  heroSeen = false;
-  heroPortraitTap.reset();
   armyTap.reset();
   isolatedPortrait = null;
   voices.reset();
@@ -555,7 +551,8 @@ function beginSolo(save, startPaused) {
 $('#all').onclick = () => {
   fieldDoubleTap.reset();
   panelContext = {};
-  const units = state.units.filter((u) => u.team === player);
+  selectedMine = null;
+  const units = state.units.filter((u) => u.team === player && u.hp > 0);
   selected = new Set(units.map((u) => u.id));
   revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
@@ -738,17 +735,17 @@ $('#home').onclick = () => {
 };
 $('#fullscreen').onclick = async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen)
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen();
-    else
-      notify(
-        navigator.standalone || matchMedia('(display-mode: standalone)').matches
-          ? 'Mode application actif · Les barres système restent gérées par iOS.'
-          : 'Safari → Partager → Sur l’écran d’accueil, puis lancez CENDRE depuis son icône.',
-      );
+    } else {
+      $('#pauseStatus').textContent = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+        ? 'Mode application actif · Les barres système restent gérées par iOS.'
+        : 'Safari → Partager → Sur l’écran d’accueil, puis lancez CENDRE depuis son icône.';
+    }
   } catch {
-    notify('Plein écran indisponible dans cette vue. Ouvrez le lien dans votre navigateur.');
+    $('#pauseStatus').textContent = 'Plein écran indisponible dans cette vue. Ouvrez le lien dans votre navigateur.';
   }
 };
 function world(e) {
@@ -1185,9 +1182,12 @@ function updateAttackAlerts() {
   const mapBottom = attackAlerts.length
     ? $('#tacticalDeck:not([hidden])')?.getBoundingClientRect().top ?? rect.bottom
     : rect.bottom;
-  const combatBounds = deckFolded && !mapHUD.hidden && attackAlerts.length
-    ? [combatGroups, combatAttack, $('#mapShortcuts')].map((element) => element.getBoundingClientRect())
-    : [];
+  const combatBounds = [];
+  if (!mapHUD.hidden && attackAlerts.length) {
+    const controls = [selectionToggle, mini, cameraShortcuts, $('#controlGroups')];
+    if (deckFolded) controls.push(combatGroups, combatAttack, $('#mapShortcuts'));
+    combatBounds.push(...controls.map((element) => element.getBoundingClientRect()));
+  }
   // A rotated 48 px alert can extend 34 px from its centre.
   const alertRadius = 34;
   for (const alert of attackAlerts) {
@@ -2585,10 +2585,13 @@ touchUI = initTouchUI({
 
 const selectionToggle = document.createElement('button');
 selectionToggle.id = 'selectionToggle';
-selectionToggle.innerHTML = iconSvg('selection') + ' Sélection';
-selectionToggle.hidden = true;
+selectionToggle.type = 'button';
+selectionToggle.innerHTML = iconSvg('selection');
+selectionToggle.setAttribute('aria-label', 'Rectangle');
+selectionToggle.title = 'Sélection rectangle';
 selectionToggle.setAttribute('aria-pressed', 'false');
 selectionToggle.onclick = () => {
+  if (!running || paused || buildGhost) return;
   const active = selectionToggle.getAttribute('aria-pressed') !== 'true';
   selectionToggle.setAttribute('aria-pressed', String(active));
   fieldDoubleTap.reset();
@@ -2596,7 +2599,6 @@ selectionToggle.onclick = () => {
   selectionBox = null;
   holdIndicator = null;
 };
-$('#touchControls').append(selectionToggle);
 controlGroupsUI = initControlGroups({
   explicitAssignment: true,
   enabled: () => running && !paused && !buildGhost,
@@ -2619,9 +2621,12 @@ controlGroupsUI = initControlGroups({
   },
 });
 
+$('header').append($('#controlGroups'));
+
 const armyButton = document.createElement('button');
 armyButton.id = 'armySelect';
 armyButton.type = 'button';
+armyButton.setAttribute('aria-description', 'Appui long pour sélectionner toutes les unités, ouvriers compris.');
 bindActionCard(armyButton, null, closeActionCard, () => {
   if (!running || paused) return;
   const units = armyUnits(state.units, player);
@@ -2640,6 +2645,12 @@ bindActionCard(armyButton, null, closeActionCard, () => {
   playSelectionVoice(units);
   updateUI();
   notify(armyToastText(units.length));
+}, {
+  onHold: () => {
+    if (!running || paused) return;
+    armyTap.reset();
+    $('#all').click();
+  },
 });
 
 
@@ -2700,10 +2711,10 @@ function drawBuildGhost() {
 }
 const mapHUD = document.createElement('section');
 mapHUD.id = 'mapHUD';
-mapHUD.setAttribute('aria-label', 'Carte et groupes');
-mapHUD.innerHTML = '<div id="mapShortcuts"></div><div id="combatGroups" hidden></div>';
+mapHUD.setAttribute('aria-label', 'Carte et raccourcis');
+mapHUD.innerHTML = '<div id="mapShortcuts"><div id="cameraShortcuts"></div></div><div id="combatGroups" hidden></div>';
 document.body.append(mapHUD);
-mapHUD.prepend($('#minimap'));
+mapHUD.prepend(selectionToggle, $('#minimap'));
 
 const commandDeck = document.createElement('section');
 commandDeck.id = 'tacticalDeck';
@@ -3352,14 +3363,14 @@ function unitPages(model) {
       card: fieldKitchenCard, ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown), reason: fieldKitchenReason(),
     }));
   }
-  const groups = Array.from({ length: 4 }, (_, index) => control('Assigner ' + (index + 1), () => {
+  const groups = Array.from({ length: CONTROL_GROUP_COUNT }, (_, index) => control('Assigner ' + (index + 1), () => {
     const units = assignGroup(controlGroups(), index, selected, state.units, player);
     notify(groupToastText(index, units.length));
     controlGroupsUI.refresh();
   }));
   const orders = page('', primary);
   orders.layout = 'army-orders';
-  const secondaryOrders = page('Ordres', [...secondary, ...groups]);
+  const secondaryOrders = page('Ordres', [...secondary, ...groups.slice(0, 4)]);
   secondaryOrders.layout = 'army-orders';
   let pages = [orders, secondaryOrders];
   if (workerOnly) {
@@ -3369,26 +3380,13 @@ function unitPages(model) {
     pages = [page('Ouvrier', [...workerActions, ...workerOrders]), workerSuite];
   }
   if (settings.joystick) pages.push(page('Déplacement', [control('Déplacer', null, { joystick: true })]));
-  if (workerOnly) pages.push(page('Groupes', groups));
+  pages.push(page('Groupes', workerOnly ? groups : groups.slice(4)));
   return pages;
 }
 
 function submenuPages(model) {
   if (submenu === 'Construire') {
     return [page('Construire', buildControls(model))];
-  }
-  if (submenu === 'Outils') {
-    const tools = [
-      control('Base', () => $('#baseAction').click(), { art: buildingPortrait('base') }),
-      control('Rectangle', () => selectionToggle.click(), { art: iconSvg('selection'), pressed: selectionToggle.getAttribute('aria-pressed') }),
-      control('Tous', () => $('#all').click(), { card: { name: 'Toutes les unités', effect: 'Sélectionne aussi les ouvriers.' } }),
-    control('Plein écran', () => $('#fullscreen').click(), { art: iconSvg('fullscreen') }),
-    ];
-
-    for (const site of Sim.baseSites(state, player).filter((site) => !site.base)) {
-      tools.push(control('Dépôt ' + (site.mine + 1), () => centerCamera(site), { art: buildingPortrait('depot') }));
-    }
-    return paginateActions(tools).map((items) => page('Outils', items));
   }
   return [];
 }
@@ -3773,10 +3771,6 @@ function createHUDCard(item, scope) {
   return button;
 }
 
-const toolsButton = createHUDCard(
-  control('Outils', () => openSubmenu(submenu === 'Outils' ? null : 'Outils'), { art: iconSvg('build') }),
-  null,
-);
 armyButton.innerHTML = iconSvg('crossedSwords') + '<span>Armée <b></b></span>';
 const idleButton = createHUDCard(control('Inactifs', () => selectIdleWorkers(), {
   art: portraitFor('commis'), onHold: () => selectIdleWorkers(true),
@@ -3785,30 +3779,7 @@ const idleButton = createHUDCard(control('Inactifs', () => selectIdleWorkers(), 
 idleButton.id = 'idleWorkerShortcut';
 idleButton.append(document.createElement('b'));
 
-const heroButton = createHUDCard(control('Héros', () => {
-  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero' && unit.hp > 0);
-  if (!hero) {
-    notify('Aucun héros en vie');
-    return;
-  }
-  panelContext = {};
-  selectedMine = null;
-  if (heroPortraitTap.tap(hero.id, performance.now()).center) centerCamera(hero);
-  updateSelection(new Set([hero.id]));
-}, { card: { name: 'Héros', effect: 'Tap : sélectionner · double-tap : centrer.' } }), null);
-heroButton.id = 'heroShortcut';
-heroButton.querySelector('.hud-label').remove();
-const heroArt = document.createElement('span');
-heroArt.className = 'hud-art';
-heroArt.setAttribute('aria-hidden', 'true');
-heroButton.prepend(heroArt);
-const heroLife = createPortraitLife();
-heroButton.append(heroLife);
-const heroTime = document.createElement('span');
-heroTime.className = 'hero-time';
-heroButton.append(heroTime);
-
-commandGlobals.append(armyButton, toolsButton, idleButton, heroButton, $('#controlGroups'));
+commandGlobals.append(armyButton, idleButton);
 
 const towerButton = document.createElement('button');
 towerButton.textContent = 'Tour';
@@ -3847,8 +3818,35 @@ bindActionCard(productionButton, null, closeActionCard, () => {
 });
 $('#mapShortcuts').append(towerButton, attackButton, productionButton);
 
+const cameraShortcuts = $('#cameraShortcuts');
+const baseShortcut = document.createElement('button');
+baseShortcut.id = 'baseShortcut';
+baseShortcut.type = 'button';
+baseShortcut.textContent = 'Base';
+baseShortcut.onclick = () => {
+  if (running && !paused) $('#baseAction').click();
+};
+cameraShortcuts.append(baseShortcut);
+
+function renderCameraShortcuts() {
+  const depots = Sim.baseSites(state, player).filter((site) => !site.base);
+  const depotIds = depots.map((site) => site.id).join(' ');
+  if (cameraShortcuts.dataset.depots === depotIds) return;
+  cameraShortcuts.dataset.depots = depotIds;
+  cameraShortcuts.replaceChildren(baseShortcut, ...depots.map((site) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.depot = site.mine + 1;
+    button.textContent = 'Dépôt ' + (site.mine + 1);
+    button.onclick = () => {
+      const point = state.mines[site.mine]?.site;
+      if (running && !paused && point) centerCamera(point);
+    };
+    return button;
+  }));
+}
+
 const combatGroups = $('#combatGroups');
-const groupsElement = $('#controlGroups');
 const combatAttack = document.createElement('button');
 combatAttack.id = 'combatAttack';
 combatAttack.type = 'button';
@@ -3886,7 +3884,6 @@ function renderCombatHUD() {
   const parent = deckFolded ? combatGroups : commandGlobals;
   if (armyButton.parentElement !== parent) {
     parent.prepend(armyButton);
-    parent.append(groupsElement);
   }
   if (deckFolded) {
     const military = hasSelectedMilitary();
@@ -3901,8 +3898,6 @@ function renderCombatHUD() {
 }
 
 function renderDeckGlobals(model) {
-  const hero = state.units.find((unit) => unit.team === player && unit.type === 'hero');
-  if (hero) heroSeen = true;
   const buildingSelected = model.mode !== 'units' && model.mode !== 'empty';
   if (buildingSelected) addingSelection = false;
   const idle = Sim.idleWorkers(state, player).length;
@@ -3915,24 +3910,11 @@ function renderDeckGlobals(model) {
   setText(idleButton.querySelector('b'), String(idle));
   addSelection.toggleAttribute('data-refused', buildingSelected);
   setAttribute(addSelection, 'aria-pressed', String(addingSelection));
-  setAttribute(toolsButton, 'aria-pressed', String(submenu === 'Outils'));
-  const faction = Sim.factionIndex(state, player);
-  if (heroArt.dataset.faction !== String(faction)) {
-    heroArt.dataset.faction = faction;
-    heroArt.innerHTML = portraitFor('hero');
+  const faction = String(Sim.factionIndex(state, player));
+  if (idleButton.dataset.faction !== faction) {
+    idleButton.dataset.faction = faction;
     idleButton.querySelector('.hud-art').innerHTML = portraitFor('commis');
   }
-  const heroAlive = Boolean(hero?.hp > 0);
-  heroButton.toggleAttribute('data-refused', !heroAlive);
-  showElement(heroLife, heroAlive);
-  const heroName = unitLabel('hero', 1, faction);
-  setAttribute(heroButton, 'aria-label', heroSeen ? heroName + (heroAlive ? '' : ' · mort') : 'Héros');
-  if (heroAlive) updatePortraitLife(heroLife, hero);
-  const heroJob = state.queues[player].find(({ type }) => type === 'hero');
-  const remaining = heroJob && state.queues[player]
-    .filter((job) => job.producerId === heroJob.producerId && job.id <= heroJob.id)
-    .reduce((time, job) => time + job.remaining, 0);
-  setText(heroTime, remaining ? `${Math.ceil(remaining)} s` : '');
 }
 
 function renderContextPanel() {
@@ -3984,6 +3966,7 @@ function renderContextPanel() {
     return;
   }
   showElement(mapHUD, true);
+  renderCameraShortcuts();
   showElement(attackButton, Boolean(recentAttack()));
   showElement(towerButton, state.watchtowers.some((tower) => tower.owner === player));
   showElement(commandDeck, true);
