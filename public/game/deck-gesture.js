@@ -12,7 +12,17 @@ export function trackDeckMovement(start, x, y) {
   start.moved ||= Math.hypot(x - start.x, y - start.y) > 12;
 }
 
+export function startDeckBand(pointers, pointerId, start, inBand, fieldPointerCount) {
+  for (const active of pointers.values()) {
+    active.cancelled = true;
+  }
+  if (!inBand || fieldPointerCount > 0 || pointers.size > 0) return false;
+  pointers.set(pointerId, start);
+  return true;
+}
+
 export function finishDeckGesture(start, x, y, now) {
+  if (start.cancelled) return 'none';
   trackDeckMovement(start, x, y);
   if (!start.moved && now - start.time < 400) return 'tap';
   const dx = x - start.x;

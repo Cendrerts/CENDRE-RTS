@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { createDeckActivity, deckPointerZone, finishDeckGesture, trackDeckMovement } from '../public/game/deck-gesture.js';
+import { createDeckActivity, deckPointerZone, finishDeckGesture, startDeckBand, trackDeckMovement } from '../public/game/deck-gesture.js';
 import { assignGroup, createControlGroups, groupUnits } from '../public/game/control-groups.js';
+import { createGestures } from '../public/game/gestures.js';
 import { armyUnits, boxSelection, buildingsOfType, cameraBounds, unitsInBox, unitsOfType } from '../public/game/selection.js';
 import { CendreSim as Sim } from '../public/game/sim.js';
 
@@ -23,6 +24,29 @@ for (const top of [346, 294]) {
   const returned = { ...start };
   trackDeckMovement(returned, x + 25, y);
   assert.equal(finishDeckGesture(returned, x, y, 200), 'none');
+
+  const bandPointers = new Map();
+  const gestures = createGestures();
+  gestures.update({ type: 'down', id: 1, pointerType: 'touch', x, y: y - 50, time: 90 });
+  assert.equal(startDeckBand(bandPointers, 2, { ...start }, deckPointerZone(x, y, bounds) === 'band', 1), false);
+  assert.equal(bandPointers.size, 0);
+  gestures.update({ type: 'down', id: 2, pointerType: 'touch', x, y, time: 100 });
+  const pinch = gestures.update({ type: 'move', id: 2, pointerType: 'touch', x, y: y + 10, time: 120 });
+  assert.equal(pinch.kind, 'camera');
+  assert.equal(pinch.from.distance, 50);
+  assert.equal(pinch.to.distance, 60);
+  assert.equal(gestures.update({ type: 'up', id: 2, x, y: y + 10, time: 130 }), null);
+
+  for (const secondInBand of [false, true]) {
+    assert.equal(startDeckBand(bandPointers, 1, { ...start }, true, 0), true);
+    assert.equal(startDeckBand(bandPointers, 2, { ...start }, secondInBand, 0), false);
+    assert.equal(bandPointers.has(2), false);
+    const cancelled = bandPointers.get(1);
+    for (const dy of [0, -24, 24]) {
+      assert.equal(finishDeckGesture(cancelled, x, y + dy, 200), 'none');
+    }
+    bandPointers.delete(1);
+  }
 }
 
 let folded = false;

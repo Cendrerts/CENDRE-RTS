@@ -17,7 +17,7 @@ import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
 import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, filterSelection, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection, toggleUnitSelection } from './selection.js';
 import { createGestures } from './gestures.js';
-import { createDeckActivity, deckPointerZone, finishDeckGesture, trackDeckMovement } from './deck-gesture.js';
+import { createDeckActivity, deckPointerZone, finishDeckGesture, startDeckBand, trackDeckMovement } from './deck-gesture.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
 import { installMobileDisplay } from './mobile-display.js';
 import { initTouchUI } from './mobile.js';
@@ -762,8 +762,10 @@ const deckBandPointers = new Map();
 function handleDeckBand(e, type) {
   const { pointerId, clientX: x, clientY: y } = e;
   if (type === 'down') {
-    if (e.pointerType !== 'touch' || deckZone(e) !== 'band') return false;
-    deckBandPointers.set(pointerId, { x, y, time: performance.now() });
+    if (e.pointerType !== 'touch') return false;
+    const inBand = deckZone(e) === 'band';
+    const start = { x, y, time: performance.now() };
+    if (!startDeckBand(deckBandPointers, pointerId, start, inBand, fieldPointers.size)) return false;
     canvas.setPointerCapture(pointerId);
     return true;
   }
