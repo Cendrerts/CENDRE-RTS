@@ -1,7 +1,7 @@
-import { bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
+import { autoSpellsCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
-import { ATTACK_ONE_ICON_PATH, iconSvg } from './icons.js';
+import { ATTACK_ONE_ICON_PATH, POISON_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
 import { buildingCard, researchEffect, unitCard } from './fiches.js';
 import { paginateActions, panelModel } from './panel.js';
 import { readSettings, writeSettings } from './settings.js';
@@ -36,7 +36,7 @@ import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
-import { UPGRADES } from './equilibrage.js';
+import { SPELLS, UPGRADES } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvailable } from './tutorial.js';
@@ -1489,11 +1489,16 @@ const dishIcons = {
     path: new Path2D('M 0 -4.5 C 1.5 -2.4 4.5 -0.2 4.5 1.5 C 4.5 5.5 -4.5 5.5 -4.5 1.5 C -4.5 -0.2 -1.5 -2.4 0 -4.5 Z'),
   },
 };
-function drawDishIcons(unit, x, headY) {
+const slowIcon = new Path2D(SLOW_ICON_PATH);
+const poisonIcon = new Path2D(POISON_ICON_PATH);
+
+function drawUnitEffectIcons(unit, x, headY) {
   const effects = Sim.activeDishEffects(state, unit);
   const hasRagout = effects[0] === 'ragout';
   const firstIcon = hasRagout ? 1 : 0;
-  const count = effects.length - firstIcon;
+  const slowed = unit.slowUntil > state.time;
+  const poisoned = unit.poisonUntil > state.time;
+  const count = effects.length - firstIcon + Number(slowed) + Number(poisoned);
   if (!count) return;
 
   let overlayTop = headY - HEALTH_BAR_TOP_OFFSET / scale;
@@ -1514,7 +1519,20 @@ function drawDishIcons(unit, x, headY) {
     ctx.stroke(icon.path);
     ctx.translate(12, 0);
   }
+  if (slowed) drawSpellIcon(slowIcon, '#69ddf2');
+  if (poisoned) drawSpellIcon(poisonIcon, '#b2f64d');
   ctx.restore();
+}
+function drawSpellIcon(path, color) {
+  ctx.save();
+  ctx.translate(-5, -5);
+  ctx.scale(10 / 24, 10 / 24);
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.fill(path);
+  ctx.stroke(path);
+  ctx.restore();
+  ctx.translate(12, 0);
 }
 function unit(u) {
   if (u.type === 'hero' && Sim.isCooks(state, u.team) && u.team === player && u.hp > 0 &&
@@ -2298,7 +2316,7 @@ function drawCook(u) {
   if (u.devour?.startedAt != null) bar(x, headY - 16, state.time - u.devour.startedAt, u.type === 'hero' ? 3 : 4, 44);
   drawCargoRuby(ctx, x, headY, scale, u);
   drawHealthBar(ctx, u, x, headY, scale, selected.has(u.id));
-  drawDishIcons(u, x, headY);
+  drawUnitEffectIcons(u, x, headY);
 }
 
 function openedRallyBuildingId() {
@@ -3096,7 +3114,10 @@ function panelCommand(command) {
   else if (command.kind === 'setRally') Sim.setRally(state, player, command);
   else if (command.kind === 'setScavenge')
     Sim.setScavenge(state, player, command.ids, command.enabled);
-  else if (command.kind === 'cancelConstruction')
+  else if (command.kind === 'setSpells') {
+    const refusal = Sim.setSpells(state, player, command.ids, command.enabled);
+    if (refusal) notify(refusal);
+  } else if (command.kind === 'cancelConstruction')
     Sim.cancelConstruction(state, player, command.slotId);
   updateUI();
 }
@@ -3165,9 +3186,9 @@ function recruitControls(model) {
   return items;
 }
 
-function researchPage() {
+function researchPage(title, options) {
   const levels = state.upgrades[player];
-  const items = Object.entries(UPGRADES).map(([id, upgrade]) => {
+  const items = Object.entries(options).map(([id, upgrade]) => {
     const current = levels.recherche?.id === id ? levels.recherche : null;
     const acquired = levels[upgrade.stat] >= upgrade.level;
     return order(upgrade.name, { kind: current ? 'cancelResearch' : 'research', id }, {
@@ -3181,11 +3202,11 @@ function researchPage() {
         name: current ? `Annuler ${upgrade.name}` : upgrade.name,
         cost: current || acquired ? undefined : { rubies: upgrade.cost },
         duration: `${upgrade.duration} s`,
-        effect: current ? `Rembourse ${current.cout} rubis.` : researchEffect(upgrade),
+        effect: current ? `Rembourse ${current.cout} rubis.` : spellResearchEffects[id] ?? researchEffect(upgrade),
       },
     });
   });
-  return { ...page('Améliorations', items), layout: 'research' };
+  return { ...page(title, items), layout: 'research' };
 }
 
 function dishControls(model) {
@@ -3205,9 +3226,10 @@ function dishControls(model) {
 }
 
 function buildingPages(model) {
-  if (model.mode === 'research') return [researchPage()];
+  if (model.mode === 'research') return [researchPage('Améliorations', UPGRADES)];
   if (model.mode === 'fieldKitchen') return [page('Plats', dishControls(model))];
   const primary = recruitControls(model);
+  if (model.spellResearch) return [page('Unités', primary), researchPage('Sorts', SPELLS)];
   if (model.art === 'base' && model.mode === 'producer') {
     const upgrade = model.upgrade;
     primary.push(order('Améliorer', { kind: 'upgradeMain' }, {
@@ -3310,12 +3332,12 @@ function unitActions(model) {
     return [attack, build, null, suite];
   }
 
-  let heroAbility = null;
+  let ability = null;
   let scavenge = null;
   const rats = Sim.isRats(state, player);
   if (activeUnitType === 'hero') {
     const abilities = Sim.abilityState(state, player);
-    heroAbility = rats
+    ability = rats
       ? order('Curée', { kind: 'kingFeast' }, {
         id: 'kingFeastAction', art: iconSvg('curee'), card: kingFeastCard,
         ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
@@ -3329,6 +3351,17 @@ function unitActions(model) {
   }
   if (rats) {
     const subgroup = model.units.filter(({ type }) => type === activeUnitType);
+    if (activeUnitType === 'mage' && subgroup.length) {
+      const active = subgroup.filter((unit) => !unit.spellsDisabled).length;
+      ability = order('Sorts auto', {
+        kind: 'setSpells',
+        ids: subgroup.map(({ id }) => id),
+        enabled: active !== subgroup.length,
+      }, {
+        id: 'autoSpellsAction', art: iconSvg('special'), card: autoSpellsCard,
+        pressed: active === subgroup.length || (active ? 'mixed' : false),
+      });
+    }
     const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
     const allActive = active === subgroup.length;
     scavenge = order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
@@ -3337,7 +3370,7 @@ function unitActions(model) {
       pressed: allActive || (active ? 'mixed' : false),
     });
   }
-  return [attack, heroAbility, scavenge, suite];
+  return [attack, ability, scavenge, suite];
 }
 
 function submenuPages(model) {
@@ -3881,14 +3914,15 @@ function renderContextPanel() {
   if (submenu === 'Construire' || activePages.length > 1) {
     const next = (index + 1) % activePages.length;
     const closesBuild = submenu === 'Construire' && next === 0;
-    items[3] = control('', () => {
+    const label = activePages[next]?.title === 'Sorts' ? 'Sorts' : active.title === 'Sorts' ? 'Retour' : '';
+    items[3] = control(label, () => {
       if (closesBuild) resetSubmenu();
       else if (submenu === 'Construire') subpage = next;
       else pageIndex = next;
     }, {
       id: 'contextNext',
-      art: iconSvg('right'),
-      card: { name: closesBuild ? 'Fermer Construire' : 'Page suivante' },
+      art: iconSvg(active.title === 'Sorts' ? 'back' : 'right'),
+      card: { name: label || (closesBuild ? 'Fermer Construire' : 'Page suivante') },
     });
   }
   const signature = JSON.stringify([scope, activeUnitType, index, paused, active.title, items.map((item) => item && {

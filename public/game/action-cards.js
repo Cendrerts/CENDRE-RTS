@@ -1,6 +1,7 @@
 import { CendreSim as Sim } from './sim.js';
 import { actionCardValues as values } from './action-card-values.js';
 import { resourceLabels } from './resource-feedback.js';
+import { SPELLS } from './equilibrage.js';
 import { unitLabel } from './selection.js';
 
 const percent = (fraction) => new Intl.NumberFormat('fr', { style: 'percent', maximumFractionDigits: 2 }).format(fraction);
@@ -57,6 +58,16 @@ export const fieldKitchenCard = {
   cost: { rubies: Sim.FIELD_KITCHEN_COST },
   duration: `Pose immédiate · ${values.kitchenCooldown} s de recharge`,
   effect: 'Pose une cuisine près du Grand Chef, loin de la base adverse. Les plats préparés sur place sont servis aux militaires proches.',
+};
+
+export const autoSpellsCard = {
+  name: 'Sorts auto',
+  effect: 'Active ou désactive le lancement automatique des sorts recherchés sur la cible du Chaman.',
+};
+
+export const spellResearchEffects = {
+  ralentissement: `Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s par Chaman.`,
+  poison: `Inflige ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, en ignorant les protections. Recharge de ${SPELLS.poison.cooldown} s par Chaman.`,
 };
 
 export function rankCard(upgrade, faction) {

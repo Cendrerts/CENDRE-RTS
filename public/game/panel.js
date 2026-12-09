@@ -66,6 +66,8 @@ export function panelModel(state, player, selection, context = {}) {
     model.art = main ? 'base' : depot ? 'depot' : productionSlots[0]?.batiment.type;
     model.name = producers.length > 1 && model.art
       ? `${producers.length} ${unitLabel(model.art, producers.length, faction)}` : producers[0].name;
+    model.spellResearch = productionSlots.length === producers.length && Sim.isRats(state, player) &&
+      productionSlots.every(({ batiment }) => batiment.type === 'autel_peste');
     model.recruits = [...new Set(producers.map((producer) => producer.unit))];
     if (model.recruits.includes('commis')) model.recruits.push('hero');
     if (main) {
