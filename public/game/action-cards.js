@@ -65,7 +65,20 @@ export const autoSpellsCard = {
   effect: 'Active ou désactive le lancement automatique des sorts recherchés sur la cible du Chaman.',
 };
 
+const { groupHeal, shield } = SPELLS;
+export const groupHealCard = {
+  name: groupHeal.name,
+  duration: `${groupHeal.effectDuration} s · ${groupHeal.cooldown} s de recharge par Chef`,
+  effect: `Rend ${groupHeal.healing} PV aux unités alliées à ${groupHeal.radius} px ou moins de chaque Chef prêt, lui compris. Les soins ne se cumulent pas.`,
+};
+export const shieldCard = {
+  name: shield.name,
+  duration: `${shield.effectDuration} s · ${shield.cooldown} s de recharge par Garde`,
+  effect: `Réduit de ${percent(1 - shield.damageMultiplier)} les dégâts directs reçus par chaque Garde-Manger prêt.`,
+};
+
 export const spellResearchEffects = {
+  bouclier: shieldCard.effect,
   ralentissement: `Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s par Chaman.`,
   poison: `Inflige ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, en ignorant les protections. Recharge de ${SPELLS.poison.cooldown} s par Chaman.`,
 };

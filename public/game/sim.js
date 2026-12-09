@@ -831,6 +831,7 @@ function applyDamage(s, target, damage, attacker = null, damageAt = s.time, kind
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
   if (isHit && attacker && attackerTeam !== target.team) {
     damage *= militaryUpgradeMultiplier(s, target, 'defense');
+    if (target.shieldUntil > damageAt + 1e-9) damage *= SPELLS.shield.damageMultiplier;
   }
   const wasAlive = target.hp > 0;
   if (isHit && wasAlive && damage > 0 && !target.base && !target.structure &&
@@ -1313,10 +1314,16 @@ function buildingsFor(state, team) {
 function createUpgrades() {
   return [0, 1].map(() => ({ attaque: 0, defense: 0, recherche: null }));
 }
-const RESEARCHES = Object.freeze({ ...UPGRADES, ...SPELLS });
+const RESEARCHES = Object.freeze({
+  ...UPGRADES,
+  ralentissement: SPELLS.ralentissement,
+  poison: SPELLS.poison,
+  bouclier: SPELLS.bouclier,
+});
 function researchBuilding(s, team, id) {
   const buildings = buildingsFor(s, team);
-  if (Object.hasOwn(SPELLS, id)) return buildings.find((building) => building.id === 'autel_peste');
+  const required = RESEARCHES[id]?.building;
+  if (required) return buildings.find((building) => building.id === required);
   return buildings.find((building) => building.research);
 }
 function readyResearchBuilding(s, slot, type) {
@@ -1328,7 +1335,8 @@ function researchBlockReason(s, team, id) {
   const upgrade = RESEARCHES[id];
   const building = researchBuilding(s, team, id);
   if (!building || !s.slots[team].some((slot) => readyResearchBuilding(s, slot, building.id))) {
-    return `Bâtiment de recherche terminé requis (${building?.name ?? 'Autel de la Peste'}).`;
+    const name = building?.name ?? BUILDINGS.flat().find(({ id }) => id === upgrade.building)?.name;
+    return `Bâtiment de recherche terminé requis (${name}).`;
   }
   if (s.bases[team].niveau < upgrade.towerLevel) {
     return `Tour principale de niveau ${upgrade.towerLevel} requise.`;
@@ -1817,6 +1825,58 @@ function setScavenge(s, team, ids, enabled) {
     }
   }
 }
+function unitAbility(s, team, kind, ids, { preview = false } = {}) {
+  if (s.winner !== null) return { reason: 'La partie est terminée.' };
+  if (kind !== 'groupHeal' && kind !== 'shield') return { reason: 'Capacité inconnue.' };
+  const ability = SPELLS[kind];
+  if (!isCooks(s, team)) return { reason: 'Capacité réservée aux Cuistots-Furieux.' };
+  const selectedIds = new Set(ids);
+  const allies = s.units.filter((unit) => unit.team === team && unit.hp > 0);
+  const casters = allies.filter((unit) => unit.type === ability.unit && selectedIds.has(unit.id));
+  if (!casters.length) return { reason: `Sélectionnez : ${stats(ability.unit, team, s).name}.` };
+
+  const cooldownKey = kind === 'shield' ? 'shieldReadyAt' : 'groupHealReadyAt';
+  const readyAt = Math.min(...casters.map((unit) => unit[cooldownKey] ?? 0));
+  const remaining = Math.max(0, Math.ceil(readyAt - s.time - 1e-9));
+  if (ability.research) {
+    const research = RESEARCHES[ability.research];
+    if (!(s.upgrades[team][research.stat] >= research.level)) return { reason: 'Recherche Bouclier requise.' };
+  }
+  if (remaining) return { readyAt, remaining, reason: `${ability.name} dans ${remaining} s` };
+  if (preview) return { readyAt, remaining, reason: null };
+
+  const until = s.time + ability.effectDuration;
+  const healRate = SPELLS.groupHeal.healing / SPELLS.groupHeal.effectDuration;
+  for (const caster of casters) {
+    if ((caster[cooldownKey] ?? 0) > s.time + 1e-9) continue;
+    caster[cooldownKey] = s.time + ability.cooldown;
+    if (kind === 'shield') {
+      caster.shieldUntil = until;
+      continue;
+    }
+    for (const ally of allies) {
+      if (distanceSquared(caster, ally) > ability.radius ** 2) continue;
+      if (ally.healUntil > s.time && ally.healRate > healRate) continue;
+      ally.healUntil = until;
+      ally.healRate = healRate;
+    }
+  }
+  return { reason: null };
+}
+
+function tickGroupHeal(unit, time, dt) {
+  if (unit.healUntil == null) return;
+  const start = Math.max(time - dt, unit.healUntil - SPELLS.groupHeal.effectDuration);
+  const seconds = Math.min(time, unit.healUntil) - start;
+  if (seconds > 0 && unit.hp > 0) {
+    unit.hp = Math.min(unit.max, unit.hp + unit.healRate * seconds);
+  }
+  if (unit.healUntil <= time + 1e-9) {
+    delete unit.healUntil;
+    delete unit.healRate;
+  }
+}
+
 function setSpells(s, team, ids, enabled) {
   if (s.winner !== null) return 'La partie est terminée.';
   if (!isRats(s, team) || typeof enabled !== 'boolean') return 'Commande de sorts indisponible.';
@@ -2366,6 +2426,7 @@ function tick(s, dt) {
   }
   if (completedDepot) ensureSlots(s);
   for (const unit of s.units) {
+    tickGroupHeal(unit, s.time, dt);
     const index = unit.harvestAfterBuild;
     if (index === undefined || isDepotUnderConstruction(s.mines[index])) continue;
     delete unit.harvestAfterBuild;
@@ -2674,6 +2735,7 @@ function tick(s, dt) {
   if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
   // Toutes les attaques du tick ont été résolues, quel que soit l'ordre des unités.
   for (const unit of s.units) {
+    if (unit.shieldUntil <= s.time + 1e-9) delete unit.shieldUntil;
     regenerateUnit(unit, s.time, dt);
     if (unit.buildOrder) checkBuildArrival(s, unit);
   }
@@ -3353,6 +3415,7 @@ export const CendreSim = {
   devour,
   setScavenge,
   setSpells,
+  unitAbility,
   kingFeast,
   kingFeastBlockReason,
   cancelDevour,
