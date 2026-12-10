@@ -2,6 +2,21 @@ import { BrigadeCuisine } from './cooks-config.js';
 
 export const REGEN = Object.freeze({ delay: 5, ratePerSecond: 0.02 });
 
+export const TOWER_BOOSTS = Object.freeze({
+  minLevel: 2,
+  cooldown: 60,
+  cuistots: Object.freeze({
+    cost: 150,
+    duration: 20,
+    harvestRate: 1.5,
+  }),
+  rats: Object.freeze({
+    cost: 150,
+    duration: 15,
+    productionTimeFactor: 0.65,
+  }),
+});
+
 // Compensation des PV ×2 (#388) : mettre à 1 pour revenir aux dégâts d'origine.
 export const NEUTRAL_DAMAGE_MULTIPLIER = 2;
 export const BRAZIER_DAMAGE_MULTIPLIER = 2;

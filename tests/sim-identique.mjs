@@ -91,6 +91,7 @@ try {
   const referenceHasSameRegen = referenceRegen?.delay === REGEN.delay &&
     referenceRegen.ratePerSecond === REGEN.ratePerSecond;
   const probe = Reference.create();
+  const referenceHasTowerBoost = typeof Reference.activateTowerBoost === 'function';
   const referenceHasUpgrades = Object.hasOwn(probe, 'upgrades');
   const referenceHasSimpleHeroes = !Object.hasOwn(probe, 'heroProgress');
   const referenceHasRaidPlacement = Sim.create().pantries.every(({ x, y }, team) =>
@@ -121,7 +122,7 @@ try {
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
-  const loadedReferenceSim = referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
+  const loadedReferenceSim = referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
     referenceHasUnitAbilities && referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction

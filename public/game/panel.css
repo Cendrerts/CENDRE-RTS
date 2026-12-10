@@ -472,6 +472,14 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   height: 17px !important;
 }
 
+#contextGrid #towerBoostAction .hud-art {
+  flex-basis: 18px;
+}
+
+#contextGrid #towerBoostAction .hud-art svg {
+  height: 18px !important;
+}
+
 #contextGrid button svg[data-icon="selection"] {
   stroke-width: 2.2;
 }

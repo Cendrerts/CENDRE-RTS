@@ -147,7 +147,7 @@ export class RealtimeClient {
             }
           }
           delete state.exploredAdded;
-          for (const field of ['upgrades', 'slots', 'visible', 'explored', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback']) {
+          for (const field of ['upgrades', 'slots', 'visible', 'explored', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'towerBoost']) {
             if (Object.hasOwn(state, field)) {
               snapshotFields[field] = state[field];
             } else if (Object.hasOwn(snapshotFields, field)) {
@@ -157,8 +157,8 @@ export class RealtimeClient {
           if (Object.hasOwn(state, 'queues')) {
             queueSnapshot = { queues: structuredClone(state.queues), time: state.time };
           } else if (queueSnapshot) {
-            const elapsed = state.time - queueSnapshot.time;
-            state.queues = queueSnapshot.queues.map((queue) => {
+            state.queues = queueSnapshot.queues.map((queue, team) => {
+              const elapsed = Sim.productionWork(state, team, queueSnapshot.time, state.time - queueSnapshot.time);
               const activeProducers = new Set();
               return queue.map((job) => {
                 if (activeProducers.has(job.producerId)) return { ...job };

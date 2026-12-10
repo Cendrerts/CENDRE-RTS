@@ -18,3 +18,13 @@ for (const client of resume.clients) {
 }
 assert.ok(duree < 60, `Duel de quatre minutes exécuté en ${duree.toFixed(2)} s`);
 console.log(`PASS : ${resume.unitesProduites} unités produites, ${resume.unitesMortes} mortes, aucun écart (${duree.toFixed(2)} s).`);
+
+const { resume: duelAvecBoosts } = await mesurerDuelComplet(3, { boosts: true });
+assert.equal(duelAvecBoosts.secondesJeu, 180);
+for (const client of duelAvecBoosts.clients) {
+  assert.ok(client.snapshots >= 1800);
+  assert.equal(client.ecarts, 0, JSON.stringify(client.premierEcart));
+  assert.equal(client.envoisBoost, 1, 'Un seul envoi du boost de son équipe');
+  assert.equal(client.fuitesBoost, 0, 'Aucun envoi du boost de l’adversaire');
+}
+console.log('PASS : duel de trois minutes avec les deux boosts, aucun écart ni fuite de recharge.');

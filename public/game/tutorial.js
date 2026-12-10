@@ -154,7 +154,7 @@ function cookingSteps(state) {
       texte: (s) => {
         const dish = Sim.abilityState(s, 0)[id];
         const action = dish?.readyAt != null && dish.at !== 'campagne'
-          ? `${name} en cuisson.` : `À la tour, ouvre Plats et lance ${name}.`;
+          ? `${name} en cuisson.` : `À la tour, ouvre Cuisine et lance ${name}.`;
         return action + ' ' + advice;
       },
       cible: (s, ui) => towerButton(ui, id + 'Action'),

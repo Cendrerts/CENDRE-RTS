@@ -93,7 +93,7 @@ export class Match {
     const state = view(this.sim, team, { compactShots: true });
     const previousFields = this.snapshotFields.get(socket);
     const fields = { time: state.time };
-    for (const field of ['upgrades', 'slots', 'visible', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback']) {
+    for (const field of ['upgrades', 'slots', 'visible', 'camps', 'watchtowers', 'caches', 'cacheCollectedAt', 'braises', 'bases', 'corpses', 'resourceSpent', 'ragout', 'festin', 'roti', 'bouillon', 'banquet', 'peste', 'fieldKitchens', 'fumets', 'pantries', 'mineWorkerCounts', 'harvestFeedback', 'towerBoost']) {
       fields[field] = JSON.stringify(state[field]);
       if (previousFields?.[field] === fields[field]) delete state[field];
     }
@@ -125,7 +125,9 @@ export class Match {
     fields.queues = JSON.stringify(state.queues.map((queue) =>
       queue.map(({ id, type, producerId, total }) => [id, type, producerId, total]),
     ));
-    if (previousFields?.queues === fields.queues) delete state.queues;
+    // Une activation fixe une nouvelle référence pour la progression calculée côté client.
+    if (previousFields?.queues === fields.queues &&
+        previousFields.towerBoost === fields.towerBoost) delete state.queues;
     if (previousFields) {
       state.damageEvents = state.damageEvents.filter((event) => event.time > previousFields.time);
       if (state.damageEvents.length === 0) delete state.damageEvents;
@@ -400,7 +402,7 @@ export class Match {
           throw new MatchError('Commande incorrecte.');
         const status = this.status();
         if (!['playing', 'disconnected'].includes(status) &&
-            !(status === 'ended' && message.cmd.kind === 'kingFeast'))
+            !(status === 'ended' && ['kingFeast', 'towerBoost'].includes(message.cmd.kind)))
           throw new MatchError('Attendez que les deux joueurs soient connectés.');
         command(this.sim, team, message.cmd);
       } else if (message?.type === 'leave') {

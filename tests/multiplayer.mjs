@@ -218,6 +218,25 @@ await assert.rejects(
   (error) => error.status === 400,
 );
 
+// Le transport HTTP renvoie les nouvelles échéances à l'équipe qui a activé le boost.
+const mirrorRow = JSON.parse(sql.prepare('SELECT data FROM matches WHERE code=?').get(mirrorHost.code).data);
+const mirrorState = unpack(mirrorRow.state);
+mirrorState.bases[0].niveau = 2;
+mirrorState.rubies[0] = 200;
+mirrorRow.state = pack(mirrorState);
+sql.prepare('UPDATE matches SET data=? WHERE code=?').run(JSON.stringify(mirrorRow), mirrorHost.code);
+const boostSync = (participant, extra = {}) => handle(db, {
+  action: 'sync', code: mirrorHost.code, token: participant.token, ...extra,
+}, now + 4000);
+const activated = await boostSync(mirrorHost, { seq: 1, command: { kind: 'towerBoost' } });
+assert.equal(activated.error, null);
+assert.equal(activated.state.rubies[0], 50);
+const { readyAt } = activated.state.towerBoost[0];
+assert.equal(readyAt, activated.state.time + 60);
+assert.equal((await boostSync(mirrorHost, { towerBoostReadyAt: readyAt })).state.towerBoost, undefined);
+assert.equal((await boostSync(mirrorGuest)).state.towerBoost, undefined);
+assert.deepEqual((await boostSync(mirrorHost)).state.towerBoost, activated.state.towerBoost);
+
 const shieldRoom = await handle(db, { action: 'create' }, now);
 const shieldOpponent = await handle(db, { action: 'join', code: shieldRoom.code }, now + 10);
 const roomRow = JSON.parse(sql.prepare('SELECT data FROM matches WHERE code=?').get(shieldRoom.code).data);
