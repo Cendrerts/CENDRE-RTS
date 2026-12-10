@@ -3483,12 +3483,13 @@ function submenuPages(model) {
   if (submenu === 'Plats') {
     const items = dishControls(model);
     if (model.towerBoost) {
-      const { card, readyAt, reason } = model.towerBoost;
-      const remaining = Math.ceil(readyAt - state.time - 1e-9);
-      const label = remaining > 0 ? `${card.shortName} · ${remaining} s` : card.shortName;
+      const { card, readyAt, until, active, label, reason } = model.towerBoost;
       items.push(order(label, { kind: 'towerBoost' }, {
-        id: 'towerBoostAction', art: iconSvg(card.icon), card, reason,
-        ...cooldownProgress(readyAt, TOWER_BOOSTS.cooldown),
+        id: 'towerBoostAction', art: iconSvg(card.icon), card, reason, active,
+        ariaLabel: label,
+        ...(active
+          ? cooldownProgress(until, TOWER_BOOSTS[Sim.factionOf(state, player)].duration)
+          : cooldownProgress(readyAt, TOWER_BOOSTS.cooldown)),
       }));
     }
     return [page('Plats', items)];
@@ -3763,6 +3764,7 @@ function createHUDCard(item, scope) {
     button.setAttribute('aria-description', item.reason);
   }
   if (item.pressed !== undefined) button.setAttribute('aria-pressed', String(item.pressed));
+  if (item.active) button.dataset.active = '';
   if (item.art) {
     const image = document.createElement('span');
     image.className = 'hud-art';

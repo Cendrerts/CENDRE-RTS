@@ -74,9 +74,18 @@ export function panelModel(state, player, selection, context = {}) {
     if (model.recruits.includes('commis')) model.recruits.push('hero');
     if (main) {
       model.dishes = dishOptions[faction];
+      const boost = state.towerBoost?.[player];
+      const card = towerBoostCards[Sim.factionOf(state, player)];
+      const readyAt = boost?.readyAt ?? 0;
+      const active = Sim.towerBoostActive(state, player);
+      const remaining = Math.ceil((active ? boost.until : readyAt) - state.time - 1e-9);
+      const caption = active ? 'Actif' : card.shortName;
       model.towerBoost = {
-        card: towerBoostCards[Sim.factionOf(state, player)],
-        readyAt: state.towerBoost?.[player]?.readyAt ?? 0,
+        card,
+        readyAt,
+        until: boost?.until,
+        active,
+        label: remaining > 0 ? `${caption} · ${remaining} s` : caption,
         reason: Sim.towerBoostBlockReason(state, player),
       };
       const next = Sim.nextMainLevel(state, player);
