@@ -50,14 +50,14 @@ export const kingFeastCard = {
   name: 'Curée',
   cost: {},
   duration: `Activation immédiate · ${values.feastCooldown} s de recharge`,
-  effect: `Les militaires rats à ${values.feastRadius} px ou moins du Roi-Rat se partagent les cadavres à portée et les dévorent en même temps pour se soigner et gagner de la Viande.`,
+  effect: `Fais dévorer les cadavres à portée par tes rats situés à ${values.feastRadius} px ou moins du Roi-Rat pour les soigner et gagner de la Viande.`,
 };
 
 export const fieldKitchenCard = {
   name: 'Cuisine de campagne',
   cost: { rubies: Sim.FIELD_KITCHEN_COST },
   duration: `Pose immédiate · ${values.kitchenCooldown} s de recharge`,
-  effect: 'Pose une cuisine près du Grand Chef, loin de la base adverse. Les plats préparés sur place sont servis aux militaires proches.',
+  effect: 'Pose une cuisine près de ton Grand Chef, loin de la base adverse, pour servir tes plats aux militaires proches.',
 };
 
 export const towerBoostCards = {
@@ -83,23 +83,24 @@ export const towerBoostCards = {
 
 export const autoSpellsCard = {
   name: 'Sorts auto',
-  effect: 'Active ou désactive le lancement automatique des sorts recherchés sur la cible du Chaman.',
+  effect: 'Active ou désactive le lancement automatique des sorts recherchés sur la cible de ton Chaman.',
 };
 
 const { groupHeal, shield } = SPELLS;
+const shieldReduction = percent(1 - shield.damageMultiplier);
 export const groupHealCard = {
   name: groupHeal.name,
   duration: `${groupHeal.effectDuration} s · ${groupHeal.cooldown} s de recharge par Chef`,
-  effect: `Rend ${groupHeal.healing} PV aux unités alliées à ${groupHeal.radius} px ou moins de chaque Chef prêt, lui compris. Les soins ne se cumulent pas.`,
+  effect: `Rends ${groupHeal.healing} PV à tes unités à ${groupHeal.radius} px ou moins de chaque Chef prêt, Chef compris, sans cumuler les soins.`,
 };
 export const shieldCard = {
   name: shield.name,
   duration: `${shield.effectDuration} s · ${shield.cooldown} s de recharge par Garde`,
-  effect: `Réduit de ${percent(1 - shield.damageMultiplier)} les dégâts directs reçus par chaque Garde-Manger prêt.`,
+  effect: `Réduis de ${shieldReduction} les dégâts directs reçus par chacun de tes Gardes-Manger prêts.`,
 };
 
 export const spellResearchEffects = {
-  bouclier: shieldCard.effect,
+  bouclier: `Réduit de ${shieldReduction} les dégâts directs reçus par chaque Garde-Manger prêt.`,
   ralentissement: `Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s par Chaman.`,
   poison: `Inflige ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, en ignorant les protections. Recharge de ${SPELLS.poison.cooldown} s par Chaman.`,
 };
