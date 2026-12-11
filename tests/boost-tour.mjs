@@ -72,6 +72,18 @@ for (const [team, faction, seconds] of [[0, 'cuistots', 20], [1, 'rats', 15], [0
   assert.equal(opponent.bases[team].towerBoosted, true);
   assert.equal(view(restored, team).bases[team].towerBoosted, undefined);
 
+  const captions = faction === 'rats'
+    ? [[5, true, 'Actif · 10 s'], [5.5, true, 'Actif · 10 s'], [16, false, 'Ruée · 44 s'], [61, false, 'Ruée']]
+    : [[5, true, 'Actif · 15 s'], [5.5, true, 'Actif · 15 s'], [21, false, 'Rush · 39 s'], [61, false, 'Rush']];
+  for (const [elapsed, active, label] of captions) {
+    const snapshot = { ...state, time: state.time + elapsed };
+    for (const panelState of [snapshot, view(snapshot, team, { compactUnits: false })]) {
+      const boost = panelModel(panelState, team, new Set(), { baseId: 'main_' + team }).towerBoost;
+      assert.equal(boost.label, label);
+      assert.equal(boost.active, active);
+    }
+  }
+
   advance(state, seconds);
   refused(new RegExp(`${60 - seconds} s`));
   state.rubies[team] = cost;

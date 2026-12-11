@@ -480,6 +480,16 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   height: 18px !important;
 }
 
+#contextGrid #towerBoostAction[data-active] {
+  border-color: #a4e6b3;
+  background: linear-gradient(#34614e, #203d33);
+  color: #f1fff3;
+}
+
+#contextGrid #towerBoostAction[data-active] .hud-art {
+  filter: none;
+}
+
 #contextGrid button svg[data-icon="selection"] {
   stroke-width: 2.2;
 }
