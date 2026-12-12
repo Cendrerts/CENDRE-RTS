@@ -471,6 +471,7 @@ function pantriesTick(s, dt, fighting) {
       s.ingredients[unit.team].conserves += amount;
       stolen += amount;
     }
+    if (stolen > 0 && owner === 1) recordTutorialRaid(s, 'pantry');
     if (stolen > 0 && s.time - (timers.lastAlertAt ?? -Infinity) + 1e-9 >= 10) {
       timers.lastAlertAt = s.time;
       pushDamageEvent(s, { x: pantry.x, y: pantry.y, team: owner, time: s.time, kind: 'pantryRaid' });
@@ -482,8 +483,15 @@ const TUTORIAL_CAMP_DISTANCE = 400;
 
 function createTutorial(factions, chapter = 1) {
   const state = create({ factions, tutorial: true });
-  if (chapter === 2 && isCooks(state, 0)) {
+  if (chapter === 2) {
     tutorialStates.set(state, { served: { tour: {}, campagne: {} } });
+    if (isRats(state, 0)) {
+      for (let index = 0; index < 5; index++) spawn(state, 'archer', 0);
+      setScavenge(state, 0, state.units.map(({ id }) => id), false);
+      Object.assign(state.braises[0], { x: 1130, y: 1510 });
+      visibility(state);
+      return state;
+    }
     // Keep the objectives on the road out of the base for this chapter.
     const camp = state.camps.find(({ name }) => name === 'camp-nord-ouest');
     state.monsters = state.monsters.filter((monster) => monster.camp !== camp.name);
@@ -532,6 +540,51 @@ function prepareTutorialCooking(state, { dish, foyer, cache, campaign = false })
     const needed = stats('hero', 0, state).cost + FIELD_KITCHEN_COST;
     state.rubies[0] = Math.max(state.rubies[0], needed);
   }
+}
+
+function prepareTutorialRaid(state, stage) {
+  const lesson = tutorialStates.get(state);
+  if (!lesson || !isRats(state, 0)) return;
+  lesson.stage = stage;
+  lesson.completed = false;
+  if (stage === 'devour') {
+    for (const y of [1690, 1750]) {
+      spawn(state, 'knight', 1, { x: 850, y });
+      const enemy = state.units.at(-1);
+      enemy.hp = 10;
+      enemy.hold = true;
+    }
+    lesson.battle = { x: 850, y: 1750 };
+  }
+  if (stage === 'scavenge') {
+    setScavenge(state, 0, state.units.map(({ id }) => id), false);
+    for (const corpse of state.corpses) corpse.expiresAt = state.time + 30;
+  }
+  if (stage === 'return') {
+    Object.assign(state.braises[0], { lit: false, holder: NEUTRAL, nextTickAt: null });
+  }
+  if (stage === 'pantry') state.pantries[1].stock = PANTRY_CAPACITY;
+  if (stage === 'king') grantTutorialRubies(state, stats('hero', 0, state).cost);
+  visibility(state);
+}
+
+function recordTutorialRaid(state, stage) {
+  const lesson = tutorialStates.get(state);
+  if (lesson?.stage === stage) lesson.completed = true;
+}
+
+function tutorialRaidCompleted(state) {
+  return tutorialStates.get(state)?.completed === true;
+}
+
+function replenishTutorialCorpses(state) {
+  const king = state.units.find((unit) => unit.team === 0 && unit.type === 'hero');
+  if (!king || king.devour) return;
+  if (abilityState(state, 0).kingFeastReadyAt > state.time || !kingFeastBlockReason(state, 0)) return;
+  state.corpses.push({
+    id: ++state.id, type: 'knight', team: 1,
+    x: king.x + 65, y: king.y, expiresAt: state.time + 30,
+  });
 }
 
 function tutorialCampFarEnough(state, point) {
@@ -1264,6 +1317,7 @@ function festinTick(s, team, cooking) {
   cooking.readyAt = null;
   if (!(s.bases[team]?.hp > 0)) return;
   const count = Math.max(0, Math.min(4, festinFreePlaces(s, team)));
+  if (count === 4) recordTutorialServing(s, team, 'festin', cooking);
   for (let index = 0; index < count; index++) {
     spawn(s, 'knight', team, { ...s.bases[team], id: 'main_' + team });
   }
@@ -1863,8 +1917,10 @@ function setScavenge(s, team, ids, enabled) {
   const selectedIds = new Set(ids);
   for (const unit of s.units) {
     if (unit.team !== team || !isMilitaryRat(s, unit) || unit.hp <= 0 || !selectedIds.has(unit.id)) continue;
-    if (enabled) delete unit.scavengeDisabled;
-    else {
+    if (enabled) {
+      if (team === 0 && unit.scavengeDisabled) recordTutorialRaid(s, 'scavenge');
+      delete unit.scavengeDisabled;
+    } else {
       unit.scavengeDisabled = true;
       if (unit.devour?.automatic) cancelDevour(unit);
     }
@@ -1977,6 +2033,8 @@ function scavengeThreat(s, rat) {
     targetPriority(s, enemy) === 1 && distanceSquared(rat, enemy) < SCAVENGE_DANGER_RADIUS ** 2);
 }
 function scavenge(s, rat) {
+  const stage = tutorialStates.get(s)?.stage;
+  if (stage === 'devour' || stage === 'king') return;
   if (rat.scavengeDisabled || rat.devour || rat.hold || rat.path.length || rat.target ||
       rat.orderQueue?.length || rat.queueActive || rat.patrol || rat.followId || rat.manual ||
       rat.harvest || (rat.chasing && rat.attackDestination) ||
@@ -2082,6 +2140,7 @@ function kingFeast(s, team) {
     resetUnitOrder(eater, null, true, null);
     startDevour(eater, corpse);
   }
+  if (team === 0) recordTutorialRaid(s, 'king');
   abilityState(s, team).kingFeastReadyAt = s.time + KING_FEAST_COOLDOWN;
   return { ok: true };
 }
@@ -2113,6 +2172,7 @@ function devourTick(s, unit, dt) {
   const duration = unit.type === 'hero' ? 3 : 4;
   if (s.time - unit.devour.startedAt + 1e-9 < duration) return;
   const amount = corpse.type === 'sanglier' || corpse.type === 'goinfre' ? 10 : 6;
+  if (unit.team === 0 && corpse.team === 1 && !unit.devour.automatic) recordTutorialRaid(s, 'devour');
   s.ingredients[unit.team].viande += amount;
   unit.hp = Math.min(unit.max, unit.hp + unit.max * 0.3);
   s.devourEvents.push({ x: unit.x, y: unit.y, team: unit.team, amount, time: s.time });
@@ -2324,6 +2384,9 @@ function visibility(s, affectedTeam, bounds) {
       ...s.watchtowers.filter((tower) => tower.owner === team).map((tower) => ({ ...tower, vision: RULES.towerVision })),
       { ...s.pantries[team], vision: 80 },
     ];
+    const lesson = tutorialStates.get(s);
+    if (team === 0 && lesson?.stage === 'devour') sources.push({ ...lesson.battle, vision: 130 });
+    if (team === 0 && lesson?.stage === 'pantry') sources.push({ ...s.pantries[1], vision: 130 });
     if (kitchen?.hp > 0) sources.push({ ...kitchen, vision: FIELD_KITCHEN_VISION });
     // Visit only cells inside each source's bounds. The radius test is strict.
     for (const source of sources) {
@@ -2495,7 +2558,12 @@ function tick(s, dt) {
       finishCombinedDish(s, team, 'peste', kitchen.peste, dt);
     }
   }
+  const lesson = tutorialStates.get(s);
+  if (lesson?.stage === 'devour') {
+    for (const corpse of s.corpses) corpse.expiresAt = s.time + 30;
+  }
   s.corpses = s.corpses.filter((corpse) => corpse.expiresAt > s.time + 1e-9);
+  if (lesson?.stage === 'king' && !lesson.completed) replenishTutorialCorpses(s);
   s.devourEvents = s.devourEvents.filter((event) => s.time - event.time < 1.5);
   s.damageEvents = (s.damageEvents || []).filter((event) => s.time - event.time < 5).slice(-24);
   s.fogClock += dt;
@@ -3546,6 +3614,8 @@ export const CendreSim = {
   createTutorial,
   isCookingTutorial,
   prepareTutorialCooking,
+  prepareTutorialRaid,
+  tutorialRaidCompleted,
   tutorialCampFarEnough,
   tutorialServings,
   isTutorial,

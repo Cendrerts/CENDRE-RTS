@@ -388,6 +388,9 @@ function menuFactions() {
 }
 function chooseFaction(faction) {
   chosenFaction = faction;
+  $('#tutorialCookingStart').textContent = faction === 'rats'
+    ? 'Chapitre 2 · Voler et dévorer (Rats-Goût)'
+    : 'Chapitre 2 · Cuisine de guerre (Cuistots)';
   $('#chooseHuman').setAttribute('aria-pressed', String(faction === 'cuistots'));
   $('#chooseGhost').setAttribute('aria-pressed', String(faction === 'rats'));
 }
@@ -455,10 +458,7 @@ const tutorialOverlay = createTutorialOverlay({
   end: $('#tutorialEnd'),
   ingredients: $('#tutorialIngredients'),
   onExit: quitSolo,
-  onContinue: () => {
-    if (Sim.isCooks(state, player)) launchTutorial(2, state.factions);
-    else quitSolo();
-  },
+  onContinue: () => launchTutorial(2, state.factions),
   onRead: () => {
     if (tutorial?.step.id !== 'ingredients') return;
     tutorialIngredientsRead = true;
@@ -492,7 +492,7 @@ $('#tutorialStart').onclick = () => {
   if (canLaunchTutorial()) launchTutorial(1, menuFactions());
 };
 $('#tutorialCookingStart').onclick = () => {
-  if (canLaunchTutorial()) launchTutorial(2, ['cuistots', menuFactions()[1]]);
+  if (canLaunchTutorial()) launchTutorial(2, menuFactions());
 };
 
 function beginSolo(save, startPaused) {
@@ -1991,6 +1991,10 @@ function updateTutorial(now) {
     tutorialConfirmedUntil = now + 900;
     finished = tutorial.step.id === 'end';
     if (finished) paused = true;
+    if (!finished && tutorial.chapter === 2 && Sim.isRats(state, player)) {
+      const target = tutorial.step.cible(state, ui);
+      if (target?.point) centerCamera(target.point);
+    }
   }
   const deck = commandDeck.hidden ? null : commandDeck.getBoundingClientRect();
   tutorialOverlay.render(tutorial, state, ui, {
@@ -3421,6 +3425,17 @@ function extraOrders() {
   return [patrol, queue, hold, stop];
 }
 
+function scavengeControl(model) {
+  const subgroup = model.units.filter(({ type }) => type === activeUnitType);
+  const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
+  const allActive = active === subgroup.length;
+  return order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
+    id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
+    card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
+    pressed: allActive || (active ? 'mixed' : false),
+  });
+}
+
 function unitActions(model) {
   const attack = control('Attaquer', () => $('#attackAction').click(), {
     id: 'armyAttack', art: iconSvg('crossedSwords'), actionTone: 'attack',
@@ -3439,7 +3454,6 @@ function unitActions(model) {
   }
 
   let ability = null;
-  let scavenge = null;
   const rats = Sim.isRats(state, player);
   if (activeUnitType === 'hero') {
     const abilities = Sim.abilityState(state, player);
@@ -3455,9 +3469,9 @@ function unitActions(model) {
         reason: fieldKitchenReason(),
       });
   }
-  if (rats) {
+  if (rats && activeUnitType === 'mage') {
     const subgroup = model.units.filter(({ type }) => type === activeUnitType);
-    if (activeUnitType === 'mage' && subgroup.length) {
+    if (subgroup.length) {
       const active = subgroup.filter((unit) => !unit.spellsDisabled).length;
       ability = order('Sorts auto', {
         kind: 'setSpells',
@@ -3468,24 +3482,22 @@ function unitActions(model) {
         pressed: active === subgroup.length || (active ? 'mixed' : false),
       });
     }
-    const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
-    const allActive = active === subgroup.length;
-    scavenge = order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
-      id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
-      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
-      pressed: allActive || (active ? 'mixed' : false),
-    });
   }
   if (!rats) {
     const heal = ability ?? unitAbilityControl(model, 'groupHeal', 'Soin', 'groupHeal', groupHealCard);
     const shield = unitAbilityControl(model, 'shield', 'Bouclier', 'bouclier', shieldCard);
     return [attack, heal, shield, suite];
   }
-  return [attack, ability, scavenge, suite];
+  if (tutorial?.step.id === 'scavenge') return [attack, ability, null, suite];
+  return [attack, ability, scavengeControl(model), suite];
 }
 
 function submenuPages(model) {
-  if (submenu === 'Suite') return [page('Suite', extraOrders())];
+  if (submenu === 'Suite') {
+    const orders = extraOrders();
+    if (tutorial?.step.id === 'scavenge') orders[0] = scavengeControl(model);
+    return [page('Suite', orders)];
+  }
   if (submenu === 'Plats') {
     const items = dishControls(model);
     if (model.towerBoost) {

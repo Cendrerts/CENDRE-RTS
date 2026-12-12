@@ -118,18 +118,14 @@ function tutorialSteps(state) {
 }
 
 function cookingSteps(state) {
+  const rats = Sim.isRats(state, 0);
   const tower = state.bases[0];
   const nearest = (sites) => sites.reduce((closest, site) => {
     const distance = (point) => Math.hypot(point.x - tower.x, point.y - tower.y);
     return distance(site) < distance(closest) ? site : closest;
   });
-  const camp = nearest(state.camps.filter(({ espece }) => espece === 'sanglier'));
-  const campPopulation = (s) => s.monsters.filter((monster) => monster.camp === camp.name && monster.hp > 0).length;
-  const boarsAtStart = campPopulation(state);
   const foyer = nearest(state.braises);
-  const cache = nearest(state.caches);
-  const expedition = { x: tower.x + 500, y: tower.y };
-  const chef = (s) => s.units.find((unit) => unit.type === 'hero' && unit.team === 0 && unit.hp > 0);
+  const heroOfPlayer = (s) => s.units.find((unit) => unit.type === 'hero' && unit.team === 0 && unit.hp > 0);
   const hasArmy = (s, ui) => s.units.some((unit) => unit.team === 0 && unit.type !== 'commis' &&
     unit.hp > 0 && ui.selected.has(unit.id));
   const towerButton = (ui, id) => ui.context.baseId === 'main_0' && !ui.context.slotId
@@ -143,6 +139,10 @@ function cookingSteps(state) {
       terminee: () => state.ingredients[0][resource] > baseline,
     };
   };
+  const rally = { x: tower.x + 170, y: tower.y };
+  const needsReturn = (s, id) => id === 'bouillon' && !s.units.some((unit) =>
+    unit.team === 0 && unit.hp > 0 && unit.type !== 'commis' &&
+    Math.hypot(unit.x - tower.x, unit.y - tower.y) <= Sim.RAGOUT_RADIUS);
   const servedDish = (id, name, advice, next) => {
     let baseline;
     return {
@@ -152,12 +152,15 @@ function cookingSteps(state) {
         Sim.prepareTutorialCooking(s, { dish: id });
       },
       texte: (s) => {
+        if (needsReturn(s, id)) return 'On éteint le foyer. Touche Armée, puis le sol entouré pour regrouper tes rats près de la tour.';
         const dish = Sim.abilityState(s, 0)[id];
+        const place = rats ? 'À la Grande Décharge' : 'À la tour';
         const action = dish?.readyAt != null && dish.at !== 'campagne'
-          ? `${name} en cuisson.` : `À la tour, ouvre Cuisine et lance ${name}.`;
+          ? `${name} en cuisson.` : `${place}, ouvre Cuisine et lance ${name}.`;
         return action + ' ' + advice;
       },
-      cible: (s, ui) => towerButton(ui, id + 'Action'),
+      cible: (s, ui) => needsReturn(s, id) ? world(rally, 25)
+        : towerButton(ui, rats && ui.submenu !== 'Plats' ? 'dishesAction' : id + 'Action'),
       terminee: (s) => Sim.tutorialServings(s, 'tour', id) > baseline,
       suivant: next,
     };
@@ -165,6 +168,85 @@ function cookingSteps(state) {
   const meat = stockIncrease('viande');
   const spices = stockIncrease('epices');
   const preserves = stockIncrease('conserves');
+  if (rats) {
+    const enemy = (s) => s.units.find((unit) => unit.team === 1 && unit.hp > 0);
+    const corpse = (s) => s.corpses.find((item) => item.team === 1);
+    const pantry = state.pantries[1];
+    return [
+      { id: 'ingredients', terminee: (s, ui) => ui.ingredientsRead },
+      {
+        id: 'devour',
+        entree: (s) => {
+          meat.entree();
+          Sim.prepareTutorialRaid(s, 'devour');
+        },
+        texte: (s) => enemy(s)
+          ? 'Deux ennemis faibles apparaissent. Touche Armée, puis Attaquer et vise les ennemis.'
+          : 'Dévorer · Avec des rats militaires sélectionnés, touche un cadavre pour gagner de la Viande.',
+        cible: (s) => enemy(s) ? world(enemy(s), 24, 12) : world(corpse(s), 26),
+        terminee: (s) => !enemy(s) && Sim.tutorialRaidCompleted(s) && meat.terminee(),
+      },
+      {
+        id: 'scavenge',
+        entree: (s) => Sim.prepareTutorialRaid(s, 'scavenge'),
+        texte: 'Sélectionne tes rats et active Charognard dans Suite. Après le combat, ils dévorent les cadavres tout seuls.',
+        cible: (s, ui) => hasArmy(s, ui) ? hud('scavengeAction') : hud('armySelect'),
+        terminee: Sim.tutorialRaidCompleted,
+      },
+      servedDish('festin', 'le Festin de la horde',
+        'On complète la Viande. Pour obtenir 4 rats gratuits, garde 4 places de population libres.',
+        (s) => Sim.prepareTutorialCooking(s, { foyer })),
+      {
+        id: 'braises',
+        texte: 'On allume le foyer. Envoie ton armée le tenir pour gagner des Épices. Les Rats y brûlent, retire les blessés !',
+        cible: () => world(foyer, 35),
+        entree: spices.entree,
+        terminee: () => foyer.holder === 0 && spices.terminee(),
+        suivant: (s) => Sim.prepareTutorialRaid(s, 'return'),
+      },
+      servedDish('bouillon', 'le Bouillon de la Décharge',
+        'Tour niveau 2 et stock complété. Ramène tes rats près de la tour pour qu’ils régénèrent leurs PV.'),
+      {
+        id: 'pantry',
+        entree: (s) => {
+          preserves.entree();
+          Sim.prepareTutorialRaid(s, 'pantry');
+        },
+        texte: 'On remplit le garde-manger adverse. Sa tour est sans défense. Touche Armée, puis le garde-manger pour voler des Conserves.',
+        cible: () => world(pantry, 34, 14),
+        terminee: (s) => Sim.tutorialRaidCompleted(s) && preserves.terminee(),
+      },
+      {
+        id: 'king',
+        entree: (s) => Sim.prepareTutorialRaid(s, 'king'),
+        texte: (s, ui) => {
+          if (!heroOfPlayer(s)) {
+            if (s.queues[0].some(({ type }) => type === 'hero')) return 'Ton Roi-Rat est en formation.';
+            return 'On t’offre des rubis. À la Grande Décharge, touche Héros pour recruter le Roi-Rat.';
+          }
+          if (ui.context.baseId) return 'Ton Roi-Rat est prêt. Ferme la sélection de la tour avec la croix.';
+          return 'On remet des cadavres près du Roi-Rat. Sélectionne-le et lance la Curée pour les dévorer après le combat.';
+        },
+        cible: (s, ui) => {
+          const king = heroOfPlayer(s);
+          if (!king) return towerButton(ui, 'heroAction');
+          if (ui.context.baseId) return hud('closeSelection');
+          return ui.selected.has(king.id) && ui.selected.size === 1
+            ? hud('kingFeastAction') : world(king, 25, 15);
+        },
+        terminee: Sim.tutorialRaidCompleted,
+        suivant: (s) => Sim.prepareTutorialRaid(s, 'peste'),
+      },
+      servedDish('peste', 'la Marmite de la Peste',
+        'Tour niveau 3 et stock complété. Les rats proches du lieu de cuisson volent de la vie en attaquant.'),
+      { id: 'end', terminee: () => false },
+    ];
+  }
+  const camp = nearest(state.camps.filter(({ espece }) => espece === 'sanglier'));
+  const campPopulation = (s) => s.monsters.filter((monster) => monster.camp === camp.name && monster.hp > 0).length;
+  const boarsAtStart = campPopulation(state);
+  const cache = nearest(state.caches);
+  const expedition = { x: tower.x + 500, y: tower.y };
   let cacheReadyAt;
   let campaignServings;
   const servingsAway = (s) => ['ragout', 'roti', 'banquet']
@@ -221,18 +303,18 @@ function cookingSteps(state) {
           const action = cooking ? 'Ton plat cuit.' : 'Touche ta cuisine de campagne et lance le Ragoût.';
           return action + ' L’adversaire voit la fumée du plat (le fumet) à travers le brouillard.';
         }
-        if (!chef(s)) {
+        if (!heroOfPlayer(s)) {
           if (s.queues[0].some(({ type }) => type === 'hero')) return 'Ton Grand Chef est en formation.';
           return 'On t’offre des rubis et de la Viande. Recrute le Grand Chef à la tour.';
         }
-        if (!Sim.tutorialCampFarEnough(s, chef(s))) return 'Sélectionne le Grand Chef et envoie-le vers l’anneau, loin de ta tour.';
+        if (!Sim.tutorialCampFarEnough(s, heroOfPlayer(s))) return 'Sélectionne le Grand Chef et envoie-le vers l’anneau, loin de ta tour.';
         return 'Sélectionne le Grand Chef, puis touche Camp. pour poser une cuisine de campagne.';
       },
       cible: (s, ui) => {
         const kitchen = s.fieldKitchens[0];
         if (kitchen) return ui.context.fieldKitchenId === kitchen.structureId
           ? hud('ragoutAction') : world(kitchen, 28, 14);
-        const hero = chef(s);
+        const hero = heroOfPlayer(s);
         if (!hero) return towerButton(ui, 'heroAction');
         if (!ui.selected.has(hero.id)) return hud('heroShortcut');
         return Sim.tutorialCampFarEnough(s, hero) ? hud('fieldKitchenAction') : world(expedition, 28);
@@ -290,16 +372,28 @@ export function createTutorialOverlay({ bubble, marker, end, ingredients, onExit
     render(tutorial, state, ui, viewport, deck, paused, confirmed) {
       const step = tutorial.step;
       const cooking = tutorial.chapter === 2;
+      const rats = cooking && Sim.isRats(state, 0);
       const finished = step.id === 'end';
       const reading = step.id === 'ingredients';
       end.hidden = paused || !finished;
       if (finished) {
-        updateText(endTitle, cooking ? 'Cuistots = préparer et protéger' : 'Chapitre 1 terminé');
-        updateText(endMessage, cooking
-          ? 'Les Rats, eux, volent leurs ingrédients sur les cadavres et chez toi.'
-          : '✓ On termine l’amélioration de ta tour.');
+        if (rats) {
+          updateText(endTitle, 'Rats = voler et dévorer');
+          updateText(endMessage, 'Les Cuistots, eux, cuisinent des bonus et protègent leur garde-manger.');
+        } else {
+          updateText(endTitle, cooking ? 'Cuistots = préparer et protéger' : 'Chapitre 1 terminé');
+          updateText(endMessage, cooking
+            ? 'Les Rats, eux, volent leurs ingrédients sur les cadavres et chez toi.'
+            : '✓ On termine l’amélioration de ta tour.');
+        }
         updateText(endButton, cooking ? 'Menu' : 'Continuer');
         endButton.onclick = cooking ? onExit : onContinue;
+      }
+      if (reading) {
+        ingredients.querySelector('[data-rats]').hidden = !rats;
+        updateText(ingredients.querySelector('p'), rats
+          ? 'Les Rats volent leurs ingrédients. Leurs plats renforcent la horde et l’aident à survivre.'
+          : 'Chaque plat donne un bonus à l’armée réunie autour du lieu de cuisson.');
       }
       ingredients.hidden = paused || !reading;
       bubble.hidden = paused || finished || reading;
