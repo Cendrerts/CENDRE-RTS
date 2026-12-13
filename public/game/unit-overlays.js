@@ -39,8 +39,12 @@ export function drawTeamMarker(ctx, feet, scale, team) {
   ctx.fill();
 }
 
-export function selectionRing(ctx, feet, size, scale, team) {
+export function selectionRing(ctx, feet, size, scale, team, dimmed = false) {
   ctx.save();
+  if (dimmed) {
+    ctx.globalAlpha *= 0.45;
+    ctx.setLineDash([4 / scale, 3 / scale]);
+  }
   ctx.strokeStyle = TEAM_COLORS[team];
   ctx.lineWidth = 2 / scale;
   ctx.beginPath();

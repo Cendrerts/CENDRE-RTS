@@ -340,15 +340,13 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #contextIdentity button[data-subgroup] {
+  min-width: 44px;
+  min-height: 44px;
   padding-inline: 6px;
 }
 
 #contextIdentity .hud-label {
   white-space: nowrap;
-}
-
-#contextIdentity #backToTypes .hud-label {
-  font-size: 25px;
 }
 
 #contextIdentity .identity-details {
