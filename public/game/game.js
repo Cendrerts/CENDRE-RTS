@@ -276,8 +276,8 @@ function clearSelection() {
   selectedMine = null;
   portraitTap.reset();
   fieldDoubleTap.reset();
-  updateUI();
   notify('Sélection vidée');
+  updateUI();
 }
 function selectType(t, scope = 'all') {
   fieldDoubleTap.reset();
@@ -307,8 +307,27 @@ let panelContext = {};
 let panelRoot = null;
 let panelSignature = '';
 let patrolArmed = false;
+let rallyArmed = false;
 let queueArmed = false;
 let queueSelection = '';
+
+function cancelRally() {
+  if (!rallyArmed) return;
+  rallyArmed = false;
+  notify('Ralliement annulé');
+}
+
+function toggleRally() {
+  if (rallyArmed) {
+    cancelRally();
+    return;
+  }
+  attackMoveArmed = false;
+  patrolArmed = false;
+  buildGhost = null;
+  rallyArmed = true;
+  notify('Ralliement · Touchez la carte');
+}
 
 let observedBuildSession;
 let observedBuildFailure = 0;
@@ -909,7 +928,7 @@ function handleFieldTap(e, duration) {
     clearSelection();
     return;
   }
-  const buildingId = selected.size ? null : openedRallyBuildingId();
+  const buildingId = rallyArmed && !selected.size && openedRallyBuildingId();
   if (buildingId && duration < 550) {
     let hit = null;
     resolveTap(state, player, selected, p, scale, (candidate) => { hit = candidate; }, { rally: true });
@@ -925,9 +944,12 @@ function handleFieldTap(e, duration) {
       const command = panelContext.producerIds
         ? selectedRallyCommand(state, player, panelContext.producerIds, destination)
         : { ...destination, kind: 'setRally', buildingId };
+      rallyArmed = false;
+      notify('');
       panelCommand(command);
       return;
     }
+    cancelRally();
   }
   const resolved = resolveTap(state, player, selected, p, scale, (target) => {
     tapFlash = { ...target, started: performance.now() };
@@ -1982,6 +2004,7 @@ function updateTutorial(now) {
     ingredientsRead: tutorialIngredientsRead,
     selected,
     context: panelContext,
+    rallyArmed,
     submenu,
     placement: buildGhost?.option.id,
     deckFolded,
@@ -2639,6 +2662,7 @@ touchUI = initTouchUI({
   },
   attack: () => {
     patrolArmed = false;
+    cancelRally();
     attackMoveArmed = !attackMoveArmed;
     syncAttackButtons();
     notify(attackMoveArmed ? 'Attaque-déplacement · Touchez le sol' : 'Attaque-déplacement annulée');
@@ -2806,7 +2830,7 @@ const deckHandle = $('#deckHandle');
 const deckSummary = $('#deckSummary');
 
 function updateDeckActivity(now) {
-  if (!running || paused) return;
+  if (!running || paused || rallyArmed) return;
   if (orderPageDeadline && now >= orderPageDeadline && !deckPresses.size) {
     closeOrderPage();
     deckActivity.press(now);
@@ -2858,6 +2882,7 @@ const deckPresses = new Set();
 let suppressDeckClick = false;
 commandDeck.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
+  if (!event.target.closest('#rallyAction')) cancelRally();
   suppressDeckClick = false;
   if (!event.isPrimary || event.target.closest('#joystick')) return;
   deckSwipe = {
@@ -3313,12 +3338,6 @@ function buildingPages(model) {
   if (model.mode === 'research') return [researchPage('Améliorations', UPGRADES)];
   if (model.mode === 'fieldKitchen') return [page('Plats', dishControls(model))];
   const primary = recruitControls(model);
-  if (model.spellResearch) {
-    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
-  }
-  if (model.shieldResearch) {
-    return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];
-  }
   if (model.art === 'base' && model.mode === 'producer') {
     const upgrade = model.upgrade;
     primary.push(order('Améliorer', { kind: 'upgradeMain' }, {
@@ -3332,6 +3351,19 @@ function buildingPages(model) {
     }));
     primary.push(control('Cuisine', () => openSubmenu('Plats'), { id: 'dishesAction', art: iconSvg('right') }));
   }
+  if (model.mode === 'producer' && openedRallyBuildingId()) {
+    primary.push(control('Ralliement', toggleRally, {
+      id: 'rallyAction',
+      art: iconSvg('rally'),
+      pressed: rallyArmed,
+    }));
+  }
+  if (model.spellResearch) {
+    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
+  }
+  if (model.shieldResearch) {
+    return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];
+  }
   return paginateActions(primary, primary.length > 4 ? 3 : 4).map((items) => page('Unités', items));
 }
 
@@ -3339,6 +3371,7 @@ function buildControls(model) {
   const worker = model.units.find((unit) => unit.type === 'commis');
   if (!worker) return [];
   const startPlacement = (option, instruction) => {
+    cancelRally();
     buildGhost = { option, workerId: worker.id };
     openSubmenu('Placement');
     notify(instruction);
@@ -3389,6 +3422,7 @@ const attackCard = {
 
 function extraOrders() {
   const patrol = control('Patrouiller', () => {
+    cancelRally();
     patrolArmed = !patrolArmed;
     attackMoveArmed = false;
     notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
@@ -3995,6 +4029,7 @@ function renderContextPanel() {
   if (pendingCancellations.size) model.queue = model.queue.filter(({ id }) => !pendingCancellations.has(id));
   const scope = JSON.stringify([player, model.mode, panelContext, selectionKey]);
   if (scope !== selectionScope) {
+    cancelRally();
     pageIndex = 0;
     resetSubmenu();
     selectionScope = scope;

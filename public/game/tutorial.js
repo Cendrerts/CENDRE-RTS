@@ -85,10 +85,12 @@ function tutorialSteps(state) {
     },
     {
       id: 'rally',
-      texte: (s, ui) => ui.context.producerId === building(s)?.id
-        ? 'Touche le terrain pour poser le point de ralliement.'
-        : 'On termine le chantier pour toi. Touche le bâtiment, puis le terrain.',
-      cible: (s, ui) => ui.context.producerId === building(s)?.id ? null : world(building(s), 29),
+      texte: (s, ui) => {
+        if (ui.rallyArmed) return 'Touche le terrain pour poser le point de ralliement.';
+        if (ui.context.producerId === building(s)?.id) return 'Touche « Ralliement » dans le panneau.';
+        return 'On termine le chantier pour toi. Touche le bâtiment.';
+      },
+      cible: (s, ui) => ui.rallyArmed ? null : producer(s, ui, 'rallyAction'),
       terminee: (s) => Boolean(building(s)?.rally),
       suivant: (s) => Sim.grantTutorialRubies(s, 200),
     },

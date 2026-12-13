@@ -92,6 +92,12 @@ for (const faction of ['cuistots', 'rats']) {
   assert.equal(Sim.isUnderConstruction(state, slot), false);
 
   expectStep('rally');
+  assert.equal(lesson.step.cible(state, ui).point, slot);
+  ui.context = { producerId: slot.id };
+  assert.equal(lesson.step.cible(state, ui).id, 'rallyAction');
+  ui.rallyArmed = true;
+  assert.equal(lesson.step.cible(state, ui), null);
+  ui.rallyArmed = false;
   assert(Sim.setRally(state, 0, { buildingId: slot.id, x: slot.x - 40, y: slot.y }));
   const beforeMilitaryGift = state.rubies[0];
   advance();
