@@ -31,7 +31,7 @@ let toast;
 const ui = vm.createContext({
   state, Sim, orderIds, activeUnitType: null, resolveTap, isEmptyTap, selectedProducers, selectedRallyCommand, selectedRecruitCommand, paginateActions,
   player: 0, selected: new Set(), scale: 1, running: true, paused: false, net: false,
-  attackMoveArmed: false, patrolArmed: false, rallyArmed: false, buildGhost: null,
+  attackMoveArmed: false, patrolArmed: false, spellArmed: null, rallyArmed: false, buildGhost: null,
   fieldDoubleTap: createFieldDoubleTap(), portraitTap: createFieldDoubleTap(),
   performance, world: point => point,
   notify(message) {

@@ -54,7 +54,7 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
     performance: { now: () => 10 },
     world: () => point,
     buildGhost: null,
-    rallyArmed: null,
+    spellArmed: null, rallyArmed: null,
     armyRallySelection: null,
     addingSelection: false,
     fieldDoubleTap: createFieldDoubleTap(),

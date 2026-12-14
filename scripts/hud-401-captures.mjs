@@ -258,10 +258,11 @@ try {
   assert.equal(await locator('#backToTypes').count(), 0);
 
   await prepare('mixedHero', 1);
-  assert.deepEqual(await cells(), ['armyAttack', null, 'scavengeAction', 'contextNext']);
-  assert.equal(await locator('[data-subgroup="knight"]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await cells(), ['armyAttack', null, null, 'contextNext']);
+  assert.equal(await locator('[data-subgroup="knight"]').getAttribute('aria-pressed'), 'false');
   await tap('[data-subgroup="hero"]');
-  assert.deepEqual(await cells(), ['armyAttack', 'kingFeastAction', 'scavengeAction', 'contextNext']);
+  assert.deepEqual(await cells(), ['armyAttack', 'kingFeastAction', null, 'contextNext']);
+  await tap('#contextNext');
   await tap('#scavengeAction');
   assert.deepEqual((await inspect()).units.map(({ scavengeDisabled }) => Boolean(scavengeDisabled)), [false, false, true]);
 

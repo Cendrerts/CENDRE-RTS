@@ -31,7 +31,7 @@ function near(actual, expected, tolerance) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual}, attendu ${expected} ± ${tolerance}`);
 }
 
-function volley(state, shamans, targets) {
+function volley(state, shamans, targets, spells = []) {
   for (const [index, shaman] of shamans.entries()) {
     const target = targets[index];
     if (!target) continue;
@@ -40,7 +40,13 @@ function volley(state, shamans, targets) {
   }
   Sim.visibility(state);
   Sim.tick(state, step);
-  for (const shaman of shamans) shaman.cool = 100;
+  for (const [index, shaman] of shamans.entries()) {
+    shaman.cool = 100;
+    if (!targets[index]) continue;
+    for (const spell of spells) {
+      command(state, rats, { kind: 'castSpell', spell, casterIds: [shaman.id], targetId: targets[index].id });
+    }
+  }
 }
 
 const research = arena();
@@ -97,12 +103,12 @@ assert.equal(guard.slowUntil, undefined);
 assert.equal(guard.poisonUntil, undefined);
 near(neighbourHp - neighbour.hp, Sim.stats('mage', rats, fight).damage, 0.0001);
 fight.upgrades[rats].ralentissement = 1;
-volley(fight, [shaman], [guard]);
+volley(fight, [shaman], [guard], ['ralentissement']);
 near(guard.slowUntil - fight.time, 4, 0.0001);
 assert.equal(neighbour.slowUntil, undefined);
 const initialSlow = guard.slowUntil;
 advance(fight, 0.2);
-volley(fight, [otherShaman], [guard]);
+volley(fight, [otherShaman], [guard], ['ralentissement']);
 assert(guard.slowUntil > initialSlow, 'Un deuxième Chaman rafraîchit le ralentissement.');
 assert.equal(guard.poisonUntil, undefined);
 
@@ -134,19 +140,17 @@ venom.upgrades[cooks].defense = 2;
 const victim = addUnit(venom, 'knight', cooks, 950, 850);
 const casters = [800, 850, 900].map((y) => addUnit(venom, 'mage', rats, 870, y));
 const splashVictim = addUnit(venom, 'commis', cooks, 950, 880);
-command(venom, rats, { kind: 'setSpells', ids: casters.map(({ id }) => id), enabled: false });
 volley(venom, casters, casters.map(() => victim));
 assert.equal(victim.slowUntil, undefined);
 assert.equal(victim.poisonUntil, undefined);
-command(venom, rats, { kind: 'setSpells', ids: casters.map(({ id }) => id), enabled: true });
-volley(venom, casters, [victim]);
+volley(venom, casters, [victim], ['ralentissement', 'poison']);
 const firstPoison = victim.poisonUntil;
 assert.equal(firstPoison, venom.time + SPELLS.poison.effectDuration);
 assert.equal(victim.slowUntil, venom.time + SPELLS.ralentissement.effectDuration);
 assert.equal(splashVictim.poisonUntil, undefined);
 assert.equal(splashVictim.slowUntil, undefined);
 advance(venom, 0.25);
-volley(venom, casters, [null, victim, victim]);
+volley(venom, casters, [null, victim, victim], ['poison']);
 assert(victim.poisonUntil > firstPoison);
 const afterVolley = victim.hp;
 const restored = Sim.restore(Sim.serialize(venom));
@@ -184,7 +188,7 @@ const parallel = arena();
 parallel.upgrades[rats] = { ...research.upgrades[rats] };
 const shamans = [800, 900, 1000, 1100].map((y) => addUnit(parallel, 'mage', rats, 870, y));
 const targets = shamans.map(({ y }) => addUnit(parallel, 'commis', cooks, 950, y));
-volley(parallel, shamans, targets);
+volley(parallel, shamans, targets, ['ralentissement', 'poison']);
 for (const target of targets) {
   assert(target.slowUntil > parallel.time);
   assert(target.poisonUntil > parallel.time);
@@ -194,12 +198,12 @@ volley(parallel, shamans, [freshTarget]);
 assert.equal(freshTarget.slowUntil, undefined);
 assert.equal(freshTarget.poisonUntil, undefined);
 advance(parallel, SPELLS.ralentissement.cooldown - 2 * step);
-volley(parallel, shamans, [freshTarget]);
+volley(parallel, shamans, [freshTarget], ['ralentissement']);
 assert(freshTarget.slowUntil > parallel.time);
 assert.equal(freshTarget.poisonUntil, undefined);
 const freshSlow = freshTarget.slowUntil;
 advance(parallel, SPELLS.poison.cooldown - SPELLS.ralentissement.cooldown - step);
-volley(parallel, shamans, [freshTarget]);
+volley(parallel, shamans, [freshTarget], ['poison']);
 assert.equal(freshTarget.slowUntil, freshSlow);
 assert(freshTarget.poisonUntil > parallel.time);
 

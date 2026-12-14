@@ -1,5 +1,5 @@
 import { restorePrivateAbilities } from './snapshot-units.js';
-import { autoSpellsCard, groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
+import { groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { ATTACK_ONE_ICON_PATH, GROUP_HEAL_ICON_PATH, POISON_ICON_PATH, SHIELD_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
@@ -271,6 +271,7 @@ function viewportUnits(t) {
   return unitsOfType(state.units, player, t, cameraBounds(ox, oy, scale, viewWidth, viewHeight));
 }
 function replaceSelection(ids) {
+  spellArmed = null;
   selected = ids;
   activeUnitType = null;
 }
@@ -323,6 +324,7 @@ let panelRoot = null;
 let panelSignature = '';
 let patrolArmed = false;
 let rallyArmed = false;
+let spellArmed = null;
 let queueArmed = false;
 let queueSelection = '';
 
@@ -333,6 +335,7 @@ function cancelRally() {
 }
 
 function toggleRally() {
+  spellArmed = null;
   if (rallyArmed) {
     cancelRally();
     return;
@@ -933,6 +936,30 @@ canvas.addEventListener('wheel', (e) => {
 let tapFlash = null;
 function handleFieldTap(e, duration) {
   const p = world(e);
+  if (spellArmed) {
+    fieldDoubleTap.reset();
+    const casterIds = currentOrderIds('mage');
+    const { targets = [] } = Sim.spellStatus(state, player, spellArmed, casterIds);
+    let target = null;
+    let nearest = 40 / scale;
+    for (const enemy of targets) {
+      const position = net ? motion.position(enemy, performance.now()) : enemy;
+      const distance = Math.hypot(position.x - p.x, position.y - p.y);
+      if (distance <= nearest) {
+        nearest = distance;
+        target = enemy;
+      }
+    }
+    if (!target) {
+      notify('Cible invalide');
+      return;
+    }
+    const spell = spellArmed;
+    spellArmed = null;
+    notify('');
+    panelCommand({ kind: 'castSpell', spell, casterIds, targetId: target.id });
+    return;
+  }
   if (buildGhost) {
     fieldDoubleTap.reset();
     if (duration < 550) chooseBuildTarget(p);
@@ -1891,6 +1918,7 @@ function draw() {
   drawFog();
   drawFieldKitchens();
   drawRally();
+  if (spellArmed) drawSpellRange();
   const fumets = activeFumets();
   const fumetTime = performance.now();
   drawFumets(fumets, fumetTime);
@@ -2456,6 +2484,30 @@ function drawOrderQueues() {
   ctx.restore();
 }
 
+function drawSpellRange() {
+  const { ready, targets } = Sim.spellStatus(state, player, spellArmed, currentOrderIds('mage'));
+  if (!ready.length) return;
+  // Avant le tap, prévisualiser le Chaman du couple lanceur-ennemi le plus proche.
+  let caster = ready[0];
+  let nearest = Infinity;
+  for (const target of targets) {
+    const candidate = Sim.closestCaster(ready, target);
+    const distance = Math.hypot(candidate.x - target.x, candidate.y - target.y);
+    if (distance < nearest) {
+      nearest = distance;
+      caster = candidate;
+    }
+  }
+  const position = net ? motion.position(caster, performance.now()) : caster;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(position.x, position.y, Sim.stats('mage', player, state).range, 0, 2 * Math.PI);
+  ctx.strokeStyle = spellArmed === 'poison' ? '#b2f64d' : '#69ddf2';
+  ctx.lineWidth = 2 / scale;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawRally() {
   const { buildings, rallyLines, rallyFlags } = buildingSelectionVisuals(state, player, panelContext);
   ctx.save();
@@ -2676,6 +2728,7 @@ touchUI = initTouchUI({
     else Sim.steer(state, ids, dx, dy);
   },
   attack: () => {
+    spellArmed = null;
     patrolArmed = false;
     cancelRally();
     attackMoveArmed = !attackMoveArmed;
@@ -2845,7 +2898,7 @@ const deckHandle = $('#deckHandle');
 const deckSummary = $('#deckSummary');
 
 function updateDeckActivity(now) {
-  if (!running || paused || rallyArmed) return;
+  if (!running || paused || rallyArmed || spellArmed) return;
   if (orderPageDeadline && now >= orderPageDeadline && !deckPresses.size) {
     closeOrderPage();
     deckActivity.press(now);
@@ -2897,6 +2950,7 @@ const deckPresses = new Set();
 let suppressDeckClick = false;
 commandDeck.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
+  if (spellArmed && !event.target.closest('#' + spellArmed + 'Action')) spellArmed = null;
   if (!event.target.closest('#rallyAction')) cancelRally();
   suppressDeckClick = false;
   if (!event.isPrimary || event.target.closest('#joystick')) return;
@@ -3235,8 +3289,8 @@ function panelCommand(command) {
   else if (command.kind === 'setRally') Sim.setRally(state, player, command);
   else if (command.kind === 'setScavenge')
     Sim.setScavenge(state, player, command.ids, command.enabled);
-  else if (command.kind === 'setSpells') {
-    const refusal = Sim.setSpells(state, player, command.ids, command.enabled);
+  else if (command.kind === 'castSpell') {
+    const refusal = Sim.castSpell(state, player, command);
     if (refusal) notify(refusal);
   } else if (command.kind === 'unitAbility') {
     const { reason: refusal } = Sim.unitAbility(state, player, command.ability, command.ids);
@@ -3435,6 +3489,28 @@ const attackCard = {
   effect: 'Fais avancer tes unités vers le point touché en attaquant les ennemis rencontrés.',
 };
 
+function spellControl(spell) {
+  const { name, cooldown } = SPELLS[spell];
+  const { ready, reason, remaining, readyAt } = Sim.spellStatus(state, player, spell, currentOrderIds('mage'));
+  const pressed = spellArmed === spell;
+  const label = remaining ? name + ' · ' + remaining + ' s' : name;
+  return control(label, () => {
+    cancelRally();
+    attackMoveArmed = false;
+    patrolArmed = false;
+    spellArmed = pressed ? null : spell;
+    notify(pressed ? name + ' annulé' : name + ' · Touchez un ennemi');
+  }, {
+    id: spell + 'Action', art: iconSvg(spell), actionTone: 'ability', pressed,
+    card: { name, effect: spellResearchEffects[spell] },
+    reason: pressed ? null : reason,
+    detail: reason === "Recherche à l'Autel" ? reason : null,
+    readyCount: ready.length,
+    ariaLabel: label + ' · Chamans prêts : ' + ready.length,
+    ...cooldownProgress(readyAt, cooldown),
+  });
+}
+
 function extraOrders() {
   const patrol = control('Patrouiller', () => {
     cancelRally();
@@ -3467,7 +3543,21 @@ function extraOrders() {
     id: 'stopAction', art: iconSvg('stop'), actionTone: 'stop',
     card: { name: 'Stop', effect: 'Arrête tes unités et vide leur file d’ordres.' },
   });
-  return [patrol, queue, hold, stop];
+  const orders = [patrol, queue, hold, stop];
+  if (Sim.isRats(state, player)) {
+    const ids = currentOrderIds();
+    const recipients = new Set(ids);
+    const subgroup = state.units.filter((unit) => recipients.has(unit.id));
+    const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
+    const allActive = active === subgroup.length;
+    const scavenge = order('Charognard', { kind: 'setScavenge', ids, enabled: !allActive }, {
+      id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
+      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
+      pressed: allActive || (active ? 'mixed' : false),
+    });
+    orders.push(scavenge);
+  }
+  return orders;
 }
 
 function unitActions(model) {
@@ -3491,7 +3581,6 @@ function unitActions(model) {
   }
 
   let ability = null;
-  let scavenge = null;
   const rats = Sim.isRats(state, player);
   if (commandType === 'hero') {
     const abilities = Sim.abilityState(state, player);
@@ -3507,35 +3596,15 @@ function unitActions(model) {
         reason: fieldKitchenReason(),
       });
   }
-  if (rats) {
-    const recipients = new Set(ids);
-    const subgroup = model.units.filter((unit) => recipients.has(unit.id));
-    if (commandType === 'mage') {
-      const casters = subgroup.filter((unit) => unit.type === 'mage');
-      const active = casters.filter((unit) => !unit.spellsDisabled).length;
-      ability = order('Sorts auto', {
-        kind: 'setSpells',
-        ids: currentOrderIds('mage'),
-        enabled: active !== casters.length,
-      }, {
-        id: 'autoSpellsAction', art: iconSvg('special'), actionTone: 'ability', card: autoSpellsCard,
-        pressed: active === casters.length || (active ? 'mixed' : false),
-      });
-    }
-    const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
-    const allActive = active === subgroup.length;
-    scavenge = order('Charognard', { kind: 'setScavenge', ids, enabled: !allActive }, {
-      id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
-      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
-      pressed: allActive || (active ? 'mixed' : false),
-    });
+  if (rats && commandType === 'mage') {
+    return [attack, spellControl('ralentissement'), spellControl('poison'), suite];
   }
   if (!rats) {
     const heal = ability ?? unitAbilityControl('groupHeal', 'Soin', 'groupHeal', groupHealCard);
     const shield = unitAbilityControl('shield', 'Bouclier', 'bouclier', shieldCard);
     return [attack, heal, shield, suite];
   }
-  return [attack, ability, scavenge, suite];
+  return [attack, ability, null, suite];
 }
 
 function submenuPages(model) {
@@ -3639,6 +3708,7 @@ function completePortraitDoubleTap() {
 }
 
 function showUnitType(type) {
+  spellArmed = null;
   resetSubmenu();
   activeUnitType = activeUnitType === type ? null : type;
 }
@@ -3833,6 +3903,12 @@ function createHUDCard(item, scope) {
   label.className = 'hud-label';
   label.textContent = item.label;
   button.append(label);
+  if (item.readyCount !== undefined) {
+    const badge = document.createElement('span');
+    badge.className = 'spell-count';
+    badge.textContent = item.readyCount;
+    button.append(badge);
+  }
   if (item.detail || (item.showCost !== false && card.cost)) {
     const details = document.createElement('small');
     if (item.detail) details.textContent = item.detail;
@@ -4045,6 +4121,7 @@ function renderContextPanel() {
   if (pendingCancellations.size) model.queue = model.queue.filter(({ id }) => !pendingCancellations.has(id));
   const scope = JSON.stringify([player, model.mode, panelContext, selectionKey]);
   if (scope !== selectionScope) {
+    spellArmed = null;
     cancelRally();
     pageIndex = 0;
     resetSubmenu();
@@ -4087,7 +4164,8 @@ function renderContextPanel() {
   const index = Math.min(submenu ? subpage : pageIndex, Math.max(0, activePages.length - 1));
   const active = activePages[index] || page('', []);
   if (panelRoot.querySelector('.action-card-pressed')) return;
-  const items = Array.from({ length: 4 }, (_, slot) => active.items[slot]);
+  const slots = submenu === 'Suite' ? active.items.length : 4;
+  const items = Array.from({ length: slots }, (_, slot) => active.items[slot]);
   if (submenu === 'Construire' || activePages.length > 1) {
     const next = (index + 1) % activePages.length;
     const closesBuild = submenu === 'Construire' && next === 0;

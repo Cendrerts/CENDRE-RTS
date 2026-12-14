@@ -81,11 +81,6 @@ export const towerBoostCards = {
   },
 };
 
-export const autoSpellsCard = {
-  name: 'Sorts auto',
-  effect: 'Active ou désactive le lancement automatique des sorts recherchés sur la cible de ton Chaman.',
-};
-
 const { groupHeal, shield } = SPELLS;
 const shieldReduction = percent(1 - shield.damageMultiplier);
 export const groupHealCard = {
@@ -101,8 +96,8 @@ export const shieldCard = {
 
 export const spellResearchEffects = {
   bouclier: `Réduit de ${shieldReduction} les dégâts directs reçus par chaque Garde-Manger prêt.`,
-  ralentissement: `Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s par Chaman.`,
-  poison: `Inflige ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, en ignorant les protections. Recharge de ${SPELLS.poison.cooldown} s par Chaman.`,
+  ralentissement: `Touchez le sort puis un ennemi. Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s pour chacun de tes Chamans.`,
+  poison: `Touchez le sort puis un ennemi. Inflige ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, en ignorant les protections. Recharge de ${SPELLS.poison.cooldown} s pour chacun de tes Chamans.`,
 };
 
 export function rankCard(upgrade, faction) {
