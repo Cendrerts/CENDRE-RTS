@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { resolveTap, isEmptyTap } from '../public/game/tap.js';
-import { createFieldDoubleTap, selectedProducers, selectedRallyCommand, selectedRecruitCommand } from '../public/game/selection.js';
+import { orderIds, createFieldDoubleTap, selectedProducers, selectedRallyCommand, selectedRecruitCommand } from '../public/game/selection.js';
 import { panelModel, paginateActions } from '../public/game/panel.js';
 
 // Comme order-feedback.mjs, exécuter les gestionnaires du jeu sans le DOM.
@@ -29,7 +29,7 @@ const original = { x: 720, y: 440 };
 first.rally = { ...original };
 let toast;
 const ui = vm.createContext({
-  state, Sim, resolveTap, isEmptyTap, selectedProducers, selectedRallyCommand, selectedRecruitCommand, paginateActions,
+  state, Sim, orderIds, activeUnitType: null, resolveTap, isEmptyTap, selectedProducers, selectedRallyCommand, selectedRecruitCommand, paginateActions,
   player: 0, selected: new Set(), scale: 1, running: true, paused: false, net: false,
   attackMoveArmed: false, patrolArmed: false, rallyArmed: false, buildGhost: null,
   fieldDoubleTap: createFieldDoubleTap(), portraitTap: createFieldDoubleTap(),
@@ -49,7 +49,7 @@ const ui = vm.createContext({
   unitCard() {},
   SPELLS: {},
 });
-const functions = ['clearSelection', 'cancelRally', 'toggleRally', 'openedRallyBuildingId',
+const functions = ['currentOrderIds', 'replaceSelection', 'clearSelection', 'cancelRally', 'toggleRally', 'openedRallyBuildingId',
   'handleFieldTap', 'buildingPages', 'panelCommand', 'recruitControls', 'recruitReasonText'];
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('let pageIndex = '));
 vm.runInContext(controls + functions.map(gameFunction).join('\n'), ui);
