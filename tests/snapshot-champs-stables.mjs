@@ -534,6 +534,9 @@ Object.assign(shaman, { x: 870, y: 850, target: guard, hold: true });
 Object.assign(guard, { x: 950, y: 850, hold: true, cool: 100 });
 Sim.visibility(match.sim);
 Sim.tick(match.sim, 0.05);
+for (const spell of ['ralentissement', 'poison']) {
+  command(match.sim, spellTeam, { kind: 'castSpell', spell, casterIds: [shaman.id], targetId: guard.id });
+}
 assert(guard.slowUntil > match.sim.time && guard.poisonUntil > match.sim.time);
 match.snapshot(replacement);
 client.socket.receive(replacement.messages.at(-1));

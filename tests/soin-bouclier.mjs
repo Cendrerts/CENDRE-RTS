@@ -166,6 +166,7 @@ state.upgrades[0].defense = 0;
 const shaman = unit(state, 'mage', 1, 870, 870);
 state.upgrades[1].poison = 1;
 volley(state, shaman, guard);
+command(state, 1, { kind: 'castSpell', spell: 'poison', casterIds: [shaman.id], targetId: guard.id });
 before = guard.hp;
 advance(state, 1);
 near(before - guard.hp, SPELLS.poison.damagePerSecond);

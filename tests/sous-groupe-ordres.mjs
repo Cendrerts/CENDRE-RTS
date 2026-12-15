@@ -55,10 +55,12 @@ const hold = {};
 const ui = vm.createContext({
   Sim, SPELLS, orderIds, selected, state: rats, player: 0, activeUnitType: null,
   running: true, paused: false, net: true, scale: 1, buildGhost: null,
-  rallyArmed: false, attackMoveArmed: false, patrolArmed: false, queueArmed: false,
-  attackCard: {}, autoSpellsCard: {}, groupHealCard: {}, shieldCard: {},
+  spellArmed: null, rallyArmed: false, attackMoveArmed: false, patrolArmed: false, queueArmed: false,
+  attackCard: {}, spellResearchEffects: {}, groupHealCard: {}, shieldCard: {},
   fieldDoubleTap: { reset() {} },
   world: (point) => point,
+  motion: { position: (unit) => unit },
+  performance,
   resolveTap: (state, team, recipients, point) => {
     assert.deepEqual([...recipients], ui.net ? expected : [...selected]);
     return point.target ? { kind: 'attack', target: point.target } : { kind: 'move' };
@@ -76,7 +78,7 @@ const ui = vm.createContext({
   notify() {},
 });
 const handlers = ['pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'handleFieldTap',
-  'extraOrders', 'unitActions', 'panelCommand', 'unitAbilityControl', 'cooldownProgress'];
+  'extraOrders', 'spellControl', 'unitActions', 'panelCommand', 'unitAbilityControl', 'cooldownProgress'];
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('const page = '));
 const holdHandler = source.slice(source.indexOf("$('#hold').onclick"), source.indexOf('function applySettings('));
 vm.runInContext(controls + holdHandler + handlers.map(handler).join('\n'), ui);
@@ -106,8 +108,31 @@ issue(tap, (unit) => unit.patrol?.points.length === 2);
 queue.activate();
 issue(tap, (unit) => unit.orderQueue.length === 1);
 issue(() => ui.handleFieldTap({ x: 1150, y: 850 }, 10), (unit) => unit.orderQueue.length === 2);
-const scavenge = ui.unitActions({ units: rats.units }).find((item) => item?.id === 'scavengeAction');
+const main = ui.unitActions({ units: rats.units });
+assert.equal(main[1].reason, "Recherche à l'Autel");
+assert.equal(main[2].reason, "Recherche à l'Autel");
+assert(!main.some((item) => item?.id === 'scavengeAction'));
+const scavenge = ui.extraOrders().find((item) => item?.id === 'scavengeAction');
 issue(scavenge.activate, (unit) => unit.scavengeDisabled);
+rats.upgrades[0].poison = 1;
+const poison = ui.spellControl('poison');
+assert.equal(poison.readyCount, 5);
+assert.equal(poison.reason, null);
+ui.scale = 2;
+ui.attackMoveArmed = true;
+poison.activate();
+assert.equal(ui.attackMoveArmed, false);
+assert.equal(ui.spellArmed, 'poison');
+const beforeCast = sent.length;
+ui.handleFieldTap({ x: enemy.x + 21, y: enemy.y }, 10);
+assert.equal(sent.length, beforeCast);
+assert.equal(ui.spellArmed, 'poison');
+ui.handleFieldTap({ x: enemy.x + 20, y: enemy.y }, 10);
+assert.equal(ui.spellArmed, null);
+assert.deepEqual(sent.at(-1), { kind: 'castSpell', spell: 'poison', casterIds: expected, targetId: enemy.id });
+command(rats, 0, sent.at(-1));
+assert.equal(ui.spellControl('poison').readyCount, 4);
+ui.scale = 1;
 const groups = createControlGroups();
 assignGroup(groups, 1, ui.currentOrderIds(), rats.units, 0);
 assert.deepEqual(groups[1], expected);

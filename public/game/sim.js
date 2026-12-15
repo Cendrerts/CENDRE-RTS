@@ -949,6 +949,7 @@ function migrateState(s, repairHarvest = true) {
   const hadHeroProgress = Object.hasOwn(s, legacyProgressKey);
   delete s[legacyProgressKey];
   for (const unit of s.units ?? []) {
+    if (repairHarvest) delete unit.spellsDisabled;
     const hadProgress = Object.hasOwn(unit, 'level') || Object.hasOwn(unit, 'xp');
     if (hadProgress || hadHeroProgress) {
       delete unit.level;
@@ -1827,6 +1828,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   });
 }
 function resetUnitOrder(unit, target, retreat, attackDestination) {
+  delete unit.pendingSpell;
   clearBuildOrder(unit);
   unit.orderQueue = [];
   unit.queueActive = false;
@@ -1922,39 +1924,69 @@ function tickGroupHeal(unit, time, dt) {
   }
 }
 
-function setSpells(s, team, ids, enabled) {
+function spellStatus(s, team, spell, casterIds) {
+  const ready = [];
+  if (!isRats(s, team) || (spell !== 'poison' && spell !== 'ralentissement')) {
+    return { ready, reason: 'Sort indisponible' };
+  }
+  if (!(s.upgrades[team][spell] >= SPELLS[spell].level)) {
+    return { ready, reason: "Recherche à l'Autel" };
+  }
+  const ids = new Set(Array.isArray(casterIds) ? casterIds : []);
+  const field = spell === 'poison' ? 'poisonReadyAt' : 'slowReadyAt';
+  let readyAt = Infinity;
+  let approaching = false;
+  for (const unit of s.units) {
+    if (unit.team !== team || unit.type !== 'mage' || unit.hp <= 0 || !ids.has(unit.id)) continue;
+    if (unit.pendingSpell === spell) {
+      approaching = true;
+      continue;
+    }
+    const time = unit[field] ?? 0;
+    if (time <= s.time + 1e-9) ready.push(unit);
+    readyAt = Math.min(time, readyAt);
+  }
+  if (!ready.length) {
+    if (readyAt === Infinity) return { ready, reason: approaching ? 'Lancement en cours' : 'Sélectionnez un Chaman' };
+    const remaining = Math.ceil(readyAt - s.time);
+    return { ready, readyAt, remaining, reason: 'Recharge · ' + remaining + ' s' };
+  }
+  const targets = s.units.filter((unit) => unit.team === 1 - team && unit.hp > 0 && canSee(s, team, unit));
+  return { ready, targets, reason: targets.length ? null : 'Aucune cible visible' };
+}
+
+function closestCaster(ready, target) {
+  return ready.reduce((best, unit) => distanceSquared(unit, target) < distanceSquared(best, target) ? unit : best);
+}
+
+function castSpell(s, team, { spell, casterIds, targetId }) {
   if (s.winner !== null) return 'La partie est terminée.';
-  if (!isRats(s, team) || typeof enabled !== 'boolean') return 'Commande de sorts indisponible.';
-  const selectedIds = new Set(ids);
-  const shamans = s.units.filter((unit) =>
-    unit.team === team && unit.type === 'mage' && unit.hp > 0 && selectedIds.has(unit.id));
-  if (!shamans.length) return 'Sélectionnez un Chaman à vous.';
-  for (const unit of shamans) {
-    if (enabled) delete unit.spellsDisabled;
-    else unit.spellsDisabled = true;
+  const { ready, targets, reason } = spellStatus(s, team, spell, casterIds);
+  if (!ready.length) return reason;
+  const target = targets.find((unit) => unit.id === targetId);
+  if (!target) return 'Cible invalide';
+  const caster = closestCaster(ready, target);
+  cancelDevour(caster);
+  resetUnitOrder(caster, target, false, null);
+  caster.path = [];
+  caster.pendingSpell = spell;
+  if (distanceSquared(caster, target) <= stats(caster.type, team, s).range ** 2) {
+    releaseSpell(s, caster, target);
   }
   return null;
 }
 
-function applyShamanSpells(s, shaman, target) {
-  if (shaman.type !== 'mage' || shaman.spellsDisabled || !isRats(s, shaman.team) ||
-      target.hp <= 0 || target.team !== 1 - shaman.team || target.base || target.structure) return;
-  const levels = s.upgrades[shaman.team];
-  const slow = SPELLS.ralentissement;
-  const poison = SPELLS.poison;
-  const slowReady = levels.ralentissement >= slow.level && (shaman.slowReadyAt ?? 0) <= s.time + 1e-9;
-  const poisonReady = levels.poison >= poison.level && (shaman.poisonReadyAt ?? 0) <= s.time + 1e-9;
-  const newSlow = slowReady && !(target.slowUntil > s.time + 1e-9);
-  const newPoison = poisonReady && !(target.poisonUntil > s.time + 1e-9);
-  // Privilégier les nouveaux effets, puis rafraîchir ceux déjà actifs.
-  if (poisonReady && (newPoison || !newSlow)) {
-    shaman.poisonReadyAt = s.time + poison.cooldown;
-    target.poisonUntil = s.time + poison.effectDuration;
-    target.poisonSource = { id: shaman.id, team: shaman.team };
-  }
-  if (slowReady && (newSlow || !newPoison)) {
-    shaman.slowReadyAt = s.time + slow.cooldown;
-    target.slowUntil = s.time + slow.effectDuration;
+function releaseSpell(s, caster, target) {
+  const spell = caster.pendingSpell;
+  delete caster.pendingSpell;
+  const { cooldown, effectDuration } = SPELLS[spell];
+  if (spell === 'poison') {
+    caster.poisonReadyAt = s.time + cooldown;
+    target.poisonUntil = s.time + effectDuration;
+    target.poisonSource = { id: caster.id, team: caster.team };
+  } else {
+    caster.slowReadyAt = s.time + cooldown;
+    target.slowUntil = s.time + effectDuration;
   }
 }
 
@@ -2018,6 +2050,7 @@ function hold(s, team, ids) {
     unit.harvest = null;
     unit.retreat = false;
     unit.path = [];
+    delete unit.pendingSpell;
     unit.target = null;
     unit.hold = true;
   }
@@ -2593,7 +2626,7 @@ function tick(s, dt) {
     // Allow the initial approach; abandon a target that escapes both the waypoint and pursuit range.
     const activeWaypoint = u.queueActive ? u.orderQueue?.[0] : null;
     const targetedWaypoint = activeWaypoint?.target;
-    const incompatibleTarget = target && !canHit(s, u, target);
+    const incompatibleTarget = target && !u.pendingSpell && !canHit(s, u, target);
     if (target && (incompatibleTarget || target.returning || target.hp <= 0 || !canSee(s, u.team, target) ||
         (target.structure && resolveTarget(s, target) !== target) ||
         (targetedWaypoint && u.chasing &&
@@ -2601,12 +2634,13 @@ function tick(s, dt) {
             (target.base ? 45 : 0) &&
           Math.hypot(target.x - u.x, target.y - u.y) > cfg.range + 75 + (target.base ? 45 : 0)))) {
       target = u.target = null;
-      if (targetedWaypoint || (incompatibleTarget && u.chasing)) {
+      if (u.pendingSpell || targetedWaypoint || (incompatibleTarget && u.chasing)) {
         u.path = [];
         u.chasing = false;
         u.hold = false;
       }
     }
+    if (u.pendingSpell && !target) delete u.pendingSpell;
     if (!target && !u.retreat && !targetedWaypoint) {
       const searchRange = cfg.range + 75;
       target = entities.get(u.autoTargetId);
@@ -2696,6 +2730,10 @@ function tick(s, dt) {
       if (inRange) meleeClaims.set(target, occupied);
     }
     if (inRange) {
+      if (u.pendingSpell) {
+        releaseSpell(s, u, target);
+        if (!canHit(s, u, target)) continue;
+      }
       fighting.add(u.id);
       if (target.base && isMelee(u) && !u.hold) {
         // Avancer jusqu'au premier rang du bâtiment pour libérer l'approche.
@@ -2708,7 +2746,6 @@ function tick(s, dt) {
         u.lastAttackAt = s.time;
         const damage = cfg.damage * dishDamageMultiplier(s, u) * militaryUpgradeMultiplier(s, u, 'attaque');
         applyDamage(s, target, damage, u);
-        applyShamanSpells(s, u, target);
         if (cfg.splash) {
           for (const v of [...s.units, ...s.monsters])
             if (
@@ -3468,7 +3505,9 @@ export const CendreSim = {
   resolveTarget,
   devour,
   setScavenge,
-  setSpells,
+  castSpell,
+  spellStatus,
+  closestCaster,
   unitAbility,
   kingFeast,
   kingFeastBlockReason,
@@ -3587,6 +3626,7 @@ function steer(s, ids, dx, dy) {
       u.harvest = null;
       u.attackDestination = null;
       u.chasing = false;
+      delete u.pendingSpell;
       u.target = null;
       u.autoTargetId = null;
       u.path = [];

@@ -283,6 +283,19 @@ export function createAI(team, difficulty = 'normal', state = null) {
         }
         return unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0;
       });
+      if (rats && (state.upgrades[team].ralentissement || state.upgrades[team].poison)) {
+        for (const unit of army) {
+          if (unit.type !== 'mage' || unit.pendingSpell || unit.retreat) continue;
+          const targetId = unit.target?.id ?? unit.autoTargetId;
+          if (!enemies.some((enemy) => enemy.id === targetId)) continue;
+          for (const spell of ['poison', 'ralentissement']) {
+            if (!Sim.castSpell(state, team, { spell, casterIds: [unit.id], targetId })) {
+              actions++;
+              break;
+            }
+          }
+        }
+      }
       const observedArmy = enemies.filter((enemy) => enemy.type !== 'commis');
       const buildings = Sim.buildingsFor(state, team);
       let pendingBuilder = own.find((unit) => unit.buildOrder);
