@@ -1,3 +1,4 @@
+import { drawSpellGround, drawSpellHighlights, poisonColor, resetSpellVisuals, slowColor, spellVisuals } from './spell-visuals.js';
 import { restorePrivateAbilities } from './snapshot-units.js';
 import { groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
@@ -325,6 +326,8 @@ let panelSignature = '';
 let patrolArmed = false;
 let rallyArmed = false;
 let spellArmed = null;
+const spellPointer = { active: false, x: 0, y: 0, pointerType: '' };
+const approachDash = [5, 4];
 let queueArmed = false;
 let queueSelection = '';
 
@@ -533,6 +536,7 @@ $('#tutorialCookingStart').onclick = () => {
 
 function beginSolo(save, startPaused) {
   $('#veil').classList.remove('match-ended');
+  resetSpellVisuals();
   state = save.state;
   monsterPoses.clear();
   lastObservedAttack = null;
@@ -825,6 +829,12 @@ function handleFieldPointer(e, type) {
     canvas.setPointerCapture(e.pointerId);
   } else if (!fieldPointers.has(e.pointerId)) return;
   const rect = canvas.getBoundingClientRect();
+  spellPointer.active = spellArmed && fieldPointers.size === 1 && (type === 'down' || type === 'move');
+  if (spellPointer.active) {
+    spellPointer.x = e.clientX - rect.left;
+    spellPointer.y = e.clientY - rect.top;
+    spellPointer.pointerType = e.pointerType;
+  }
   const action = gestures.update({
     type,
     id: e.pointerId,
@@ -934,22 +944,28 @@ canvas.addEventListener('wheel', (e) => {
   layout();
 }, { passive: false });
 let tapFlash = null;
+function aimedEnemy(targets, x, y, pointerType) {
+  if (pointerType === 'touch') y -= 40 / scale;
+  let target = null;
+  let nearest = 40 / scale;
+  for (const enemy of targets) {
+    const position = net ? motion.position(enemy, performance.now()) : enemy;
+    const distance = Math.hypot(position.x - x, position.y - y);
+    if (distance <= nearest) {
+      nearest = distance;
+      target = enemy;
+    }
+  }
+  return target;
+}
+
 function handleFieldTap(e, duration) {
   const p = world(e);
   if (spellArmed) {
     fieldDoubleTap.reset();
     const casterIds = currentOrderIds('mage');
     const { targets = [] } = Sim.spellStatus(state, player, spellArmed, casterIds);
-    let target = null;
-    let nearest = 40 / scale;
-    for (const enemy of targets) {
-      const position = net ? motion.position(enemy, performance.now()) : enemy;
-      const distance = Math.hypot(position.x - p.x, position.y - p.y);
-      if (distance <= nearest) {
-        nearest = distance;
-        target = enemy;
-      }
-    }
+    const target = aimedEnemy(targets, p.x, p.y, e.pointerType);
     if (!target) {
       notify('Cible invalide');
       return;
@@ -1604,8 +1620,8 @@ function drawUnitEffectIcons(unit, x, headY) {
     ctx.stroke(icon.path);
     ctx.translate(12, 0);
   }
-  if (slowed) drawSpellIcon(slowIcon, '#69ddf2');
-  if (poisoned) drawSpellIcon(poisonIcon, '#b2f64d');
+  if (slowed) drawSpellIcon(slowIcon, slowColor);
+  if (poisoned) drawSpellIcon(poisonIcon, poisonColor);
   if (shielded) drawSpellIcon(shieldIcon, '#a6e6ff');
   if (healing) drawSpellIcon(healIcon, '#9ef2b2');
   ctx.restore();
@@ -1890,6 +1906,7 @@ function draw() {
     ctx.restore();
   }
   preparedUnits.forEach(unit);
+  drawSpellHighlights(ctx, preparedUnits, scale, state);
   for (const event of state.devourEvents || []) {
     if (!Sim.visibleAt(state, player, event.x, event.y)) continue;
     const age = state.time - event.time;
@@ -2169,6 +2186,7 @@ function showSnapshot(data) {
   $('#netBadge').dataset.quality = networkQuality(lastRtt);
   $('#networkError').textContent = '';
   if (['playing', 'disconnected'].includes(data.status) && !net.begun) {
+    resetSpellVisuals();
     net.begun = true;
     lastObservedAttack = null;
     networkGroups = createControlGroups();
@@ -2426,10 +2444,13 @@ function drawCook(u) {
   ellipse(x, y + 4, size * 0.28, 6, '#06100d77');
   const faction = Sim.factionIndex(state, u.team);
   const feet = unitFeet(x, y, size, faction);
+  const effects = spellVisuals(u, state.time);
+  if (effects.length) drawSpellGround(ctx, effects, u, x, feet.y, scale, size, state.time);
   if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team, activeUnitType && activeUnitType !== u.type);
   if (u.shieldUntil > state.time) drawShieldRing(feet, size);
   const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
-  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, 'none', faction);
+  const filter = effects[0]?.color === poisonColor ? 'sepia(33%) hue-rotate(48deg) saturate(125%)' : 'none';
+  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, filter, faction);
   if (sprite) ctx.drawImage(sprite, x - size / 2, y - size + 5 + bob, size, size * 1.125);
   drawTeamMarker(ctx, feet, scale, u.team);
   const headY = y - size + bob;
@@ -2487,24 +2508,63 @@ function drawOrderQueues() {
 function drawSpellRange() {
   const { ready, targets } = Sim.spellStatus(state, player, spellArmed, currentOrderIds('mage'));
   if (!ready.length) return;
-  // Avant le tap, prévisualiser le Chaman du couple lanceur-ennemi le plus proche.
-  let caster = ready[0];
-  let nearest = Infinity;
-  for (const target of targets) {
-    const candidate = Sim.closestCaster(ready, target);
-    const distance = Math.hypot(candidate.x - target.x, candidate.y - target.y);
-    if (distance < nearest) {
-      nearest = distance;
-      caster = candidate;
+  const aimX = (spellPointer.x - ox) / scale;
+  const aimY = (spellPointer.y - oy) / scale;
+  const target = spellPointer.active && aimedEnemy(targets, aimX, aimY, spellPointer.pointerType);
+  let caster = target ? Sim.closestCaster(ready, target) : ready[0];
+  if (!target) {
+    let nearest = Infinity;
+    for (const enemy of targets) {
+      const candidate = Sim.closestCaster(ready, enemy);
+      const distance = Math.hypot(candidate.x - enemy.x, candidate.y - enemy.y);
+      if (distance < nearest) {
+        nearest = distance;
+        caster = candidate;
+      }
     }
   }
   const position = net ? motion.position(caster, performance.now()) : caster;
+  const range = Sim.stats('mage', player, state).range;
+  const color = spellArmed === 'poison' ? poisonColor : slowColor;
   ctx.save();
+  ctx.scale(1 / scale, 1 / scale);
   ctx.beginPath();
-  ctx.arc(position.x, position.y, Sim.stats('mage', player, state).range, 0, 2 * Math.PI);
-  ctx.strokeStyle = spellArmed === 'poison' ? '#b2f64d' : '#69ddf2';
-  ctx.lineWidth = 2 / scale;
+  ctx.arc(position.x * scale, position.y * scale, range * scale, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#14202a';
+  ctx.lineWidth = 4;
   ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (spellPointer.active) {
+    const aim = target && net ? motion.position(target, performance.now()) : target;
+    const outside = target && Math.hypot(target.x - caster.x, target.y - caster.y) > range;
+    const radius = target ? Math.max(22, 28 * scale) : 22;
+    const offset = target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
+    ctx.translate((aim ? aim.x : aimX) * scale, (aim ? aim.y : aimY) * scale - offset);
+    if (outside) ctx.setLineDash(approachDash);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    if (!target) {
+      ctx.moveTo(-16, 16);
+      ctx.lineTo(16, -16);
+    }
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#14202a';
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = target ? color : '#ff5656';
+    ctx.stroke();
+    if (outside) {
+      ctx.rotate(Math.atan2(position.y - aim.y, position.x - aim.x));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(radius + 3, 0);
+      ctx.lineTo(radius + 17, -8);
+      ctx.lineTo(radius + 17, 8);
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
 

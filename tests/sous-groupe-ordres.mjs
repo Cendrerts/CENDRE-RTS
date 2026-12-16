@@ -77,7 +77,7 @@ const ui = vm.createContext({
   updateUI() {},
   notify() {},
 });
-const handlers = ['pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'handleFieldTap',
+const handlers = ['pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'aimedEnemy', 'handleFieldTap',
   'extraOrders', 'spellControl', 'unitActions', 'panelCommand', 'unitAbilityControl', 'cooldownProgress'];
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('const page = '));
 const holdHandler = source.slice(source.indexOf("$('#hold').onclick"), source.indexOf('function applySettings('));
@@ -124,6 +124,8 @@ poison.activate();
 assert.equal(ui.attackMoveArmed, false);
 assert.equal(ui.spellArmed, 'poison');
 const beforeCast = sent.length;
+assert.equal(ui.aimedEnemy([enemy], enemy.x + 20, enemy.y + 20, 'touch'), enemy);
+assert.equal(ui.aimedEnemy([enemy], enemy.x + 21, enemy.y + 20, 'touch'), null);
 ui.handleFieldTap({ x: enemy.x + 21, y: enemy.y }, 10);
 assert.equal(sent.length, beforeCast);
 assert.equal(ui.spellArmed, 'poison');
