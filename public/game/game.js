@@ -1906,7 +1906,7 @@ function draw() {
     ctx.restore();
   }
   preparedUnits.forEach(unit);
-  drawSpellHighlights(ctx, preparedUnits, scale, state);
+  drawSpellHighlights(ctx, preparedUnits, scale, state, net ? player : null);
   for (const event of state.devourEvents || []) {
     if (!Sim.visibleAt(state, player, event.x, event.y)) continue;
     const age = state.time - event.time;
@@ -2424,16 +2424,6 @@ try {
   sessionStorage.removeItem(savedKey);
 }
 
-function drawShieldRing(feet, size) {
-  ctx.save();
-  ctx.strokeStyle = '#a6e6ff';
-  ctx.lineWidth = 2 / scale;
-  ctx.beginPath();
-  ctx.ellipse(feet.x, feet.y, size * 0.46, size * 0.20, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
 function drawCook(u) {
   let { x, y } = net ? motion.position(u, performance.now()) : u;
   const size = u.type === 'hero' ? 46 * 1.3 : u.type === 'commis' ? 34 : u.type === 'archer' ? 52 : u.type === 'mage' ? 49 : 46;
@@ -2447,7 +2437,6 @@ function drawCook(u) {
   const effects = spellVisuals(u, state.time);
   if (effects.length) drawSpellGround(ctx, effects, u, x, feet.y, scale, size, state.time);
   if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team, activeUnitType && activeUnitType !== u.type);
-  if (u.shieldUntil > state.time) drawShieldRing(feet, size);
   const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
   const filter = effects[0]?.color === poisonColor ? 'sepia(33%) hue-rotate(48deg) saturate(125%)' : 'none';
   const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, filter, faction);
