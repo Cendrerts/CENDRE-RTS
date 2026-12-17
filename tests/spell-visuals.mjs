@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { drawSpellGround, drawSpellHighlights, resetSpellVisuals, spellVisuals } from '../public/game/spell-visuals.js';
+import { animatedElementCount, drawSpellGround, drawSpellHighlights, resetSpellVisuals, spellVisuals } from '../public/game/spell-visuals.js';
 
 for (const [id, field, duration, color] of [
   [1, 'poisonUntil', 6, '#b2f64d'],
@@ -81,3 +81,52 @@ drawEffects(chef, 0.2, 0);
 assert.equal(arcs.length, 0);
 drawEffects(chef, 0.2, 1);
 assert.ok(Math.abs(arcs[0] - 75) < 0.01);
+
+const fed = { id: 9, hp: 100, ragoutUntil: 38, rotiUntil: 40 };
+const meal = spellVisuals(fed, 10);
+assert.equal(meal.length, 1);
+assert.equal(meal[0].dish, 'roti');
+assert.equal(meal[0].level, 2);
+assert.ok(Math.abs(meal[0].remaining - 0.75) < 0.02);
+assert.equal(spellVisuals(fed, 11), meal);
+assert.equal(spellVisuals({ id: fed.id }, 40.31).length, 0);
+
+const tie = { id: 10, rotiUntil: 18, bouillonUntil: 20 };
+assert.equal(spellVisuals(tie, 1)[0].dish, 'bouillon');
+assert.equal(spellVisuals({ ...tie, rotiUntil: 22 }, 2)[0].dish, 'roti');
+assert.equal(spellVisuals({ ...tie, banquetUntil: 12 }, 3)[0].dish, 'banquet');
+
+const feast = { ...guard, id: 11, banquetUntil: 30 };
+for (const time of [0.1, 0.7, 1, 1.8]) {
+  drawEffects(feast, time, 0);
+  assert.equal(animatedElementCount(feast), 4);
+}
+const guest = { id: 12, banquetUntil: 30 };
+drawEffects(guest, 0.2, 0);
+assert.equal(animatedElementCount(guest), 2);
+drawEffects(guest, 0.5, 0);
+assert.equal(animatedElementCount(guest), 1);
+
+labels.length = 0;
+const rat = { id: 13, hp: 50, pesteUntil: 30 };
+drawEffects(rat, 0, 0);
+drawEffects({ ...rat, hp: 54 }, 0.2, 0);
+drawEffects({ ...rat, hp: 59 }, 0.7, 0);
+assert.deepEqual(labels, []);
+drawEffects({ ...rat, hp: 59 }, 1, 0);
+assert.deepEqual(labels, ['+9']);
+drawEffects({ ...rat, hp: 59 }, 2, 0);
+assert.deepEqual(labels, ['+9']);
+
+const runner = { id: 14, rotiUntil: 40, banquetUntil: 30 };
+function drawRunner(x, time) {
+  const effects = spellVisuals(runner, time);
+  drawSpellGround(context, effects, runner, x, 0, 1, 46, time);
+  drawSpellHighlights(context, [runner], 1, { time }, 0);
+}
+drawRunner(10, 1);
+assert.equal(animatedElementCount(runner), 1);
+drawRunner(14, 1.1);
+assert.equal(animatedElementCount(runner), 2);
+drawRunner(14, 1.4);
+assert.equal(animatedElementCount(runner), 1);

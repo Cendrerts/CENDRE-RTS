@@ -8,6 +8,47 @@ const shieldColor = '#a6e6ff';
 const healRate = SPELLS.groupHeal.healing / SPELLS.groupHeal.effectDuration;
 const damage = '−' + SPELLS.poison.damagePerSecond;
 const fullCircle = Math.PI * 2;
+const dishes = [
+  { dish: 'ragout', field: 'ragoutUntil', level: 1, duration: 45, color: '#ffbd83' },
+  { dish: 'roti', field: 'rotiUntil', level: 2, duration: 40, color: '#ff9a3c' },
+  { dish: 'bouillon', field: 'bouillonUntil', level: 2, duration: 20, color: '#7be07b' },
+  { dish: 'banquet', field: 'banquetUntil', level: 3, duration: 30, color: '#ffd34d' },
+  { dish: 'peste', field: 'pesteUntil', level: 3, duration: 30, color: '#b06ad8' },
+];
+
+function strongestDish(unit, now) {
+  if (!(unit.ragoutUntil > now || unit.rotiUntil > now || unit.bouillonUntil > now ||
+    unit.banquetUntil > now || unit.pesteUntil > now)) return;
+  let best;
+  for (const dish of dishes) {
+    const end = unit[dish.field];
+    if (!(end > now)) continue;
+    if (!best || dish.level > best.level || (dish.level === best.level && end > unit[best.field])) best = dish;
+  }
+  return best;
+}
+
+// Les instantanés réseau omettent lastAttackAt. Le gain net peut sous-estimer
+// le vol de vie si un coup adverse arrive dans le même intervalle.
+function trackSteal(record, unit, now) {
+  const dish = record.dish;
+  const second = Math.floor(dish.age);
+  if (second !== dish.second) {
+    dish.amount = second === dish.second + 1 ? Math.round(dish.total) : 0;
+    dish.total = 0;
+    dish.second = second;
+  }
+  if (dish.sample != null) {
+    const healing = Math.max(0, Math.min(now, record.heal.end) - Math.max(dish.sample, record.heal.end - record.heal.duration)) * healRate;
+    if (unit.lastAttackAt == null || unit.lastAttackAt !== dish.attack) {
+      dish.total += Math.max(0, unit.hp - dish.hp - healing);
+    }
+  }
+  dish.attack = unit.lastAttackAt;
+  dish.hp = unit.hp;
+  dish.sample = now;
+}
+
 const records = new Map();
 let lastCleanup = -Infinity;
 const empty = [];
@@ -37,15 +78,16 @@ function update(visible, effect, end, now) {
 
 // Une unité morte ou passée dans le brouillard ne repasse plus par drawCook.
 function removeExpired(record, id) {
-  if (Math.max(record.poison.end, record.slow.end, record.heal.end, record.shield.end) + 0.3 <= lastCleanup) records.delete(id);
+  if (Math.max(record.poison.end, record.slow.end, record.heal.end, record.shield.end, record.dish.end) + 0.3 <= lastCleanup) records.delete(id);
 }
 
 // Les instantanés remplacent les unités et retirent les dates à expiration.
 // Seules les unités affectées ont une mémoire, le tableau est un tampon de lecture.
 export function spellVisuals(unit, now) {
+  const best = strongestDish(unit, now);
   let record = records.get(unit.id);
   if (!record) {
-    if (!(unit.poisonUntil + 0.3 > now || unit.slowUntil + 0.3 > now ||
+    if (!best && !(unit.poisonUntil + 0.3 > now || unit.slowUntil + 0.3 > now ||
       unit.healUntil + 0.3 > now || unit.shieldUntil + 0.3 > now)) return empty;
     if (now - lastCleanup > 6) {
       lastCleanup = now;
@@ -53,6 +95,8 @@ export function spellVisuals(unit, now) {
     }
     record = {
       visible: [],
+      dish: effect(null, 0),
+      trail: {},
       heal: effect(healColor, SPELLS.groupHeal.effectDuration),
       shield: effect(shieldColor, SPELLS.shield.effectDuration),
       poison: effect(poisonColor, SPELLS.poison.effectDuration),
@@ -69,6 +113,16 @@ export function spellVisuals(unit, now) {
   update(visible, heal, unit.healUntil, now);
   if (visible.at(-1) === heal) trackHealing(heal, unit, newCast);
   update(visible, record.shield, unit.shieldUntil, now);
+  const dish = record.dish;
+  if (best && (dish.dish !== best.dish || dish.end !== unit[best.field])) {
+    Object.assign(dish, best);
+    dish.sample = undefined;
+    dish.second = undefined;
+  }
+  if (visible.length < 4 && dish.dish) {
+    update(visible, dish, best ? unit[best.field] : undefined, now);
+    if (best?.dish === 'peste') trackSteal(record, unit, now);
+  }
   if (!visible.length) records.delete(unit.id);
   return visible;
 }
@@ -141,6 +195,19 @@ function launch(ctx, effect, unit, units, x, y, scale, range) {
   }
 }
 
+function trackMovement(effect, x, y, now) {
+  const dx = effect.x - x;
+  const dy = effect.y - y;
+  const distance = Math.hypot(dx, dy);
+  if (distance > 0 && distance < 40) {
+    effect.tailX = dx / distance * 32;
+    effect.tailY = dy / distance * 32;
+    effect.moved = now;
+  }
+  effect.x = x;
+  effect.y = y;
+}
+
 export function drawSpellGround(ctx, effects, unit, x, y, scale, size, now) {
   const record = records.get(unit.id);
   record.unit = unit;
@@ -161,16 +228,14 @@ export function drawSpellGround(ctx, effects, unit, x, y, scale, size, now) {
       ctx.ellipse(0, 0, radius, radius * 0.5, 0, 0, fullCircle);
       ctx.fill();
     } else if (effect === record.slow) {
-      const dx = effect.x - x;
-      const dy = effect.y - y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 0 && distance < 40) {
-        effect.tailX = dx / distance * 32;
-        effect.tailY = dy / distance * 32;
-        effect.moved = now;
-      }
-      effect.x = x;
-      effect.y = y;
+      trackMovement(effect, x, y, now);
+    } else if (effect === record.dish) {
+      ctx.globalAlpha *= 0.35;
+      ctx.fillStyle = effect.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius + i * 5, radius * 0.55 + i * 4, 0, 0, fullCircle);
+      ctx.fill();
+      if (unit.rotiUntil > now) trackMovement(record.trail, x, y, now);
     }
   }
   ctx.restore();
@@ -186,23 +251,29 @@ export function drawSpellHighlights(ctx, units, scale, state, viewer) {
   foregroundCount = 0;
 }
 
+function drawRing(ctx, effect, radius, index) {
+  ctx.globalAlpha = effect.alpha;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius + index * 5, radius * 0.55 + index * 4, 0, -Math.PI / 2, fullCircle * effect.remaining - Math.PI / 2);
+  contrastStroke(ctx, effect.color, 3);
+}
+
 function drawHighlights(ctx, record, units, scale, state, viewer) {
   const { visible: effects, unit, x, y, size } = record;
   const radius = Math.max(14, size * scale * 0.46);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1 / scale, 1 / scale);
-  for (let i = 0; i < effects.length; i++) {
-    const effect = effects[i];
-    ctx.globalAlpha = effect.alpha;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, radius + i * 5, radius * 0.55 + i * 4, 0, -Math.PI / 2, fullCircle * effect.remaining - Math.PI / 2);
-    contrastStroke(ctx, effect.color, 3);
+  const { dish, trail } = record;
+  const hasDish = effects.at(-1) === dish;
+  const spellCount = effects.length - Number(hasDish);
+  for (let i = 0; i < spellCount; i++) {
+    drawRing(ctx, effects[i], radius, i);
   }
 
   const { poison, slow, heal, shield } = record;
   // L’arc fixe accompagne l’anneau. Seul son éclat est animé.
-  let slots = 4 - effects.length;
+  let slots = 4 - spellCount;
   const width = Math.max(12, size * scale * 0.38);
   if (slots && heal.end + 0.3 > state.time && heal.amount > 0 && heal.age % 1 < 0.7) {
     drawNumber(ctx, heal, '+' + heal.amount, -width, size * scale);
@@ -256,12 +327,36 @@ function drawHighlights(ctx, record, units, scale, state, viewer) {
       slots--;
     }
   }
+  if (slots && hasDish) {
+    drawRing(ctx, dish, radius, spellCount);
+    slots--;
+    if (slots && dish.dish === 'banquet' && dish.age < 0.4) {
+      ctx.globalAlpha = 1 - dish.age / 0.4;
+      ctx.beginPath();
+      ctx.arc(0, -radius, radius * (0.6 + dish.age * 2), 0, fullCircle);
+      contrastStroke(ctx, dish.color, 5);
+      slots--;
+    }
+    if (slots && dish.dish === 'peste' && dish.amount > 0 && dish.age % 1 < 0.7) {
+      drawNumber(ctx, dish, '+' + dish.amount, 0, size * scale, '#126038', '#dbffde');
+      slots--;
+    }
+    if (slots && unit.rotiUntil > state.time && state.time - trail.moved < 0.25) {
+      ctx.globalAlpha = 1 - (state.time - trail.moved) * 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(trail.tailX, trail.tailY);
+      contrastStroke(ctx, '#ff9a3c', 4);
+      slots--;
+    }
+  }
   if (effects[0] === poison) {
     ctx.globalAlpha = poison.alpha;
     ctx.fillStyle = poisonColor;
     ctx.strokeStyle = '#162c19';
     ctx.lineWidth = 1.5;
     const bubbles = slots;
+    slots -= bubbles;
     for (let i = 0; i < bubbles; i++) {
       const phase = (poison.age + i / 3 + unit.id * 0.17) % 1;
       ctx.beginPath();
@@ -270,16 +365,21 @@ function drawHighlights(ctx, record, units, scale, state, viewer) {
       ctx.stroke();
     }
   }
+  record.animated = 4 - slots;
   ctx.restore();
 }
 
-function drawNumber(ctx, effect, label, offset, height) {
+export function animatedElementCount(unit) {
+  return records.get(unit.id)?.animated ?? 0;
+}
+
+function drawNumber(ctx, effect, label, offset, height, color = effect.color, outline = '#162c19') {
   const fraction = effect.age % 1;
   ctx.globalAlpha = effect.alpha * (1 - fraction / 0.7);
   ctx.font = 'bold 14px sans-serif';
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#162c19';
-  ctx.fillStyle = effect.color;
+  ctx.strokeStyle = outline;
+  ctx.fillStyle = color;
   const top = -height - 8 - fraction * 18;
   ctx.strokeText(label, offset, top);
   ctx.fillText(label, offset, top);
