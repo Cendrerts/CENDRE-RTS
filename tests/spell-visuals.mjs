@@ -102,13 +102,14 @@ for (const time of [0.1, 0.7, 1, 1.8]) {
   assert.equal(animatedElementCount(feast), 4);
 }
 const guest = { id: 12, banquetUntil: 30 };
+assert.equal(spellVisuals(guest, 0.2)[0].color, '#ff6fb5');
 drawEffects(guest, 0.2, 0);
 assert.equal(animatedElementCount(guest), 2);
 drawEffects(guest, 0.5, 0);
 assert.equal(animatedElementCount(guest), 1);
 
 labels.length = 0;
-const rat = { id: 13, hp: 50, pesteUntil: 30 };
+const rat = { id: 13, targetId: 1, hp: 50, pesteUntil: 30 };
 drawEffects(rat, 0, 0);
 drawEffects({ ...rat, hp: 54 }, 0.2, 0);
 drawEffects({ ...rat, hp: 59 }, 0.7, 0);
@@ -117,6 +118,19 @@ drawEffects({ ...rat, hp: 59 }, 1, 0);
 assert.deepEqual(labels, ['+9']);
 drawEffects({ ...rat, hp: 59 }, 2, 0);
 assert.deepEqual(labels, ['+9']);
+
+const networkRat = { id: 15, hp: 50, pesteUntil: 30 };
+spellVisuals(networkRat, 0);
+for (let second = 1; second <= 3; second++) {
+  networkRat.hp += 4;
+  assert.equal(spellVisuals(networkRat, second)[0].amount, 0);
+}
+networkRat.targetId = 1;
+networkRat.hp += 6;
+assert.equal(spellVisuals(networkRat, 4)[0].amount, 6);
+networkRat.bouillonUntil = 24;
+networkRat.hp += 9;
+assert.equal(spellVisuals(networkRat, 5)[0].amount, 6);
 
 const runner = { id: 14, rotiUntil: 40, banquetUntil: 30 };
 function drawRunner(x, time) {

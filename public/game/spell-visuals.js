@@ -8,11 +8,12 @@ const shieldColor = '#a6e6ff';
 const healRate = SPELLS.groupHeal.healing / SPELLS.groupHeal.effectDuration;
 const damage = '−' + SPELLS.poison.damagePerSecond;
 const fullCircle = Math.PI * 2;
+const bouillonDuration = 20;
 const dishes = [
   { dish: 'ragout', field: 'ragoutUntil', level: 1, duration: 45, color: '#ffbd83' },
   { dish: 'roti', field: 'rotiUntil', level: 2, duration: 40, color: '#ff9a3c' },
-  { dish: 'bouillon', field: 'bouillonUntil', level: 2, duration: 20, color: '#7be07b' },
-  { dish: 'banquet', field: 'banquetUntil', level: 3, duration: 30, color: '#ffd34d' },
+  { dish: 'bouillon', field: 'bouillonUntil', level: 2, duration: bouillonDuration, color: '#7be07b' },
+  { dish: 'banquet', field: 'banquetUntil', level: 3, duration: 30, color: '#ff6fb5' },
   { dish: 'peste', field: 'pesteUntil', level: 3, duration: 30, color: '#b06ad8' },
 ];
 
@@ -33,16 +34,19 @@ function strongestDish(unit, now) {
 function trackSteal(record, unit, now) {
   const dish = record.dish;
   const second = Math.floor(dish.age);
+  const attacked = unit.lastAttackAt != null && unit.lastAttackAt !== dish.attack;
+  if (dish.sample != null && (unit.targetId != null || attacked)) {
+    const heal = record.heal;
+    const groupSeconds = Math.min(now, heal.end) - Math.max(dish.sample, heal.end - heal.duration);
+    const bouillonEnd = unit.bouillonUntil ?? 0;
+    const bouillonSeconds = Math.min(now, bouillonEnd) - Math.max(dish.sample, bouillonEnd - bouillonDuration);
+    const healing = Math.max(0, groupSeconds) * healRate + Math.max(0, bouillonSeconds) * 3;
+    dish.total += Math.max(0, unit.hp - dish.hp - healing);
+  }
   if (second !== dish.second) {
     dish.amount = second === dish.second + 1 ? Math.round(dish.total) : 0;
     dish.total = 0;
     dish.second = second;
-  }
-  if (dish.sample != null) {
-    const healing = Math.max(0, Math.min(now, record.heal.end) - Math.max(dish.sample, record.heal.end - record.heal.duration)) * healRate;
-    if (unit.lastAttackAt == null || unit.lastAttackAt !== dish.attack) {
-      dish.total += Math.max(0, unit.hp - dish.hp - healing);
-    }
   }
   dish.attack = unit.lastAttackAt;
   dish.hp = unit.hp;
