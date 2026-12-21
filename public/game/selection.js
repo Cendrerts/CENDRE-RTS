@@ -171,3 +171,14 @@ export function selectedRallyCommand(state, player, ids, target) {
     buildingIds: selectedProducers(state, player, ids).map((producer) => producer.id),
   };
 }
+
+// Conserver l'ordre de sélection, notamment pour les formations.
+export function orderIds(units, player, selected, activeType, requiredType = null) {
+  if (!selected.size) return [];
+  if (requiredType && activeType && requiredType !== activeType) return [];
+  const type = requiredType ?? activeType;
+  const eligible = new Set(units.filter((unit) =>
+    unit.team === player && unit.hp > 0 && (!type || unit.type === type)
+  ).map((unit) => unit.id));
+  return [...selected].filter((id) => eligible.has(id));
+}

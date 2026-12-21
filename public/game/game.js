@@ -1,5 +1,6 @@
+import { drawSpellGround, drawSpellHighlights, poisonColor, resetSpellVisuals, slowColor, spellVisuals } from './spell-visuals.js';
 import { restorePrivateAbilities } from './snapshot-units.js';
-import { autoSpellsCard, groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
+import { groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { ATTACK_ONE_ICON_PATH, GROUP_HEAL_ICON_PATH, POISON_ICON_PATH, SHIELD_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
@@ -16,7 +17,7 @@ import { CuistotsAmbience } from './cuistots-ambience.js';
 import { orderFeedback, drawOrderFeedback, vibrateOrder } from './order-feedback.js';
 import { orderQueuePoints } from './order-queue.js';
 import { UnitVoices, selectionVoice } from './unit-voices.js';
-import { unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection } from './selection.js';
+import { orderIds, unitLabel, buildingSelectionVisuals, buildingsOfType, selectedProducers, selectedRecruitCommand, selectedRallyCommand, armyUnits, armyToastText, groupToastText, restorePortraitSelection, cameraBounds, unitsOfType, createFieldDoubleTap, createPortraitTap, unitsInBox, boxSelection } from './selection.js';
 import { createGestures } from './gestures.js';
 import { createDeckActivity, deckPointerZone, finishDeckGesture, startDeckBand, trackDeckMovement } from './deck-gesture.js';
 import { constructionBarBounds, resolveTap, isEmptyTap, neutralInfoText } from './tap.js';
@@ -116,6 +117,7 @@ const unitSprites = [cookSVG, ratSVG].map((portrait) =>
 const factionNames = { cuistots: 'Cuistots-Furieux', rats: 'Rats-Goût' };
 let state = Sim.create(),
   selected = new Set(),
+  activeUnitType = null,
   player = 0,
   chosenFaction = 'cuistots',
   running = false,
@@ -269,15 +271,30 @@ function notify(text) {
 function viewportUnits(t) {
   return unitsOfType(state.units, player, t, cameraBounds(ox, oy, scale, viewWidth, viewHeight));
 }
+function replaceSelection(ids) {
+  spellArmed = null;
+  selected = ids;
+  activeUnitType = null;
+}
+
+function currentOrderIds(requiredType = null) {
+  return orderIds(state.units, player, selected, activeUnitType, requiredType);
+}
+
+function pruneSelection() {
+  selected = new Set(orderIds(state.units, player, selected, null));
+  if (activeUnitType && !currentOrderIds().length) activeUnitType = null;
+}
+
 function clearSelection() {
   panelContext = {};
   buildGhost = null;
-  selected.clear();
+  replaceSelection(new Set());
   selectedMine = null;
   portraitTap.reset();
   fieldDoubleTap.reset();
-  updateUI();
   notify('Sélection vidée');
+  updateUI();
 }
 function selectType(t, scope = 'all') {
   fieldDoubleTap.reset();
@@ -285,7 +302,7 @@ function selectType(t, scope = 'all') {
   buildGhost = null;
   const groups = viewportUnits(t),
     units = scope === 'all' ? groups.total : groups.visible;
-  selected = new Set(units.map((u) => u.id));
+  replaceSelection(new Set(units.map((u) => u.id)));
   selectedMine = null;
   revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
@@ -307,8 +324,31 @@ let panelContext = {};
 let panelRoot = null;
 let panelSignature = '';
 let patrolArmed = false;
+let rallyArmed = false;
+let spellArmed = null;
+const spellPointer = { active: false, x: 0, y: 0, pointerType: '' };
+const approachDash = [5, 4];
 let queueArmed = false;
 let queueSelection = '';
+
+function cancelRally() {
+  if (!rallyArmed) return;
+  rallyArmed = false;
+  notify('Ralliement annulé');
+}
+
+function toggleRally() {
+  spellArmed = null;
+  if (rallyArmed) {
+    cancelRally();
+    return;
+  }
+  attackMoveArmed = false;
+  patrolArmed = false;
+  buildGhost = null;
+  rallyArmed = true;
+  notify('Ralliement · Touchez la carte');
+}
 
 let observedBuildSession;
 let observedBuildFailure = 0;
@@ -358,8 +398,7 @@ function updateUI() {
         : 'Toutes tes mines sont pleines');
     }
   }
-  const army = state.units.filter((u) => u.team === player && u.hp > 0);
-  selected = new Set([...selected].filter((id) => army.some((u) => u.id === id)));
+  pruneSelection();
   const stock = state.ingredients[player];
   for (const ingredient of ['viande', 'epices', 'conserves']) {
     $('#' + ingredient).textContent = Math.floor(stock[ingredient]);
@@ -497,6 +536,7 @@ $('#tutorialCookingStart').onclick = () => {
 
 function beginSolo(save, startPaused) {
   $('#veil').classList.remove('match-ended');
+  resetSpellVisuals();
   state = save.state;
   monsterPoses.clear();
   lastObservedAttack = null;
@@ -506,7 +546,7 @@ function beginSolo(save, startPaused) {
   knownCaches.clear();
   observedBraisesCycle = -1;
   controlGroupsUI?.reset();
-  selected.clear();
+  replaceSelection(new Set());
   player = save.player;
   soloDifficulty = save.difficulty;
   soloAI = createSoloOpponent(state, player, soloDifficulty, createAI);
@@ -548,14 +588,14 @@ $('#all').onclick = () => {
   panelContext = {};
   selectedMine = null;
   const units = state.units.filter((u) => u.team === player && u.hp > 0);
-  selected = new Set(units.map((u) => u.id));
+  replaceSelection(new Set(units.map((u) => u.id)));
   revealDeckSelection(selected.size > 0);
   playSelectionVoice(units);
   updateUI();
 };
 $('#retreat').onclick = () => {
   patrolArmed = false;
-  const ids = [...selected];
+  const ids = currentOrderIds();
   attackMoveArmed = false;
   syncAttackButtons();
   if (net) sendCommand({ kind: 'retreat', ids });
@@ -565,10 +605,10 @@ $('#retreat').onclick = () => {
 $('#hold').onclick = () => {
   patrolArmed = false;
   if (net) {
-    sendCommand({ kind: 'hold', ids: [...selected] });
+    sendCommand({ kind: 'hold', ids: currentOrderIds() });
     return;
   }
-  Sim.hold(state, player, [...selected]);
+  Sim.hold(state, player, currentOrderIds());
   notify('Position tenue · Attaque des ennemis à portée');
 };
 function applySettings() {
@@ -695,7 +735,7 @@ function quitSolo() {
     discardSoloSave();
     $('#veil').style.display = 'flex';
   }
-  selected.clear();
+  replaceSelection(new Set());
   updateAmbience();
   updateUI();
 }
@@ -789,6 +829,12 @@ function handleFieldPointer(e, type) {
     canvas.setPointerCapture(e.pointerId);
   } else if (!fieldPointers.has(e.pointerId)) return;
   const rect = canvas.getBoundingClientRect();
+  spellPointer.active = spellArmed && fieldPointers.size === 1 && (type === 'down' || type === 'move');
+  if (spellPointer.active) {
+    spellPointer.x = e.clientX - rect.left;
+    spellPointer.y = e.clientY - rect.top;
+    spellPointer.pointerType = e.pointerType;
+  }
   const action = gestures.update({
     type,
     id: e.pointerId,
@@ -845,7 +891,7 @@ function applyFieldGesture(action) {
       if (nextSelection === selected) return;
       panelContext = {};
       buildGhost = null;
-      selected = nextSelection;
+      replaceSelection(nextSelection);
       selectedMine = null;
       revealDeckSelection(selected.size > 0);
       portraitTap.reset();
@@ -898,8 +944,38 @@ canvas.addEventListener('wheel', (e) => {
   layout();
 }, { passive: false });
 let tapFlash = null;
+function aimedEnemy(targets, x, y, pointerType) {
+  if (pointerType === 'touch') y -= 40 / scale;
+  let target = null;
+  let nearest = 40 / scale;
+  for (const enemy of targets) {
+    const position = net ? motion.position(enemy, performance.now()) : enemy;
+    const distance = Math.hypot(position.x - x, position.y - y);
+    if (distance <= nearest) {
+      nearest = distance;
+      target = enemy;
+    }
+  }
+  return target;
+}
+
 function handleFieldTap(e, duration) {
   const p = world(e);
+  if (spellArmed) {
+    fieldDoubleTap.reset();
+    const casterIds = currentOrderIds('mage');
+    const { targets = [] } = Sim.spellStatus(state, player, spellArmed, casterIds);
+    const target = aimedEnemy(targets, p.x, p.y, e.pointerType);
+    if (!target) {
+      notify('Cible invalide');
+      return;
+    }
+    const spell = spellArmed;
+    spellArmed = null;
+    notify('');
+    panelCommand({ kind: 'castSpell', spell, casterIds, targetId: target.id });
+    return;
+  }
   if (buildGhost) {
     fieldDoubleTap.reset();
     if (duration < 550) chooseBuildTarget(p);
@@ -909,10 +985,11 @@ function handleFieldTap(e, duration) {
     clearSelection();
     return;
   }
-  const buildingId = selected.size ? null : openedRallyBuildingId();
+  const ids = currentOrderIds();
+  const buildingId = rallyArmed && !ids.length && openedRallyBuildingId();
   if (buildingId && duration < 550) {
     let hit = null;
-    resolveTap(state, player, selected, p, scale, (candidate) => { hit = candidate; }, { rally: true });
+    resolveTap(state, player, new Set(ids), p, scale, (candidate) => { hit = candidate; }, { rally: true });
     const destination = { x: p.x, y: p.y };
     if (hit?.category === 'mine' && Sim.availableMine(state, hit.action.index, player)) {
       destination.mineIndex = hit.action.index;
@@ -925,16 +1002,19 @@ function handleFieldTap(e, duration) {
       const command = panelContext.producerIds
         ? selectedRallyCommand(state, player, panelContext.producerIds, destination)
         : { ...destination, kind: 'setRally', buildingId };
+      rallyArmed = false;
+      notify('');
       panelCommand(command);
       return;
     }
+    cancelRally();
   }
-  const resolved = resolveTap(state, player, selected, p, scale, (target) => {
+  const resolved = resolveTap(state, player, new Set(ids), p, scale, (target) => {
     tapFlash = { ...target, started: performance.now() };
   });
   const action =
     (attackMoveArmed || patrolArmed) &&
-    selected.size &&
+    ids.length &&
     !['select', 'radial', 'production', 'enemyBase', 'attackMove', 'fieldKitchen'].includes(resolved.kind)
       ? { kind: 'move' }
       : resolved;
@@ -950,14 +1030,14 @@ function handleFieldTap(e, duration) {
       notify('Sélectionnez un ouvrier, puis Construire, puis Base.');
       return;
     }
-    selected.clear();
+    replaceSelection(new Set());
     panelContext = action.context;
     revealDeckSelection(true);
     updateUI();
     return;
   }
   if (action.kind === 'fieldKitchen') {
-    selected.clear();
+    replaceSelection(new Set());
     selectedMine = null;
     panelContext = { fieldKitchenId: action.id };
     revealDeckSelection(true);
@@ -966,7 +1046,7 @@ function handleFieldTap(e, duration) {
   }
   if (action.kind === 'pantry' || action.kind === 'enemyPantry') {
     const team = action.kind === 'pantry' ? player : 1 - player;
-    selected.clear();
+    replaceSelection(new Set());
     selectedMine = null;
     panelContext = { pantryTeam: team };
     revealDeckSelection(true);
@@ -974,7 +1054,7 @@ function handleFieldTap(e, duration) {
     return;
   }
   if (action.kind === 'neutral' || action.kind === 'inspectUnit') {
-    selected.clear();
+    replaceSelection(new Set());
     selectedMine = null;
     panelContext = { inspectedUnitId: action.id };
     if (action.kind === 'neutral') {
@@ -991,7 +1071,7 @@ function handleFieldTap(e, duration) {
     return;
   }
   if (action.kind === 'production') {
-    selected.clear();
+    replaceSelection(new Set());
     const slot = state.slots[player].find((candidate) => candidate.id === action.id);
     const config = Sim.buildingsFor(state, player).find(({ id }) => id === slot.batiment.type);
     if (Sim.isUnderConstruction(state, slot) || config?.research) {
@@ -1019,7 +1099,7 @@ function handleFieldTap(e, duration) {
     }
     panelContext = {};
     buildGhost = null;
-    selected = new Set([action.id]);
+    replaceSelection(new Set([action.id]));
     revealDeckSelection(true);
     playSelectionVoice(state.units.filter((unit) => unit.id === action.id));
     updateUI();
@@ -1060,18 +1140,18 @@ function handleFieldTap(e, duration) {
       kind: patrolArmed ? 'patrol' : attackMove ? 'attackMove' : action.kind,
     };
     const destination = action.kind === 'attackMove' ? action : p;
-    showOrderFeedback(feedbackAction, target || destination, [...selected]);
+    showOrderFeedback(feedbackAction, target || destination, ids);
     if (net) {
       sendCommand({
         kind: target?.structure ? 'attack' : patrolArmed ? 'patrol' : attackMove ? 'attackMove' : 'move',
-        ids: [...selected],
+        ids,
         x: destination.x,
         y: destination.y,
         queue: queueArmed && !patrolArmed,
         target: Sim.targetReference(target),
       });
-    } else if (patrolArmed) Sim.patrol(state, [...selected], p.x, p.y);
-    else Sim.order(state, [...selected], destination.x, destination.y, target, !target && !attackMove, queueArmed);
+    } else if (patrolArmed) Sim.patrol(state, ids, p.x, p.y);
+    else Sim.order(state, ids, destination.x, destination.y, target, !target && !attackMove, queueArmed);
     patrolArmed = false;
     attackMoveArmed = false;
     syncAttackButtons();
@@ -1106,8 +1186,8 @@ mini.addEventListener('pointerdown', (e) => {
   // Delay the initial jump only when a long press could issue an order.
   if (!selected.size) centerCamera(gesture.point);
   gesture.timer = setTimeout(() => {
-    if (!running || paused || !selected.size || gesture.dragged) return;
-    const ids = state.units.filter((unit) => selected.has(unit.id) && unit.team === player && unit.hp > 0).map((unit) => unit.id);
+    if (!running || paused || gesture.dragged) return;
+    const ids = currentOrderIds();
     if (!ids.length) return;
     const action = { kind: 'move', ids, ...gesture.point };
     showOrderFeedback(action, gesture.point, ids);
@@ -1540,8 +1620,8 @@ function drawUnitEffectIcons(unit, x, headY) {
     ctx.stroke(icon.path);
     ctx.translate(12, 0);
   }
-  if (slowed) drawSpellIcon(slowIcon, '#69ddf2');
-  if (poisoned) drawSpellIcon(poisonIcon, '#b2f64d');
+  if (slowed) drawSpellIcon(slowIcon, slowColor);
+  if (poisoned) drawSpellIcon(poisonIcon, poisonColor);
   if (shielded) drawSpellIcon(shieldIcon, '#a6e6ff');
   if (healing) drawSpellIcon(healIcon, '#9ef2b2');
   ctx.restore();
@@ -1826,6 +1906,7 @@ function draw() {
     ctx.restore();
   }
   preparedUnits.forEach(unit);
+  drawSpellHighlights(ctx, preparedUnits, scale, state, net ? player : null);
   for (const event of state.devourEvents || []) {
     if (!Sim.visibleAt(state, player, event.x, event.y)) continue;
     const age = state.time - event.time;
@@ -1854,6 +1935,7 @@ function draw() {
   drawFog();
   drawFieldKitchens();
   drawRally();
+  if (spellArmed) drawSpellRange();
   const fumets = activeFumets();
   const fumetTime = performance.now();
   drawFumets(fumets, fumetTime);
@@ -1982,6 +2064,7 @@ function updateTutorial(now) {
     ingredientsRead: tutorialIngredientsRead,
     selected,
     context: panelContext,
+    rallyArmed,
     submenu,
     placement: buildGhost?.option.id,
     deckFolded,
@@ -2107,11 +2190,12 @@ function showSnapshot(data) {
   $('#netBadge').dataset.quality = networkQuality(lastRtt);
   $('#networkError').textContent = '';
   if (['playing', 'disconnected'].includes(data.status) && !net.begun) {
+    resetSpellVisuals();
     net.begun = true;
     lastObservedAttack = null;
     networkGroups = createControlGroups();
     controlGroupsUI?.reset();
-    selected.clear();
+    replaceSelection(new Set());
     running = true;
     paused = false;
     zoom = 2.6;
@@ -2344,16 +2428,6 @@ try {
   sessionStorage.removeItem(savedKey);
 }
 
-function drawShieldRing(feet, size) {
-  ctx.save();
-  ctx.strokeStyle = '#a6e6ff';
-  ctx.lineWidth = 2 / scale;
-  ctx.beginPath();
-  ctx.ellipse(feet.x, feet.y, size * 0.46, size * 0.20, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
 function drawCook(u) {
   let { x, y } = net ? motion.position(u, performance.now()) : u;
   const size = u.type === 'hero' ? 46 * 1.3 : u.type === 'commis' ? 34 : u.type === 'archer' ? 52 : u.type === 'mage' ? 49 : 46;
@@ -2364,10 +2438,12 @@ function drawCook(u) {
   ellipse(x, y + 4, size * 0.28, 6, '#06100d77');
   const faction = Sim.factionIndex(state, u.team);
   const feet = unitFeet(x, y, size, faction);
-  if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team);
-  if (u.shieldUntil > state.time) drawShieldRing(feet, size);
+  const effects = spellVisuals(u, state.time);
+  if (effects.length) drawSpellGround(ctx, effects, u, x, feet.y, scale, size, state.time);
+  if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team, activeUnitType && activeUnitType !== u.type);
   const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
-  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, 'none', faction);
+  const filter = effects[0]?.color === poisonColor ? 'sepia(33%) hue-rotate(48deg) saturate(125%)' : 'none';
+  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, filter, faction);
   if (sprite) ctx.drawImage(sprite, x - size / 2, y - size + 5 + bob, size, size * 1.125);
   drawTeamMarker(ctx, feet, scale, u.team);
   const headY = y - size + bob;
@@ -2418,6 +2494,69 @@ function drawOrderQueues() {
       ctx.stroke();
     }
     ctx.setLineDash([6 / scale, 5 / scale]);
+  }
+  ctx.restore();
+}
+
+function drawSpellRange() {
+  const { ready, targets } = Sim.spellStatus(state, player, spellArmed, currentOrderIds('mage'));
+  if (!ready.length) return;
+  const aimX = (spellPointer.x - ox) / scale;
+  const aimY = (spellPointer.y - oy) / scale;
+  const target = spellPointer.active && aimedEnemy(targets, aimX, aimY, spellPointer.pointerType);
+  let caster = target ? Sim.closestCaster(ready, target) : ready[0];
+  if (!target) {
+    let nearest = Infinity;
+    for (const enemy of targets) {
+      const candidate = Sim.closestCaster(ready, enemy);
+      const distance = Math.hypot(candidate.x - enemy.x, candidate.y - enemy.y);
+      if (distance < nearest) {
+        nearest = distance;
+        caster = candidate;
+      }
+    }
+  }
+  const position = net ? motion.position(caster, performance.now()) : caster;
+  const range = Sim.stats('mage', player, state).range;
+  const color = spellArmed === 'poison' ? poisonColor : slowColor;
+  ctx.save();
+  ctx.scale(1 / scale, 1 / scale);
+  ctx.beginPath();
+  ctx.arc(position.x * scale, position.y * scale, range * scale, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#14202a';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (spellPointer.active) {
+    const aim = target && net ? motion.position(target, performance.now()) : target;
+    const outside = target && Math.hypot(target.x - caster.x, target.y - caster.y) > range;
+    const radius = target ? Math.max(22, 28 * scale) : 22;
+    const offset = target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
+    ctx.translate((aim ? aim.x : aimX) * scale, (aim ? aim.y : aimY) * scale - offset);
+    if (outside) ctx.setLineDash(approachDash);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    if (!target) {
+      ctx.moveTo(-16, 16);
+      ctx.lineTo(16, -16);
+    }
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#14202a';
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = target ? color : '#ff5656';
+    ctx.stroke();
+    if (outside) {
+      ctx.rotate(Math.atan2(position.y - aim.y, position.x - aim.x));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(radius + 3, 0);
+      ctx.lineTo(radius + 17, -8);
+      ctx.lineTo(radius + 17, 8);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -2636,13 +2775,15 @@ function drawExpansionSites() {
 
 // Touch controls use the same authoritative simulation commands as desktop orders.
 touchUI = initTouchUI({
-  get: () => ({ state, selected, player, running, paused, net: !!net }),
+  get: () => ({ state, selected: new Set(currentOrderIds()), player, running, paused, net: !!net }),
   steer: (ids, dx, dy) => {
     if (net) sendCommand({ kind: 'steer', ids, dx, dy });
     else Sim.steer(state, ids, dx, dy);
   },
   attack: () => {
+    spellArmed = null;
     patrolArmed = false;
+    cancelRally();
     attackMoveArmed = !attackMoveArmed;
     syncAttackButtons();
     notify(attackMoveArmed ? 'Attaque-déplacement · Touchez le sol' : 'Attaque-déplacement annulée');
@@ -2680,14 +2821,14 @@ controlGroupsUI = initControlGroups({
   units: (index) => groupUnits(controlGroups(), index, state.units, player),
   icon: portraitFor,
   assign: (index, { quiet = false } = {}) => {
-    const units = assignGroup(controlGroups(), index, selected, state.units, player);
+    const units = assignGroup(controlGroups(), index, currentOrderIds(), state.units, player);
     if (!quiet) notify(groupToastText(index, units.length));
   },
   select: (index, center) => {
     fieldDoubleTap.reset();
     const units = groupUnits(controlGroups(), index, state.units, player);
     panelContext = {};
-    selected = new Set(units.map((unit) => unit.id));
+    replaceSelection(new Set(units.map((unit) => unit.id)));
     selectedMine = null;
     revealDeckSelection(selected.size > 0);
     if (center && units.length) centerCamera(groupCenter(units));
@@ -2711,7 +2852,7 @@ bindActionCard(armyButton, null, closeActionCard, () => {
   }
   panelContext = {};
   buildGhost = null;
-  selected = new Set(units.map((unit) => unit.id));
+  replaceSelection(new Set(units.map((unit) => unit.id)));
   selectedMine = null;
   portraitTap.reset();
   revealDeckSelection(selected.size > 0);
@@ -2810,7 +2951,7 @@ const deckHandle = $('#deckHandle');
 const deckSummary = $('#deckSummary');
 
 function updateDeckActivity(now) {
-  if (!running || paused) return;
+  if (!running || paused || rallyArmed || spellArmed) return;
   if (orderPageDeadline && now >= orderPageDeadline && !deckPresses.size) {
     closeOrderPage();
     deckActivity.press(now);
@@ -2862,6 +3003,8 @@ const deckPresses = new Set();
 let suppressDeckClick = false;
 commandDeck.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
+  if (spellArmed && !event.target.closest('#' + spellArmed + 'Action')) spellArmed = null;
+  if (!event.target.closest('#rallyAction')) cancelRally();
   suppressDeckClick = false;
   if (!event.isPrimary || event.target.closest('#joystick')) return;
   deckSwipe = {
@@ -3092,7 +3235,7 @@ function selectIdleWorkers(all = false) {
   }
   const next = workers.find((unit) => unit.id > (lastIdleWorkerId ?? -1)) || workers[0];
   const units = all ? workers : [next];
-  selected = new Set(units.map((unit) => unit.id));
+  replaceSelection(new Set(units.map((unit) => unit.id)));
   lastIdleWorkerId = next.id;
   selectedMine = null;
   panelContext = {};
@@ -3101,7 +3244,7 @@ function selectIdleWorkers(all = false) {
   updateUI();
 }
 $('#baseAction').onclick = () => {
-  selected.clear();
+  replaceSelection(new Set());
   panelContext = { baseId: 'main_' + player };
   centerCamera(state.bases[player]);
   revealDeckSelection(true);
@@ -3199,8 +3342,8 @@ function panelCommand(command) {
   else if (command.kind === 'setRally') Sim.setRally(state, player, command);
   else if (command.kind === 'setScavenge')
     Sim.setScavenge(state, player, command.ids, command.enabled);
-  else if (command.kind === 'setSpells') {
-    const refusal = Sim.setSpells(state, player, command.ids, command.enabled);
+  else if (command.kind === 'castSpell') {
+    const refusal = Sim.castSpell(state, player, command);
     if (refusal) notify(refusal);
   } else if (command.kind === 'unitAbility') {
     const { reason: refusal } = Sim.unitAbility(state, player, command.ability, command.ids);
@@ -3317,12 +3460,6 @@ function buildingPages(model) {
   if (model.mode === 'research') return [researchPage('Améliorations', UPGRADES)];
   if (model.mode === 'fieldKitchen') return [page('Plats', dishControls(model))];
   const primary = recruitControls(model);
-  if (model.spellResearch) {
-    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
-  }
-  if (model.shieldResearch) {
-    return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];
-  }
   if (model.art === 'base' && model.mode === 'producer') {
     const upgrade = model.upgrade;
     primary.push(order('Améliorer', { kind: 'upgradeMain' }, {
@@ -3336,14 +3473,28 @@ function buildingPages(model) {
     }));
     primary.push(control('Cuisine', () => openSubmenu('Plats'), { id: 'dishesAction', art: iconSvg('right') }));
   }
+  if (model.mode === 'producer' && openedRallyBuildingId()) {
+    primary.push(control('Ralliement', toggleRally, {
+      id: 'rallyAction',
+      art: iconSvg('rally'),
+      pressed: rallyArmed,
+    }));
+  }
+  if (model.spellResearch) {
+    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
+  }
+  if (model.shieldResearch) {
+    return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];
+  }
   return paginateActions(primary, primary.length > 4 ? 3 : 4).map((items) => page('Unités', items));
 }
 
-function buildControls(model) {
-  const worker = model.units.find((unit) => unit.type === 'commis');
-  if (!worker) return [];
+function buildControls() {
+  const [workerId] = currentOrderIds('commis');
+  if (workerId === undefined) return [];
   const startPlacement = (option, instruction) => {
-    buildGhost = { option, workerId: worker.id };
+    cancelRally();
+    buildGhost = { option, workerId };
     openSubmenu('Placement');
     notify(instruction);
   };
@@ -3374,9 +3525,9 @@ function cooldownProgress(readyAt, duration) {
   return remaining > 0 ? { progress: duration - remaining, duration } : {};
 }
 
-function unitAbilityControl(model, ability, caption, icon, card) {
+function unitAbilityControl(ability, caption, icon, card) {
   const { unit, cooldown } = SPELLS[ability];
-  const ids = model.units.filter(({ type }) => type === unit).map(({ id }) => id);
+  const ids = currentOrderIds(unit);
   if (!ids.length) return null;
   const { reason, remaining, readyAt } = Sim.unitAbility(state, player, ability, ids, { preview: true });
   const label = remaining ? `${caption} · ${remaining} s` : caption;
@@ -3391,8 +3542,31 @@ const attackCard = {
   effect: 'Fais avancer tes unités vers le point touché en attaquant les ennemis rencontrés.',
 };
 
+function spellControl(spell) {
+  const { name, cooldown } = SPELLS[spell];
+  const { ready, reason, remaining, readyAt } = Sim.spellStatus(state, player, spell, currentOrderIds('mage'));
+  const pressed = spellArmed === spell;
+  const label = remaining ? name + ' · ' + remaining + ' s' : name;
+  return control(label, () => {
+    cancelRally();
+    attackMoveArmed = false;
+    patrolArmed = false;
+    spellArmed = pressed ? null : spell;
+    notify(pressed ? name + ' annulé' : name + ' · Touchez un ennemi');
+  }, {
+    id: spell + 'Action', art: iconSvg(spell), actionTone: 'ability', pressed,
+    card: { name, effect: spellResearchEffects[spell] },
+    reason: pressed ? null : reason,
+    detail: reason === "Recherche à l'Autel" ? reason : null,
+    readyCount: ready.length,
+    ariaLabel: label + ' · Chamans prêts : ' + ready.length,
+    ...cooldownProgress(readyAt, cooldown),
+  });
+}
+
 function extraOrders() {
   const patrol = control('Patrouiller', () => {
+    cancelRally();
     patrolArmed = !patrolArmed;
     attackMoveArmed = false;
     notify(patrolArmed ? 'Patrouiller · Touchez le sol' : 'Patrouille annulée');
@@ -3415,28 +3589,34 @@ function extraOrders() {
   const stop = control('Stop', () => {
     attackMoveArmed = false;
     patrolArmed = false;
-    const ids = [...selected];
+    const ids = currentOrderIds();
     if (net) sendCommand({ kind: 'stop', ids });
     else Sim.stop(state, player, ids);
   }, {
     id: 'stopAction', art: iconSvg('stop'), actionTone: 'stop',
     card: { name: 'Stop', effect: 'Arrête tes unités et vide leur file d’ordres.' },
   });
-  return [patrol, queue, hold, stop];
-}
-
-function scavengeControl(model) {
-  const subgroup = model.units.filter(({ type }) => type === activeUnitType);
-  const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
-  const allActive = active === subgroup.length;
-  return order('Charognard', { kind: 'setScavenge', ids: subgroup.map(({ id }) => id), enabled: !allActive }, {
-    id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
-    card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
-    pressed: allActive || (active ? 'mixed' : false),
-  });
+  const orders = [patrol, queue, hold, stop];
+  if (Sim.isRats(state, player)) {
+    const ids = currentOrderIds();
+    const recipients = new Set(ids);
+    const subgroup = state.units.filter((unit) => recipients.has(unit.id));
+    const active = subgroup.filter((unit) => !unit.scavengeDisabled).length;
+    const allActive = active === subgroup.length;
+    const scavenge = order('Charognard', { kind: 'setScavenge', ids, enabled: !allActive }, {
+      id: 'scavengeAction', art: iconSvg('scavenge'), actionTone: 'ability',
+      card: { name: 'Charognard', effect: 'Active ou désactive la recherche automatique de cadavres par tes rats.' },
+      pressed: allActive || (active ? 'mixed' : false),
+    });
+    orders.push(scavenge);
+  }
+  return orders;
 }
 
 function unitActions(model) {
+  const ids = currentOrderIds();
+  const firstId = ids[0];
+  const commandType = activeUnitType ?? model.units.find(({ id }) => id === firstId)?.type ?? model.units[0]?.type;
   const attack = control('Attaquer', () => $('#attackAction').click(), {
     id: 'armyAttack', art: iconSvg('crossedSwords'), actionTone: 'attack',
     card: attackCard,
@@ -3446,7 +3626,7 @@ function unitActions(model) {
     id: 'contextNext', art: iconSvg('right'),
     pressed: queueArmed || patrolArmed,
   });
-  if (activeUnitType === 'commis') {
+  if (commandType === 'commis') {
     const build = control('Construire', () => openSubmenu('Construire'), {
       id: 'buildAction', art: iconSvg('build'),
     });
@@ -3455,7 +3635,7 @@ function unitActions(model) {
 
   let ability = null;
   const rats = Sim.isRats(state, player);
-  if (activeUnitType === 'hero') {
+  if (commandType === 'hero') {
     const abilities = Sim.abilityState(state, player);
     ability = rats
       ? order('Curée', { kind: 'kingFeast' }, {
@@ -3469,35 +3649,19 @@ function unitActions(model) {
         reason: fieldKitchenReason(),
       });
   }
-  if (rats && activeUnitType === 'mage') {
-    const subgroup = model.units.filter(({ type }) => type === activeUnitType);
-    if (subgroup.length) {
-      const active = subgroup.filter((unit) => !unit.spellsDisabled).length;
-      ability = order('Sorts auto', {
-        kind: 'setSpells',
-        ids: subgroup.map(({ id }) => id),
-        enabled: active !== subgroup.length,
-      }, {
-        id: 'autoSpellsAction', art: iconSvg('special'), actionTone: 'ability', card: autoSpellsCard,
-        pressed: active === subgroup.length || (active ? 'mixed' : false),
-      });
-    }
+  if (rats && commandType === 'mage') {
+    return [attack, spellControl('ralentissement'), spellControl('poison'), suite];
   }
   if (!rats) {
-    const heal = ability ?? unitAbilityControl(model, 'groupHeal', 'Soin', 'groupHeal', groupHealCard);
-    const shield = unitAbilityControl(model, 'shield', 'Bouclier', 'bouclier', shieldCard);
+    const heal = ability ?? unitAbilityControl('groupHeal', 'Soin', 'groupHeal', groupHealCard);
+    const shield = unitAbilityControl('shield', 'Bouclier', 'bouclier', shieldCard);
     return [attack, heal, shield, suite];
   }
-  if (tutorial?.step.id === 'scavenge') return [attack, ability, null, suite];
-  return [attack, ability, scavengeControl(model), suite];
+  return [attack, ability, null, suite];
 }
 
 function submenuPages(model) {
-  if (submenu === 'Suite') {
-    const orders = extraOrders();
-    if (tutorial?.step.id === 'scavenge') orders[0] = scavengeControl(model);
-    return [page('Suite', orders)];
-  }
+  if (submenu === 'Suite') return [page('Suite', extraOrders())];
   if (submenu === 'Plats') {
     const items = dishControls(model);
     if (model.towerBoost) {
@@ -3513,8 +3677,9 @@ function submenuPages(model) {
     return [page('Plats', items)];
   }
   if (submenu === 'Construire') {
-    const items = buildControls(model);
-    const builders = model.units.filter((unit) => unit.type === 'commis' && unit.buildOrder);
+    const items = buildControls();
+    const workerIds = new Set(currentOrderIds('commis'));
+    const builders = model.units.filter((unit) => workerIds.has(unit.id) && unit.buildOrder);
     if (builders.length) {
       items.unshift(control('Annuler', () => {
         for (const worker of builders) panelCommand({ kind: 'cancelBuildOrder', workerId: worker.id });
@@ -3525,8 +3690,6 @@ function submenuPages(model) {
   return [];
 }
 
-let activeUnitType = null;
-let inspectedType = null;
 const singlePortraitTap = createGroupTap();
 const pendingCancellations = new Map();
 
@@ -3549,7 +3712,7 @@ function setProgress(bar, value, max = bar.max) {
 
 function updateSelection(ids) {
   fieldDoubleTap.reset();
-  selected = ids;
+  replaceSelection(ids);
   revealDeckSelection(selected.size > 0);
   updateUI();
 }
@@ -3598,10 +3761,9 @@ function completePortraitDoubleTap() {
 }
 
 function showUnitType(type) {
+  spellArmed = null;
   resetSubmenu();
-  inspectedType = type;
-  if (type) activeUnitType = type;
-  selectionStrip.scrollLeft = 0;
+  activeUnitType = activeUnitType === type ? null : type;
 }
 
 function cancelQueueJob(job) {
@@ -3620,9 +3782,9 @@ function renderIdentity(model) {
   const singleUnit = model.inspectedUnit || (model.mode === 'units' && !isMulti ? model.units[0] : null);
   const identityCard = singleUnit ? unitCard(state, singleUnit.team, singleUnit.type)
     : model.art && buildingCard(state, player, model.art);
-  const showTypes = model.counts.length > 1 && !inspectedType;
-  const portraits = isMulti && !showTypes
-    ? model.units.filter(({ type }) => !inspectedType || type === inspectedType) : [];
+  const showTypes = model.counts.length > 1;
+  const portraits = isMulti && (!showTypes || activeUnitType)
+    ? model.units.filter(({ type }) => !activeUnitType || type === activeUnitType) : [];
   const jobs = model.queue;
   const firstJobs = model.producers.map(({ id }) => jobs.find((job) => job.producerId === id)).filter(Boolean);
   let name = model.name;
@@ -3630,7 +3792,7 @@ function renderIdentity(model) {
   if (new Set(model.producers.map(({ unit }) => unit)).size > 1) {
     name = `${model.producers.length} bâtiments`;
   }
-  const signature = JSON.stringify([selectionScope, inspectedType, name, model.art, model.harvesters,
+  const signature = JSON.stringify([selectionScope, activeUnitType, name, model.art, model.harvesters,
     identityCard, model.counts, portraits.map(({ id }) => id), jobs.map(({ id }) => id)]);
   const held = selectionHUD.querySelector('.action-card-pressed') || (deckSwipe && selectionHUD.contains(deckSwipe.target));
   if (selectionHUD.dataset.signature !== signature && !held) {
@@ -3646,21 +3808,20 @@ function renderIdentity(model) {
       empty.className = 'empty-selection';
       empty.textContent = 'Aucune sélection';
       identity.append(empty);
-    } else if (showTypes) {
-      for (const { type, count } of model.counts) {
-        const label = `${unitLabel(type, 1, Sim.factionIndex(state, player))} ×${count}`;
-        const typeButton = createHUDCard(control(label, () => showUnitType(type), {
-          art: portraitFor(type),
-          card: { name: label, effect: 'Affiche les unités de ce type.' },
-        }), selectionScope);
-        typeButton.dataset.subgroup = type;
-        identity.append(typeButton);
-      }
     } else if (isMulti) {
-      if (inspectedType && model.counts.length > 1) {
-        identity.append(createHUDCard(control('‹', () => showUnitType(null), {
-          id: 'backToTypes', ariaLabel: 'Revenir aux types',
-        }), selectionScope));
+      if (showTypes) {
+        const all = createHUDCard(control('Tous', () => showUnitType(null)), selectionScope);
+        all.dataset.subgroup = '';
+        identity.append(all);
+        for (const { type, count } of model.counts) {
+          const label = `${unitLabel(type, 1, Sim.factionIndex(state, player))} ×${count}`;
+          const typeButton = createHUDCard(control(`×${count}`, () => showUnitType(type), {
+            art: portraitFor(type),
+            card: { name: label, effect: 'Donne les ordres à ce type. Retouche pour sélectionner tous les types.' },
+          }), selectionScope);
+          typeButton.dataset.subgroup = type;
+          identity.append(typeButton);
+        }
       }
       for (const unit of portraits) {
         const button = portraitButton(unit, (event) => {
@@ -3753,7 +3914,7 @@ function renderIdentity(model) {
     }
   }
   for (const button of identity.querySelectorAll('[data-subgroup]')) {
-    setAttribute(button, 'aria-pressed', String(button.dataset.subgroup === activeUnitType));
+    setAttribute(button, 'aria-pressed', String(button.dataset.subgroup === (activeUnitType ?? '')));
   }
   const visibleUnits = new Map((model.inspectedUnit ? [model.inspectedUnit] : model.units).map((unit) => [String(unit.id), unit]));
   for (const portrait of identity.querySelectorAll('[data-unit]')) {
@@ -3795,6 +3956,12 @@ function createHUDCard(item, scope) {
   label.className = 'hud-label';
   label.textContent = item.label;
   button.append(label);
+  if (item.readyCount !== undefined) {
+    const badge = document.createElement('span');
+    badge.className = 'spell-count';
+    badge.textContent = item.readyCount;
+    button.append(badge);
+  }
   if (item.detail || (item.showCost !== false && card.cost)) {
     const details = document.createElement('small');
     if (item.detail) details.textContent = item.detail;
@@ -3872,7 +4039,7 @@ bindActionCard(productionButton, null, closeActionCard, () => {
     return;
   }
   fieldDoubleTap.reset();
-  selected.clear();
+  replaceSelection(new Set());
   selectedMine = null;
   panelContext = { producerId: producerIds[0], producerIds };
   pageIndex = 0;
@@ -3934,8 +4101,8 @@ function productionIds() {
 }
 
 function hasSelectedMilitary() {
-  return state.units.some((unit) =>
-    unit.team === player && unit.hp > 0 && unit.type !== 'commis' && selected.has(unit.id));
+  const ids = new Set(currentOrderIds());
+  return state.units.some((unit) => unit.type !== 'commis' && ids.has(unit.id));
 }
 
 function syncAttackButtons() {
@@ -4007,13 +4174,12 @@ function renderContextPanel() {
   if (pendingCancellations.size) model.queue = model.queue.filter(({ id }) => !pendingCancellations.has(id));
   const scope = JSON.stringify([player, model.mode, panelContext, selectionKey]);
   if (scope !== selectionScope) {
+    spellArmed = null;
+    cancelRally();
     pageIndex = 0;
     resetSubmenu();
     selectionScope = scope;
-    inspectedType = null;
     selectionStrip.scrollLeft = 0;
-    const firstId = selected.values().next().value;
-    activeUnitType = model.units.find(({ id }) => id === firstId)?.type ?? model.units[0]?.type ?? null;
     singlePortraitTap.reset();
     isolatedPortrait = null;
     buildGhost = null;
@@ -4051,7 +4217,8 @@ function renderContextPanel() {
   const index = Math.min(submenu ? subpage : pageIndex, Math.max(0, activePages.length - 1));
   const active = activePages[index] || page('', []);
   if (panelRoot.querySelector('.action-card-pressed')) return;
-  const items = Array.from({ length: 4 }, (_, slot) => active.items[slot]);
+  const slots = submenu === 'Suite' ? active.items.length : 4;
+  const items = Array.from({ length: slots }, (_, slot) => active.items[slot]);
   if (submenu === 'Construire' || activePages.length > 1) {
     const next = (index + 1) % activePages.length;
     const closesBuild = submenu === 'Construire' && next === 0;

@@ -150,9 +150,10 @@ try {
   await checkHold('fieldKitchenAction', 'ability');
   await prepare(['hero'], 1);
   await checkHold('kingFeastAction', 'ability');
+  await button('contextNext').tap();
   await checkHold('scavengeAction', 'ability');
   await prepare(['mage'], 1);
-  await checkHold('autoSpellsAction', 'ability');
+  await checkHold('poisonAction', 'ability', true);
   assert.equal(palette.size, 6);
   for (const colorIndex of [0, 1]) {
     assert.equal(new Set([...palette.values()].map((colors) => colors[colorIndex])).size, palette.size);

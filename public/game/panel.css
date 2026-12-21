@@ -340,15 +340,13 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #contextIdentity button[data-subgroup] {
+  min-width: 44px;
+  min-height: 44px;
   padding-inline: 6px;
 }
 
 #contextIdentity .hud-label {
   white-space: nowrap;
-}
-
-#contextIdentity #backToTypes .hud-label {
-  font-size: 25px;
 }
 
 #contextIdentity .identity-details {
@@ -737,4 +735,40 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 
 #contextPanel[data-layout="research"] #contextGrid progress::-moz-progress-bar {
   background: #f4ce7e;
+}
+
+#tacticalDeck:has(#scavengeAction) {
+  --deck-order-width: clamp(220px, calc(var(--deck-inner-width) - 330px), 360px);
+}
+
+#contextGrid:has(#scavengeAction) {
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+}
+
+#contextGrid:has(#scavengeAction) .hud-label,
+#contextGrid #ralentissementAction .hud-label {
+  font-size: 9px;
+}
+
+#contextGrid #ralentissementAction:has(progress) .hud-label {
+  white-space: normal;
+}
+
+.spell-count {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  min-width: 16px;
+  border-radius: 10px;
+  background: #c9ef89;
+  color: #162238;
+  font: bold 11px/16px Arial, sans-serif;
+}
+
+#tacticalDeck #contextGrid button[data-refused]:has(.spell-count) {
+  filter: grayscale(1);
+}
+
+#contextGrid #ralentissementAction:has(progress) {
+  padding-bottom: 5px;
 }

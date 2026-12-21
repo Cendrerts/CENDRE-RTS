@@ -102,7 +102,7 @@ try {
   const referenceHasLizardHomes = probe.monsters.some((monster) => monster.type === 'lezard' && monster.home);
   const referenceHasCaches = Array.isArray(probe.caches);
   const referenceHasGuardedVein = probe.camps.some((camp) => camp.name === 'camp-veine');
-  const referenceHasSpells = typeof Reference.setSpells === 'function';
+  const referenceHasSpells = typeof Reference.castSpell === 'function' || typeof Reference.setSpells === 'function';
   const referenceHasScavenge = typeof Reference.setScavenge === 'function';
   const referenceHasMineLimits = [0, 1].every((team) =>
     Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit(probe, team));

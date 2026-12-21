@@ -54,7 +54,7 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
     performance: { now: () => 10 },
     world: () => point,
     buildGhost: null,
-    rallyArmed: null,
+    spellArmed: null, rallyArmed: null,
     armyRallySelection: null,
     addingSelection: false,
     fieldDoubleTap: createFieldDoubleTap(),
@@ -64,6 +64,7 @@ for (const kind of ['move', 'attackMove', 'patrol', 'attack', 'gather']) {
     patrolArmed: kind === 'patrol',
     queueArmed: false,
     selected: new Set([1]),
+    currentOrderIds: () => [1],
     resolveTap: () => ({
       kind: kind === 'patrol' ? 'move' : kind,
       target: kind === 'attack' ? target : undefined,

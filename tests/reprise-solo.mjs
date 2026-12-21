@@ -77,6 +77,9 @@ const context = {
   clearSoloSave,
   closePauseMenu() {},
   selected: new Set(),
+  replaceSelection(ids) {
+    context.selected = ids;
+  },
   updateAmbience() {},
   updateUI() {},
 };
