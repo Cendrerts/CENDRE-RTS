@@ -427,6 +427,9 @@ function menuFactions() {
 }
 function chooseFaction(faction) {
   chosenFaction = faction;
+  $('#tutorialCookingStart').textContent = faction === 'rats'
+    ? 'Chapitre 2 · Voler et dévorer (Rats-Goût)'
+    : 'Chapitre 2 · Cuisine de guerre (Cuistots)';
   $('#chooseHuman').setAttribute('aria-pressed', String(faction === 'cuistots'));
   $('#chooseGhost').setAttribute('aria-pressed', String(faction === 'rats'));
 }
@@ -494,10 +497,7 @@ const tutorialOverlay = createTutorialOverlay({
   end: $('#tutorialEnd'),
   ingredients: $('#tutorialIngredients'),
   onExit: quitSolo,
-  onContinue: () => {
-    if (Sim.isCooks(state, player)) launchTutorial(2, state.factions);
-    else quitSolo();
-  },
+  onContinue: () => launchTutorial(2, state.factions),
   onRead: () => {
     if (tutorial?.step.id !== 'ingredients') return;
     tutorialIngredientsRead = true;
@@ -531,7 +531,7 @@ $('#tutorialStart').onclick = () => {
   if (canLaunchTutorial()) launchTutorial(1, menuFactions());
 };
 $('#tutorialCookingStart').onclick = () => {
-  if (canLaunchTutorial()) launchTutorial(2, ['cuistots', menuFactions()[1]]);
+  if (canLaunchTutorial()) launchTutorial(2, menuFactions());
 };
 
 function beginSolo(save, startPaused) {
@@ -2074,6 +2074,10 @@ function updateTutorial(now) {
     tutorialConfirmedUntil = now + 900;
     finished = tutorial.step.id === 'end';
     if (finished) paused = true;
+    if (!finished && tutorial.chapter === 2 && Sim.isRats(state, player)) {
+      const target = tutorial.step.cible(state, ui);
+      if (target?.point) centerCamera(target.point);
+    }
   }
   const deck = commandDeck.hidden ? null : commandDeck.getBoundingClientRect();
   tutorialOverlay.render(tutorial, state, ui, {
