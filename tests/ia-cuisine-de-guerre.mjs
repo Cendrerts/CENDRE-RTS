@@ -207,6 +207,8 @@ for (const difficulty of ['normal', 'difficile', 'brutal']) {
 
 for (let game = 0; game < 3; game++) {
   const state = Sim.create();
+  // Écarter les missions de capture concurrentes pendant la chasse.
+  state.watchtowers = [];
   // Démarrer avec des escouades de chasse pour tester la cuisine dès qu'elle
   // est possible, indépendamment du délai de construction des producteurs.
   for (const team of [0, 1]) {

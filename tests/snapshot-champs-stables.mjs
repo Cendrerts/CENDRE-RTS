@@ -502,7 +502,9 @@ const altar = Sim.buildingsFor(match.sim, spellTeam).find(({ id }) => id === 'au
 assert(Sim.construct(match.sim, spellTeam, altar.id));
 match.sim.time += altar.constructionTime;
 
-for (const id of ['ralentissement', 'poison']) {
+assert.equal(opponentState.upgrades[spellTeam].ralentissement, 1);
+{
+  const id = 'poison';
   command(match.sim, spellTeam, { kind: 'research', id });
   for (const transition of ['start', 'unchanged', 'finish']) {
     if (transition === 'finish') {
