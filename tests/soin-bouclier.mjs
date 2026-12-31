@@ -126,11 +126,12 @@ assert.throws(buy, /niveau 2/);
 state.bases[0].niveau = 2;
 state.rubies[0] = 150;
 command(state, 0, { kind: 'research', id: 'attaque1' });
-assert.throws(buy, /Recherche en cours/);
+assert.throws(buy, /200 rubis/);
 command(state, 0, { kind: 'cancelResearch', id: 'attaque1' });
 assert.throws(buy, /200 rubis/);
 state.rubies[0] = 200;
 buy();
+assert.throws(buy, /Recherche déjà en cours/);
 assert.equal(state.rubies[0], 0);
 assert.deepEqual(unpack(pack(state)).upgrades, state.upgrades);
 advance(state, 39.95);
@@ -236,7 +237,7 @@ const duel = await mesurerDuelComplet(3, {
     },
     observer({ state: snapshot, team }) {
       if (team === 0) {
-        researchStarted ||= snapshot.upgrades[0].recherche?.id === 'bouclier';
+        researchStarted ||= snapshot.upgrades[0].recherches.some(({ id }) => id === 'bouclier');
         researchAcquired ||= snapshot.upgrades[0].bouclier === 1;
       } else {
         assert.equal(snapshot.upgrades[0], null);

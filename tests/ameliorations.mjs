@@ -20,12 +20,12 @@ function arena() {
 function finish(state, team, id, seconds) {
   const balance = state.rubies[team];
   command(state, team, { kind: 'research', id });
-  assert.deepEqual(state.upgrades[team].recherche, { id, readyAt: state.time + seconds, cout: UPGRADES[id].cost });
+  assert.deepEqual(state.upgrades[team].recherches, [{ id, readyAt: state.time + seconds, cout: UPGRADES[id].cost }]);
   assert.equal(state.rubies[team], balance - (seconds === 45 ? 150 : 350));
   Sim.tick(state, seconds - 0.01);
-  assert.equal(state.upgrades[team].recherche?.id, id);
+  assert.equal(state.upgrades[team].recherches[0]?.id, id);
   Sim.tick(state, 0.01);
-  assert.equal(state.upgrades[team].recherche, null);
+  assert.deepEqual(state.upgrades[team].recherches, []);
   const { stat, level } = UPGRADES[id];
   assert.equal(state.upgrades[team][stat], level);
 }
@@ -116,10 +116,11 @@ for (const team of [0, 1]) {
   state.rubies[team] = 150;
   command(state, team, { kind: 'research', id: 'attaque1' });
   assert.equal(state.rubies[team], 0);
-  assert.throws(() => command(state, team, { kind: 'research', id: 'defense1' }), /Recherche en cours/);
+  assert.throws(() => command(state, team, { kind: 'research', id: 'attaque1' }), /Recherche déjà en cours/);
+  assert.throws(() => command(state, team, { kind: 'research', id: 'defense1' }), /150 rubis/);
   command(state, team, { kind: 'cancelResearch', id: 'attaque1' });
   assert.equal(state.rubies[team], 150);
-  assert.equal(state.upgrades[team].recherche, null);
+  assert.deepEqual(state.upgrades[team].recherches, []);
   assert.throws(() => command(state, team, { kind: 'cancelResearch' }), /indisponible/);
   assert.equal(state.rubies[team], 150);
 
@@ -150,7 +151,7 @@ for (const team of [0, 1]) {
   assert.deepEqual(saved.upgrades, state.upgrades);
   assert.deepEqual(view(saved, team).upgrades[team], state.upgrades[team]);
   assert.equal(view(saved, 1 - team).upgrades[team], null);
-  assert.equal(saved.upgrades[team].recherche.readyAt, state.time + 60);
+  assert.equal(saved.upgrades[team].recherches[0].readyAt, state.time + 60);
   Sim.tick(saved, 60);
   measure(saved, team, 0.80, { incoming: true });
   measure(saved, team, 0.80, { incoming: true, targetType: 'hero' });
@@ -185,7 +186,7 @@ for (const team of [0, 1]) {
   Sim.order(state, [attacker.id], slot.x, slot.y, slot.batiment);
   Sim.tick(state, 0.01);
   assert.equal(slot.batiment, null);
-  assert.deepEqual(state.upgrades[team], { attaque: 2, defense: 1, recherche: null });
+  assert.deepEqual(state.upgrades[team], { attaque: 2, defense: 1, recherches: [] });
   assert.equal(state.rubies[team], 0);
   measure(state, team, 1.20);
 }
