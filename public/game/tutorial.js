@@ -180,8 +180,8 @@ function cookingSteps(state) {
       id: 'boars',
       texte: (s, ui) => hasArmy(s, ui)
         ? 'Touche Attaquer, puis le camp de Sangliers entouré pour récolter de la Viande.'
-        : 'Touche Armée, puis mène tes troupes au camp de Sangliers entouré.',
-      cible: () => world(camp, 40),
+        : 'Touche Armée, puis mène tes troupes au camp de Sangliers.',
+      cible: (s, ui) => hasArmy(s, ui) ? world(camp, 40) : hud('armySelect'),
       entree: meat.entree,
       terminee: (s) => campPopulation(s) < boarsAtStart && meat.terminee(),
     },
@@ -346,7 +346,7 @@ export function createTutorialOverlay({ bubble, marker, end, ingredients, onExit
 function targetBounds(target, viewport, bottom, ui) {
   if (!target) return null;
   if (target.id) {
-    const id = ui.deckFolded && target.id !== 'minimap' ? 'deckHandle' : target.id;
+    const id = ui.deckFolded && !['minimap', 'armySelect'].includes(target.id) ? 'deckHandle' : target.id;
     const element = [id, 'contextNext']
       .map((candidate) => document.getElementById(candidate))
       .find((candidate) => candidate?.getClientRects().length);

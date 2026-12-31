@@ -485,10 +485,8 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   border-style: dashed;
 }
 
-#commandGlobals #armySelect {
-  font-size: 10px;
-  font-weight: 700;
-  width: auto;
+#idleWorkerShortcut {
+  grid-column: 2;
 }
 
 #idleWorkerShortcut .hud-label,

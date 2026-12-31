@@ -2839,7 +2839,10 @@ const armyButton = document.createElement('button');
 armyButton.id = 'armySelect';
 armyButton.type = 'button';
 armyButton.setAttribute('aria-description', 'Appui long pour sélectionner toutes les unités, ouvriers compris.');
-bindActionCard(armyButton, null, closeActionCard, () => {
+describeAction(armyButton, {
+  name: 'Armée',
+  effect: 'Un appui sélectionne les combattants. Un appui long sélectionne toutes les unités, ouvriers compris.',
+}, undefined, () => {
   if (!running || paused) return;
   const units = armyUnits(state.units, player);
   if (!units.length) {
@@ -2857,12 +2860,10 @@ bindActionCard(armyButton, null, closeActionCard, () => {
   playSelectionVoice(units);
   updateUI();
   notify(armyToastText(units.length));
-}, {
-  onHold: () => {
-    if (!running || paused) return;
-    armyTap.reset();
-    $('#all').click();
-  },
+}, () => {
+  if (!running || paused) return;
+  armyTap.reset();
+  $('#all').click();
 });
 
 
@@ -4007,7 +4008,7 @@ const idleButton = createHUDCard(control('Inactifs', () => selectIdleWorkers(), 
 idleButton.id = 'idleWorkerShortcut';
 idleButton.append(document.createElement('b'));
 
-commandGlobals.append(armyButton, idleButton);
+commandGlobals.append(idleButton);
 
 const towerButton = document.createElement('button');
 towerButton.textContent = 'Tour';
@@ -4045,21 +4046,14 @@ bindActionCard(productionButton, null, closeActionCard, () => {
 $('#mapShortcuts').append(towerButton, attackButton, productionButton);
 
 const cameraShortcuts = $('#cameraShortcuts');
-const baseShortcut = document.createElement('button');
-baseShortcut.id = 'baseShortcut';
-baseShortcut.type = 'button';
-baseShortcut.textContent = 'Base';
-baseShortcut.onclick = () => {
-  if (running && !paused) $('#baseAction').click();
-};
-cameraShortcuts.append(baseShortcut);
+cameraShortcuts.append(armyButton);
 
 function renderCameraShortcuts() {
   const depots = Sim.baseSites(state, player).filter((site) => !site.base);
   const depotIds = depots.map((site) => site.id).join(' ');
   if (cameraShortcuts.dataset.depots === depotIds) return;
   cameraShortcuts.dataset.depots = depotIds;
-  cameraShortcuts.replaceChildren(baseShortcut, ...depots.map((site) => {
+  cameraShortcuts.replaceChildren(armyButton, ...depots.map((site) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.depot = site.mine + 1;
@@ -4110,10 +4104,6 @@ function renderCombatHUD() {
   showElement(combatGroups, deckFolded);
   showElement(combatAttack, deckFolded);
   showElement(productionButton, deckFolded);
-  const parent = deckFolded ? combatGroups : commandGlobals;
-  if (armyButton.parentElement !== parent) {
-    parent.prepend(armyButton);
-  }
   if (deckFolded) {
     const attackRefusal = combatAttackRefusal();
     if (attackRefusal) attackMoveArmed = false;
