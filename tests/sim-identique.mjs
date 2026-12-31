@@ -158,6 +158,12 @@ try {
       peste: expectedPeste = { readyAt: null },
       ...expectedState
     } = expected;
+    // #429 convertit la recherche unique de la version de référence.
+    expectedState.upgrades = expectedState.upgrades.map((levels) => {
+      if (!Object.hasOwn(levels, 'recherche')) return levels;
+      const { recherche, ...acquired } = levels;
+      return { ...acquired, recherches: recherche ? [recherche] : [] };
+    });
     // #400 ajoute deux groupes vides à l’état initial et aux anciennes sauvegardes.
     if (expectedState.controlGroups.length === 4) {
       expectedState.controlGroups = [...expectedState.controlGroups, [], []];

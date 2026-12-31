@@ -12,15 +12,17 @@ for (const upgrades of mirror.upgrades) {
   assert.equal(upgrades.ralentissement, level);
   delete upgrades.ralentissement;
 }
+delete mirror.upgrades[0].recherches;
 mirror.upgrades[0].recherche = { id: 'ralentissement', cout: 150, readyAt: 40 };
 const restored = Sim.restore(Sim.serialize(mirror));
 assert.deepEqual(restored.upgrades.map(team => team.ralentissement), [level, level]);
-assert.equal(restored.upgrades[0].recherche, null);
+assert.deepEqual(restored.upgrades[0].recherches, []);
+assert.equal(Object.hasOwn(restored.upgrades[0], 'recherche'), false);
 assert.equal(restored.rubies[0], mirror.rubies[0] + 150);
 
 const state = Sim.create();
 const rats = 1;
-assert.deepEqual(state.upgrades[0], { attaque: 0, defense: 0, recherche: null });
+assert.deepEqual(state.upgrades[0], { attaque: 0, defense: 0, recherches: [] });
 assert.equal(state.upgrades[rats].ralentissement, level);
 assert.equal(SPELLS.poison.previous, 'ralentissement');
 state.rubies[rats] = 1000;
@@ -66,7 +68,7 @@ assert.equal(shaman.slowReadyAt, state.time + SPELLS.ralentissement.cooldown);
 assert.throws(() => cast('ralentissement'), /Recharge/);
 assert.throws(() => cast('poison'), /Recherche à l'Autel/);
 command(state, rats, { kind: 'research', id: 'poison' });
-state.time = state.upgrades[rats].recherche.readyAt - 0.05;
+state.time = state.upgrades[rats].recherches[0].readyAt - 0.05;
 Sim.tick(state, 0.05);
 cast('poison');
 assert.equal(enemy.poisonUntil, state.time + SPELLS.poison.effectDuration);

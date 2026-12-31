@@ -468,7 +468,7 @@ checkPlayer(['caches']);
 assert.equal(received.at(-1).caches[0].capturingTeam, -1);
 
 const researchTeam = player.team;
-match.sim.rubies[researchTeam] = 300;
+match.sim.rubies[researchTeam] = 450;
 const researchBuilding = Sim.buildingsFor(match.sim, researchTeam).find(({ research }) => research);
 assert(Sim.construct(match.sim, researchTeam, researchBuilding.id));
 match.sim.time += researchBuilding.constructionTime;
@@ -480,7 +480,9 @@ assert(!Object.hasOwn(JSON.parse(opponentSocket.messages.at(-1)).state, 'upgrade
 opponentClient.socket.receive(opponentSocket.messages.at(-1));
 assert.equal(opponentState.upgrades[researchTeam], null);
 command(match.sim, researchTeam, { kind: 'research', id: 'attaque1' });
-for (const transition of ['start', 'unchanged', 'cancel']) {
+for (const transition of ['start', 'parallel', 'unchanged', 'cancel', 'cancelLast']) {
+  if (transition === 'parallel') command(match.sim, researchTeam, { kind: 'research', id: 'defense1' });
+  if (transition === 'cancelLast') command(match.sim, researchTeam, { kind: 'cancelResearch', id: 'defense1' });
   if (transition === 'cancel') command(match.sim, researchTeam, { kind: 'cancelResearch', id: 'attaque1' });
   match.snapshot(replacement);
   const raw = replacement.messages.at(-1);
@@ -508,7 +510,7 @@ assert.equal(opponentState.upgrades[spellTeam].ralentissement, 1);
   command(match.sim, spellTeam, { kind: 'research', id });
   for (const transition of ['start', 'unchanged', 'finish']) {
     if (transition === 'finish') {
-      const readyAt = match.sim.upgrades[spellTeam].recherche.readyAt;
+      const readyAt = match.sim.upgrades[spellTeam].recherches[0].readyAt;
       match.sim.time = readyAt - 0.05;
       Sim.tick(match.sim, 0.05);
       assert.equal(match.sim.upgrades[spellTeam][id], 1);

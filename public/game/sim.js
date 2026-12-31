@@ -898,10 +898,10 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
-    const current = s.upgrades[target.team].recherche;
-    if (current && researchBuilding(s, target.team, current.id)?.id === target.type &&
+    const levels = s.upgrades[target.team];
+    if (levels.recherches.length &&
         !s.slots[target.team].some((entry) => entry !== slot && readyResearchBuilding(s, entry, target.type))) {
-      s.upgrades[target.team].recherche = null;
+      levels.recherches = levels.recherches.filter(({ id }) => researchBuilding(s, target.team, id)?.id !== target.type);
     }
     releaseSlot(slot);
     visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
@@ -941,6 +941,12 @@ function destroyStructure(s, target, refreshVisibility = true) {
 function migrateState(s, repairHarvest = true) {
   s.factions ??= [...DEFAULT_FACTIONS];
   s.upgrades ??= createUpgrades();
+  for (const levels of s.upgrades) {
+    if (!levels) continue;
+    const { recherche } = levels;
+    levels.recherches ??= recherche ? [recherche] : [];
+    delete levels['recherche'];
+  }
   grantSlowSpell(s);
   s.controlGroups ??= createControlGroups();
   if (Array.isArray(s.controlGroups) && s.controlGroups.length === 4) {
@@ -1363,13 +1369,13 @@ function grantSlowSpell(s) {
     const levels = s.upgrades[team];
     if (!levels || !isRats(s, team)) continue;
     levels.ralentissement = SPELLS.ralentissement.level;
-    if (levels.recherche?.id === 'ralentissement') {
+    if (levels.recherches.some(({ id }) => id === 'ralentissement')) {
       cancelResearch(s, team, 'ralentissement');
     }
   }
 }
 function createUpgrades() {
-  return [0, 1].map(() => ({ attaque: 0, defense: 0, recherche: null }));
+  return [0, 1].map(() => ({ attaque: 0, defense: 0, recherches: [] }));
 }
 const RESEARCHES = Object.freeze({
   ...UPGRADES,
@@ -1406,7 +1412,7 @@ function researchBlockReason(s, team, id) {
     }
   }
   if (levels[upgrade.stat] >= upgrade.level) return 'Amélioration déjà acquise.';
-  if (levels.recherche) return 'Recherche en cours';
+  if (levels.recherches.some((current) => current.id === id)) return 'Recherche déjà en cours';
   if (!(s.rubies[team] >= upgrade.cost)) return `${upgrade.cost} rubis nécessaires.`;
   return null;
 }
@@ -1415,24 +1421,27 @@ function research(s, team, id) {
   if (reason) return reason;
   const { cost, duration } = RESEARCHES[id];
   s.rubies[team] -= cost;
-  s.upgrades[team].recherche = { id, readyAt: s.time + duration, cout: cost };
+  s.upgrades[team].recherches.push({ id, readyAt: s.time + duration, cout: cost });
   return null;
 }
 function cancelResearch(s, team, id) {
   if (s.winner !== null) return 'La partie est terminée.';
-  const current = s.upgrades[team].recherche;
-  if (!current || (id !== undefined && current.id !== id)) return 'Recherche indisponible.';
+  const { recherches } = s.upgrades[team];
+  const index = recherches.findIndex((current) => current.id === id);
+  if (index === -1) return 'Recherche indisponible.';
+  const [current] = recherches.splice(index, 1);
   s.rubies[team] += current.cout;
-  s.upgrades[team].recherche = null;
   return null;
 }
 function finishResearch(s, team) {
   const levels = s.upgrades[team];
-  const current = levels.recherche;
-  if (!current || current.readyAt > s.time + 1e-9) return;
-  const { stat, level } = RESEARCHES[current.id];
-  levels[stat] = level;
-  levels.recherche = null;
+  for (let index = levels.recherches.length - 1; index >= 0; index--) {
+    const current = levels.recherches[index];
+    if (current.readyAt > s.time + 1e-9) continue;
+    const { stat, level } = RESEARCHES[current.id];
+    levels[stat] = level;
+    levels.recherches.splice(index, 1);
+  }
 }
 function militaryUpgradeMultiplier(s, unit, stat) {
   if (unit.base || unit.structure || unit.type === 'commis') return 1;
@@ -2415,7 +2424,7 @@ function targetKey(entity) {
   if (entity.structure) return `${entity.structure}:${entity.team}:${entity.structureId}`;
   return entity.base ? `base${entity.team}` : entity.id;
 }
-function automaticTarget(s, unit, range, entities, retaliating = false) {
+function automaticTarget(s, unit, range, entities, retaliating = false, available = null) {
   let priority = Infinity;
   let nearestDistance = Infinity;
   const scratch = automaticTarget.scratch ?? (automaticTarget.scratch = { units: [], distances: [] });
@@ -2434,6 +2443,7 @@ function automaticTarget(s, unit, range, entities, retaliating = false) {
     if (candidatePriority === priority && distance > nearestDistance + 10) continue;
     if (retaliating && (candidatePriority !== 1 ||
         s.time - candidate.lastAttackAt > stats(candidate.type, candidate.team, s).rate + 0.1)) continue;
+    if (available && !available(candidate)) continue;
     if (!canHit(s, unit, candidate) || !canSee(s, unit.team, candidate)) continue;
     if (candidatePriority < priority) {
       candidates.length = 0;
@@ -2481,6 +2491,25 @@ function isContestedMelee(attacker, target) {
 function meleeRing(attacker, target) {
   const targetRadius = target.base ? 45 : collisionRadius(target);
   return targetRadius + collisionRadius(attacker) + 2;
+}
+
+// Vérifier le segment jusqu’à portée de frappe, sans traverser un autre combattant.
+function hasApproach(state, unit, target, range) {
+  const dx = target.x - unit.x;
+  const dy = target.y - unit.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= range) return true;
+  for (const other of state.units) {
+    if (other === unit || other === target || other.hp <= 0) continue;
+    const x = other.x - unit.x;
+    const y = other.y - unit.y;
+    const along = (x * dx + y * dy) / distance;
+    if (along <= 0) continue;
+    const step = Math.min(along, distance - range) / distance;
+    const contact = collisionRadius(unit) + collisionRadius(other);
+    if ((x - dx * step) ** 2 + (y - dy * step) ** 2 < contact ** 2) return false;
+  }
+  return true;
 }
 
 function meleeSpace(attacker, target) {
@@ -2719,16 +2748,33 @@ function tick(s, dt) {
       const enemy = automaticTarget(s, u, cfg.range, targetable[u.team]);
       if (enemy && targetPriority(s, enemy) < 3) target = enemy;
     }
-    const d = target ? Math.hypot(target.x - u.x, target.y - u.y) : Infinity;
-    const range = cfg.range + (target?.base ? 45 : 0);
-    const inRange = target && d <= range && !u.retreat;
     const reserved = meleeReservations[index];
     if (reserved && reserved !== target) {
       meleeClaims.set(reserved, meleeClaims.get(reserved) - meleeSpace(u, reserved));
     }
-    if (target && target !== reserved && !u.retreat && isMelee(u)) {
+    const needsPlace = target && target !== reserved && !u.retreat && isMelee(u);
+    let occupied = needsPlace ? (meleeClaims.get(target) ?? 0) + meleeSpace(u, target) : 0;
+    const canRetarget = needsPlace && !u.target && target.team === 1 - u.team;
+    // Deux attaques-déplacements peuvent se bloquer avant même de réserver une place.
+    const blockedApproach = canRetarget && !u.hold && u.attackDestination &&
+      target.attackDestination && isContestedMelee(u, target) && !hasApproach(s, u, target, cfg.range);
+    if (canRetarget && (occupied > 1 || blockedApproach)) {
+      const alternative = automaticTarget(s, u, 200, targetable[u.team], false, candidate =>
+        candidate.team === 1 - u.team && candidate !== target &&
+        (meleeClaims.get(candidate) ?? 0) + meleeSpace(u, candidate) <= 1 &&
+        (occupied > 1 || hasApproach(s, u, candidate, cfg.range)));
+      if (alternative) {
+        target = alternative;
+        u.autoTargetId = targetKey(target);
+        u.repath = 0;
+        occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(u, target);
+      }
+    }
+    const d = target ? Math.hypot(target.x - u.x, target.y - u.y) : Infinity;
+    const range = cfg.range + (target?.base ? 45 : 0);
+    const inRange = target && d <= range && !u.retreat;
+    if (needsPlace) {
       const radius = collisionRadius(u);
-      const occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(u, target);
       const waitingDistance = Math.max(range, meleeRing(u, target)) + radius;
       if (occupied > 1 && d <= waitingDistance) {
         u.path.length = 0;
@@ -2783,7 +2829,8 @@ function tick(s, dt) {
         }
       }
     } else {
-      const contestedMelee = target && !u.hold && !u.retreat && isContestedMelee(u, target);
+      // Si le front est fermé, laisser l’unité glisser le long du premier rang.
+      const contestedMelee = !blockedApproach && target && !u.hold && !u.retreat && isContestedMelee(u, target);
       if (contestedMelee) contestedApproaches.add(u.id);
       if (target && !u.hold && !u.retreat && u.repath <= 0) {
         u.chasing = true;

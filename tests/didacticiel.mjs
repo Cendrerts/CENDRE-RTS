@@ -172,11 +172,12 @@ cookingUI.ingredientsRead = true;
 complete();
 
 notDone('boars');
-const camp = cuisine.step.cible(cooking, cookingUI).point;
-assert.equal(camp.name, 'camp-nord-ouest');
+assert.equal(cuisine.step.cible(cooking, cookingUI).id, 'armySelect');
 advanceTime(2);
 notDone('boars');
 cookingUI.selected = new Set(armyIds);
+const camp = cuisine.step.cible(cooking, cookingUI).point;
+assert.equal(camp.name, 'camp-nord-ouest');
 Sim.order(cooking, armyIds, camp.x, camp.y, null, false);
 notDone('boars');
 advanceTime(35, ready);
