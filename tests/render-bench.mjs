@@ -1,8 +1,26 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { CendreSim as Sim } from '../public/game/sim.js';
 import { createRenderCache, prepareDrawList } from '../public/game/render-cache.js';
 import { combatScenario, loadedScenario } from '../scripts/render-scenario.mjs';
+
+// Check the actual benchmark selectors, including IDs created by the debug HUD.
+const benchmark = readFileSync(new URL('../scripts/render-bench.mjs', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../public/game/index.html', import.meta.url), 'utf8');
+const game = readFileSync(new URL('../public/game/game.js', import.meta.url), 'utf8');
+const hudSelectors = new Set();
+for (const [, id] of html.matchAll(/\bid=["']([^"']+)["']/g)) {
+  hudSelectors.add('#' + id);
+}
+for (const [, id] of game.matchAll(/\.id\s*=\s*["']([^"']+)["']/g)) {
+  hudSelectors.add('#' + id);
+}
+const selectors = [...benchmark.matchAll(/(?:locator|querySelector)\(\s*['"]([^'"]+)['"]/g)];
+assert(selectors.length > 0, 'Aucun sélecteur détecté dans le banc de rendu');
+for (const [, selector] of selectors) {
+  assert(hudSelectors.has(selector), `Sélecteur du banc absent du HUD : ${selector}`);
+}
 
 let draws = 0;
 let imageDraws = 0;

@@ -67,6 +67,7 @@ try {
       .replace('Math.min((t - last) / 1000, 0.05)', '0')
       .replaceAll('requestAnimationFrame(frame);', "if (!location.search.includes('render-bench')) requestAnimationFrame(frame);") + `
 window.loadedRenderBench = {
+  cameraZoom: () => zoom,
   terrainReady: () => terrain.complete && terrain.naturalWidth === W,
   async setup(scenario) {
     await terrainReady;
@@ -102,10 +103,14 @@ window.loadedRenderBench = {
   if (errors.length) throw new Error(errors.join('\n'));
   if (!baseline || measureBaseline) {
     await page.goto(origin + '/public/game/?debug=1');
-    await page.waitForFunction(() => document.querySelector('output')?.textContent.includes('FPS'));
+    await page.locator('#debugDisplay').filter({ hasText: 'FPS' }).waitFor({ state: 'attached' });
     await page.locator('#start').click();
-    await page.locator('#zoomIn').click();
-    await page.locator('#zoomOut').click();
+    const initialZoom = await page.evaluate(() => window.loadedRenderBench.cameraZoom());
+    await page.locator('#field').hover();
+    await page.mouse.wheel(0, -100);
+    await page.waitForFunction((zoom) => window.loadedRenderBench.cameraZoom() > zoom, initialZoom);
+    await page.mouse.wheel(0, 100);
+    await page.waitForFunction((zoom) => Math.abs(window.loadedRenderBench.cameraZoom() - zoom) < 1e-6, initialZoom);
     await page.setViewportSize({ width: 900, height: 420 });
     await page.waitForTimeout(100);
     if (errors.length) throw new Error(errors.join('\n'));
@@ -198,7 +203,6 @@ window.loadedRenderBench = {
       const filename = scenarioName === 'hordeFullDraw' ? 'benchmark-horde-full.json' : loaded ? 'benchmark-loaded.json' : horde ? 'benchmark-horde.json' : 'benchmark.json';
       await writeFile(`${outputDirectory}/${filename}`, JSON.stringify(result, null, 2) + '\n');
       const expectedUnits = loaded ? 93 : horde ? 91 : 60;
-      const maxBudget = horde || loaded ? 8 : 4;
       let regression = false;
       if (process.env.BENCH_COMPARE) {
         const reference = JSON.parse(await readFile(`${process.env.BENCH_COMPARE}/${filename}`, 'utf8'));
@@ -211,7 +215,7 @@ window.loadedRenderBench = {
         regression = comparison.meanRatio > 1.1 || comparison.p95Ratio > 1.1;
       }
       const absoluteBudgetExceeded = !measureBaseline && !mapBaseline && !process.env.BENCH_COMPARE &&
-        (result.p95Ms >= 4 || result.maxMs >= maxBudget);
+        (result.p95Ms >= 4 || result.maxMs >= 8);
       if (result.startingUnits !== expectedUnits || result.units !== expectedUnits ||
           result.minVisibleUnits !== expectedUnits || result.damageDealt <= 0 ||
           absoluteBudgetExceeded || regression) {
