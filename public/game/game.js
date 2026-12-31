@@ -3416,7 +3416,7 @@ function recruitControls(model) {
 function researchPage(title, options) {
   const levels = state.upgrades[player];
   const items = Object.entries(options).map(([id, upgrade]) => {
-    const current = levels.recherche?.id === id ? levels.recherche : null;
+    const current = levels.recherches.find((entry) => entry.id === id);
     const acquired = levels[upgrade.stat] >= upgrade.level;
     return order(upgrade.name, { kind: current ? 'cancelResearch' : 'research', id }, {
       id: 'research-' + id,

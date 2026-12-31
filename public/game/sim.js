@@ -897,10 +897,10 @@ function destroyStructure(s, target, refreshVisibility = true) {
   }
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
-    const current = s.upgrades[target.team].recherche;
-    if (current && researchBuilding(s, target.team, current.id)?.id === target.type &&
+    const levels = s.upgrades[target.team];
+    if (levels.recherches.length &&
         !s.slots[target.team].some((entry) => entry !== slot && readyResearchBuilding(s, entry, target.type))) {
-      s.upgrades[target.team].recherche = null;
+      levels.recherches = levels.recherches.filter(({ id }) => researchBuilding(s, target.team, id)?.id !== target.type);
     }
     releaseSlot(slot);
     visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
@@ -940,6 +940,11 @@ function destroyStructure(s, target, refreshVisibility = true) {
 function migrateState(s, repairHarvest = true) {
   s.factions ??= [...DEFAULT_FACTIONS];
   s.upgrades ??= createUpgrades();
+  for (const levels of s.upgrades) {
+    if (!levels) continue;
+    levels.recherches ??= levels.recherche ? [levels.recherche] : [];
+    delete levels.recherche;
+  }
   s.controlGroups ??= createControlGroups();
   if (Array.isArray(s.controlGroups) && s.controlGroups.length === 4) {
     s.controlGroups.push([], []);
@@ -1357,7 +1362,7 @@ function buildingsFor(state, team) {
   return BUILDINGS[factionIndex(state, team)];
 }
 function createUpgrades() {
-  return [0, 1].map(() => ({ attaque: 0, defense: 0, recherche: null }));
+  return [0, 1].map(() => ({ attaque: 0, defense: 0, recherches: [] }));
 }
 const RESEARCHES = Object.freeze({
   ...UPGRADES,
@@ -1394,7 +1399,7 @@ function researchBlockReason(s, team, id) {
     }
   }
   if (levels[upgrade.stat] >= upgrade.level) return 'Amélioration déjà acquise.';
-  if (levels.recherche) return 'Recherche en cours';
+  if (levels.recherches.some((current) => current.id === id)) return 'Recherche déjà en cours';
   if (!(s.rubies[team] >= upgrade.cost)) return `${upgrade.cost} rubis nécessaires.`;
   return null;
 }
@@ -1403,24 +1408,27 @@ function research(s, team, id) {
   if (reason) return reason;
   const { cost, duration } = RESEARCHES[id];
   s.rubies[team] -= cost;
-  s.upgrades[team].recherche = { id, readyAt: s.time + duration, cout: cost };
+  s.upgrades[team].recherches.push({ id, readyAt: s.time + duration, cout: cost });
   return null;
 }
 function cancelResearch(s, team, id) {
   if (s.winner !== null) return 'La partie est terminée.';
-  const current = s.upgrades[team].recherche;
-  if (!current || (id !== undefined && current.id !== id)) return 'Recherche indisponible.';
+  const { recherches } = s.upgrades[team];
+  const index = recherches.findIndex((current) => current.id === id);
+  if (index === -1) return 'Recherche indisponible.';
+  const [current] = recherches.splice(index, 1);
   s.rubies[team] += current.cout;
-  s.upgrades[team].recherche = null;
   return null;
 }
 function finishResearch(s, team) {
   const levels = s.upgrades[team];
-  const current = levels.recherche;
-  if (!current || current.readyAt > s.time + 1e-9) return;
-  const { stat, level } = RESEARCHES[current.id];
-  levels[stat] = level;
-  levels.recherche = null;
+  for (let index = levels.recherches.length - 1; index >= 0; index--) {
+    const current = levels.recherches[index];
+    if (current.readyAt > s.time + 1e-9) continue;
+    const { stat, level } = RESEARCHES[current.id];
+    levels[stat] = level;
+    levels.recherches.splice(index, 1);
+  }
 }
 function militaryUpgradeMultiplier(s, unit, stat) {
   if (unit.base || unit.structure || unit.type === 'commis') return 1;
