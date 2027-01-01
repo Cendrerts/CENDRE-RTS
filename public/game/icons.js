@@ -14,6 +14,7 @@ const paths = {
   bouclier: SHIELD_ICON_PATH,
   ralentissement: SLOW_ICON_PATH,
   poison: POISON_ICON_PATH,
+  ruee: 'M2 8h10V3l10 9-10 9v-5H2m0-4h6',
   "festin": "M3 11h18v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM7 7V3m5 4V1m5 6V3M1 13h2m18 0h2",
   "rushCuisine": "M5 11h17v3a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6ZM10 8c-4-2 3-3 0-6m7 6c-4-2 3-3 0-6M1 13h2m-1 4h3",
   "rueeEgouts": "M2 8 12 3l10 5-10 5Zm0 0v8l10 5 10-5V8M7 9l10-5M7 5l10 5m-5 3v8",

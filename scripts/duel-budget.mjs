@@ -61,6 +61,29 @@ function lancerCompetences(etat, equipe, allies, ennemis) {
   for (const capacite of CAPACITES) {
     if (capacite.unite.faction !== etat.factions[equipe]) continue;
     const disponibles = allies.filter(unite => unite.hp > 0 && unite.type === capacite.unite.type);
+    if (capacite.famille === 'bond') {
+      const ids = disponibles.map(unite => unite.id);
+      const { ready } = Sim.spellStatus(etat, equipe, capacite.id, ids);
+      if (!ready.length) continue;
+      const cibles = new Set();
+      let proches = 0;
+      for (const rat of ready) {
+        let aPortee = false;
+        for (const ennemi of ennemis) {
+          if (ennemi.hp <= 0 || ennemi.type === 'knight') continue;
+          const distance = Math.hypot(ennemi.x - rat.x, ennemi.y - rat.y);
+          if (distance < 60 || distance > capacite.portee) continue;
+          cibles.add(ennemi);
+          aPortee = true;
+        }
+        if (aPortee) proches++;
+      }
+      if (proches * 2 < ready.length) continue;
+      const x = [...cibles].reduce((somme, cible) => somme + cible.x, 0) / cibles.size;
+      const y = [...cibles].reduce((somme, cible) => somme + cible.y, 0) / cibles.size;
+      Sim.castAbility(etat, equipe, { ability: capacite.id, ids, x, y });
+      continue;
+    }
     if (capacite.cible === 'soi') {
       for (const lanceur of disponibles) {
         const commande = { ability: capacite.id, ids: [lanceur.id] };
@@ -201,8 +224,13 @@ function duel(options, budget, [cuistots, gauche], [rats, droite], formation) {
 export function mesurerBudget(options) {
   const { budgets = [], plafond = false, paquet = false } = options;
   if (paquet) {
+    const types = (options.paquetUnites ?? 'archer,mage').split(',');
+    if (types.length !== 2 || types.some(type => !Object.hasOwn(unites, type))) {
+      throw new Error('--paquet-unites attend deux types parmi knight,archer,mage.');
+    }
+    const [gauche, droite] = types.map(type => [type, unites[type]]);
     return budgets.flatMap(budget => ['paquet', 'micro'].map(formation =>
-      duel(options, budget, ['archer', unites.archer], ['mage', unites.mage], formation)));
+      duel(options, budget, gauche, droite, formation)));
   }
   const resultats = [];
   for (const budget of plafond ? [...budgets, null] : budgets) {
@@ -225,6 +253,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       budgets: { type: 'string' },
       plafond: { type: 'boolean' },
       paquet: { type: 'boolean' },
+      'paquet-unites': { type: 'string' },
       json: { type: 'boolean' },
     },
   });
@@ -241,6 +270,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     competences: values.competences,
     esquive: values.esquive,
     paquet: values.paquet,
+    paquetUnites: values['paquet-unites'],
     plafond: values.plafond || (!values.paquet && values.budgets === undefined),
   });
   if (!values.json) {
