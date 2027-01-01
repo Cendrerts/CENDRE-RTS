@@ -96,7 +96,7 @@ const neighbourHp = neighbour.hp;
 volley(fight, [shaman], [guard]);
 assert.equal(guard.slowUntil, undefined);
 assert.equal(guard.poisonUntil, undefined);
-near(neighbourHp - neighbour.hp, Sim.stats('mage', rats, fight).damage, 0.0001);
+near(neighbourHp - neighbour.hp, Sim.stats('mage', rats, fight).damage * 0.6, 0.0001);
 assert.equal(fight.upgrades[rats].ralentissement, SPELLS.ralentissement.level);
 volley(fight, [shaman], [guard], ['ralentissement']);
 near(guard.slowUntil - fight.time, 4, 0.0001);

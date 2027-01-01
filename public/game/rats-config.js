@@ -72,7 +72,9 @@ export const RatsGout = {
       cost: 60,
       rate: 1.7,
       vision: 170,
-      splash: 45,
+      splash: 35,
+      splashFactor: 0.6,
+      splashMax: 4,
     },
   },
   batiments: [

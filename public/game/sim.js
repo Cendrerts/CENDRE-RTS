@@ -589,6 +589,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
     incomeMultiplier: [1, 1],
     units: [],
     shots: [],
+    splashImpacts: [],
     damageEvents: [],
     winner: null,
     aiClock: 0,
@@ -939,6 +940,7 @@ function destroyStructure(s, target, refreshVisibility = true) {
 
 // Shared migration for saved solo states and persisted server matches.
 function migrateState(s, repairHarvest = true) {
+  s.splashImpacts ??= [];
   s.factions ??= [...DEFAULT_FACTIONS];
   s.upgrades ??= createUpgrades();
   for (const levels of s.upgrades) {
@@ -2537,6 +2539,9 @@ function tick(s, dt) {
   });
   productionTick(s, dt);
   s.time += dt;
+  if (s.splashImpacts.length) {
+    s.splashImpacts = s.splashImpacts.filter(impact => impact.expiresAt > s.time + 1e-9);
+  }
   for (const base of s.bases) {
     if (base.readyAt != null && !constructionPending(s, base, 1e-9)) {
       finishMainUpgrade(base);
@@ -2805,15 +2810,22 @@ function tick(s, dt) {
         const damage = cfg.damage * dishDamageMultiplier(s, u) * militaryUpgradeMultiplier(s, u, 'attaque');
         applyDamage(s, target, damage, u);
         if (cfg.splash) {
-          for (const v of [...s.units, ...s.monsters])
-            if (
-              v !== target &&
-              v.team !== u.team &&
-              v.hp > 0 &&
-              Math.hypot(v.x - target.x, v.y - target.y) <= cfg.splash
-            ) {
-              applyDamage(s, v, damage, u);
-            }
+          const nearby = [];
+          for (const enemy of [...s.units, ...s.monsters]) {
+            if (enemy === target || enemy.team === u.team || enemy.hp <= 0) continue;
+            const distance = Math.hypot(enemy.x - target.x, enemy.y - target.y);
+            if (distance <= cfg.splash) nearby.push({ enemy, distance });
+          }
+          nearby.sort((a, b) => a.distance - b.distance);
+          for (const { enemy } of nearby.slice(0, cfg.splashMax)) {
+            applyDamage(s, enemy, damage * cfg.splashFactor, u);
+          }
+          s.splashImpacts.push({
+            x: target.x,
+            y: target.y,
+            radius: cfg.splash,
+            expiresAt: s.time + 0.25,
+          });
         }
         s.shots.push({
           x: u.x,
@@ -3530,9 +3542,10 @@ function restore(texte) {
     const state = objects[0];
     if (Object.hasOwn(state, 'factions') && !validFactions(state.factions)) return null;
     if (!Object.hasOwn(state, 'caches')) state.caches = createCaches();
+    if (!Object.hasOwn(state, 'splashImpacts')) state.splashImpacts = [];
     const collections = [
       'units', 'monsters', 'bases', 'mines', 'slots', 'camps', 'corpses', 'watchtowers',
-      'braises', 'caches', 'queues', 'shots', 'damageEvents', 'devourEvents',
+      'braises', 'caches', 'queues', 'shots', 'splashImpacts', 'damageEvents', 'devourEvents',
       'matchCounters', 'controlGroups', 'rubies', 'ingredients', 'incomeMultiplier',
     ];
     if (nodes[0][0] !== 'object' || !collections.every((key) => Array.isArray(state[key]))) return null;
