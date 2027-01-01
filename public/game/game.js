@@ -883,7 +883,7 @@ function updateSpellPointer(event, type) {
   const aim = aimedPoint(point.x, point.y, event.pointerType);
   const onField = document.elementFromPoint(event.clientX, event.clientY) === canvas;
   if (type === 'up' && running && !paused && spellArmed && onField &&
-      point.x >= 0 && point.x < Sim.W && point.y >= 0 && point.y < Sim.H && aim.y >= 0) {
+      point.x >= 0 && point.x < Sim.W && point.y >= 0 && point.y < Sim.H && (aim.y >= 0 || aimedAbility(spellArmed)?.famille === 'bond')) {
     handleFieldTap(event, 0);
   } else {
     spellArmed = null;
@@ -2002,7 +2002,8 @@ function draw() {
     line(corpse.x - 5, corpse.y + 4, corpse.x + 5, corpse.y - 4, '#b8a994', 2 / scale);
     ctx.restore();
   }
-  drawAbilitySignals();
+  const signals = net ? state.abilitySignals ?? [] : Sim.abilitySignals(state, player);
+  drawAbilitySignals(signals);
   preparedUnits.forEach(unit);
   drawSpellHighlights(ctx, preparedUnits, scale, state, net ? player : null);
   for (const event of state.devourEvents || []) {
@@ -2039,6 +2040,9 @@ function draw() {
     ctx.stroke();
   }
   drawFog();
+  for (const { shape } of signals) {
+    if (shape.arrow) drawLeapArrow(shape);
+  }
   drawFieldKitchens();
   drawRally();
   if (spellArmed) drawSpellRange();
@@ -2632,11 +2636,33 @@ function drawOrderQueues() {
 }
 
 let dodgeFlash = null;
-function drawAbilitySignals() {
+function drawLeapArrow({ x, y, arrow }) {
+  const dx = arrow.x - x;
+  const dy = arrow.y - y;
+  const length = Math.hypot(dx, dy);
+  const head = Math.min(length / 2, 18 / scale);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(dy, dx));
+  ctx.fillStyle = '#b6ed63';
+  ctx.beginPath();
+  ctx.moveTo(0, -head / 5);
+  ctx.lineTo(length - head, -head / 5);
+  ctx.lineTo(length - head, -head / 2);
+  ctx.lineTo(length, 0);
+  ctx.lineTo(length - head, head / 2);
+  ctx.lineTo(length - head, head / 5);
+  ctx.lineTo(0, head / 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawAbilitySignals(signals) {
   if (dodgeFlash && performance.now() >= dodgeFlash.until) dodgeFlash = null;
-  const signals = net ? state.abilitySignals ?? [] : Sim.abilitySignals(state, player);
   for (const { shape, start, end, team } of signals) {
     const { x, y, radius, direction, halfAngle } = shape;
+    if (shape.arrow) continue;
     const remaining = Math.max(0, Math.min(1, (end - state.time) / (end - start)));
     ctx.save();
     const flash = dodgeFlash?.signal;
@@ -2662,6 +2688,7 @@ function drawAbilitySignals() {
 
 function drawSpellRange() {
   const def = aimedAbility(spellArmed);
+  if (def.famille === 'bond') return;
   const point = def.cible === 'point';
   const ids = currentOrderIds(def.unite.type);
   const { ready, targets } = Sim.spellStatus(state, player, spellArmed, ids);

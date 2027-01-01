@@ -88,7 +88,9 @@ export function abilityCard(def) {
   const range = def.cible === 'soi' ? 'soi' : def.portee + ' px';
   const scope = rechargeEquipe ? 'par équipe' : 'par unité';
   let effect = effet.statut ?? effet.type;
-  if (effet.type === 'soin') {
+  if (effet.type === 'bond') {
+    effect = `Après ${def.preavis} s, les Éboueurs sélectionnés bondissent vers le point visé. Un Garde-Manger les arrête à ${effet.arretGarde} px, les autres ennemis à ${effet.arret} px.`;
+  } else if (effet.type === 'soin') {
     effect = `Rends ${effet.montant} PV aux alliés dans un rayon de ${rayon} px, lanceur compris, sans cumul.`;
   } else if (effet.type === 'bouclier') {
     effect = `Réduis de ${percent(1 - effet.multiplicateur)} les dégâts directs reçus par chaque lanceur prêt.`;

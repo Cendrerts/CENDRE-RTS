@@ -1789,9 +1789,7 @@ function startWaypoint(s, unit, point) {
   unit.stuck = null;
 }
 
-function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
-  const units = s.units.filter((u) => ids.includes(u.id));
-  if (!units.length) return;
+function formationDestinations(units, x, y) {
   const centerX = units.reduce((sum, unit) => sum + unit.x, 0) / units.length;
   const centerY = units.reduce((sum, unit) => sum + unit.y, 0) / units.length;
   const spreadX = units.reduce((sum, unit) => sum + (unit.x - centerX) ** 2, 0);
@@ -1827,11 +1825,18 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
     destinations.push(cell);
     if (destinations.length === units.length) break;
   }
-  destinations.sort(byOffset);
+  return { destinations: destinations.sort(byOffset), targetX, targetY };
+}
+
+function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
+  const units = s.units.filter((u) => ids.includes(u.id));
+  if (!units.length) return;
+  const { destinations } = formationDestinations(units, x, y);
   units.forEach((u, index) => {
     const destination = destinations[index % destinations.length];
     const unitTarget = target && canHit(s, u, target) ? target : null;
     const unitRetreat = retreat || (target !== null && unitTarget === null);
+    if (queue === true) cancelLeap(u);
     cancelDevour(u);
     clearBuildOrder(u);
     if (queue === true) {
@@ -1863,6 +1868,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   });
 }
 function resetUnitOrder(unit, target, retreat, attackDestination) {
+  cancelLeap(unit);
   delete unit.dodge;
   delete unit.pendingPoint;
   delete unit.pendingSpell;
@@ -1915,6 +1921,13 @@ function abilityStatus(s, team, { ability, ids, x, y, targetId }, family, approa
   if (family === 'soutien' && def?.famille !== family) return { reason: 'Capacité inconnue.' };
   if (family === 'sort' && def?.famille !== family) return { reason: 'Sort indisponible' };
   if (def?.famille === 'soutien') return supportStatus(s, team, def, ids);
+  if (def?.famille === 'bond') {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return { reason: 'Point invalide.' };
+    const { ready, reason, readyAt, remaining } = spellStatus(s, team, ability, ids);
+    if (!ready.length) return { reason, readyAt, remaining };
+    const aim = { x: Math.max(0, Math.min(W - 1, x)), y: Math.max(0, Math.min(H - 1, y)) };
+    return { reason: null, caster: ready[0], casters: ready, aim, def };
+  }
   if (def?.famille === 'sort') {
     const { ready, targets, reason, readyAt, remaining } = spellStatus(s, team, ability, ids);
     if (!ready.length) return { reason, readyAt, remaining };
@@ -1973,6 +1986,7 @@ function abilityStatus(s, team, { ability, ids, x, y, targetId }, family, approa
 }
 
 function inAbilityShape(shape, point) {
+  if (shape.arrow) return false;
   const dx = point.x - shape.x;
   const dy = point.y - shape.y;
   const distance = Math.hypot(dx, dy);
@@ -1984,11 +1998,29 @@ function inAbilityShape(shape, point) {
 
 function abilitySignals(s, team) {
   const signals = [];
+  // La recharge commune garantit un seul groupe en préavis par équipe.
+  const groups = new Map();
   for (const unit of s.units) {
+    if (unit.hp > 0 && unit.casting?.aim) {
+      const { aim, start, end } = unit.casting;
+      if (!groups.has(unit.team)) {
+        groups.set(unit.team, { shape: { arrow: aim, x: 0, y: 0 }, start, end, team: unit.team, count: 0 });
+      }
+      const group = groups.get(unit.team);
+      group.shape.x += unit.x;
+      group.shape.y += unit.y;
+      group.count++;
+      continue;
+    }
     if (!unit.casting?.shape || unit.hp <= 0) continue;
     const { shape, start, end } = unit.casting;
     if (team != null && !visibleAt(s, team, shape.x, shape.y)) continue;
     signals.push({ shape, start, end, team: unit.team });
+  }
+  for (const { count, ...signal } of groups.values()) {
+    signal.shape.x /= count;
+    signal.shape.y /= count;
+    signals.push(signal);
   }
   return signals;
 }
@@ -2036,6 +2068,7 @@ function dodgeAbility(s, team, command) {
   const plan = dodgePlan(s, team, command, new Set(command.ids));
   if (!plan) return 0;
   for (const unit of plan.units) {
+    cancelLeap(unit);
     unit.dodge = { ...dodgeExit(plan.signal.shape, unit), end: plan.signal.end };
   }
   return plan.units.length;
@@ -2049,6 +2082,25 @@ function castAbility(s, team, command, { preview = false, family } = {}) {
   }
   if (preview) return { reason };
   if (reason) return reason;
+  if (def.famille === 'bond') {
+    startAbilityCooldown(s, caster, def);
+    const { casters, aim } = status;
+    const { destinations, targetX, targetY } = formationDestinations(casters, aim.x, aim.y);
+    casters.forEach((unit, index) => {
+      // Appliquer le décalage du rang de marche sans dépasser la portée du bond.
+      const slot = destinations[index % destinations.length];
+      const distance = Math.hypot(aim.x - unit.x, aim.y - unit.y);
+      const reach = def.portee / Math.max(distance, def.portee);
+      const dx = (aim.x - unit.x) * reach + slot.x - targetX;
+      const dy = (aim.y - unit.y) * reach + slot.y - targetY;
+      const factor = def.portee / Math.max(def.portee, Math.hypot(dx, dy));
+      unit.casting = {
+        start: s.time, end: s.time + def.preavis, aim, effect: def.effet,
+        x: unit.x + dx * factor, y: unit.y + dy * factor,
+      };
+    });
+    return null;
+  }
   if (def.cible === 'point' && distanceSquared(caster, command) > def.portee ** 2) {
     const { x, y } = command;
     order(s, [caster.id], x, y);
@@ -2096,7 +2148,16 @@ function startAbilityCooldown(s, caster, def) {
   cooldowns[def.id] = s.time + def.recharge;
 }
 
+function cancelLeap(unit) {
+  if (unit.casting?.aim) delete unit.casting;
+}
+
 function resolveAbility(s, caster) {
+  if (caster.casting.aim) {
+    caster.leap = caster.casting;
+    delete caster.casting;
+    return;
+  }
   const { shape, effect } = caster.casting;
   delete caster.casting;
   for (const enemy of s.units) {
@@ -2197,7 +2258,10 @@ function spellStatus(s, team, spell, casterIds) {
     readyAt = Math.min(time, readyAt);
   }
   if (!ready.length) {
-    if (readyAt === Infinity) return { ready, reason: approaching ? 'Lancement en cours' : 'Sélectionnez un Chaman' };
+    if (readyAt === Infinity) {
+      const selection = def.famille === 'bond' ? 'Sélectionnez un Éboueur' : 'Sélectionnez un Chaman';
+      return { ready, reason: approaching ? 'Lancement en cours' : selection };
+    }
     const remaining = Math.ceil(readyAt - s.time);
     return { ready, readyAt, remaining, reason: 'Recharge · ' + remaining + ' s' };
   }
@@ -2284,6 +2348,7 @@ function hold(s, team, ids) {
   const selectedIds = new Set(ids);
   for (const unit of s.units) {
     if (unit.team !== team || !(unit.hp > 0) || !selectedIds.has(unit.id)) continue;
+    cancelLeap(unit);
     cancelDevour(unit);
     clearBuildOrder(unit);
     unit.orderQueue = [];
@@ -2869,6 +2934,10 @@ function tick(s, dt) {
       applyDamage(s, u, RULES.forestDamage * dt);
     }
     if (u.hp <= 0) continue;
+    if (u.leap) {
+      advanceLeap(s, u, dt, collisionRadius(u));
+      continue;
+    }
     // Suspendre l’ordre jusqu’à l’impact pour éviter de rentrer dans la zone.
     if (u.dodge && !u.casting) {
       const dx = u.dodge.x - u.x;
@@ -3151,6 +3220,10 @@ function tick(s, dt) {
   }
   separate(s.units, fighting, dt, s, contestedApproaches);
   for (const u of s.units) {
+    if (u.leap) {
+      if (u.leap.finished) finishLeap(s, u);
+      continue;
+    }
     if (u.casting) {
       if (u.dodge && s.time + 1e-9 >= u.dodge.end) delete u.dodge;
       if (u.hp > 0 && u.casting.end <= s.time + 1e-9) resolveAbility(s, u);
@@ -3196,6 +3269,83 @@ function tick(s, dt) {
   s.units = s.units.filter((u) => u.hp > 0);
   pantriesTick(s, dt, fighting);
   s.shots = s.shots.filter((p) => (p.life -= dt) > 0);
+}
+
+function advanceLeap(s, unit, dt, radius) {
+  const leap = unit.leap;
+  const dx = leap.x - unit.x;
+  const dy = leap.y - unit.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 1e-9) {
+    leap.finished = true;
+    return;
+  }
+  const vx = dx / distance;
+  const vy = dy / distance;
+  let step = leap.effect.vitesse * dt;
+  leap.finished = distance <= step + 1e-9;
+  if (leap.finished) step = distance;
+  // Première intersection du segment avec un cercle d'arrêt, même en tangence.
+  for (const enemy of s.units) {
+    if (enemy.team === unit.team || enemy.hp <= 0) continue;
+    const guard = enemy.type === 'knight' && isCooks(s, enemy.team);
+    const stop = guard ? leap.effect.arretGarde : leap.effect.arret;
+    const ex = enemy.x - unit.x;
+    const ey = enemy.y - unit.y;
+    const along = ex * vx + ey * vy;
+    const lateral = ex * vy - ey * vx;
+    if (Math.abs(lateral) > stop) continue;
+    const halfChord = Math.sqrt(stop ** 2 - lateral ** 2);
+    if (along + halfChord < 0 || along - halfChord > step) continue;
+    step = Math.max(0, along - halfChord);
+    leap.finished = true;
+  }
+  const steps = Math.ceil(step / 2);
+  const startX = unit.x;
+  const startY = unit.y;
+  for (let i = 1; i <= steps; i++) {
+    const x = startX + vx * step * i / steps;
+    const y = startY + vy * step * i / steps;
+    if (!walkableAt(x, unit.y) || !walkableAt(unit.x, y) || !walkableDisk(x, y, radius)) {
+      leap.finished = true;
+      return;
+    }
+    unit.x = x;
+    unit.y = y;
+  }
+}
+
+function walkableDisk(x, y, radius) {
+  for (let col = Math.floor((x - radius) / CELL); col <= Math.floor((x + radius) / CELL); col++) {
+    for (let row = Math.floor((y - radius) / CELL); row <= Math.floor((y + radius) / CELL); row++) {
+      if (walkableAt(col * CELL, row * CELL)) continue;
+      const dx = Math.max(col * CELL - x, x - (col + 1) * CELL, 0);
+      const dy = Math.max(row * CELL - y, y - (row + 1) * CELL, 0);
+      if (dx ** 2 + dy ** 2 < radius ** 2) return false;
+    }
+  }
+  return true;
+}
+
+function finishLeap(s, unit) {
+  delete unit.leap;
+  unit.stuck = null;
+  unit.repath = 0;
+  const destination = unit.attackDestination ?? unit.path.at(-1);
+  if (destination) {
+    unit.path = route(unit.x, unit.y, destination.x, destination.y);
+    if (unit.path.length) unit.path[unit.path.length - 1] = destination;
+  } else if (isSettled(unit)) {
+    let nearest = Infinity;
+    for (const enemy of s.units) {
+      if (enemy.team === unit.team || enemy.hp <= 0 || !canSee(s, unit.team, enemy)) continue;
+      const distance = distanceSquared(unit, enemy);
+      if (distance >= nearest || !canHit(s, unit, enemy)) continue;
+      unit.target = enemy;
+      nearest = distance;
+    }
+    unit.retreat = false;
+  }
 }
 
 function walkableAt(x, y) {
@@ -3344,7 +3494,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     cache.moving[index] = !cache.fighting[index] && Boolean(unit.path.length || unit.manual);
     cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
-    if (unit.casting) cache.budget[index] = 0;
+    if (unit.casting || (unit.leap && !unit.leap.finished)) cache.budget[index] = 0;
     cache.restingRadii[index] = 0;
     if (!cache.fighting[index] && isSettled(unit)) {
       const config = unitStats(state, unit);
@@ -3982,6 +4132,7 @@ function steer(s, ids, dx, dy) {
     divisor = Math.max(1, length);
   for (const u of s.units)
     if (ids.includes(u.id)) {
+      cancelLeap(u);
       cancelDevour(u);
       clearBuildOrder(u);
       u.orderQueue = [];

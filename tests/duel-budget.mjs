@@ -93,7 +93,7 @@ function mesurerAvecCompetences() {
     return erreur;
   };
   try {
-    const duels = mesurerBudget({ budgets: [600], competences: true });
+    const duels = mesurerBudget({ budgets: [300, 600, 1200], plafond: true, competences: true });
     assert.equal(compteurs.length, duels.length);
     return duels.map((duel, index) => ({ ...duel, lancements: compteurs[index] }));
   } finally {
@@ -104,6 +104,34 @@ function mesurerAvecCompetences() {
 
 const avecCompetences = mesurerAvecCompetences();
 assert.deepEqual(mesurerAvecCompetences(), avecCompetences);
-const contreEboueurs = avecCompetences.filter(duel => duel.rats === 'knight');
+const contreEboueurs = avecCompetences.filter(duel => duel.rats === 'knight' && duel.budget === 600);
 assert.ok(contreEboueurs.find(duel => duel.cuistots === 'knight').lancements.shield > 0);
 assert.ok(contreEboueurs.find(duel => duel.cuistots === 'mage').lancements.groupHeal > 0);
+
+assert.equal(avecCompetences.length, 52);
+const purs = avecCompetences.filter(duel => duel.rats === 'knight');
+assert.equal(purs.length, 12);
+assert.ok(purs.filter(duel => duel.vainqueur === 'cuistots').length >= 7);
+const melanges = avecCompetences.filter(duel => ['mur+tireur', 'mix3'].includes(duel.rats));
+assert.equal(melanges.length, 16);
+assert.ok(melanges.filter(duel => duel.vainqueur === 'cuistots').length <= 15);
+
+const murs = purs.filter(duel => duel.cuistots === 'knight');
+assert.deepEqual(murs.map(duel => [duel.budget, duel.vainqueur, duel.rubisGardes, duel.duree, duel.survivants]), [
+  [300, 'cuistots', 5, 52.3, [1, 0]],
+  [600, 'cuistots', 161, 40.05, [5, 0]],
+  [1200, 'rats', 233, 49.75, [0, 11]],
+  ['plafond', 'cuistots', 294, 55.15, [9, 0]],
+]);
+for (const [budget, minimum] of [[600, 110], [1200, 360]]) {
+  const duel = purs.find(duel => duel.cuistots === 'archer' && duel.budget === budget);
+  assert.equal(duel.vainqueur, 'rats');
+  assert.ok(duel.rubisGardes >= minimum);
+}
+const chefs = purs.find(duel => duel.cuistots === 'mage' && duel.budget === 1200);
+assert.ok(chefs.vainqueur !== 'cuistots' || chefs.rubisGardes <= 400);
+const [paquet, micro] = mesurerBudget({
+  budgets: [1200], paquet: true, paquetUnites: 'mage,knight', competences: true,
+});
+assert.ok(paquet.vainqueur !== 'cuistots' || paquet.rubisGardes <= 250);
+assert.equal(micro.vainqueur, 'cuistots');

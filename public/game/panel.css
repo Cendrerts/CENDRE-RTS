@@ -423,6 +423,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #contextGrid button[data-action-tone="ability"]:has(progress) .hud-label,
+#contextGrid #rueeAction .hud-label,
 #contextGrid #groupHealAction .hud-label {
   white-space: normal;
   font-size: 9px;

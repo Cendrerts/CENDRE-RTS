@@ -30,7 +30,7 @@ const ui = vm.createContext({
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('const page = '));
 const handlers = [
   'currentOrderIds', 'showUnitType', 'unitActions', 'unitAbilityControl', 'spellControl',
-  'aimedAbility', 'cooldownProgress', 'panelCommand', 'handleFieldTap', 'aimedEnemy',
+  'aimedAbility', 'aimedPoint', 'cooldownProgress', 'panelCommand', 'handleFieldTap', 'aimedEnemy',
 ];
 vm.runInContext(controls + handlers.map(handler).join('\n'), ui);
 
@@ -124,8 +124,16 @@ assert.equal(panel('groupHealAction').label, 'Soin de groupe');
 select('rats', 'mage');
 const slow = panel('ralentissementAction', 'poisonAction');
 assert.match(slow.card.duration, /Portée.*\d+ px/);
-select('rats', 'knight');
-panel(null);
+select('rats', 'knight', 'knight', 'mage');
+ui.showUnitType('knight');
+const rush = panel('rueeAction');
+assert.equal(rush.label, 'Ruée de la horde');
+rush.activate();
+assert.equal(ui.spellArmed, 'ruee');
+ui.handleFieldTap({ x: 1950, y: 1150, pointerType: 'touch' }, 10);
+assert.equal(ui.spellArmed, null);
+assert.deepEqual(ui.state.units.map(unit => unit.casting?.aim.y), [1110, 1110, undefined]);
+assert.equal(panel('rueeAction').duration, 20);
 select('cuistots', 'hero');
 panel('fieldKitchenAction');
 select('rats', 'hero');
