@@ -59,16 +59,19 @@ Sim.spawn(state, 'knight', 0);
 const enemy = state.units.at(-1);
 Object.assign(enemy, { x: shaman.x + 60, y: shaman.y });
 Sim.visibility(state);
-const cast = spell => command(state, rats, {
+const cast = spell => command(state, rats, spell === 'poison' ? {
+  kind: 'castAbility', ability: spell, ids: [shaman.id], x: enemy.x, y: enemy.y,
+} : {
   kind: 'castSpell', spell, casterIds: [shaman.id], targetId: enemy.id,
 });
 cast('ralentissement');
 assert.equal(enemy.slowUntil, state.time + SPELLS.ralentissement.effectDuration);
 assert.equal(shaman.slowReadyAt, state.time + SPELLS.ralentissement.cooldown);
 assert.throws(() => cast('ralentissement'), /Recharge/);
-assert.throws(() => cast('poison'), /Recherche à l'Autel/);
+assert.throws(() => cast('poison'), /Recherche/);
 command(state, rats, { kind: 'research', id: 'poison' });
 state.time = state.upgrades[rats].recherches[0].readyAt - 0.05;
 Sim.tick(state, 0.05);
 cast('poison');
+for (let tick = 0; tick < 40; tick++) Sim.tick(state, 0.05);
 assert.equal(enemy.poisonUntil, state.time + SPELLS.poison.effectDuration);

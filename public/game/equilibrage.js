@@ -1,3 +1,4 @@
+import { RatsGout } from './rats-config.js';
 import { BrigadeCuisine } from './cooks-config.js';
 
 export const REGEN = Object.freeze({ delay: 5, ratePerSecond: 0.02 });
@@ -123,7 +124,7 @@ export const SPELLS = Object.freeze({
     previous: 'ralentissement',
     effectDuration: 6,
     cooldown: 8,
-    damagePerSecond: 6,
+    damagePerSecond: 10,
   },
   groupHeal: {
     name: 'Soin de groupe',
@@ -157,4 +158,17 @@ export const SPELLS = Object.freeze({
 // cible : soi, unite ou point. Pour un cône, angle est l'ouverture totale en degrés.
 // effet : { type: 'degats', montant } ou { type: 'statut', statut, duree }
 // avec statut 'ralentissement' ou 'poison'. Temps en secondes, distances en pixels monde.
-export const CAPACITES = [];
+export const CAPACITES = [{
+  id: 'poison',
+  nom: SPELLS.poison.name,
+  unite: { type: 'mage', faction: 'rats' },
+  famille: 'zone',
+  cible: 'point',
+  portee: RatsGout.unites.mage.range,
+  rayon: 60,
+  preavis: 2,
+  recharge: SPELLS.poison.cooldown,
+  rechargeEquipe: true,
+  recherche: 'poison',
+  effet: { type: 'statut', statut: 'poison', duree: SPELLS.poison.effectDuration },
+}];

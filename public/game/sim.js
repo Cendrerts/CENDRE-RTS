@@ -1852,6 +1852,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   });
 }
 function resetUnitOrder(unit, target, retreat, attackDestination) {
+  delete unit.pendingPoint;
   delete unit.pendingSpell;
   clearBuildOrder(unit);
   unit.orderQueue = [];
@@ -1896,7 +1897,12 @@ function setScavenge(s, team, ids, enabled) {
     }
   }
 }
-function abilityStatus(s, team, { ability, ids, x, y, targetId }) {
+function abilityReadyAt(s, unit, def) {
+  const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[unit.team] : unit.abilityReadyAt;
+  return Math.max(cooldowns?.[def.id] ?? 0, unit.casting?.end ?? 0);
+}
+
+function abilityStatus(s, team, { ability, ids, x, y, targetId }, approach = false) {
   if (s.winner !== null) return { reason: 'La partie est terminée.' };
   const def = CAPACITES.find(entry => entry.id === ability);
   if (!def || def.unite.faction !== factionOf(s, team)) return { reason: 'Capacité indisponible.' };
@@ -1922,9 +1928,9 @@ function abilityStatus(s, team, { ability, ids, x, y, targetId }) {
   for (const unit of s.units) {
     if (unit.team !== team || unit.hp <= 0 || unit.type !== def.unite.type || !selected.has(unit.id)) continue;
     const distance = def.cible === 'soi' ? 0 : Math.hypot(x - unit.x, y - unit.y);
-    if (distance > def.portee) continue;
-    const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[team] : unit.abilityReadyAt;
-    const available = Math.max(cooldowns?.[ability] ?? 0, unit.casting?.end ?? 0);
+    if (distance > def.portee && !(approach && def.cible === 'point')) continue;
+    if (unit.pendingPoint?.ability === ability) continue;
+    const available = abilityReadyAt(s, unit, def);
     readyAt = Math.min(readyAt, available);
     if (available > s.time + 1e-9 || distance >= nearest) continue;
     caster = unit;
@@ -1969,8 +1975,14 @@ function abilitySignals(s, team) {
 }
 
 function castAbility(s, team, command) {
-  const { reason, caster, shape, def } = abilityStatus(s, team, command);
+  const { reason, caster, shape, def } = abilityStatus(s, team, command, true);
   if (reason) return reason;
+  if (def.cible === 'point' && distanceSquared(caster, command) > def.portee ** 2) {
+    const { x, y } = command;
+    order(s, [caster.id], x, y);
+    caster.pendingPoint = { ability: def.id, x, y };
+    return null;
+  }
   let cooldowns;
   if (def.rechargeEquipe) {
     s.teamAbilityReadyAt ??= {};
@@ -2057,23 +2069,24 @@ function tickGroupHeal(unit, time, dt) {
 
 function spellStatus(s, team, spell, casterIds) {
   const ready = [];
-  if (!isRats(s, team) || (spell !== 'poison' && spell !== 'ralentissement')) {
-    return { ready, reason: 'Sort indisponible' };
-  }
-  if (spell === 'poison' && !(s.upgrades[team][spell] >= SPELLS[spell].level)) {
+  const def = CAPACITES.find(entry => entry.id === spell && entry.cible === 'point');
+  const available = def ? def.unite.faction === factionOf(s, team) : spell === 'ralentissement' && isRats(s, team);
+  if (!available) return { ready, reason: 'Sort indisponible' };
+  const research = RESEARCHES[def?.recherche];
+  if (research && !(s.upgrades[team][research.stat] >= research.level)) {
     return { ready, reason: "Recherche à l'Autel" };
   }
   const ids = new Set(Array.isArray(casterIds) ? casterIds : []);
-  const field = spell === 'poison' ? 'poisonReadyAt' : 'slowReadyAt';
+  const type = def?.unite.type ?? 'mage';
   let readyAt = Infinity;
   let approaching = false;
   for (const unit of s.units) {
-    if (unit.team !== team || unit.type !== 'mage' || unit.hp <= 0 || !ids.has(unit.id)) continue;
-    if (unit.pendingSpell === spell) {
+    if (unit.team !== team || unit.type !== type || unit.hp <= 0 || !ids.has(unit.id)) continue;
+    if (unit.pendingSpell === spell || unit.pendingPoint?.ability === spell) {
       approaching = true;
       continue;
     }
-    const time = unit[field] ?? 0;
+    const time = def ? abilityReadyAt(s, unit, def) : unit.slowReadyAt ?? 0;
     if (time <= s.time + 1e-9) ready.push(unit);
     readyAt = Math.min(time, readyAt);
   }
@@ -2082,6 +2095,7 @@ function spellStatus(s, team, spell, casterIds) {
     const remaining = Math.ceil(readyAt - s.time);
     return { ready, readyAt, remaining, reason: 'Recharge · ' + remaining + ' s' };
   }
+  if (def) return { ready, targets: [], reason: null };
   const targets = s.units.filter((unit) => unit.team === 1 - team && unit.hp > 0 && canSee(s, team, unit));
   return { ready, targets, reason: targets.length ? null : 'Aucune cible visible' };
 }
@@ -2092,6 +2106,7 @@ function closestCaster(ready, target) {
 
 function castSpell(s, team, { spell, casterIds, targetId }) {
   if (s.winner !== null) return 'La partie est terminée.';
+  if (spell !== 'ralentissement') return 'Cible invalide';
   const { ready, targets, reason } = spellStatus(s, team, spell, casterIds);
   if (!ready.length) return reason;
   const target = targets.find((unit) => unit.id === targetId);
@@ -2110,16 +2125,10 @@ function castSpell(s, team, { spell, casterIds, targetId }) {
 function releaseSpell(s, caster, target) {
   const spell = caster.pendingSpell;
   delete caster.pendingSpell;
+  if (spell !== 'ralentissement') return;
   const { cooldown, effectDuration } = SPELLS[spell];
-  if (spell === 'poison') {
-    caster.poisonReadyAt = s.time + cooldown;
-    delete target.poisonFrom;
-    target.poisonUntil = s.time + effectDuration;
-    target.poisonSource = { id: caster.id, team: caster.team };
-  } else {
-    caster.slowReadyAt = s.time + cooldown;
-    target.slowUntil = s.time + effectDuration;
-  }
+  caster.slowReadyAt = s.time + cooldown;
+  target.slowUntil = s.time + effectDuration;
 }
 
 function tickPoison(s, unit, start) {
@@ -2183,6 +2192,7 @@ function hold(s, team, ids) {
     unit.harvest = null;
     unit.retreat = false;
     unit.path = [];
+    delete unit.pendingPoint;
     delete unit.pendingSpell;
     unit.target = null;
     unit.hold = true;
@@ -2751,6 +2761,18 @@ function tick(s, dt) {
       applyDamage(s, u, RULES.forestDamage * dt);
     }
     if (u.hp <= 0) continue;
+    if (u.pendingPoint) {
+      const point = u.pendingPoint;
+      const def = CAPACITES.find(entry => entry.id === point.ability);
+      if (def && distanceSquared(u, point) <= def.portee ** 2) {
+        delete u.pendingPoint;
+        u.path = [];
+        u.retreat = false;
+        castAbility(s, u.team, { ...point, ids: [u.id] });
+      } else if (!u.path.length) {
+        delete u.pendingPoint;
+      }
+    }
     if (u.casting) continue;
     if (u.devour?.automatic && scavengeThreat(s, u)) cancelDevour(u);
     if (s.corpses.length && isMilitaryRat(s, u)) scavenge(s, u);
@@ -3820,6 +3842,7 @@ function steer(s, ids, dx, dy) {
       u.harvest = null;
       u.attackDestination = null;
       u.chasing = false;
+      delete u.pendingPoint;
       delete u.pendingSpell;
       u.target = null;
       u.autoTargetId = null;

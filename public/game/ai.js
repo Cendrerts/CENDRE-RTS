@@ -284,16 +284,27 @@ export function createAI(team, difficulty = 'normal', state = null) {
         return unit.team !== team && Sim.canSee(state, team, unit) && unit.hp > 0;
       });
       if (rats && (state.upgrades[team].ralentissement || state.upgrades[team].poison)) {
-        for (const unit of army) {
-          if (unit.type !== 'mage' || unit.pendingSpell || unit.retreat) continue;
-          const targetId = unit.target?.id ?? unit.autoTargetId;
-          if (!enemies.some((enemy) => enemy.id === targetId)) continue;
-          for (const spell of ['poison', 'ralentissement']) {
-            if (!Sim.castSpell(state, team, { spell, casterIds: [unit.id], targetId })) {
-              actions++;
-              break;
+        const ids = army.filter(unit => unit.type === 'mage' && !unit.pendingSpell && !unit.retreat).map(unit => unit.id);
+        let best = null;
+        let maximum = 2;
+        if (ids.length && state.upgrades[team].poison) {
+          for (const { x, y } of enemies) {
+            const command = { ability: 'poison', ids, x, y };
+            const { shape } = Sim.abilityStatus(state, team, command);
+            if (!shape) continue;
+            const count = enemies.filter(enemy => Sim.inAbilityShape(shape, enemy)).length;
+            if (count > maximum) {
+              maximum = count;
+              best = command;
             }
           }
+        }
+        if (best && !Sim.castAbility(state, team, best)) actions++;
+        for (const unit of army) {
+          if (!ids.includes(unit.id) || unit.casting) continue;
+          const targetId = unit.target?.id ?? unit.autoTargetId;
+          if (!enemies.some((enemy) => enemy.id === targetId)) continue;
+          if (!Sim.castSpell(state, team, { spell: 'ralentissement', casterIds: [unit.id], targetId })) actions++;
         }
       }
       const observedArmy = enemies.filter((enemy) => enemy.type !== 'commis');
