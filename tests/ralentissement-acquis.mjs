@@ -66,7 +66,7 @@ const cast = spell => command(state, rats, spell === 'poison' ? {
 });
 cast('ralentissement');
 assert.equal(enemy.slowUntil, state.time + SPELLS.ralentissement.effectDuration);
-assert.equal(shaman.slowReadyAt, state.time + SPELLS.ralentissement.cooldown);
+assert.equal(state.teamAbilityReadyAt[rats].ralentissement, state.time + SPELLS.ralentissement.cooldown);
 assert.throws(() => cast('ralentissement'), /Recharge/);
 assert.throws(() => cast('poison'), /Recherche/);
 command(state, rats, { kind: 'research', id: 'poison' });

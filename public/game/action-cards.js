@@ -97,7 +97,7 @@ export const shieldCard = {
 const poisonZone = CAPACITES.find(def => def.id === 'poison');
 export const spellResearchEffects = {
   bouclier: `Réduit de ${shieldReduction} les dégâts directs reçus par chaque Garde-Manger prêt.`,
-  ralentissement: `Touchez le sort puis un ennemi. Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s pour chacun de tes Chamans.`,
+  ralentissement: `Touchez le sort puis un ennemi. Réduit la vitesse de déplacement de ${percent(1 - SPELLS.ralentissement.speedMultiplier)} pendant ${SPELLS.ralentissement.effectDuration} s. Recharge de ${SPELLS.ralentissement.cooldown} s pour toute ton équipe.`,
   poison: `Glissez vers le sol ou touchez puis visez. Après ${poisonZone.preavis} s, les ennemis dans un rayon de ${poisonZone.rayon} px perdent ${SPELLS.poison.damagePerSecond} PV par seconde pendant ${SPELLS.poison.effectDuration} s, sans cumul et malgré les protections. Recharge de ${SPELLS.poison.cooldown} s pour toute l’équipe.`,
 };
 

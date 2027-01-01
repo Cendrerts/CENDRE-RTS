@@ -132,7 +132,7 @@ for (const interruption of ['aucune', 'mort', 'brouillard', 'ordre']) {
   const { state, target, cast } = arena();
   const second = spawn(state, 'mage', rats, 880);
   cast('ralentissement');
-  cast('ralentissement', [second.id]);
+  assert.throws(() => cast('ralentissement', [second.id]), /Recharge/);
   assert.equal(target.slowUntil, 4);
   const start = target.x;
   Sim.order(state, [target.id], 1450, 850);
@@ -186,6 +186,7 @@ const { resume } = await mesurerDuelComplet(3, {
       return { kind: 'castSpell', spell, casterIds: [casterId], targetId: victimId };
     },
     observer({ state, team }) {
+      if (team !== rats) assert.equal(state.teamAbilityReadyAt, undefined);
       if (state.abilitySignals?.some(signal => signal.shape.radius === 60)) observed[team].add('préavis');
       for (const unit of state.units) {
         if (unit.id === victimId) {
