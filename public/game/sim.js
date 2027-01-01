@@ -11,6 +11,7 @@ import { trackResourceSpend } from './resource-feedback.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
 import {
+  CAPACITES,
   MOVING_RADII,
   RESTING_RADII,
   NEUTRAL_STATS,
@@ -827,9 +828,9 @@ function matchStats(s) {
   };
 }
 function applyDamage(s, target, damage, attacker = null, damageAt = s.time, kind = 'hit') {
-  const isHit = kind === 'hit';
+  const isHit = kind === 'hit' || kind === 'ability';
   if (target.base && isTutorial(s)) return;
-  if (isHit && attacker && !canHit(s, attacker, target)) return;
+  if (kind === 'hit' && attacker && !canHit(s, attacker, target)) return;
   const attackerTeam = attacker?.team === NEUTRAL ? null : attacker?.team ?? null;
   const attackerId = attacker?.id ?? null;
   if (target.team === NEUTRAL && target.returning && attackerTeam !== null) return;
@@ -1895,6 +1896,113 @@ function setScavenge(s, team, ids, enabled) {
     }
   }
 }
+function abilityStatus(s, team, { ability, ids, x, y, targetId }) {
+  if (s.winner !== null) return { reason: 'La partie est terminée.' };
+  const def = CAPACITES.find(entry => entry.id === ability);
+  if (!def || def.unite.faction !== factionOf(s, team)) return { reason: 'Capacité indisponible.' };
+  if (def.recherche) {
+    const research = RESEARCHES[def.recherche];
+    if (!research || !(s.upgrades[team][research.stat] >= research.level)) {
+      return { reason: 'Recherche requise.' };
+    }
+  }
+  if (def.cible === 'unite') {
+    const target = s.units.find(unit => unit.id === targetId && unit.hp > 0 && unit.team !== team);
+    if (!target || !canSee(s, team, target)) return { reason: 'Cible inaccessible.' };
+    x = target.x;
+    y = target.y;
+  }
+  if (def.cible !== 'soi' && !(Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x < W && y >= 0 && y < H)) {
+    return { reason: 'Point invalide.' };
+  }
+  const selected = new Set(ids);
+  let caster = null;
+  let nearest = Infinity;
+  let readyAt = Infinity;
+  for (const unit of s.units) {
+    if (unit.team !== team || unit.hp <= 0 || unit.type !== def.unite.type || !selected.has(unit.id)) continue;
+    const distance = def.cible === 'soi' ? 0 : Math.hypot(x - unit.x, y - unit.y);
+    if (distance > def.portee) continue;
+    const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[team] : unit.abilityReadyAt;
+    const available = Math.max(cooldowns?.[ability] ?? 0, unit.casting?.end ?? 0);
+    readyAt = Math.min(readyAt, available);
+    if (available > s.time + 1e-9 || distance >= nearest) continue;
+    caster = unit;
+    nearest = distance;
+  }
+  if (!caster) {
+    if (!Number.isFinite(readyAt)) return { reason: 'Aucun lanceur à portée.' };
+    return { reason: 'Capacité en recharge.', readyAt, remaining: readyAt - s.time };
+  }
+  const cone = def.famille === 'cone';
+  if (cone && !nearest) return { reason: 'Indiquez une direction.' };
+  const centered = cone || def.cible === 'soi';
+  const shape = {
+    x: centered ? caster.x : x,
+    y: centered ? caster.y : y,
+    radius: def.rayon,
+    direction: cone ? Math.atan2(y - caster.y, x - caster.x) : 0,
+    halfAngle: cone ? def.angle * Math.PI / 360 : Math.PI,
+  };
+  return { reason: null, caster, shape, def };
+}
+
+function inAbilityShape(shape, point) {
+  const dx = point.x - shape.x;
+  const dy = point.y - shape.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance > shape.radius) return false;
+  if (shape.halfAngle === Math.PI) return true;
+  const projection = dx * Math.cos(shape.direction) + dy * Math.sin(shape.direction);
+  return projection + 1e-9 >= distance * Math.cos(shape.halfAngle);
+}
+
+function abilitySignals(s, team) {
+  const signals = [];
+  for (const unit of s.units) {
+    if (!unit.casting || unit.hp <= 0) continue;
+    const { shape, start, end } = unit.casting;
+    if (team != null && !visibleAt(s, team, shape.x, shape.y)) continue;
+    signals.push({ shape, start, end, team: unit.team });
+  }
+  return signals;
+}
+
+function castAbility(s, team, command) {
+  const { reason, caster, shape, def } = abilityStatus(s, team, command);
+  if (reason) return reason;
+  let cooldowns;
+  if (def.rechargeEquipe) {
+    s.teamAbilityReadyAt ??= {};
+    s.teamAbilityReadyAt[team] ??= {};
+    cooldowns = s.teamAbilityReadyAt[team];
+  } else {
+    caster.abilityReadyAt ??= {};
+    cooldowns = caster.abilityReadyAt;
+  }
+  cooldowns[def.id] = s.time + def.recharge;
+  caster.casting = { shape, start: s.time, end: s.time + def.preavis, effect: def.effet };
+  if (!def.preavis) resolveAbility(s, caster);
+  return null;
+}
+
+function resolveAbility(s, caster) {
+  const { shape, effect } = caster.casting;
+  delete caster.casting;
+  for (const enemy of s.units) {
+    if (enemy.team === caster.team || enemy.hp <= 0 || !inAbilityShape(shape, enemy)) continue;
+    if (effect.type === 'degats') {
+      applyDamage(s, enemy, effect.montant, caster, s.time, 'ability');
+    } else if (effect.statut === 'ralentissement') {
+      enemy.slowUntil = Math.max(enemy.slowUntil ?? 0, s.time + effect.duree);
+    } else if (effect.statut === 'poison' && (enemy.poisonUntil ?? 0) < s.time + effect.duree) {
+      enemy.poisonUntil = s.time + effect.duree;
+      enemy.poisonFrom = s.time;
+      enemy.poisonSource = { id: caster.id, team: caster.team };
+    }
+  }
+}
+
 function unitAbility(s, team, kind, ids, { preview = false } = {}) {
   if (s.winner !== null) return { reason: 'La partie est terminée.' };
   if (kind !== 'groupHeal' && kind !== 'shield') return { reason: 'Capacité inconnue.' };
@@ -2005,6 +2113,7 @@ function releaseSpell(s, caster, target) {
   const { cooldown, effectDuration } = SPELLS[spell];
   if (spell === 'poison') {
     caster.poisonReadyAt = s.time + cooldown;
+    delete target.poisonFrom;
     target.poisonUntil = s.time + effectDuration;
     target.poisonSource = { id: caster.id, team: caster.team };
   } else {
@@ -2015,13 +2124,14 @@ function releaseSpell(s, caster, target) {
 
 function tickPoison(s, unit, start) {
   if (unit.poisonUntil == null) return;
-  const activeFrom = unit.poisonUntil - SPELLS.poison.effectDuration;
+  const activeFrom = unit.poisonFrom ?? unit.poisonUntil - SPELLS.poison.effectDuration;
   const end = Math.min(s.time, unit.poisonUntil);
   const seconds = end - Math.max(start, activeFrom);
   if (unit.hp > 0 && seconds > 0) {
     applyDamage(s, unit, seconds * SPELLS.poison.damagePerSecond, unit.poisonSource, end, 'poison');
   }
   if (unit.poisonUntil <= s.time + 1e-9) {
+    delete unit.poisonFrom;
     delete unit.poisonUntil;
     delete unit.poisonSource;
   }
@@ -2641,6 +2751,7 @@ function tick(s, dt) {
       applyDamage(s, u, RULES.forestDamage * dt);
     }
     if (u.hp <= 0) continue;
+    if (u.casting) continue;
     if (u.devour?.automatic && scavengeThreat(s, u)) cancelDevour(u);
     if (s.corpses.length && isMilitaryRat(s, u)) scavenge(s, u);
     if (u.devour) {
@@ -2901,6 +3012,10 @@ function tick(s, dt) {
   }
   separate(s.units, fighting, dt, s, contestedApproaches);
   for (const u of s.units) {
+    if (u.casting) {
+      if (u.hp > 0 && u.casting.end <= s.time + 1e-9) resolveAbility(s, u);
+      continue;
+    }
     if (!u.path.length || u.hold || fighting.has(u.id)) {
       u.stuck = null;
       continue;
@@ -3069,6 +3184,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     cache.moving[index] = !cache.fighting[index] && Boolean(unit.path.length || unit.manual);
     cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
+    if (unit.casting) cache.budget[index] = 0;
     cache.restingRadii[index] = !cache.fighting[index] && isSettled(unit)
       ? RESTING_RADII[unit.type] ?? cache.radii[index]
       : 0;
@@ -3579,6 +3695,10 @@ export const CendreSim = {
   resolveTarget,
   devour,
   setScavenge,
+  castAbility,
+  abilityStatus,
+  abilitySignals,
+  inAbilityShape,
   castSpell,
   spellStatus,
   closestCaster,

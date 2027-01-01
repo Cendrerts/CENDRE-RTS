@@ -1930,6 +1930,7 @@ function draw() {
     line(corpse.x - 5, corpse.y + 4, corpse.x + 5, corpse.y - 4, '#b8a994', 2 / scale);
     ctx.restore();
   }
+  drawAbilitySignals();
   preparedUnits.forEach(unit);
   drawSpellHighlights(ctx, preparedUnits, scale, state, net ? player : null);
   for (const event of state.devourEvents || []) {
@@ -2525,6 +2526,30 @@ function drawOrderQueues() {
     ctx.setLineDash([6 / scale, 5 / scale]);
   }
   ctx.restore();
+}
+
+function drawAbilitySignals() {
+  const signals = net ? state.abilitySignals ?? [] : Sim.abilitySignals(state, player);
+  for (const { shape, start, end, team } of signals) {
+    const { x, y, radius, direction, halfAngle } = shape;
+    const remaining = Math.max(0, Math.min(1, (end - state.time) / (end - start)));
+    ctx.save();
+    ctx.strokeStyle = team === player ? '#61eaff' : '#ff745d';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 2 / scale;
+    ctx.beginPath();
+    if (halfAngle < Math.PI) ctx.moveTo(x, y);
+    ctx.arc(x, y, radius, direction - halfAngle, direction + halfAngle);
+    ctx.closePath();
+    ctx.globalAlpha = 0.22;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, radius * remaining, direction - halfAngle, direction + halfAngle);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawSpellRange() {
@@ -3372,7 +3397,10 @@ function panelCommand(command) {
   else if (command.kind === 'setRally') Sim.setRally(state, player, command);
   else if (command.kind === 'setScavenge')
     Sim.setScavenge(state, player, command.ids, command.enabled);
-  else if (command.kind === 'castSpell') {
+  else if (command.kind === 'castAbility') {
+    const refusal = Sim.castAbility(state, player, command);
+    if (refusal) notify(refusal);
+  } else if (command.kind === 'castSpell') {
     const refusal = Sim.castSpell(state, player, command);
     if (refusal) notify(refusal);
   } else if (command.kind === 'unitAbility') {
