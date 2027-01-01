@@ -1,6 +1,9 @@
 import { CendreSim as Sim } from './sim.js';
 import { FACTION_BUILD_ORDERS, DIFFICULTIES } from './ai-config.js';
+import { commandeBond } from './decisions-capacites.js';
+import { CAPACITES } from './equilibrage.js';
 
+const RUEE = CAPACITES.find(capacite => capacite.id === 'ruee');
 const KING_FEAST_RADIUS_SQUARED = 200 ** 2;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -289,7 +292,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
       if (state.time < nextReaction) return actions + finishDodges(state, dodging);
       nextReaction = state.time + settings.reaction;
       // Protéger aussi l'ordre repris si la décision tombe à la fin du préavis.
-      const own = state.units.filter(unit => unit.team === team && unit.hp > 0 && !dodging.has(unit));
+      const own = state.units.filter(unit => unit.team === team && unit.hp > 0 &&
+        !dodging.has(unit) && !unit.casting?.aim);
       actions += finishDodges(state, dodging);
       const buildOrder = FACTION_BUILD_ORDERS[faction];
       const kitchen = Sim.abilityState(state, team);
@@ -1423,6 +1427,14 @@ export function createAI(team, difficulty = 'normal', state = null) {
           metrics.waveSizes.push(ids.length);
           lastWave = state.time;
           actions++;
+        }
+      }
+      // Un ordre de déplacement annulerait le préavis de la Ruée.
+      if (rats && difficulty !== 'facile' && !dodging.size) {
+        const rush = commandeBond(state, team, RUEE, army, enemies);
+        if (rush && !Sim.abilitySignals(state, team).some(signal =>
+          signal.team !== team && Sim.inAbilityShape(signal.shape, rush))) {
+          if (!Sim.castAbility(state, team, rush)) actions++;
         }
       }
       return actions;

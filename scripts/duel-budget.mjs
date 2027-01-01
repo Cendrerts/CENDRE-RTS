@@ -1,3 +1,4 @@
+import { commandeBond } from '../public/game/decisions-capacites.js';
 import { CAPACITES } from '../public/game/equilibrage.js';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -60,30 +61,12 @@ function attaquer(etat, allies, ennemis) {
 function lancerCompetences(etat, equipe, allies, ennemis) {
   for (const capacite of CAPACITES) {
     if (capacite.unite.faction !== etat.factions[equipe]) continue;
-    const disponibles = allies.filter(unite => unite.hp > 0 && unite.type === capacite.unite.type);
     if (capacite.famille === 'bond') {
-      const ids = disponibles.map(unite => unite.id);
-      const { ready } = Sim.spellStatus(etat, equipe, capacite.id, ids);
-      if (!ready.length) continue;
-      const cibles = new Set();
-      let proches = 0;
-      for (const rat of ready) {
-        let aPortee = false;
-        for (const ennemi of ennemis) {
-          if (ennemi.hp <= 0 || ennemi.type === 'knight') continue;
-          const distance = Math.hypot(ennemi.x - rat.x, ennemi.y - rat.y);
-          if (distance < 60 || distance > capacite.portee) continue;
-          cibles.add(ennemi);
-          aPortee = true;
-        }
-        if (aPortee) proches++;
-      }
-      if (proches * 2 < ready.length) continue;
-      const x = [...cibles].reduce((somme, cible) => somme + cible.x, 0) / cibles.size;
-      const y = [...cibles].reduce((somme, cible) => somme + cible.y, 0) / cibles.size;
-      Sim.castAbility(etat, equipe, { ability: capacite.id, ids, x, y });
+      const commande = commandeBond(etat, equipe, capacite, allies, ennemis);
+      if (commande) Sim.castAbility(etat, equipe, commande);
       continue;
     }
+    const disponibles = allies.filter(unite => unite.hp > 0 && unite.type === capacite.unite.type);
     if (capacite.cible === 'soi') {
       for (const lanceur of disponibles) {
         const commande = { ability: capacite.id, ids: [lanceur.id] };
