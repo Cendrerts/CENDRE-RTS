@@ -2,23 +2,13 @@ import { CendreSim as Sim } from './sim.js';
 import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
 
-const unitPlurals = [
+const buildingPlurals = [
   {
-    hero: 'Grands Chefs',
-    commis: 'Commis',
-    knight: 'Gardes-Manger',
-    archer: 'Bouchers-Tireurs',
-    mage: 'Chefs de Brigade',
     garde_manger: 'Garde-manger',
     boucherie: 'Boucheries',
     ecole_brigade: 'Écoles de brigade',
   },
   {
-    hero: 'Rois-Rats',
-    commis: 'Rats-Essuyeurs',
-    knight: 'Rats-Éboueurs',
-    archer: 'Rats-Balance-Déchets',
-    mage: 'Chamans de la Poubelle',
     niche_ordures: 'Niches à Ordures',
     atelier_ferraille: 'Ateliers de Ferraille',
     autel_peste: 'Autels de la Peste',
@@ -29,7 +19,7 @@ export function unitLabel(type, count, faction = 0) {
   if (type === 'unit') return count === 1 ? 'unité' : 'unités';
   const units = faction === 1 ? RatsGout.unites : BrigadeCuisine.unites;
   const singular = units[type]?.name || Sim.BUILDINGS[faction].find((building) => building.id === type)?.name;
-  return count === 1 ? singular : unitPlurals[faction][type];
+  return count === 1 ? singular : units[type]?.pluriel ?? buildingPlurals[faction][type] ?? singular;
 }
 
 // This 2D engine uses world (x,y), equivalent to ground-plane (x,z).
@@ -125,19 +115,28 @@ export function groupToastText(index, count) {
 }
 
 export function buildingsOfType(state, player, type, bounds) {
-  const config = Sim.buildingsFor(state, player).find((building) => building.id === type);
-  if (!config) return [];
-  return Sim.producers(state, player, config.unit).filter((building) =>
+  const first = Sim.buildingProfile(state, player, type)?.recruits?.[0];
+  if (!first) return [];
+  return Sim.producers(state, player, first).filter((building) =>
     building.x >= bounds.minX && building.x <= bounds.maxX &&
     building.y >= bounds.minY && building.y <= bounds.maxY,
   );
 }
 
 export function selectedProducers(state, player, ids) {
-  return Object.keys(Sim.TYPES)
-    .filter((type) => type !== 'hero')
-    .flatMap((type) => Sim.producers(state, player, type))
-    .filter((producer) => ids.includes(producer.id));
+  if (!ids.some(Boolean)) return [];
+  const selected = [];
+  const add = (recruits) => {
+    if (!recruits.length) return;
+    for (const producer of Sim.producers(state, player, recruits[0])) {
+      if (ids.includes(producer.id)) selected.push({ ...producer, recruits });
+    }
+  };
+  add(Sim.buildingProfile(state, player, 'base').recruits);
+  for (const building of Sim.buildingsFor(state, player)) {
+    add(Sim.buildingProfile(state, player, building.id).recruits);
+  }
+  return selected;
 }
 
 export function buildingSelectionVisuals(state, player, panelContext) {
@@ -159,7 +158,7 @@ export function buildingSelectionVisuals(state, player, panelContext) {
 }
 
 export function selectedRecruitCommand(state, player, type, ids) {
-  const producers = selectedProducers(state, player, ids).filter((producer) => producer.unit === (type === 'hero' ? 'commis' : type));
+  const producers = Sim.producers(state, player, type).filter((producer) => ids.includes(producer.id));
   const producer = Sim.leastLoadedProducer(state, player, producers);
   return { kind: 'recruit', type, producerId: producer?.id || ids[0] };
 }

@@ -3,8 +3,9 @@ import { CendreSim as Sim, canRecruit } from './sim.js';
 
 export function productionModel(state, player) {
   const queue = state.queues[player];
-  return ['commis', 'knight', 'archer', 'mage'].map((type) => {
-    const stats = Sim.stats(type, player);
+  const units = Sim.unitsFor(state, player);
+  return Object.keys(units).filter((type) => type !== 'hero').map((type) => {
+    const stats = units[type];
     const queued = queue.filter((job) => job.type === type).length;
     return {
       type,

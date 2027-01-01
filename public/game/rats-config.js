@@ -6,8 +6,13 @@ export const RatsGout = {
   nomFaction: 'Rats-Goût',
   styleDeJeu: 'Horde, nombre, vitesse de production accrue',
   themeVisuel: 'Déchets, rouille, ferraille et vert toxique',
+  // La clé est le type. Le tier fournit le bâtiment, le sprite et les rayons
+  // par défaut. Surcharges possibles : batiment, sprite, taille (px),
+  // rayonRepos et rayonMouvement. Le sprite désigne un dessin de la faction.
   unites: {
     hero: {
+      nomCourt: 'Héros',
+      pluriel: 'Rois-Rats',
       lourd: true,
       id: 'hero',
       name: 'Roi-Rat',
@@ -22,6 +27,8 @@ export const RatsGout = {
       population: 3,
     },
     commis: {
+      nomCourt: 'Ouvrier',
+      pluriel: 'Rats-Essuyeurs',
       id: 'rat_essuyeur',
       tier: 1,
       name: 'Rat-Essuyeur',
@@ -35,6 +42,8 @@ export const RatsGout = {
       vision: 150,
     },
     knight: {
+      nomCourt: 'Éboueur',
+      pluriel: 'Rats-Éboueurs',
       id: 'rat_eboueur',
       tier: 2,
       name: 'Rat-Éboueur',
@@ -48,6 +57,8 @@ export const RatsGout = {
       vision: 155,
     },
     archer: {
+      nomCourt: 'Tireur',
+      pluriel: 'Rats-Balance-Déchets',
       bonusLourd: 1.6,
       antiAir: true,
       id: 'rat_balance_dechets',
@@ -63,6 +74,8 @@ export const RatsGout = {
       vision: 180,
     },
     mage: {
+      nomCourt: 'Chaman',
+      pluriel: 'Chamans de la Poubelle',
       id: 'chaman_poubelle',
       tier: 4,
       name: 'Chaman de la Poubelle',

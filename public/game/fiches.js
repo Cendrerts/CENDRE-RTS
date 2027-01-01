@@ -47,14 +47,14 @@ export function unitCard(state, team, type) {
   const stats = Sim.stats(type, team, state);
   const neutral = team === -1;
   const faction = Sim.factionIndex(state, team);
-  const building = neutral ? null : Sim.buildingsFor(state, team).find((option) => option.unit === type);
+  const building = neutral ? null : Sim.unitBuilding(state, team, type);
   const producer = neutral ? null : Sim.buildingProfile(state, team, building?.id ?? 'base');
   const lines = [
     `${number.format(stats.damage)} dégâts / ${number.format(stats.rate)} s · portée ${stats.range} px · vitesse ${number.format(stats.speed)}\u00a0px/s`,
   ];
   if (producer) {
-    const level = building ? producer.level : 1;
-    const source = building ? producer.name : 'Tour principale ou dépôt';
+    const level = building?.id === 'base' ? 1 : producer.level;
+    const source = building?.id === 'base' ? 'Tour principale ou dépôt' : producer.name;
     lines.push(`${Sim.unitPopulation(state, team, type)} pop. · ${stats.production} s de recrutement`);
     lines.push(`${source} · tour de niv. ${level} requise`);
   }
@@ -75,7 +75,7 @@ export function unitCard(state, team, type) {
     cost: neutral ? null : rubies(stats.cost),
     hp: stats.hp,
     duration: neutral ? 'Monstre neutre' : null,
-    effect: type === 'hero' ? heroRoles[faction] : unitRoles[type],
+    effect: type === 'hero' ? heroRoles[faction] : unitRoles[type] ?? '',
     lines,
   };
 }

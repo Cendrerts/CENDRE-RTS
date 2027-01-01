@@ -2,6 +2,9 @@
 import {
   BUILDINGS,
   MAIN_LEVELS,
+  BASE_PRODUCER,
+  productionBuilding,
+  buildingRecruits,
   baseSites as sideBaseSites,
   isDepotUnderConstruction,
   ensureSlots as syncSlots,
@@ -12,6 +15,7 @@ import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
 import {
   CAPACITES,
+  unitTemplate,
   MOVING_RADII,
   RESTING_RADII,
   NEUTRAL_STATS,
@@ -30,7 +34,6 @@ const CELL = 20;
 const LIZARD_SPACING = Math.ceil(LIZARD_SPRITE_WIDTH / CELL) * CELL;
 const COLS = W / CELL;
 const ROWS = H / CELL;
-const TYPES = BrigadeCuisine.unites;
 const NEUTRAL = -1;
 const PRODUCTION_HP = 600;
 const DEPOT_HP = 400;
@@ -39,7 +42,6 @@ const PRODUCTION_VISION = 150;
 const DEPOT_CONSTRUCTION_VISION = 130;
 const FIELD_KITCHEN_VISION = 120;
 const FIELD_KITCHEN_HP = 250;
-const BASE_RECRUITS = Object.freeze(['commis', 'hero']);
 const MINE_VISION = 105;
 const DEFAULT_FACTIONS = ['cuistots', 'rats'];
 function validFactions(factions) {
@@ -62,12 +64,18 @@ function factionConfig(state, team) {
   return isRats(state, team) ? RatsGout : BrigadeCuisine;
 }
 // The optional state keeps existing callers on the default faction assignment.
+function unitsFor(state, team) {
+  return factionConfig(state, team).unites;
+}
+function unitBuilding(state, team, type) {
+  return productionBuilding(buildingsFor(state, team), unitsFor(state, team), type);
+}
 function unitLimit(team, state) {
   return factionConfig(state, team).unitLimit;
 }
 function stats(type, team, state) {
   if (team === NEUTRAL) return NEUTRAL_STATS[type] ?? NEUTRAL_STATS.sanglier;
-  return factionConfig(state, team).unites[type];
+  return unitsFor(state, team)[type];
 }
 function unitStats(state, entity) {
   if (!entity || entity.base || entity.structure || !entity.type) return undefined;
@@ -1552,13 +1560,15 @@ function buildingProfile(s, team, type) {
     const config = MAIN_LEVELS[level - 1];
     return {
       ...config, name: config.names[factionIndex(s, team)], level,
-      hp: s.bases[team].max, vision: BASE_SITE_VISION, recruits: BASE_RECRUITS,
+      hp: s.bases[team].max, vision: BASE_SITE_VISION,
+      recruits: buildingRecruits(buildingsFor(s, team), unitsFor(s, team), BASE_PRODUCER),
     };
   }
   if (type === 'depot') {
     return {
       name: 'Dépôt', cost: RULES.mineCost, constructionTime: RULES.depotConstructionTime,
-      level: 1, hp: DEPOT_HP, vision: BASE_SITE_VISION, recruits: BASE_RECRUITS,
+      level: 1, hp: DEPOT_HP, vision: BASE_SITE_VISION,
+      recruits: buildingRecruits(buildingsFor(s, team), unitsFor(s, team), BASE_PRODUCER),
     };
   }
   if (type === 'fieldKitchen') {
@@ -1571,7 +1581,8 @@ function buildingProfile(s, team, type) {
   if (config) {
     return {
       ...config, level: constructionLevel(config),
-      hp: PRODUCTION_HP, vision: PRODUCTION_VISION, recruits: config.unit ? [config.unit] : [],
+      hp: PRODUCTION_HP, vision: PRODUCTION_VISION,
+      recruits: buildingRecruits(buildingsFor(s, team), unitsFor(s, team), config),
     };
   }
   return null;
@@ -1582,10 +1593,10 @@ function unitPopulation(state, team, type) {
 }
 
 function producers(s, team, type) {
-  if (BASE_RECRUITS.includes(type)) {
+  const cfg = unitBuilding(s, team, type);
+  if (cfg === BASE_PRODUCER) {
     return baseSites(s, team).map((base) => ({ ...base, unit: type }));
   }
-  const cfg = buildingsFor(s, team)?.find((b) => b.unit && b.unit === type);
   if (!cfg) return [];
   return (s.slots?.[team] || [])
     .filter((p) => p.occupe && p.batiment.type === cfg.id && !isUnderConstruction(s, p))
@@ -1622,14 +1633,14 @@ export function recruitBlockReason(state, team, type, producerId = null) {
   if (canRecruit(snapshot, team, type, producerId)) return null;
   const queue = snapshot.queues[team];
   const population = populationUsed(snapshot, team);
-  const config = buildingsFor(snapshot, team)?.find((building) => building.unit === type);
+  const config = unitBuilding(snapshot, team, type);
   if (config && snapshot.slots?.[team]?.some((slot) =>
     (!producerId || slot.id === producerId) && slot.batiment?.type === config.id &&
     isUnderConstruction(snapshot, slot)) &&
     (producerId || !producers(snapshot, team, type).length)) return 'construction';
   const buildings = producers(snapshot, team, type).filter((producer) =>
     !producerId || producer.id === producerId);
-  if (config && !buildings.length) return 'producer';
+  if (config && config !== BASE_PRODUCER && !buildings.length) return 'producer';
   if (population + unitPopulation(snapshot, team, type) > populationCap(snapshot, team)) return 'population';
   if (type === 'hero' && heroBlockReason(snapshot, team)) return heroBlockReason(snapshot, team);
   if (!buildings.length) return 'producer';
@@ -2689,26 +2700,30 @@ function finishMainUpgrade(base) {
   delete base.readyAt;
 }
 
-function collisionRadius(entity) {
-  return MOVING_RADII[entity.type] ?? MOVING_RADII.default;
+function collisionRadiusFor(state) {
+  return function collisionRadius(entity) {
+    return unitStats(state, entity)?.rayonMouvement ?? MOVING_RADII[entity.type] ??
+      MOVING_RADII[unitTemplate(entity.type, unitStats(state, entity))] ?? MOVING_RADII.default;
+  };
 }
 
-function isMelee(unit) {
-  return unit.type !== 'archer' && unit.type !== 'mage';
+function isMelee(state, unit) {
+  const template = unitTemplate(unit.type, unitStats(state, unit));
+  return template !== 'archer' && template !== 'mage';
 }
 
-function isContestedMelee(attacker, target) {
-  return isMelee(attacker) && target.team === 1 - attacker.team &&
+function isContestedMelee(state, attacker, target) {
+  return isMelee(state, attacker) && target.team === 1 - attacker.team &&
     !target.retreat && !target.structure && !target.base;
 }
 
-function meleeRing(attacker, target) {
+function meleeRing(collisionRadius, attacker, target) {
   const targetRadius = target.base ? 45 : collisionRadius(target);
   return targetRadius + collisionRadius(attacker) + 2;
 }
 
 // Vérifier le segment jusqu’à portée de frappe, sans traverser un autre combattant.
-function hasApproach(state, unit, target, range) {
+function hasApproach(state, unit, target, range, collisionRadius) {
   const dx = target.x - unit.x;
   const dy = target.y - unit.y;
   const distance = Math.hypot(dx, dy);
@@ -2726,9 +2741,9 @@ function hasApproach(state, unit, target, range) {
   return true;
 }
 
-function meleeSpace(attacker, target) {
+function meleeSpace(collisionRadius, attacker, target) {
   // Diamètre de l'attaquant divisé par la circonférence de son anneau.
-  return collisionRadius(attacker) / (Math.PI * meleeRing(attacker, target));
+  return collisionRadius(attacker) / (Math.PI * meleeRing(collisionRadius, attacker, target));
 }
 
 function regenerateUnit(unit, time, dt) {
@@ -2742,6 +2757,7 @@ function regenerateUnit(unit, time, dt) {
 }
 
 function tick(s, dt) {
+  const collisionRadius = collisionRadiusFor(s);
   migrateState(s, false);
   if (s.winner !== null) return;
   const harvestTimes = s.towerBoost.map((boost, team) => {
@@ -2832,13 +2848,13 @@ function tick(s, dt) {
   for (let index = 0; index < s.units.length; index++) {
     const unit = s.units[index];
     if (unit.hp <= 0 || unit.retreat || unit.manual || unit.harvest || unit.devour ||
-        unit.lastAttackTargetId == null || !isMelee(unit)) continue;
+        unit.lastAttackTargetId == null || !isMelee(s, unit)) continue;
     const target = unit.target ?? entities.get(unit.autoTargetId);
     if (!target || target.hp <= 0 || target.returning || target.id !== unit.lastAttackTargetId) continue;
     const cfg = stats(unit.type, unit.team, s);
     const reach = cfg.range + (unit.hold ? 0 : collisionRadius(unit));
     if (distanceSquared(unit, target) > reach * reach || s.time - unit.lastAttackAt > cfg.rate + 1) continue;
-    const occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(unit, target);
+    const occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(collisionRadius, unit, target);
     if (occupied > 1) continue;
     meleeClaims.set(target, occupied);
     meleeReservations[index] = target;
@@ -2989,24 +3005,24 @@ function tick(s, dt) {
     }
     const reserved = meleeReservations[index];
     if (reserved && reserved !== target) {
-      meleeClaims.set(reserved, meleeClaims.get(reserved) - meleeSpace(u, reserved));
+      meleeClaims.set(reserved, meleeClaims.get(reserved) - meleeSpace(collisionRadius, u, reserved));
     }
-    const needsPlace = target && target !== reserved && !u.retreat && isMelee(u);
-    let occupied = needsPlace ? (meleeClaims.get(target) ?? 0) + meleeSpace(u, target) : 0;
+    const needsPlace = target && target !== reserved && !u.retreat && isMelee(s, u);
+    let occupied = needsPlace ? (meleeClaims.get(target) ?? 0) + meleeSpace(collisionRadius, u, target) : 0;
     const canRetarget = needsPlace && !u.target && target.team === 1 - u.team;
     // Deux attaques-déplacements peuvent se bloquer avant même de réserver une place.
     const blockedApproach = canRetarget && !u.hold && u.attackDestination &&
-      target.attackDestination && isContestedMelee(u, target) && !hasApproach(s, u, target, cfg.range);
+      target.attackDestination && isContestedMelee(s, u, target) && !hasApproach(s, u, target, cfg.range, collisionRadius);
     if (canRetarget && (occupied > 1 || blockedApproach)) {
       const alternative = automaticTarget(s, u, 200, targetable[u.team], false, candidate =>
         candidate.team === 1 - u.team && candidate !== target &&
-        (meleeClaims.get(candidate) ?? 0) + meleeSpace(u, candidate) <= 1 &&
-        (occupied > 1 || hasApproach(s, u, candidate, cfg.range)));
+        (meleeClaims.get(candidate) ?? 0) + meleeSpace(collisionRadius, u, candidate) <= 1 &&
+        (occupied > 1 || hasApproach(s, u, candidate, cfg.range, collisionRadius)));
       if (alternative) {
         target = alternative;
         u.autoTargetId = targetKey(target);
         u.repath = 0;
-        occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(u, target);
+        occupied = (meleeClaims.get(target) ?? 0) + meleeSpace(collisionRadius, u, target);
       }
     }
     const d = target ? Math.hypot(target.x - u.x, target.y - u.y) : Infinity;
@@ -3014,7 +3030,7 @@ function tick(s, dt) {
     const inRange = target && d <= range && !u.retreat;
     if (needsPlace) {
       const radius = collisionRadius(u);
-      const waitingDistance = Math.max(range, meleeRing(u, target)) + radius;
+      const waitingDistance = Math.max(range, meleeRing(collisionRadius, u, target)) + radius;
       if (occupied > 1 && d <= waitingDistance) {
         u.path.length = 0;
         u.repath = 0;
@@ -3032,9 +3048,9 @@ function tick(s, dt) {
         if (!canHit(s, u, target)) continue;
       }
       fighting.add(u.id);
-      if (target.base && isMelee(u) && !u.hold) {
+      if (target.base && isMelee(s, u) && !u.hold) {
         // Avancer jusqu'au premier rang du bâtiment pour libérer l'approche.
-        const step = Math.min(d - meleeRing(u, target), movementSpeed(s, u) * dt);
+        const step = Math.min(d - meleeRing(collisionRadius, u, target), movementSpeed(s, u) * dt);
         if (step > 0) moveSafely(u, (target.x - u.x) / d * step, (target.y - u.y) / d * step);
       }
       if (u.cool <= 0) {
@@ -3078,12 +3094,12 @@ function tick(s, dt) {
       }
     } else {
       // Si le front est fermé, laisser l’unité glisser le long du premier rang.
-      const contestedMelee = !blockedApproach && target && !u.hold && !u.retreat && isContestedMelee(u, target);
+      const contestedMelee = !blockedApproach && target && !u.hold && !u.retreat && isContestedMelee(s, u, target);
       if (contestedMelee) contestedApproaches.add(u.id);
       if (target && !u.hold && !u.retreat && u.repath <= 0) {
         u.chasing = true;
         // Dans la mêlée, suivre les points de passage évite de rabattre les rangs sur la même cible.
-        if (!contestedMelee && isMelee(u) && d <= range + 75 && clearSegment(u, target)) {
+        if (!contestedMelee && isMelee(s, u) && d <= range + 75 && clearSegment(u, target)) {
           u.path = [{ x: target.x, y: target.y }];
         } else {
           u.path = route(u.x, u.y, target.x, target.y);
@@ -3251,12 +3267,11 @@ function planOvertake(unit, leader, dx, dy, contact) {
   return false;
 }
 
-const maximumContact = 2 * Math.max(
+const defaultContact = 2 * Math.max(
   ...Object.values(MOVING_RADII),
   ...Object.values(RESTING_RADII),
 );
-const maximumMovingRadius = Math.max(...Object.values(MOVING_RADII));
-const arrivalDistanceSquared = (3 * maximumContact) ** 2;
+const defaultMovingRadius = Math.max(...Object.values(MOVING_RADII));
 
 function clearSegment(origin, destination) {
   const probe = { x: origin.x, y: origin.y };
@@ -3277,6 +3292,7 @@ function canSettleInFormation(unit, destination, neighbor, contact) {
 }
 
 function separate(units, fighting, dt, state, contestedApproaches) {
+  const collisionRadius = collisionRadiusFor(state);
   const maximumPush = 30 * dt;
   const maximumRestingPush = 1.2 * maximumPush;
   const maximumMovingPush = 240 * dt;
@@ -3284,6 +3300,14 @@ function separate(units, fighting, dt, state, contestedApproaches) {
   // restent voisines. Une poussée avec glissement peut parcourir jusqu'à √2 fois son amplitude.
   const pushBudget = 10 * maximumRestingPush;
   const heldBudget = 3 * maximumRestingPush;
+  let maximumMovingRadius = defaultMovingRadius;
+  let maximumContact = defaultContact;
+  for (const unit of units) {
+    const config = unitStats(state, unit);
+    maximumMovingRadius = Math.max(maximumMovingRadius, config?.rayonMouvement ?? 0);
+    maximumContact = Math.max(maximumContact, 2 * maximumMovingRadius, 2 * (config?.rayonRepos ?? 0));
+  }
+  const arrivalDistanceSquared = (3 * maximumContact) ** 2;
   const onlyHolding = units.every((unit) => unit.hold && !unit.manual);
   const cellSize = onlyHolding
     ? 2 * (maximumMovingRadius + heldBudget)
@@ -3321,9 +3345,12 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
     if (unit.casting) cache.budget[index] = 0;
-    cache.restingRadii[index] = !cache.fighting[index] && isSettled(unit)
-      ? RESTING_RADII[unit.type] ?? cache.radii[index]
-      : 0;
+    cache.restingRadii[index] = 0;
+    if (!cache.fighting[index] && isSettled(unit)) {
+      const config = unitStats(state, unit);
+      cache.restingRadii[index] = config?.rayonRepos ??
+        RESTING_RADII[unitTemplate(unit.type, config)] ?? cache.radii[index];
+    }
     if (unit.hp > 0) {
       const cell = y * columns + x;
       const bucket = buckets[cell] ?? (buckets[cell] = []);
@@ -3873,6 +3900,8 @@ export const CendreSim = {
   availableMine,
   BUILDINGS,
   buildingsFor,
+  unitsFor,
+  unitBuilding,
   migrateState,
   matchStats,
   ensureSlots,
@@ -3895,7 +3924,11 @@ export const CendreSim = {
   CELL,
   COLS,
   ROWS,
-  TYPES,
+  // Les anciens appelants sans équipe voient aussi les types propres aux Rats.
+  // Les types communs conservent les valeurs cuistotes historiques.
+  get TYPES() {
+    return { ...RatsGout.unites, ...BrigadeCuisine.unites };
+  },
   RULES,
   stats,
   canHit,

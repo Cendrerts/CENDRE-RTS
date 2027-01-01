@@ -20,6 +20,29 @@ export const BUILDINGS = [
     { ...RESEARCH_BUILDING, id: 'bric_a_brac', name: 'Bric-à-Brac' },
   ],
 ];
+
+export const BASE_PRODUCER = { id: 'base', rank: 1, units: ['commis', 'hero'] };
+
+// units fixe l'ordre des boutons. Les entrées de faction peuvent aussi
+// désigner directement leur bâtiment sans modifier cette liste.
+export function productionBuilding(buildings, units, type) {
+  const unit = units[type];
+  if (!unit) return undefined;
+  if (unit.batiment === BASE_PRODUCER.id) return BASE_PRODUCER;
+  if (unit.batiment) return buildings.find((building) => building.id === unit.batiment);
+  const explicit = buildings.find((building) =>
+    building.units ? building.units.includes(type) : building.unit === type);
+  if (explicit) return explicit;
+  if (BASE_PRODUCER.units.includes(type) || unit.tier === BASE_PRODUCER.rank) return BASE_PRODUCER;
+  return buildings.find((building) => building.rank === unit.tier && !building.research && !building.units);
+}
+
+export function buildingRecruits(buildings, units, building) {
+  const ordered = building.units ?? (building.unit ? [building.unit] : []);
+  const candidates = new Set([...ordered, ...Object.keys(units)]);
+  return [...candidates].filter((type) => productionBuilding(buildings, units, type) === building);
+}
+
 export function isDepotUnderConstruction(mine) {
   return !!mine?.depot && mine.site?.readyAt != null;
 }

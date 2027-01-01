@@ -5,8 +5,13 @@ export const BrigadeCuisine = {
   unitLimit: 30,
   nomFaction: 'Brigade de Cuisine',
   styleDeJeu: 'Unités d’élite, résistance élevée, dégâts lourds',
+  // La clé est le type. Le tier fournit le bâtiment, le sprite et les rayons
+  // par défaut. Surcharges possibles : batiment, sprite, taille (px),
+  // rayonRepos et rayonMouvement. Le sprite désigne un dessin de la faction.
   unites: {
     hero: {
+      nomCourt: 'Héros',
+      pluriel: 'Grands Chefs',
       lourd: true,
       id: 'hero',
       name: 'Grand Chef',
@@ -21,6 +26,8 @@ export const BrigadeCuisine = {
       population: 3,
     },
     commis: {
+      nomCourt: 'Ouvrier',
+      pluriel: 'Commis',
       id: 'commis',
       tier: 1,
       name: 'Commis',
@@ -34,6 +41,8 @@ export const BrigadeCuisine = {
       vision: 150,
     },
     knight: {
+      nomCourt: 'Garde',
+      pluriel: 'Gardes-Manger',
       lourd: true,
       id: 'garde_manger',
       tier: 2,
@@ -48,6 +57,8 @@ export const BrigadeCuisine = {
       vision: 155,
     },
     archer: {
+      nomCourt: 'Boucher',
+      pluriel: 'Bouchers-Tireurs',
       bonusLeger: 1.3,
       antiAir: true,
       id: 'boucher_tireur',
@@ -63,6 +74,8 @@ export const BrigadeCuisine = {
       vision: 180,
     },
     mage: {
+      nomCourt: 'C. Brig.',
+      pluriel: 'Chefs de Brigade',
       lourd: true,
       id: 'chef_de_brigade',
       tier: 4,
