@@ -1,5 +1,6 @@
 map(
   select(.state == "open" and (has("pull_request") | not))
+  | select(.author_association == "OWNER")
   | select(([.labels[].name] | index("bloqué")) == null)
   | select(.number as $number | ($associated | index($number)) == null)
   | select(all(
