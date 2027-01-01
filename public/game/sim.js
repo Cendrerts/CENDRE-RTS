@@ -909,9 +909,12 @@ function destroyStructure(s, target, refreshVisibility = true) {
   if (target.structure === 'slot') {
     const slot = s.slots[target.team].find((entry) => entry.batiment === target);
     const levels = s.upgrades[target.team];
-    if (levels.recherches.length &&
-        !s.slots[target.team].some((entry) => entry !== slot && readyResearchBuilding(s, entry, target.type))) {
-      levels.recherches = levels.recherches.filter(({ id }) => researchBuilding(s, target.team, id)?.id !== target.type);
+    const lost = levels.recherches.filter((job) => job.producerId === slot.id);
+    if (lost.length) {
+      levels.recherches = levels.recherches.filter((job) => job.producerId !== slot.id);
+      // Les dépendances devenues impossibles dans les autres bâtiments sont remboursées.
+      for (const job of lost) cancelDependents(s, target.team, job.id);
+      startResearchHeads(s, target.team);
     }
     releaseSlot(slot);
     visibility(s, target.team, visionBounds(target, PRODUCTION_VISION));
@@ -959,6 +962,19 @@ function migrateState(s, repairHarvest = true) {
     delete levels['recherche'];
   }
   grantSlowSpell(s);
+  for (const team of [0, 1]) {
+    const jobs = s.upgrades[team]?.recherches;
+    if (!jobs?.some((job) => job.producerId == null)) continue;
+    for (const job of jobs) {
+      if (job.producerId != null) continue;
+      const producer = researchProducer(s, team, job.id);
+      if (!producer) continue;
+      job.producerId = producer.id;
+      job.remaining = Math.max(0, job.readyAt - s.time);
+      job.readyAt = null;
+    }
+    startResearchHeads(s, team);
+  }
   s.controlGroups ??= createControlGroups();
   if (Array.isArray(s.controlGroups) && s.controlGroups.length === 4) {
     s.controlGroups.push([], []);
@@ -1403,6 +1419,43 @@ function researchBuilding(s, team, id) {
 function readyResearchBuilding(s, slot, type) {
   return slot.batiment?.type === type && slot.batiment.hp > 0 && !isUnderConstruction(s, slot);
 }
+function researchProducer(s, team, id) {
+  const building = researchBuilding(s, team, id);
+  if (!building) return;
+  let best;
+  let shortest = Infinity;
+  for (const slot of s.slots[team]) {
+    if (!readyResearchBuilding(s, slot, building.id)) continue;
+    const queue = s.upgrades[team].recherches.filter((job) => job.producerId === slot.id);
+    if (queue.length >= 5) continue;
+    let workload = 0;
+    for (const job of queue) {
+      workload += job.readyAt == null
+        ? job.remaining ?? RESEARCHES[job.id].duration
+        : Math.max(0, job.readyAt - s.time);
+    }
+    if (workload < shortest) {
+      best = slot;
+      shortest = workload;
+    }
+  }
+  return best;
+}
+function prerequisiteMet(levels, id) {
+  const previous = RESEARCHES[RESEARCHES[id].previous];
+  return !previous || (levels[previous.stat] ?? 0) >= previous.level;
+}
+function startResearchHeads(s, team, startAt = s.time) {
+  const levels = s.upgrades[team];
+  const occupied = new Set();
+  for (const job of levels.recherches) {
+    if (job.producerId == null || occupied.has(job.producerId)) continue;
+    occupied.add(job.producerId);
+    if (job.readyAt != null || !prerequisiteMet(levels, job.id)) continue;
+    job.readyAt = startAt + (job.remaining ?? RESEARCHES[job.id].duration);
+    delete job.remaining;
+  }
+}
 function researchBlockReason(s, team, id) {
   if (s.winner !== null) return 'La partie est terminée.';
   if (typeof id !== 'string' || !Object.hasOwn(RESEARCHES, id)) return 'Recherche inconnue.';
@@ -1418,22 +1471,33 @@ function researchBlockReason(s, team, id) {
   const levels = s.upgrades[team];
   if (upgrade.previous) {
     const previous = RESEARCHES[upgrade.previous];
-    if ((levels[previous.stat] ?? 0) < previous.level) {
+    if (!prerequisiteMet(levels, id) && !levels.recherches.some((job) => job.id === upgrade.previous)) {
       return `${previous.name} ${Object.hasOwn(SPELLS, id) ? 'requis' : 'requise'}.`;
     }
   }
   if (levels[upgrade.stat] >= upgrade.level) return 'Amélioration déjà acquise.';
   if (levels.recherches.some((current) => current.id === id)) return 'Recherche déjà en cours';
+  if (!researchProducer(s, team, id)) return 'File de recherche pleine.';
   if (!(s.rubies[team] >= upgrade.cost)) return `${upgrade.cost} rubis nécessaires.`;
   return null;
 }
 function research(s, team, id) {
   const reason = researchBlockReason(s, team, id);
   if (reason) return reason;
-  const { cost, duration } = RESEARCHES[id];
+  const { cost } = RESEARCHES[id];
+  const producerId = researchProducer(s, team, id).id;
   s.rubies[team] -= cost;
-  s.upgrades[team].recherches.push({ id, readyAt: s.time + duration, cout: cost });
+  s.upgrades[team].recherches.push({ id, producerId, readyAt: null, cout: cost });
+  startResearchHeads(s, team);
   return null;
+}
+function cancelDependents(s, team, id) {
+  const levels = s.upgrades[team];
+  for (const job of [...levels.recherches]) {
+    if (RESEARCHES[job.id].previous === id && !prerequisiteMet(levels, job.id)) {
+      cancelResearch(s, team, job.id);
+    }
+  }
 }
 function cancelResearch(s, team, id) {
   if (s.winner !== null) return 'La partie est terminée.';
@@ -1442,16 +1506,24 @@ function cancelResearch(s, team, id) {
   if (index === -1) return 'Recherche indisponible.';
   const [current] = recherches.splice(index, 1);
   s.rubies[team] += current.cout;
+  cancelDependents(s, team, id);
+  startResearchHeads(s, team);
   return null;
 }
 function finishResearch(s, team) {
   const levels = s.upgrades[team];
-  for (let index = levels.recherches.length - 1; index >= 0; index--) {
-    const current = levels.recherches[index];
-    if (current.readyAt > s.time + 1e-9) continue;
-    const { stat, level } = RESEARCHES[current.id];
+  // Un grand pas de simulation peut couvrir plusieurs fins de recherche.
+  while (levels.recherches.length) {
+    let next;
+    for (const job of levels.recherches) {
+      if (job.readyAt == null || job.readyAt > s.time + 1e-9) continue;
+      if (!next || job.readyAt < next.readyAt) next = job;
+    }
+    if (!next) return;
+    const { stat, level } = RESEARCHES[next.id];
     levels[stat] = level;
-    levels.recherches.splice(index, 1);
+    levels.recherches.splice(levels.recherches.indexOf(next), 1);
+    startResearchHeads(s, team, next.readyAt);
   }
 }
 function militaryUpgradeMultiplier(s, unit, stat) {
@@ -1465,9 +1537,6 @@ function constructBlockReason(s, team, type, baseId, slotId = null) {
   if (!building) return 'Type de bâtiment inconnu.';
   const tierReason = constructionTierReason(s, team, building);
   if (tierReason) return tierReason;
-  if (building.research && s.slots[team].some((slot) => slot.batiment?.type === type)) {
-    return `Un seul bâtiment ${building.name} par équipe.`;
-  }
   if (!availableSlot(s, team, baseId, slotId)) {
     const occupied = slotId && s.slots?.[team]?.some((slot) =>
       slot.id === slotId && (!baseId || slot.baseId === baseId) && slot.occupe,

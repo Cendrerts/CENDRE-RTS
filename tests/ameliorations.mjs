@@ -20,7 +20,7 @@ function arena() {
 function finish(state, team, id, seconds) {
   const balance = state.rubies[team];
   command(state, team, { kind: 'research', id });
-  assert.deepEqual(state.upgrades[team].recherches, [{ id, readyAt: state.time + seconds, cout: UPGRADES[id].cost }]);
+  assert.deepEqual(state.upgrades[team].recherches, [{ id, producerId: state.slots[team][0].id, readyAt: state.time + seconds, cout: UPGRADES[id].cost }]);
   assert.equal(state.rubies[team], balance - (seconds === 45 ? 150 : 350));
   Sim.tick(state, seconds - 0.01);
   assert.equal(state.upgrades[team].recherches[0]?.id, id);
@@ -96,7 +96,10 @@ for (const team of [0, 1]) {
   assert.equal(state.rubies[team], 150);
   startNearbyConstruction(state, team, construction);
   state.rubies[team] = 150;
-  assert.throws(() => startNearbyConstruction(state, team, { ...construction, slotId: otherSlot.id }), /Un seul/);
+  startNearbyConstruction(state, team, { ...construction, slotId: otherSlot.id });
+  assert.equal(otherSlot.batiment.type, config.id);
+  assert.equal(state.rubies[team], 0);
+  assert(Sim.cancelConstruction(state, team, otherSlot.id));
   assert.equal(state.rubies[team], 150);
   state.units = [];
   Sim.tick(state, 30);
