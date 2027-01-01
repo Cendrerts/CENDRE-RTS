@@ -3511,7 +3511,7 @@ function buildingPages(model) {
     }));
   }
   if (model.spellResearch) {
-    return [page('Unités', primary), researchPage('Sorts', { ralentissement: SPELLS.ralentissement, poison: SPELLS.poison })];
+    return [page('Unités', primary), researchPage('Sorts', { poison: SPELLS.poison })];
   }
   if (model.shieldResearch) {
     return [page('Unités', primary), researchPage('Bouclier', { bouclier: SPELLS.bouclier })];

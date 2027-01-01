@@ -186,7 +186,7 @@ for (const team of [0, 1]) {
   Sim.order(state, [attacker.id], slot.x, slot.y, slot.batiment);
   Sim.tick(state, 0.01);
   assert.equal(slot.batiment, null);
-  assert.deepEqual(state.upgrades[team], { attaque: 2, defense: 1, recherches: [] });
+  assert.deepEqual(state.upgrades[team], { ...Sim.create().upgrades[team], attaque: 2, defense: 1, recherches: [] });
   assert.equal(state.rubies[team], 0);
   measure(state, team, 1.20);
 }
