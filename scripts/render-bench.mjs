@@ -40,7 +40,10 @@ const server = createServer(async (request, response) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH,
+    args: ['--no-sandbox', '--js-flags=--expose-gc', '--enable-precise-memory-info'],
+  });
   const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (error) => {
@@ -118,16 +121,20 @@ window.loadedRenderBench = {
     if (errors.length) throw new Error(errors.join('\n'));
     // Isolate simulation/preparation from the game's independent animation loop.
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto(origin + '/render-bench');
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    for (const scenarioName of requestedScenario ? [requestedScenario] : scenarios) {
+    async function measurePass(scenarioName, forceGc) {
       if (scenarioName === 'loadedScenario' || scenarioName === 'hordeFullDraw') {
         await page.goto(origin + '/public/game/?render-bench');
         await page.waitForFunction(() => Boolean(window.loadedRenderBench), undefined, { polling: 100 });
         await page.evaluate(() => document.fonts.ready);
+      } else {
+        await page.goto(origin + '/render-bench');
       }
-      const result = await page.evaluate(async (scenarioName) => {
+      return page.evaluate(async ({ scenarioName, forceGc }) => {
+        if (typeof window.gc !== 'function' || !Number.isFinite(performance.memory?.usedJSHeapSize)) {
+          throw new Error('Render benchmark: GC or heap measurement unavailable');
+        }
         const { CendreSim: sim } = await import('/public/game/sim.js');
         const scenarios = await import('/scripts/render-scenario.mjs');
         const { createRenderCache, prepareDrawList } = await import('/public/game/render-cache.js');
@@ -154,6 +161,11 @@ window.loadedRenderBench = {
         let minUnits = startingUnits;
         for (let frame = 0; frame < 1200; frame++) {
           await new Promise(requestAnimationFrame);
+          const measured = frame >= 600;
+          if (measured && forceGc) {
+            window.gc();
+          }
+          const heapBefore = measured ? performance.memory.usedJSHeapSize : 0;
           const started = performance.now();
           // The benchmark advances exactly one fixed simulation step per frame.
           sim.tick(state, dt);
@@ -177,13 +189,16 @@ window.loadedRenderBench = {
           }
           const drawMeasurement = fullDraw ? window.loadedRenderBench.draw() : null;
           const totalMs = performance.now() - started;
-          if (frame >= 600) {
+          if (measured) {
+            const heapAfter = performance.memory.usedJSHeapSize;
             const tickMs = tickEnd - started;
             // Full passes prepare both the cache probe list and the game's own list.
             const prepareMs = listMs + (drawMeasurement?.prepareMs ?? 0);
             const drawMs = drawMeasurement?.drawMs ?? 0;
             samples.push({
               frame,
+              heapBefore,
+              heapAfter,
               ticks: 1,
               totalMs,
               tickMs,
@@ -202,7 +217,6 @@ window.loadedRenderBench = {
           meanMs: summary.framesMean.totalMs,
           drawMs: fullDraw ? summary.framesMean.drawMs : undefined,
           layers: summary.framesMean.layers,
-          gc: 'non mesurable',
           startingUnits,
           damageDealt: startingHealth - state.units.reduce((sum, unit) => sum + unit.hp, 0),
           frames: samples.length,
@@ -212,7 +226,13 @@ window.loadedRenderBench = {
           minVisibleUnits: minUnits,
           chrome: navigator.userAgent,
         };
-      }, scenarioName);
+      }, { scenarioName, forceGc });
+    }
+
+    for (const scenarioName of requestedScenario ? [requestedScenario] : scenarios) {
+      const result = await measurePass(scenarioName, false);
+      const forced = await measurePass(scenarioName, true);
+      result.p95WithForcedGc = forced.p95Ms;
       const { framesMean, slowFramesMean, slowFrames, ...metrics } = result;
       console.log(scenarioName, JSON.stringify(metrics, null, 2));
       const table = {};
@@ -232,6 +252,14 @@ window.loadedRenderBench = {
         }
       }
       console.table(table);
+      console.table([{
+        'Tas (Ko/image)': result.heapAllocatedPerFrameKB,
+        'Images avec baisse': result.gcFrames,
+        'Avec baisse (ms)': result.gcFramesMeanMs,
+        'Sans baisse (ms)': result.nonGcFramesMeanMs,
+        'p95 (ms)': result.p95Ms,
+        'p95 GC forcé (ms)': result.p95WithForcedGc,
+      }]);
       const loaded = scenarioName === 'loadedScenario';
       const horde = scenarioName === 'hordeScenario' || scenarioName === 'hordeFullDraw';
       if (result.layers) {

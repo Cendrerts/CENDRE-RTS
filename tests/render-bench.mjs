@@ -188,6 +188,8 @@ assert(loaded.units.reduce((sum, unit) => sum + unit.hp, 0) < loadedHealth, 'Loa
 
 const samples = Array.from({ length: 40 }, (_, frame) => ({
   frame,
+  heapBefore: 4096,
+  heapAfter: 5120,
   ticks: frame % 2 + 1,
   tickMs: frame,
   prepareMs: 1,
@@ -212,3 +214,21 @@ assert.deepEqual(summary.slowFramesMean, {
   restMs: 2,
   totalMs: 120.5,
 });
+
+assert.equal(summary.heapAllocatedPerFrameKB, 1);
+assert.equal(summary.gcFrames, 0);
+assert.equal(summary.gcFramesMeanMs, null);
+assert.equal(summary.nonGcFramesMeanMs, summary.framesMean.totalMs);
+
+const heapSamples = [
+  { ...samples[0], heapAfter: 8192, totalMs: 2 },
+  { ...samples[1], heapAfter: 2048, totalMs: 8 },
+  { ...samples[2], heapAfter: 4096, totalMs: 4 },
+  { ...samples[3], heapAfter: 1024, totalMs: 12 },
+];
+const heapSummary = summarizeFrames(heapSamples);
+assert.equal(heapSummary.heapAllocatedPerFrameKB, 1);
+assert.equal(heapSummary.gcFrames, 2);
+assert.equal(heapSummary.gcFramesMeanMs, 10);
+assert.equal(heapSummary.nonGcFramesMeanMs, 3);
+assert.equal(summarizeFrames([heapSamples[1]]).nonGcFramesMeanMs, null);
