@@ -40,7 +40,7 @@ import { createRenderCache, prepareDrawList } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
-import { SPELLS, TOWER_BOOSTS, UPGRADES } from './equilibrage.js';
+import { CAPACITES, SPELLS, TOWER_BOOSTS, UPGRADES } from './equilibrage.js';
 import { CendreSim as Sim } from './sim.js';
 import { createAI } from './ai.js';
 import { createSoloOpponent, createTutorial, createTutorialOverlay, tutorialAvailable } from './tutorial.js';
@@ -853,8 +853,48 @@ function handleDeckBand(e, type) {
   return true;
 }
 
+function pointAbility(spell) {
+  return CAPACITES.find(def => def.id === spell && def.cible === 'point');
+}
+
+function aimedPoint(x, y, pointerType) {
+  return { x, y: y - (pointerType === 'touch' ? 40 / scale : 0) };
+}
+
+function updateSpellPointer(event, type) {
+  const rect = canvas.getBoundingClientRect();
+  if (type === 'down') {
+    if (spellPointer.active) return;
+    spellPointer.id = event.pointerId;
+    spellPointer.active = true;
+    followedUnit = null;
+    fieldDoubleTap.reset();
+  }
+  if (event.pointerId !== spellPointer.id) return;
+  spellPointer.x = event.clientX - rect.left;
+  spellPointer.y = event.clientY - rect.top;
+  spellPointer.pointerType = event.pointerType;
+  if (type !== 'up' && type !== 'cancel') return;
+  spellPointer.active = false;
+  spellPointer.id = null;
+  const point = world(event);
+  const aim = aimedPoint(point.x, point.y, event.pointerType);
+  const onField = document.elementFromPoint(event.clientX, event.clientY) === canvas;
+  if (type === 'up' && running && !paused && spellArmed && onField &&
+      point.x >= 0 && point.x < Sim.W && point.y >= 0 && point.y < Sim.H && aim.y >= 0) {
+    handleFieldTap(event, 0);
+  } else {
+    spellArmed = null;
+  }
+}
+
 function handleFieldPointer(e, type) {
   if (type === 'down' && (!running || paused)) return;
+  if ((spellArmed && type === 'down') || spellPointer.active) {
+    if (type === 'down') canvas.setPointerCapture(e.pointerId);
+    updateSpellPointer(e, type);
+    return;
+  }
   if (handleDeckBand(e, type)) return;
   if (type === 'down') {
     if ($('#selectionToggle')?.getAttribute('aria-pressed') === 'true') fieldDoubleTap.reset();
@@ -862,12 +902,6 @@ function handleFieldPointer(e, type) {
     canvas.setPointerCapture(e.pointerId);
   } else if (!fieldPointers.has(e.pointerId)) return;
   const rect = canvas.getBoundingClientRect();
-  spellPointer.active = spellArmed && fieldPointers.size === 1 && (type === 'down' || type === 'move');
-  if (spellPointer.active) {
-    spellPointer.x = e.clientX - rect.left;
-    spellPointer.y = e.clientY - rect.top;
-    spellPointer.pointerType = e.pointerType;
-  }
   const action = gestures.update({
     type,
     id: e.pointerId,
@@ -996,7 +1030,15 @@ function handleFieldTap(e, duration) {
   const p = world(e);
   if (spellArmed) {
     fieldDoubleTap.reset();
-    const casterIds = currentOrderIds('mage');
+    const def = pointAbility(spellArmed);
+    const casterIds = currentOrderIds(def?.unite.type ?? 'mage');
+    if (def) {
+      const ability = spellArmed;
+      spellArmed = null;
+      notify('');
+      panelCommand({ kind: 'castAbility', ability, ids: casterIds, ...aimedPoint(p.x, p.y, e.pointerType) });
+      return;
+    }
     const { targets = [] } = Sim.spellStatus(state, player, spellArmed, casterIds);
     const target = aimedEnemy(targets, p.x, p.y, e.pointerType);
     if (!target) {
@@ -2593,11 +2635,15 @@ function drawAbilitySignals() {
 }
 
 function drawSpellRange() {
-  const { ready, targets } = Sim.spellStatus(state, player, spellArmed, currentOrderIds('mage'));
+  const def = pointAbility(spellArmed);
+  const ids = currentOrderIds(def?.unite.type ?? 'mage');
+  const { ready, targets } = Sim.spellStatus(state, player, spellArmed, ids);
   if (!ready.length) return;
   const aimX = (spellPointer.x - ox) / scale;
   const aimY = (spellPointer.y - oy) / scale;
-  const target = spellPointer.active && aimedEnemy(targets, aimX, aimY, spellPointer.pointerType);
+  const target = spellPointer.active && (def
+    ? aimedPoint(aimX, aimY, spellPointer.pointerType)
+    : aimedEnemy(targets, aimX, aimY, spellPointer.pointerType));
   let caster = target ? Sim.closestCaster(ready, target) : ready[0];
   if (!target) {
     let nearest = Infinity;
@@ -2611,7 +2657,7 @@ function drawSpellRange() {
     }
   }
   const position = net ? motion.position(caster, performance.now()) : caster;
-  const range = Sim.stats('mage', player, state).range;
+  const range = def?.portee ?? Sim.stats('mage', player, state).range;
   const color = spellArmed === 'poison' ? poisonColor : slowColor;
   ctx.save();
   ctx.scale(1 / scale, 1 / scale);
@@ -2624,23 +2670,27 @@ function drawSpellRange() {
   ctx.lineWidth = 2;
   ctx.stroke();
   if (spellPointer.active) {
-    const aim = target && net ? motion.position(target, performance.now()) : target;
+    const aim = target && net && !def ? motion.position(target, performance.now()) : target;
     const outside = target && Math.hypot(target.x - caster.x, target.y - caster.y) > range;
-    const radius = target ? Math.max(22, 28 * scale) : 22;
-    const offset = target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
+    const radius = def ? def.rayon * scale : target ? Math.max(22, 28 * scale) : 22;
+    const offset = def ? 0 : target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
     ctx.translate((aim ? aim.x : aimX) * scale, (aim ? aim.y : aimY) * scale - offset);
-    if (outside) ctx.setLineDash(approachDash);
+    if (outside || def) ctx.setLineDash(approachDash);
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, 2 * Math.PI);
     if (!target) {
       ctx.moveTo(-16, 16);
       ctx.lineTo(16, -16);
     }
+    if (def) {
+      ctx.fillStyle = 'rgba(160, 160, 160, 0.42)';
+      ctx.fill();
+    }
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#14202a';
     ctx.stroke();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = target ? color : '#ff5656';
+    ctx.strokeStyle = def ? '#eeeeee' : target ? color : '#ff5656';
     ctx.stroke();
     if (outside) {
       ctx.rotate(Math.atan2(position.y - aim.y, position.x - aim.x));
@@ -3113,7 +3163,22 @@ commandDeck.addEventListener('pointerdown', (event) => {
   if (!target.hasPointerCapture(event.pointerId)) target.setPointerCapture(event.pointerId);
 });
 commandDeck.addEventListener('pointermove', (event) => {
-  if (event.pointerId === deckSwipe?.id) trackDeckMovement(deckSwipe, event.clientX, event.clientY);
+  if (event.pointerId !== deckSwipe?.id) return;
+  trackDeckMovement(deckSwipe, event.clientX, event.clientY);
+  if (!deckSwipe.moved) return;
+  const button = deckSwipe.target.closest('button');
+  if (!button || button.disabled || button.hasAttribute('data-refused')) return;
+  const spell = button.id.replace(/Action$/, '');
+  if (spell !== 'ralentissement' && !pointAbility(spell)) return;
+  if (!deckSwipe.aiming) {
+    deckSwipe.aiming = true;
+    attackMoveArmed = false;
+    patrolArmed = false;
+    spellArmed = spell;
+    updateSpellPointer(event, 'down');
+  } else {
+    updateSpellPointer(event, 'move');
+  }
 }, true);
 commandDeck.addEventListener('pointerup', (event) => {
   // A touch action can replace its own button before Chromium dispatches the click.
@@ -3121,6 +3186,11 @@ commandDeck.addEventListener('pointerup', (event) => {
   if (event.pointerId !== deckSwipe?.id) return;
   const start = deckSwipe;
   deckSwipe = null;
+  if (start.aiming) {
+    suppressDeckClick = true;
+    updateSpellPointer(event, 'up');
+    return;
+  }
   const gesture = finishDeckGesture(start, event.clientX, event.clientY, performance.now());
   if (!start.moved && isolatedPortrait && selectionHUD.contains(start.target)
     && !start.target.closest('button')) {
@@ -3137,7 +3207,9 @@ commandDeck.addEventListener('pointerup', (event) => {
 }, true);
 for (const type of ['pointercancel', 'lostpointercapture']) {
   commandDeck.addEventListener(type, (event) => {
-    if (event.pointerId === deckSwipe?.id) deckSwipe = null;
+    if (event.pointerId !== deckSwipe?.id) return;
+    if (deckSwipe.aiming) updateSpellPointer(event, 'cancel');
+    deckSwipe = null;
   });
 }
 commandDeck.addEventListener('click', (event) => {
@@ -3641,8 +3713,11 @@ const attackCard = {
 };
 
 function spellControl(spell) {
-  const { name, cooldown } = SPELLS[spell];
-  const { ready, reason, remaining, readyAt } = Sim.spellStatus(state, player, spell, currentOrderIds('mage'));
+  const def = pointAbility(spell);
+  const name = def?.nom ?? SPELLS[spell].name;
+  const cooldown = def?.recharge ?? SPELLS[spell].cooldown;
+  const ids = currentOrderIds(def?.unite.type ?? 'mage');
+  const { ready, reason, remaining, readyAt } = Sim.spellStatus(state, player, spell, ids);
   const pressed = spellArmed === spell;
   const label = remaining ? name + ' · ' + remaining + ' s' : name;
   return control(label, () => {
@@ -3650,7 +3725,7 @@ function spellControl(spell) {
     attackMoveArmed = false;
     patrolArmed = false;
     spellArmed = pressed ? null : spell;
-    notify(pressed ? name + ' annulé' : name + ' · Touchez un ennemi');
+    notify(pressed ? name + ' annulé' : name + (def ? ' · Visez le sol' : ' · Touchez un ennemi'));
   }, {
     id: spell + 'Action', art: iconSvg(spell), actionTone: 'ability', pressed,
     card: { name, effect: spellResearchEffects[spell] },
@@ -4303,7 +4378,7 @@ function renderContextPanel() {
   const activePages = submenu ? submenuPages(model) : pages;
   const index = Math.min(submenu ? subpage : pageIndex, Math.max(0, activePages.length - 1));
   const active = activePages[index] || page('', []);
-  if (panelRoot.querySelector('.action-card-pressed')) return;
+  if (deckSwipe?.aiming || panelRoot.querySelector('.action-card-pressed')) return;
   const slots = submenu === 'Suite' ? active.items.length : 4;
   const items = Array.from({ length: slots }, (_, slot) => active.items[slot]);
   if (submenu === 'Construire' || activePages.length > 1) {

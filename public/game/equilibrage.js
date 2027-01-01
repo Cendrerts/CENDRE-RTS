@@ -124,7 +124,7 @@ export const SPELLS = Object.freeze({
     previous: 'ralentissement',
     effectDuration: 6,
     cooldown: 8,
-    damagePerSecond: 6,
+    damagePerSecond: 10,
   },
   groupHeal: {
     name: 'Soin de groupe',
@@ -196,5 +196,19 @@ export const CAPACITES = [
       duree: SPELLS.ralentissement.effectDuration,
       multiplicateur: SPELLS.ralentissement.speedMultiplier,
     },
+  },
+  {
+    id: 'poison',
+    nom: SPELLS.poison.name,
+    unite: { type: 'mage', faction: 'rats' },
+    famille: 'zone',
+    cible: 'point',
+    portee: RatsGout.unites.mage.range,
+    rayon: 60,
+    preavis: 2,
+    recharge: SPELLS.poison.cooldown,
+    rechargeEquipe: true,
+    recherche: 'poison',
+    effet: { type: 'statut', statut: 'poison', duree: SPELLS.poison.effectDuration },
   },
 ];

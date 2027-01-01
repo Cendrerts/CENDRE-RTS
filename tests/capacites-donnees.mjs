@@ -4,8 +4,11 @@ import { CendreSim as Sim } from '../public/game/sim.js';
 import { CAPACITES } from '../public/game/equilibrage.js';
 import { command, view, pack, unpack } from '../lib/match.mjs';
 
+const definitions = CAPACITES.splice(0);
 const options = { budgets: [300], paquet: true };
 assert.deepEqual(mesurerBudget({ ...options, competences: true, esquive: true }), mesurerBudget(options));
+
+CAPACITES.push(...definitions);
 
 const zone = {
   id: 'givre',
@@ -64,7 +67,12 @@ function ordre(units, ability = zone.id) {
   const entre = ajouter(s, 1, 2100, 1200);
   const cast = ordre(mages);
   assert.throws(() => command(s, 0, ordre([dedans])));
-  assert.throws(() => command(s, 0, { ...cast, x: 2500 }));
+  const far = { ...cast, x: 2500 };
+  assert.match(Sim.abilityStatus(s, 0, far).reason, /portée/);
+  const distant = unpack(pack(s));
+  command(distant, 0, far);
+  assert.equal(Sim.abilitySignals(distant).length, 0);
+  assert.equal(distant.units.find(unit => unit.id === mages.at(-1).id).pendingPoint.x, far.x);
   command(s, 0, cast);
   assert.ok(mages.at(-1).casting);
   assert.throws(() => command(s, 0, ordre([mages[0]])), /recharge/);
@@ -164,7 +172,7 @@ function ordre(units, ability = zone.id) {
   assert.equal(Sim.castAbility(s, 0, { ability: zone.id, ids: [mage.id] }), null);
   avancer(s, 2);
   assert.equal(cible.poisonUntil, undefined);
-  assert.ok(Math.abs(cible.hp - (cible.max - 46)) < 1e-9);
+  assert.ok(Math.abs(cible.hp - (cible.max - 50)) < 1e-9);
 }
 
 CAPACITES.splice(-2);
