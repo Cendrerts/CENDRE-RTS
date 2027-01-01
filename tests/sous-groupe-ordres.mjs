@@ -3,10 +3,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { command } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
+import { bindActionCard } from '../public/game/action-cards.js';
+import { finishDeckGesture, trackDeckMovement } from '../public/game/deck-gesture.js';
 import { orderIds } from '../public/game/selection.js';
 import { createControlGroups, assignGroup } from '../public/game/control-groups.js';
 import { RealtimeClient } from '../public/game/realtime.js';
-import { SPELLS } from '../public/game/equilibrage.js';
+import { SPELLS, CAPACITES } from '../public/game/equilibrage.js';
 
 function army(faction) {
   const state = Sim.create({ factions: [faction, 'cuistots'] });
@@ -53,7 +55,7 @@ function handler(name) {
 }
 const hold = {};
 const ui = vm.createContext({
-  Sim, SPELLS, orderIds, selected, state: rats, player: 0, activeUnitType: null,
+  Sim, SPELLS, CAPACITES, orderIds, selected, state: rats, player: 0, activeUnitType: null,
   running: true, paused: false, net: true, scale: 1, buildGhost: null,
   spellArmed: null, rallyArmed: false, attackMoveArmed: false, patrolArmed: false, queueArmed: false,
   attackCard: {}, spellResearchEffects: {}, groupHealCard: {}, shieldCard: {},
@@ -77,7 +79,7 @@ const ui = vm.createContext({
   updateUI() {},
   notify() {},
 });
-const handlers = ['pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'aimedEnemy', 'handleFieldTap',
+const handlers = ['handleFieldPointer', 'updateSpellPointer', 'pointAbility', 'aimedPoint', 'pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'aimedEnemy', 'handleFieldTap',
   'extraOrders', 'spellControl', 'unitActions', 'panelCommand', 'unitAbilityControl', 'cooldownProgress'];
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('const page = '));
 const holdHandler = source.slice(source.indexOf("$('#hold').onclick"), source.indexOf('function applySettings('));
@@ -128,14 +130,85 @@ assert.equal(ui.spellArmed, 'poison');
 const beforeCast = sent.length;
 assert.equal(ui.aimedEnemy([enemy], enemy.x + 20, enemy.y + 20, 'touch'), enemy);
 assert.equal(ui.aimedEnemy([enemy], enemy.x + 21, enemy.y + 20, 'touch'), null);
+ui.spellArmed = 'ralentissement';
 ui.handleFieldTap({ x: enemy.x + 21, y: enemy.y }, 10);
 assert.equal(sent.length, beforeCast);
-assert.equal(ui.spellArmed, 'poison');
-ui.handleFieldTap({ x: enemy.x + 20, y: enemy.y }, 10);
+assert.equal(ui.spellArmed, 'ralentissement');
+// Le bouton garde la capture du pointeur pendant le glissé.
+const deckEvents = {};
+const buttonEvents = {};
+const canvas = {
+  setPointerCapture() {},
+  getBoundingClientRect: () => ({ left: 0, top: 0 }),
+};
+const button = {
+  id: 'poisonAction',
+  isConnected: true,
+  addEventListener(type, callback) { buttonEvents[type] = callback; },
+  closest: selector => selector.startsWith('button') ? button : null,
+  hasPointerCapture: () => true,
+  setPointerCapture() {},
+  getAttribute: () => null,
+  hasAttribute: () => false,
+  classList: { add() {}, remove() {} },
+};
+Object.assign(ui, {
+  canvas, trackDeckMovement, finishDeckGesture, isolatedPortrait: null,
+  commandDeck: { addEventListener(type, callback) { deckEvents[type] = callback; } },
+  document: { elementFromPoint: (x, y) => y < 300 ? canvas : button },
+  spellPointer: { active: false },
+  world: event => ({ x: 750 + event.clientX / 2, y: 770 + event.clientY / 2 }),
+  applyDeckSwipe(gesture) { assert(['tap', 'none'].includes(gesture)); },
+});
+vm.runInContext(source.slice(source.indexOf('let deckSwipe ='), source.indexOf('panelRoot = document.createElement')), ui);
+let cards = 0;
+bindActionCard(button, () => cards++, () => {}, poison.activate, { holdDelay: 5 });
+function touch(clientX, clientY) {
+  return { target: button, pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch', clientX, clientY };
+}
+function deckTouch(type, x = 700, y = 350) {
+  const event = touch(x, y);
+  deckEvents[type](event);
+  buttonEvents[type](event);
+}
+deckTouch('pointerdown');
+deckTouch('pointermove', 688);
+assert(!ui.spellPointer.active);
+await new Promise(resolve => setTimeout(resolve, 15));
+assert.equal(cards, 1);
+deckTouch('pointerup');
 assert.equal(ui.spellArmed, null);
-assert.deepEqual(sent.at(-1), { kind: 'castSpell', spell: 'poison', casterIds: expected, targetId: enemy.id });
+deckTouch('pointerdown');
+deckTouch('pointermove', 687);
+assert(ui.spellPointer.active);
+deckTouch('pointermove', 400, 200);
+assert.equal(ui.spellPointer.x, 400);
+deckTouch('pointerup');
+assert.equal(ui.spellArmed, null);
+assert.equal(sent.length, beforeCast);
+deckTouch('pointerdown');
+deckTouch('pointermove', 400, 200);
+assert.equal(sent.length, beforeCast);
+deckTouch('pointerup', 400, 200);
+assert.deepEqual(sent.at(-1), { kind: 'castAbility', ability: 'poison', ids: expected, x: enemy.x, y: enemy.y });
+deckTouch('pointerdown');
+deckTouch('pointerup');
+ui.handleFieldPointer(touch(360, 170), 'down');
+assert(ui.spellPointer.active);
+ui.handleFieldPointer(touch(400, 200), 'move');
+assert.equal(sent.length, beforeCast + 1);
+ui.handleFieldPointer(touch(400, 200), 'up');
+assert.equal(sent.length, beforeCast + 2);
+assert.equal(ui.spellArmed, null);
+assert.deepEqual(sent.at(-1), { kind: 'castAbility', ability: 'poison', ids: expected, x: enemy.x, y: enemy.y });
 command(rats, 0, sent.at(-1));
-assert.equal(ui.spellControl('poison').readyCount, 4);
+button.id = 'ralentissementAction';
+deckTouch('pointerdown');
+deckTouch('pointermove', 400, 200);
+assert.equal(ui.spellArmed, 'ralentissement');
+deckTouch('pointerup', 400, 200);
+assert.deepEqual(sent.at(-1), { kind: 'castSpell', spell: 'ralentissement', casterIds: expected, targetId: enemy.id });
+assert.equal(ui.spellControl('poison').readyCount, 0);
 ui.scale = 1;
 const groups = createControlGroups();
 assignGroup(groups, 1, ui.currentOrderIds(), rats.units, 0);

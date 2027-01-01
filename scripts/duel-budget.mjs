@@ -151,6 +151,12 @@ function duel(options, budget, [cuistots, gauche], [rats, droite], formation) {
 
   const esquives = options.esquive ? new Map() : null;
   const competences = (options.competences || options.esquive) && CAPACITES.length > 0;
+  if (competences) {
+    for (const def of CAPACITES) {
+      const team = etat.factions.indexOf(def.unite.faction);
+      if (team >= 0 && def.recherche) etat.upgrades[team][def.recherche] = 1;
+    }
+  }
   let pas = 0;
   while (brigade.length && horde.length && pas < 180 * frequence) {
     if (pas && pas % (4 * frequence) === 0) {

@@ -44,6 +44,11 @@ function volley(state, shamans, targets, spells = []) {
     shaman.cool = 100;
     if (!targets[index]) continue;
     for (const spell of spells) {
+      if (spell === 'poison') {
+        const { x, y } = targets[index];
+        command(state, rats, { kind: 'castAbility', ability: spell, ids: [shaman.id], x, y });
+        continue;
+      }
       command(state, rats, { kind: 'castSpell', spell, casterIds: [shaman.id], targetId: targets[index].id });
     }
   }
@@ -139,14 +144,16 @@ volley(venom, casters, casters.map(() => victim));
 assert.equal(victim.slowUntil, undefined);
 assert.equal(victim.poisonUntil, undefined);
 volley(venom, casters, [victim], ['ralentissement', 'poison']);
+const slowStart = venom.time;
+advance(venom, 2);
 const firstPoison = victim.poisonUntil;
 assert.equal(firstPoison, venom.time + SPELLS.poison.effectDuration);
-assert.equal(victim.slowUntil, venom.time + SPELLS.ralentissement.effectDuration);
-assert.equal(splashVictim.poisonUntil, undefined);
+assert.equal(victim.slowUntil, slowStart + SPELLS.ralentissement.effectDuration);
+assert.equal(splashVictim.poisonUntil, firstPoison);
 assert.equal(splashVictim.slowUntil, undefined);
-advance(venom, 0.25);
-volley(venom, casters, [null, victim, victim], ['poison']);
-assert(victim.poisonUntil > firstPoison);
+assert.throws(() => command(venom, rats, {
+  kind: 'castAbility', ability: 'poison', ids: [casters[1].id], x: victim.x, y: victim.y,
+}), /recharge/);
 const afterVolley = victim.hp;
 const restored = Sim.restore(Sim.serialize(venom));
 const restoredVictim = restored.units.find(({ id }) => id === victim.id);
@@ -154,22 +161,22 @@ assert.deepEqual(restored.upgrades, venom.upgrades);
 assert.equal(restoredVictim.slowUntil, victim.slowUntil);
 assert.equal(restoredVictim.poisonUntil, victim.poisonUntil);
 assert.deepEqual(restoredVictim.poisonSource, victim.poisonSource);
-assert.equal(restored.units.find(({ id }) => id === casters[0].id).poisonReadyAt, casters[0].poisonReadyAt);
+assert.deepEqual(restored.teamAbilityReadyAt, venom.teamAbilityReadyAt);
 for (const team of [rats, cooks]) {
   const snapshot = view(restored, team);
   assert.equal(snapshot.upgrades[1 - team], null);
   const publicVictim = snapshot.units.find(({ id }) => id === victim.id);
-  assert.equal(publicVictim.poisonUntil, victim.poisonUntil);
+  near(publicVictim.poisonUntil, victim.poisonUntil, 1e-9);
   assert.equal(publicVictim.slowUntil, victim.slowUntil);
   assert(!Object.hasOwn(publicVictim, 'poisonSource'));
   const visibleCaster = snapshot.units.find(({ id }) => id === casters[0].id);
   assert.equal(Object.hasOwn(visibleCaster, 'slowReadyAt'), team === rats);
-  assert.equal(Object.hasOwn(visibleCaster, 'poisonReadyAt'), team === rats);
+  assert.equal(Object.hasOwn(snapshot, 'teamAbilityReadyAt'), team === rats);
 }
 advance(restored, 3);
-near(afterVolley - restoredVictim.hp, 18, 0.01);
+near(afterVolley - restoredVictim.hp, 30, 0.01);
 advance(restored, 3);
-near(afterVolley - restoredVictim.hp, 36, 0.01);
+near(afterVolley - restoredVictim.hp, 60, 0.01);
 near(restoredVictim.lastDamageAt, victim.poisonUntil, 0.0001);
 assert.equal(restoredVictim.poisonUntil, undefined);
 victim.hp = 1;
@@ -183,16 +190,18 @@ const parallel = arena();
 parallel.upgrades[rats] = { ...research.upgrades[rats] };
 const shamans = [800, 900, 1000, 1100].map((y) => addUnit(parallel, 'mage', rats, 870, y));
 const targets = shamans.map(({ y }) => addUnit(parallel, 'commis', cooks, 950, y));
-volley(parallel, shamans, targets, ['ralentissement', 'poison']);
+volley(parallel, shamans, targets, ['ralentissement']);
+command(parallel, rats, { kind: 'castAbility', ability: 'poison', ids: shamans.map(unit => unit.id), x: 950, y: 850 });
+advance(parallel, 2);
 for (const target of targets) {
   assert(target.slowUntil > parallel.time);
-  assert(target.poisonUntil > parallel.time);
+  assert.equal(target.poisonUntil > parallel.time, target.y <= 900);
 }
 const freshTarget = addUnit(parallel, 'knight', cooks, 950, 750);
 volley(parallel, shamans, [freshTarget]);
 assert.equal(freshTarget.slowUntil, undefined);
 assert.equal(freshTarget.poisonUntil, undefined);
-advance(parallel, SPELLS.ralentissement.cooldown - 2 * step);
+advance(parallel, SPELLS.ralentissement.cooldown - 2 - 2 * step);
 volley(parallel, shamans, [freshTarget], ['ralentissement']);
 assert(freshTarget.slowUntil > parallel.time);
 assert.equal(freshTarget.poisonUntil, undefined);
@@ -200,6 +209,8 @@ const freshSlow = freshTarget.slowUntil;
 advance(parallel, SPELLS.poison.cooldown - SPELLS.ralentissement.cooldown - step);
 volley(parallel, shamans, [freshTarget], ['poison']);
 assert.equal(freshTarget.slowUntil, freshSlow);
+advance(parallel, 2);
+assert.equal(freshTarget.slowUntil, undefined);
 assert(freshTarget.poisonUntil > parallel.time);
 
 const excluded = arena();
