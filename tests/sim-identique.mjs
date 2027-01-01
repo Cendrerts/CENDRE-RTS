@@ -122,7 +122,9 @@ try {
   // Les héros, les garde-manger et la cuisine de campagne modifient l’état initial.
   // Les camps des neutres et le mode Charognard modifient le déroulement du duel.
   // Les points de retour individuels signalent le nouvel espacement des Lézards-Piment.
-  const loadedReferenceSim = referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
+  const sameSplash = ['splash', 'splashFactor', 'splashMax'].every(key =>
+    Reference.stats('mage', 1)[key] === Sim.stats('mage', 1)[key]);
+  const loadedReferenceSim = sameSplash && referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
     referenceHasUnitAbilities && referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction

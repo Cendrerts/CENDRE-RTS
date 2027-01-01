@@ -128,7 +128,7 @@ const ah = a.hp,
   fh = ally.hp;
 S.tick(s, 0.05);
 assert.equal(ah - a.hp, 18);
-assert.equal(bh - b.hp, 18);
+assert.equal(b.hp, bh - 10.8);
 assert.equal(ally.hp, fh);
 assert.equal(S.stats('knight', 1).hp, 220);
 assert.equal(S.stats('archer', 1).damage, 11);
@@ -174,7 +174,7 @@ for (const team of [0, 1]) {
   const damage = S.stats('mage', 1).damage;
   assert.deepEqual(
     foes.map((u) => u.hp),
-    foes.map((u) => u.max - damage),
+    [foes[0].max - damage, foes[1].max - damage * 0.6],
   );
   assert.equal(friend.hp, friend.max);
   assert.equal(S.stats('mage', 0).splash, undefined);

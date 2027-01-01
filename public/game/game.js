@@ -1932,6 +1932,14 @@ function draw() {
   for (let s of state.shots)
     if (Sim.visibleAt(state, player, s.x, s.y) && Sim.visibleAt(state, player, s.tx, s.ty))
       line(s.x, s.y, s.tx, s.ty, TEAM_COLORS[s.team] ?? '#ffd388', 2);
+  for (const impact of state.splashImpacts ?? []) {
+    if (!Sim.visibleAt(state, player, impact.x, impact.y)) continue;
+    ctx.beginPath();
+    ctx.arc(impact.x, impact.y, impact.radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffd388';
+    ctx.lineWidth = 1 / scale;
+    ctx.stroke();
+  }
   drawFog();
   drawFieldKitchens();
   drawRally();
