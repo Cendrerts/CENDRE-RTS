@@ -48,6 +48,107 @@ function tryFieldKitchen(state, team, own, kitchen) {
   return false;
 }
 
+function useSupport(state, team) {
+  let actions = 0;
+  let wounded;
+  for (const unit of state.units) {
+    if (unit.team !== team || unit.hp <= 0) continue;
+    if (unit.type === 'knight' && state.upgrades[team].bouclier &&
+        state.time - unit.lastDamageAt <= 2 && (unit.shieldReadyAt ?? 0) <= state.time) {
+      if (!Sim.castAbility(state, team, { ability: 'shield', ids: [unit.id] })) actions++;
+    }
+    if (unit.type !== 'mage' || unit.groupHealReadyAt > state.time) continue;
+    wounded ??= state.units.filter(ally => ally.team === team && ally.type !== 'commis' &&
+      ally.hp > 0 && ally.hp < ally.max * 0.7);
+    if (wounded.length < 3) continue;
+    const command = { ability: 'groupHeal', ids: [unit.id] };
+    const { shape } = Sim.abilityStatus(state, team, command);
+    if (shape && wounded.filter(ally => Sim.inAbilityShape(shape, ally)).length >= 3 &&
+        !Sim.castAbility(state, team, command)) actions++;
+  }
+  return actions;
+}
+
+function escapePoint(shape, unit) {
+  const angle = Math.atan2(unit.y - shape.y, unit.x - shape.x);
+  let point = {
+    x: shape.x + (shape.radius + 20) * Math.cos(angle),
+    y: shape.y + (shape.radius + 20) * Math.sin(angle),
+  };
+  if (shape.halfAngle === Math.PI) return point;
+
+  // Pour un cône, comparer la sortie par l'arc aux deux normales aux côtés.
+  for (const side of [-1, 1]) {
+    const edge = shape.direction + side * shape.halfAngle;
+    const along = Math.max(0, distance(shape, unit) * Math.cos(angle - edge));
+    const candidate = {
+      x: shape.x + along * Math.cos(edge) - side * 20 * Math.sin(edge),
+      y: shape.y + along * Math.sin(edge) + side * 20 * Math.cos(edge),
+    };
+    if (distance(unit, candidate) < distance(unit, point)) point = candidate;
+  }
+  return point;
+}
+
+function resumeOrder(state, unit, previous) {
+  const ids = [unit.id];
+  if (previous.buildOrder) {
+    Sim.issueBuildOrder(state, unit.team, { ...previous.buildOrder, workerId: unit.id });
+  } else if (previous.harvest) {
+    Sim.gather(state, unit.team, ids, previous.harvest.mine);
+  } else if (previous.hold) {
+    Sim.hold(state, unit.team, ids);
+  } else {
+    const target = previous.target?.hp > 0 ? previous.target : null;
+    const goal = target ?? previous.destination;
+    if (goal) Sim.order(state, ids, goal.x, goal.y, target, previous.retreat);
+    else Sim.stop(state, unit.team, ids);
+    for (const point of previous.queue) {
+      const enemy = Sim.resolveTarget(state, point.target);
+      Sim.order(state, ids, point.x, point.y, enemy, !enemy && !point.attackMove, true);
+    }
+  }
+}
+
+function dodgeSignals(state, team, seen, dodging) {
+  let actions = 0;
+  for (const { shape, team: source, end } of Sim.abilitySignals(state, team)) {
+    if (source === team || seen.has(shape)) continue;
+    seen.add(shape);
+    for (const unit of state.units) {
+      if (unit.team !== team || unit.hp <= 0 || !Sim.inAbilityShape(shape, unit)) continue;
+      const previous = dodging.get(unit) ?? {
+        end,
+        target: unit.target ?? (unit.autoTargetId ? Sim.resolveTarget(state, { id: unit.autoTargetId }) : null),
+        destination: unit.attackDestination ?? unit.path.at(-1),
+        retreat: unit.retreat,
+        hold: unit.hold,
+        harvest: unit.harvest,
+        buildOrder: unit.buildOrder,
+        queue: unit.orderQueue?.slice(unit.queueActive ? 1 : 0) ?? [],
+      };
+      previous.end = Math.max(previous.end, end);
+      dodging.set(unit, previous);
+      const point = escapePoint(shape, unit);
+      Sim.order(state, [unit.id], point.x, point.y, null, true);
+      actions++;
+    }
+  }
+  return actions;
+}
+
+function finishDodges(state, dodging) {
+  let actions = 0;
+  for (const [unit, previous] of dodging) {
+    if (state.time + 1e-9 < previous.end) continue;
+    dodging.delete(unit);
+    if (unit.hp <= 0) continue;
+    resumeOrder(state, unit, previous);
+    actions++;
+  }
+  return actions;
+}
+
 // A deterministic controller: no DOM, wall clock or randomness.
 // All mutations go through the shared simulation's public actions.
 export function createAI(team, difficulty = 'normal', state = null) {
@@ -55,6 +156,8 @@ export function createAI(team, difficulty = 'normal', state = null) {
   if (!settings || ![0, 1].includes(team)) throw new Error('Invalid AI configuration');
   const brutal = difficulty === 'brutal' || difficulty === 'impitoyable';
   if (state) Sim.configureIncome(state, team, settings.incomeBonus);
+  const seenSignals = new WeakSet();
+  const dodging = new Map();
   let nextReaction = 0;
   let emergencyUntil = 0;
   let evacuationCoverUntil = 0;
@@ -174,18 +277,26 @@ export function createAI(team, difficulty = 'normal', state = null) {
     intelligence,
     metrics,
     update(state) {
-      if (state.winner !== null || state.time < nextReaction) return 0;
-      nextReaction = state.time + settings.reaction;
+      if (state.winner !== null) return 0;
+      // Le préavis peut commencer entre deux décisions stratégiques.
       const faction = Sim.factionOf(state, team);
       const rats = faction === 'rats';
+      let actions = 0;
+      if (difficulty !== 'facile') {
+        actions += dodgeSignals(state, team, seenSignals, dodging);
+        if (!rats) actions += useSupport(state, team);
+      }
+      if (state.time < nextReaction) return actions + finishDodges(state, dodging);
+      nextReaction = state.time + settings.reaction;
+      // Protéger aussi l'ordre repris si la décision tombe à la fin du préavis.
+      const own = state.units.filter(unit => unit.team === team && unit.hp > 0 && !dodging.has(unit));
+      actions += finishDodges(state, dodging);
       const buildOrder = FACTION_BUILD_ORDERS[faction];
       const kitchen = Sim.abilityState(state, team);
       const power = (units) => units.reduce((sum, unit) => {
         const stats = Sim.stats(unit.type, unit.team, state);
         return sum + unit.hp * stats.damage / stats.rate * (unit.type === 'mage' ? 3 : 1);
       }, 0);
-      let actions = 0;
-      const own = state.units.filter((unit) => unit.team === team && unit.hp > 0);
       for (const [id, meal] of feastMeals) {
         if (own.find((unit) => unit.id === id)?.devour !== meal) feastMeals.delete(id);
       }
