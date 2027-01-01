@@ -67,7 +67,7 @@ try {
     assert(Math.hypot(guard.x - 710, guard.y - 530) > 0);
     assert.equal(guard.lastAttackAt, undefined);
     assert.equal(archer.lastAttackTargetId, air.id);
-    assert.equal(air.hp, air.max - Sim.stats('archer', 0, state).damage);
+    assert.equal(air.hp, air.max - 28.6);
   }
 
   {

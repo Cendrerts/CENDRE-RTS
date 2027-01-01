@@ -7,6 +7,7 @@ export const BrigadeCuisine = {
   styleDeJeu: 'Unités d’élite, résistance élevée, dégâts lourds',
   unites: {
     hero: {
+      lourd: true,
       id: 'hero',
       name: 'Grand Chef',
       hp: 840,
@@ -33,6 +34,7 @@ export const BrigadeCuisine = {
       vision: 150,
     },
     knight: {
+      lourd: true,
       id: 'garde_manger',
       tier: 2,
       name: 'Garde-Manger',
@@ -46,6 +48,7 @@ export const BrigadeCuisine = {
       vision: 155,
     },
     archer: {
+      bonusLeger: 1.3,
       antiAir: true,
       id: 'boucher_tireur',
       tier: 3,
@@ -60,6 +63,7 @@ export const BrigadeCuisine = {
       vision: 180,
     },
     mage: {
+      lourd: true,
       id: 'chef_de_brigade',
       tier: 4,
       name: 'Chef de Brigade',

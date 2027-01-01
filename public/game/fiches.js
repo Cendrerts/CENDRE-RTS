@@ -58,6 +58,8 @@ export function unitCard(state, team, type) {
     lines.push(`${Sim.unitPopulation(state, team, type)} pop. · ${stats.production} s de recrutement`);
     lines.push(`${source} · tour de niv. ${level} requise`);
   }
+  if (stats.bonusLourd) lines.push(`+${Math.round((stats.bonusLourd - 1) * 100)} % contre les unités lourdes`);
+  if (stats.bonusLeger) lines.push(`+${Math.round((stats.bonusLeger - 1) * 100)} % contre les unités légères`);
   if (stats.antiAir) lines.push('Tire sur les unités aériennes');
   if (stats.splash) lines.push(`Dégâts de zone dans un rayon de ${stats.splash} px.`);
   if (type === 'hero') {
