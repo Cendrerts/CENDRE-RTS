@@ -61,16 +61,28 @@ function lancerCompetences(etat, equipe, allies, ennemis) {
   for (const capacite of CAPACITES) {
     if (capacite.unite.faction !== etat.factions[equipe]) continue;
     const disponibles = allies.filter(unite => unite.hp > 0 && unite.type === capacite.unite.type);
+    if (capacite.cible === 'soi') {
+      for (const lanceur of disponibles) {
+        const commande = { ability: capacite.id, ids: [lanceur.id] };
+        const { caster, shape } = Sim.abilityStatus(etat, equipe, commande);
+        if (!caster) continue;
+        const proteger = capacite.effet.type === 'bouclier' && ennemis.some(ennemi =>
+          ennemi.hp > 0 && Math.hypot(ennemi.x - caster.x, ennemi.y - caster.y) <= 150);
+        const soigner = capacite.effet.type === 'soin' && allies.some(allie =>
+          allie.hp > 0 && allie.hp < allie.max && Sim.inAbilityShape(shape, allie));
+        if (proteger || soigner) Sim.castAbility(etat, equipe, commande);
+      }
+      continue;
+    }
     while (disponibles.length) {
       let maximum = 0;
       let meilleur = null;
-      const soi = capacite.cible === 'soi';
       const ids = disponibles.map(unite => unite.id);
-      for (const cible of soi ? disponibles : ennemis) {
+      for (const cible of ennemis) {
         if (cible.hp <= 0) continue;
         const commande = {
           ability: capacite.id,
-          ids: soi ? [cible.id] : ids,
+          ids,
           x: cible.x,
           y: cible.y,
           targetId: cible.id,
