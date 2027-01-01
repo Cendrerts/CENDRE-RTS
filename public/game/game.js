@@ -1,7 +1,7 @@
 import { installFeedback, feedbackContext } from './feedback.js';
 import { drawSpellGround, drawSpellHighlights, poisonColor, resetSpellVisuals, slowColor, spellVisuals } from './spell-visuals.js';
 import { restorePrivateAbilities } from './snapshot-units.js';
-import { groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
+import { abilityCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
 import { actionCardValues } from './action-card-values.js';
 import { trackResourceSpend } from './resource-feedback.js';
 import { ATTACK_ONE_ICON_PATH, GROUP_HEAL_ICON_PATH, POISON_ICON_PATH, SHIELD_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
@@ -853,8 +853,8 @@ function handleDeckBand(e, type) {
   return true;
 }
 
-function pointAbility(spell) {
-  return CAPACITES.find(def => def.id === spell && def.cible === 'point');
+function aimedAbility(spell) {
+  return CAPACITES.find(def => def.id === spell && (def.cible === 'point' || def.cible === 'unite'));
 }
 
 function aimedPoint(x, y, pointerType) {
@@ -1030,9 +1030,9 @@ function handleFieldTap(e, duration) {
   const p = world(e);
   if (spellArmed) {
     fieldDoubleTap.reset();
-    const def = pointAbility(spellArmed);
-    const casterIds = currentOrderIds(def?.unite.type ?? 'mage');
-    if (def) {
+    const def = aimedAbility(spellArmed);
+    const casterIds = currentOrderIds(def.unite.type);
+    if (def.cible === 'point') {
       const ability = spellArmed;
       spellArmed = null;
       notify('');
@@ -1048,7 +1048,11 @@ function handleFieldTap(e, duration) {
     const spell = spellArmed;
     spellArmed = null;
     notify('');
-    panelCommand({ kind: 'castSpell', spell, casterIds, targetId: target.id });
+    if (def.famille === 'sort') {
+      panelCommand({ kind: 'castSpell', spell, casterIds, targetId: target.id });
+    } else {
+      panelCommand({ kind: 'castAbility', ability: spell, ids: casterIds, targetId: target.id });
+    }
     return;
   }
   if (buildGhost) {
@@ -2635,13 +2639,14 @@ function drawAbilitySignals() {
 }
 
 function drawSpellRange() {
-  const def = pointAbility(spellArmed);
-  const ids = currentOrderIds(def?.unite.type ?? 'mage');
+  const def = aimedAbility(spellArmed);
+  const point = def.cible === 'point';
+  const ids = currentOrderIds(def.unite.type);
   const { ready, targets } = Sim.spellStatus(state, player, spellArmed, ids);
   if (!ready.length) return;
   const aimX = (spellPointer.x - ox) / scale;
   const aimY = (spellPointer.y - oy) / scale;
-  const target = spellPointer.active && (def
+  const target = spellPointer.active && (point
     ? aimedPoint(aimX, aimY, spellPointer.pointerType)
     : aimedEnemy(targets, aimX, aimY, spellPointer.pointerType));
   let caster = target ? Sim.closestCaster(ready, target) : ready[0];
@@ -2657,7 +2662,7 @@ function drawSpellRange() {
     }
   }
   const position = net ? motion.position(caster, performance.now()) : caster;
-  const range = def?.portee ?? Sim.stats('mage', player, state).range;
+  const range = def.portee;
   const color = spellArmed === 'poison' ? poisonColor : slowColor;
   ctx.save();
   ctx.scale(1 / scale, 1 / scale);
@@ -2670,19 +2675,19 @@ function drawSpellRange() {
   ctx.lineWidth = 2;
   ctx.stroke();
   if (spellPointer.active) {
-    const aim = target && net && !def ? motion.position(target, performance.now()) : target;
+    const aim = target && net && !point ? motion.position(target, performance.now()) : target;
     const outside = target && Math.hypot(target.x - caster.x, target.y - caster.y) > range;
-    const radius = def ? def.rayon * scale : target ? Math.max(22, 28 * scale) : 22;
-    const offset = def ? 0 : target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
+    const radius = point ? def.rayon * scale : target ? Math.max(22, 28 * scale) : 22;
+    const offset = point ? 0 : target ? 15 * scale : spellPointer.pointerType === 'touch' ? 40 : 0;
     ctx.translate((aim ? aim.x : aimX) * scale, (aim ? aim.y : aimY) * scale - offset);
-    if (outside || def) ctx.setLineDash(approachDash);
+    if (outside || point) ctx.setLineDash(approachDash);
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, 2 * Math.PI);
     if (!target) {
       ctx.moveTo(-16, 16);
       ctx.lineTo(16, -16);
     }
-    if (def) {
+    if (point) {
       ctx.fillStyle = 'rgba(160, 160, 160, 0.42)';
       ctx.fill();
     }
@@ -2690,7 +2695,7 @@ function drawSpellRange() {
     ctx.strokeStyle = '#14202a';
     ctx.stroke();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = def ? '#eeeeee' : target ? color : '#ff5656';
+    ctx.strokeStyle = point ? '#eeeeee' : target ? color : '#ff5656';
     ctx.stroke();
     if (outside) {
       ctx.rotate(Math.atan2(position.y - aim.y, position.x - aim.x));
@@ -3169,7 +3174,7 @@ commandDeck.addEventListener('pointermove', (event) => {
   const button = deckSwipe.target.closest('button');
   if (!button || button.disabled || button.hasAttribute('data-refused')) return;
   const spell = button.id.replace(/Action$/, '');
-  if (spell !== 'ralentissement' && !pointAbility(spell)) return;
+  if (!aimedAbility(spell)) return;
   if (!deckSwipe.aiming) {
     deckSwipe.aiming = true;
     attackMoveArmed = false;
@@ -3695,15 +3700,22 @@ function cooldownProgress(readyAt, duration) {
   return remaining > 0 ? { progress: duration - remaining, duration } : {};
 }
 
-function unitAbilityControl(ability, caption, icon, card) {
-  const { unit, cooldown } = SPELLS[ability];
-  const ids = currentOrderIds(unit);
-  if (!ids.length) return null;
-  const { reason, remaining, readyAt } = Sim.unitAbility(state, player, ability, ids, { preview: true });
-  const label = remaining ? `${caption} · ${remaining} s` : caption;
-  return order(label, { kind: 'unitAbility', ability, ids }, {
-    id: ability + 'Action', art: iconSvg(icon), actionTone: 'ability', card, reason,
-    ...cooldownProgress(readyAt, cooldown),
+function unitAbilityControl(def) {
+  const ids = currentOrderIds(def.unite.type);
+  const command = {
+    kind: def.famille === 'soutien' ? 'unitAbility' : 'castAbility',
+    ability: def.id,
+    ids,
+  };
+  const { reason, remaining, readyAt } = Sim.castAbility(state, player, command, { preview: true });
+  const label = remaining ? `${def.nom} · ${Math.ceil(remaining)} s` : def.nom;
+  return order(label, command, {
+    id: def.id + 'Action',
+    art: iconSvg(def.icone),
+    actionTone: 'ability',
+    card: abilityCard(def),
+    reason,
+    ...cooldownProgress(readyAt, def.recharge),
   });
 }
 
@@ -3713,10 +3725,9 @@ const attackCard = {
 };
 
 function spellControl(spell) {
-  const def = pointAbility(spell);
-  const name = def?.nom ?? SPELLS[spell].name;
-  const cooldown = def?.recharge ?? SPELLS[spell].cooldown;
-  const ids = currentOrderIds(def?.unite.type ?? 'mage');
+  const def = aimedAbility(spell);
+  const name = def.nom;
+  const ids = currentOrderIds(def.unite.type);
   const { ready, reason, remaining, readyAt } = Sim.spellStatus(state, player, spell, ids);
   const pressed = spellArmed === spell;
   const label = remaining ? name + ' · ' + remaining + ' s' : name;
@@ -3725,15 +3736,15 @@ function spellControl(spell) {
     attackMoveArmed = false;
     patrolArmed = false;
     spellArmed = pressed ? null : spell;
-    notify(pressed ? name + ' annulé' : name + (def ? ' · Visez le sol' : ' · Touchez un ennemi'));
+    notify(pressed ? name + ' annulé' : name + (def.cible === 'point' ? ' · Visez le sol' : ' · Touchez un ennemi'));
   }, {
-    id: spell + 'Action', art: iconSvg(spell), actionTone: 'ability', pressed,
-    card: { name, effect: spellResearchEffects[spell] },
+    id: spell + 'Action', art: iconSvg(def.icone), actionTone: 'ability', pressed,
+    card: abilityCard(def),
     reason: pressed ? null : reason,
     detail: reason === "Recherche à l'Autel" ? reason : null,
     readyCount: ready.length,
-    ariaLabel: label + ' · Chamans prêts : ' + ready.length,
-    ...cooldownProgress(readyAt, cooldown),
+    ariaLabel: label + ' · Lanceurs prêts : ' + ready.length,
+    ...cooldownProgress(readyAt, def.recharge),
   });
 }
 
@@ -3806,11 +3817,10 @@ function unitActions(model) {
     return [attack, build, null, suite];
   }
 
-  let ability = null;
   const rats = Sim.isRats(state, player);
   if (commandType === 'hero') {
     const abilities = Sim.abilityState(state, player);
-    ability = rats
+    const ability = rats
       ? order('Curée', { kind: 'kingFeast' }, {
         id: 'kingFeastAction', art: iconSvg('curee'), actionTone: 'ability', card: kingFeastCard,
         ...cooldownProgress(abilities.kingFeastReadyAt, actionCardValues.feastCooldown),
@@ -3821,16 +3831,14 @@ function unitActions(model) {
         ...cooldownProgress(abilities.fieldKitchenReadyAt, actionCardValues.kitchenCooldown),
         reason: fieldKitchenReason(),
       });
+    return [attack, ability, null, suite];
   }
-  if (rats && commandType === 'mage') {
-    return [attack, spellControl('ralentissement'), spellControl('poison'), suite];
-  }
-  if (!rats) {
-    const heal = ability ?? unitAbilityControl('groupHeal', 'Soin', 'groupHeal', groupHealCard);
-    const shield = unitAbilityControl('shield', 'Bouclier', 'bouclier', shieldCard);
-    return [attack, heal, shield, suite];
-  }
-  return [attack, ability, null, suite];
+  const faction = Sim.factionOf(state, player);
+  const abilities = CAPACITES
+    .filter(def => def.unite.type === commandType && def.unite.faction === faction)
+    .slice(0, 2)
+    .map(def => def.cible === 'soi' ? unitAbilityControl(def) : spellControl(def.id));
+  return [attack, abilities[0] ?? null, abilities[1] ?? null, suite];
 }
 
 function submenuPages(model) {
@@ -4425,7 +4433,12 @@ function renderContextPanel() {
   }
   for (const [position, item] of items.entries()) {
     const progress = grid.children[position]?.querySelector('progress');
-    if (progress) setProgress(progress, Math.max(0, item.progress));
+    if (!progress) continue;
+    setProgress(progress, Math.max(0, item.progress));
+    if (item.actionTone === 'ability') {
+      const remaining = 1 - progress.position;
+      progress.parentElement.style.setProperty('--cooldown', remaining + 'turn');
+    }
   }
 }
 renderContextPanel();

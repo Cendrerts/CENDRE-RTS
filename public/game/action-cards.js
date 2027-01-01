@@ -81,18 +81,31 @@ export const towerBoostCards = {
   },
 };
 
-const { groupHeal, shield } = SPELLS;
-const shieldReduction = percent(1 - shield.damageMultiplier);
-export const groupHealCard = {
-  name: groupHeal.name,
-  duration: `${groupHeal.effectDuration} s · ${groupHeal.cooldown} s de recharge par Chef`,
-  effect: `Rends ${groupHeal.healing} PV à tes unités à ${groupHeal.radius} px ou moins de chaque Chef prêt, Chef compris, sans cumuler les soins.`,
-};
-export const shieldCard = {
-  name: shield.name,
-  duration: `${shield.effectDuration} s · ${shield.cooldown} s de recharge par Garde`,
-  effect: `Réduis de ${shieldReduction} les dégâts directs reçus par chacun de tes Gardes-Manger prêts.`,
-};
+const shieldReduction = percent(1 - SPELLS.shield.damageMultiplier);
+
+export function abilityCard(def) {
+  const { effet, rayon, recharge, rechargeEquipe } = def;
+  const range = def.cible === 'soi' ? 'soi' : def.portee + ' px';
+  const scope = rechargeEquipe ? 'par équipe' : 'par unité';
+  let effect = effet.statut ?? effet.type;
+  if (effet.type === 'soin') {
+    effect = `Rends ${effet.montant} PV aux alliés dans un rayon de ${rayon} px, lanceur compris, sans cumul.`;
+  } else if (effet.type === 'bouclier') {
+    effect = `Réduis de ${percent(1 - effet.multiplicateur)} les dégâts directs reçus par chaque lanceur prêt.`;
+  } else if (effet.type === 'degats') {
+    effect = `Inflige ${effet.montant} dégâts.`;
+  } else if (effet.statut === 'ralentissement' && effet.multiplicateur != null) {
+    effect = `Réduit la vitesse de déplacement de ${percent(1 - effet.multiplicateur)}.`;
+  } else if (effet.statut === 'poison') {
+    effect = `Après ${def.preavis} s, les ennemis dans un rayon de ${rayon} px perdent ${SPELLS.poison.damagePerSecond} PV par seconde, sans cumul et malgré les protections.`;
+  }
+  if (effet.duree) effect += ` Durée : ${effet.duree} s.`;
+  return {
+    name: def.nom,
+    duration: `Portée : ${range} · Recharge : ${recharge} s ${scope}`,
+    effect,
+  };
+}
 
 const poisonZone = CAPACITES.find(def => def.id === 'poison');
 export const spellResearchEffects = {
