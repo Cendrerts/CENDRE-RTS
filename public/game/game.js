@@ -1091,6 +1091,18 @@ function handleFieldTap(e, duration) {
   const resolved = resolveTap(state, player, new Set(ids), p, scale, (target) => {
     tapFlash = { ...target, started: performance.now() };
   });
+  if (resolved.signal) {
+    fieldDoubleTap.reset();
+    const { signal, ...command } = resolved;
+    if (command.kind === 'dodgeAbility') {
+      const count = command.ids.length;
+      if (net && !sendCommand(command)) return;
+      if (!net) Sim.dodgeAbility(state, player, command);
+      notify(`Esquive · ${count} unité${count > 1 ? 's' : ''}`);
+    }
+    dodgeFlash = { signal, until: performance.now() + 200 };
+    return;
+  }
   const action =
     (attackMoveArmed || patrolArmed) &&
     ids.length &&
@@ -2614,20 +2626,25 @@ function drawOrderQueues() {
   ctx.restore();
 }
 
+let dodgeFlash = null;
 function drawAbilitySignals() {
+  if (dodgeFlash && performance.now() >= dodgeFlash.until) dodgeFlash = null;
   const signals = net ? state.abilitySignals ?? [] : Sim.abilitySignals(state, player);
   for (const { shape, start, end, team } of signals) {
     const { x, y, radius, direction, halfAngle } = shape;
     const remaining = Math.max(0, Math.min(1, (end - state.time) / (end - start)));
     ctx.save();
-    ctx.strokeStyle = team === player ? '#61eaff' : '#ff745d';
+    const flash = dodgeFlash?.signal;
+    const flashing = flash && flash.team === team && flash.start === start &&
+      flash.shape.x === x && flash.shape.y === y;
+    ctx.strokeStyle = flashing ? '#fff' : team === player ? '#61eaff' : '#ff745d';
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineWidth = 2 / scale;
     ctx.beginPath();
     if (halfAngle < Math.PI) ctx.moveTo(x, y);
     ctx.arc(x, y, radius, direction - halfAngle, direction + halfAngle);
     ctx.closePath();
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = flashing ? 0.5 : 0.22;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.stroke();
