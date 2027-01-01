@@ -27,3 +27,11 @@ for (const duel of resultats) {
 assert.equal(paires.size, 13);
 const tireurs = resultats.find(duel => duel.cuistots === 'archer' && duel.rats === 'archer');
 assert.deepEqual(tireurs.effectifs, [4, 6]);
+
+const references = mesurerBudget({ budgets: [600] });
+const murChaman = references.find(duel => duel.cuistots === 'knight' && duel.rats === 'mage');
+assert.equal(murChaman.vainqueur, 'rats');
+assert.ok(Math.abs(murChaman.rubisGardes - 213) <= 1);
+const tireurs600 = references.find(duel => duel.cuistots === 'archer' && duel.rats === 'archer');
+assert.equal(tireurs600.vainqueur, 'cuistots');
+assert.ok(Math.abs(tireurs600.rubisGardes - 253) <= 1);

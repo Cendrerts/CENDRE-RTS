@@ -27,8 +27,14 @@ function acheter(etat, equipe, composition, budget) {
     reste -= cout;
     Sim.spawn(etat, type, equipe);
     const unite = etat.units.at(-1);
-    unite.x = centreX + (equipe ? 1 : -1) * (220 + Math.floor(index / 6) * 30);
-    unite.y = centreY + (index % 6 - 2.5) * 30;
+    const colonne = Math.floor(index / 10);
+    const ligne = index % 10;
+    unite.x = centreX + (equipe ? 1 : -1) * (180 + colonne * 30);
+    unite.y = centreY + (ligne - 4.5) * 28;
+    const cellule = Math.floor(unite.y / Sim.CELL) * Sim.COLS + Math.floor(unite.x / Sim.CELL);
+    if (!Sim.walk[cellule]) {
+      throw new Error(`Case infranchissable pour ${etat.factions[equipe]} en (${unite.x}, ${unite.y}).`);
+    }
     armee.push(unite);
   }
   return armee;
