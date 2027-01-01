@@ -172,7 +172,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   width: var(--deck-visible-width);
   padding: 0 var(--hud-safe-right) 0 var(--hud-safe-left);
   display: grid;
-  grid-template-columns: minmax(88px, min(176px, 21%)) minmax(88px, 1fr) 44px var(--deck-order-width);
+  grid-template-columns: minmax(44px, min(88px, 10.5%)) minmax(88px, 1fr) 44px var(--deck-order-width);
   grid-template-rows: var(--deck-height);
   align-items: stretch;
   background: linear-gradient(#1d2a40, #10192c);
@@ -224,7 +224,7 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 }
 
 #commandGlobals {
-  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  grid-template-columns: minmax(44px, 1fr);
 }
 
 #contextGrid {
@@ -485,10 +485,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 
 #contextGrid button[aria-pressed="mixed"] {
   border-style: dashed;
-}
-
-#idleWorkerShortcut {
-  grid-column: 2;
 }
 
 #idleWorkerShortcut .hud-label,

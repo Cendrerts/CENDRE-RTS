@@ -6,6 +6,9 @@ const game = readFileSync(new URL('../public/game/game.js', import.meta.url), 'u
 
 assert(!game.includes('addSelection'), 'Ajouter a été retiré du panneau');
 assert(game.includes("id: 'rallyAction'"), 'Le ralliement exige un bouton dédié');
+assert.match(css, /#tacticalDeck\s*\{[^}]*grid-template-columns: minmax\(44px, min\(88px, 10\.5%\)\) minmax\(88px, 1fr\)/);
+assert.match(css, /#commandGlobals\s*\{\s*grid-template-columns: minmax\(44px, 1fr\);/);
+assert.doesNotMatch(css, /#idleWorkerShortcut\s*\{[^}]*grid-column:\s*2\b/);
 assert.match(css, /#contextGrid\s*\{\s*grid-template-columns: repeat\(4, minmax\(44px, 1fr\)\)/);
 
 assert.equal(game.match(/\.id = 'armySelect'/g)?.length, 1);
