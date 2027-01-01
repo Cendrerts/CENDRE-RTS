@@ -1852,6 +1852,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   });
 }
 function resetUnitOrder(unit, target, retreat, attackDestination) {
+  delete unit.dodge;
   delete unit.pendingPoint;
   delete unit.pendingSpell;
   clearBuildOrder(unit);
@@ -1973,12 +1974,60 @@ function inAbilityShape(shape, point) {
 function abilitySignals(s, team) {
   const signals = [];
   for (const unit of s.units) {
-    if (!unit.casting || unit.hp <= 0) continue;
+    if (!unit.casting?.shape || unit.hp <= 0) continue;
     const { shape, start, end } = unit.casting;
     if (team != null && !visibleAt(s, team, shape.x, shape.y)) continue;
     signals.push({ shape, start, end, team: unit.team });
   }
   return signals;
+}
+
+// Sans sélection, le client développe la liste avant l’envoi. Une liste
+// filtrée à vide par le serveur ne doit jamais commander toute l’armée.
+function dodgePlan(s, team, point, selection = null) {
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+  const signals = s.abilitySignals ?? abilitySignals(s, team);
+  const signal = signals.find(({ team: owner, start, end, shape }) =>
+    owner !== team && start <= s.time && s.time < end && inAbilityShape(shape, point));
+  if (!signal) return null;
+  const units = s.units.filter(unit =>
+    unit.team === team && unit.hp > 0 &&
+    (selection ? selection.has(unit.id) : unit.type !== 'commis') &&
+    inAbilityShape(signal.shape, unit));
+  return { signal, units };
+}
+
+function dodgeExit(shape, unit) {
+  const dx = unit.x - shape.x;
+  const dy = unit.y - shape.y;
+  const distance = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  let normal = angle;
+  let gap = shape.radius - distance;
+  // Dans un cône, la sortie la plus proche peut traverser un côté.
+  if (shape.halfAngle < Math.PI) {
+    for (const side of [-1, 1]) {
+      const edge = shape.direction + side * shape.halfAngle;
+      if (Math.cos(angle - edge) < 0) continue;
+      const lateral = distance * Math.abs(Math.sin(angle - edge));
+      if (lateral >= gap) continue;
+      normal = edge + side * Math.PI / 2;
+      gap = lateral;
+    }
+  }
+  return {
+    x: unit.x + (gap + 20) * Math.cos(normal),
+    y: unit.y + (gap + 20) * Math.sin(normal),
+  };
+}
+
+function dodgeAbility(s, team, command) {
+  const plan = dodgePlan(s, team, command, new Set(command.ids));
+  if (!plan) return 0;
+  for (const unit of plan.units) {
+    unit.dodge = { ...dodgeExit(plan.signal.shape, unit), end: plan.signal.end };
+  }
+  return plan.units.length;
 }
 
 function castAbility(s, team, command, { preview = false, family } = {}) {
@@ -2237,6 +2286,7 @@ function hold(s, team, ids) {
     delete unit.pendingPoint;
     delete unit.pendingSpell;
     unit.target = null;
+    delete unit.dodge;
     unit.hold = true;
   }
 }
@@ -2803,6 +2853,15 @@ function tick(s, dt) {
       applyDamage(s, u, RULES.forestDamage * dt);
     }
     if (u.hp <= 0) continue;
+    // Suspendre l’ordre jusqu’à l’impact pour éviter de rentrer dans la zone.
+    if (u.dodge && !u.casting) {
+      const dx = u.dodge.x - u.x;
+      const dy = u.dodge.y - u.y;
+      const distance = Math.hypot(dx, dy);
+      const step = Math.min(distance, movementSpeed(s, u) * dt);
+      if (distance) moveSafely(u, dx / distance * step, dy / distance * step);
+      continue;
+    }
     if (u.pendingPoint) {
       const point = u.pendingPoint;
       const def = CAPACITES.find(entry => entry.id === point.ability);
@@ -3077,7 +3136,20 @@ function tick(s, dt) {
   separate(s.units, fighting, dt, s, contestedApproaches);
   for (const u of s.units) {
     if (u.casting) {
+      if (u.dodge && s.time + 1e-9 >= u.dodge.end) delete u.dodge;
       if (u.hp > 0 && u.casting.end <= s.time + 1e-9) resolveAbility(s, u);
+      continue;
+    }
+    if (u.dodge) {
+      if (s.time + 1e-9 >= u.dodge.end) {
+        delete u.dodge;
+        const destination = u.path.at(-1);
+        if (destination) {
+          u.path = route(u.x, u.y, destination.x, destination.y);
+          if (u.path.length) u.path[u.path.length - 1] = destination;
+        }
+      }
+      u.stuck = null;
       continue;
     }
     if (!u.path.length || u.hold || fighting.has(u.id)) {
@@ -3762,6 +3834,8 @@ export const CendreSim = {
   castAbility,
   abilityStatus,
   abilitySignals,
+  dodgePlan,
+  dodgeAbility,
   inAbilityShape,
   castSpell,
   spellStatus,
@@ -3884,6 +3958,7 @@ function steer(s, ids, dx, dy) {
       u.harvest = null;
       u.attackDestination = null;
       u.chasing = false;
+      delete u.dodge;
       delete u.pendingPoint;
       delete u.pendingSpell;
       u.target = null;

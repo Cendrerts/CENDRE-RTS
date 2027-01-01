@@ -187,7 +187,15 @@ export function resolveTap(state, player, selection, point, scale = 1, onTarget 
       add(mine.site, mine.depot ? 'building' : 'slot', 28, siteAction, bounds);
     }
   });
-  if (!candidates.length) return { kind: selected.length ? 'move' : 'none' };
+  if (!candidates.length) {
+    const plan = !rally && Sim.dodgePlan(state, player, point, selection.size ? selection : null);
+    if (plan) {
+      const ids = plan.units.map(unit => unit.id);
+      if (!ids.length) return { kind: 'none', signal: plan.signal };
+      return { kind: 'dodgeAbility', ids, x: point.x, y: point.y, signal: plan.signal };
+    }
+    return { kind: selected.length ? 'move' : 'none' };
+  }
   // Ralliement : une mine visible reste accessible à côté d'un ouvrier.
   const ownUnits = selected.length || rally ? [] : candidates.filter((candidate) => candidate.action.kind === 'select');
   const eligible = ownUnits.length ? ownUnits : candidates;
