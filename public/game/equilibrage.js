@@ -151,3 +151,10 @@ export const SPELLS = Object.freeze({
     towerLevel: 2,
   },
 });
+
+// Chaque entrée décrit { id, nom, unite: { type, faction }, famille, cible,
+// portee, preavis, recharge, rechargeEquipe, recherche?, effet, rayon, angle? }.
+// cible : soi, unite ou point. Pour un cône, angle est l'ouverture totale en degrés.
+// effet : { type: 'degats', montant } ou { type: 'statut', statut, duree }
+// avec statut 'ralentissement' ou 'poison'. Temps en secondes, distances en pixels monde.
+export const CAPACITES = [];

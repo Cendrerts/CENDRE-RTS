@@ -1,3 +1,4 @@
+import { CAPACITES } from '../public/game/equilibrage.js';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { CendreSim as Sim } from '../public/game/sim.js';
@@ -56,7 +57,82 @@ function attaquer(etat, allies, ennemis) {
   Sim.order(etat, ids, x, y, null, false);
 }
 
-function duel(budget, [cuistots, gauche], [rats, droite], formation) {
+function lancerCompetences(etat, equipe, allies, ennemis) {
+  for (const capacite of CAPACITES) {
+    if (capacite.unite.faction !== etat.factions[equipe]) continue;
+    const disponibles = allies.filter(unite => unite.hp > 0 && unite.type === capacite.unite.type);
+    while (disponibles.length) {
+      let maximum = 0;
+      let meilleur = null;
+      const soi = capacite.cible === 'soi';
+      const ids = disponibles.map(unite => unite.id);
+      for (const cible of soi ? disponibles : ennemis) {
+        if (cible.hp <= 0) continue;
+        const commande = {
+          ability: capacite.id,
+          ids: soi ? [cible.id] : ids,
+          x: cible.x,
+          y: cible.y,
+          targetId: cible.id,
+        };
+        const { caster, shape } = Sim.abilityStatus(etat, equipe, commande);
+        if (!caster) continue;
+        const nombre = ennemis.filter(unite => unite.hp > 0 && Sim.inAbilityShape(shape, unite)).length;
+        if (nombre > maximum) {
+          maximum = nombre;
+          meilleur = { commande, caster };
+        }
+      }
+      if (!meilleur || Sim.castAbility(etat, equipe, meilleur.commande)) break;
+      if (capacite.rechargeEquipe) break;
+      disponibles.splice(disponibles.indexOf(meilleur.caster), 1);
+    }
+  }
+}
+
+// Chercher la sortie la plus proche, y compris par un côté du cône.
+function directionSortie(unite, formes) {
+  const limite = Math.max(...formes.map(forme => forme.radius)) * 2 + 10;
+  for (let distance = 5; distance <= limite; distance += 5) {
+    for (let index = 0; index < 24; index++) {
+      const angle = index * Math.PI / 12;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const point = { x: unite.x + distance * dx, y: unite.y + distance * dy };
+      if (!formes.some(forme => Sim.inAbilityShape(forme, point))) return { dx, dy };
+    }
+  }
+}
+
+export function jouerCompetences(etat, armees, esquives) {
+  lancerCompetences(etat, 0, armees[0], armees[1]);
+  lancerCompetences(etat, 1, armees[1], armees[0]);
+  if (!esquives) return;
+
+  const signaux = Sim.abilitySignals(etat);
+  for (const { team, start, shape } of signaux) {
+    const delai = etat.time - start;
+    if (delai < 0.8 - 1e-9 || delai >= 0.8 + 1 / frequence - 1e-9) continue;
+    for (const unite of armees[1 - team]) {
+      if (!Sim.inAbilityShape(shape, unite)) continue;
+      if (!esquives.has(unite)) esquives.set(unite, new Set());
+      esquives.get(unite).add(shape);
+    }
+  }
+  for (const [unite, menaces] of esquives) {
+    const formes = signaux.filter(signal => menaces.has(signal.shape)).map(signal => signal.shape);
+    if (unite.hp <= 0 || !formes.length) {
+      esquives.delete(unite);
+      if (unite.hp > 0) attaquer(etat, [unite], armees[1 - unite.team]);
+      continue;
+    }
+    const dedans = formes.some(forme => Sim.inAbilityShape(forme, unite));
+    const direction = dedans ? directionSortie(unite, formes) : null;
+    Sim.steer(etat, [unite.id], direction?.dx ?? 0, direction?.dy ?? 0);
+  }
+}
+
+function duel(options, budget, [cuistots, gauche], [rats, droite], formation) {
   const etat = Sim.create({ factions: ['cuistots', 'rats'] });
   etat.units = [];
   etat.camps = [];
@@ -73,12 +149,15 @@ function duel(budget, [cuistots, gauche], [rats, droite], formation) {
   Sim.order(etat, brigade.map(u => u.id), centreX + 220, centreY, null, false);
   Sim.order(etat, horde.map(u => u.id), centreX - 220, centreY, null, false);
 
+  const esquives = options.esquive ? new Map() : null;
+  const competences = (options.competences || options.esquive) && CAPACITES.length > 0;
   let pas = 0;
   while (brigade.length && horde.length && pas < 180 * frequence) {
     if (pas && pas % (4 * frequence) === 0) {
       attaquer(etat, brigade, horde);
       attaquer(etat, horde, brigade);
     }
+    if (competences) jouerCompetences(etat, [brigade, horde], esquives);
     Sim.tick(etat, 1 / frequence);
     pas++;
     brigade = brigade.filter(u => u.hp > 0);
@@ -101,17 +180,18 @@ function duel(budget, [cuistots, gauche], [rats, droite], formation) {
   };
 }
 
-export function mesurerBudget({ budgets = [], plafond = false, paquet = false }) {
+export function mesurerBudget(options) {
+  const { budgets = [], plafond = false, paquet = false } = options;
   if (paquet) {
     return budgets.flatMap(budget => ['paquet', 'micro'].map(formation =>
-      duel(budget, ['archer', unites.archer], ['mage', unites.mage], formation)));
+      duel(options, budget, ['archer', unites.archer], ['mage', unites.mage], formation)));
   }
   const resultats = [];
   for (const budget of plafond ? [...budgets, null] : budgets) {
     for (const groupe of [unites, melanges]) {
       for (const gauche of Object.entries(groupe)) {
         for (const droite of Object.entries(groupe)) {
-          resultats.push(duel(budget, gauche, droite));
+          resultats.push(duel(options, budget, gauche, droite));
         }
       }
     }
@@ -122,6 +202,8 @@ export function mesurerBudget({ budgets = [], plafond = false, paquet = false })
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({
     options: {
+      competences: { type: 'boolean' },
+      esquive: { type: 'boolean' },
       budgets: { type: 'string' },
       plafond: { type: 'boolean' },
       paquet: { type: 'boolean' },
@@ -138,6 +220,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const resultats = mesurerBudget({
     budgets,
+    competences: values.competences,
+    esquive: values.esquive,
     paquet: values.paquet,
     plafond: values.plafond || (!values.paquet && values.budgets === undefined),
   });
