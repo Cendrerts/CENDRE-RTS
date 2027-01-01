@@ -1996,6 +1996,17 @@ function inAbilityShape(shape, point) {
   return projection + 1e-9 >= distance * Math.cos(shape.halfAngle);
 }
 
+function leapVisible(s, team, { x, y, arrow }) {
+  const dx = arrow.x - x;
+  const dy = arrow.y - y;
+  const length = Math.hypot(dx, dy);
+  for (let distance = 0; distance < length; distance += CELL) {
+    const fraction = distance / length;
+    if (visibleAt(s, team, x + dx * fraction, y + dy * fraction)) return true;
+  }
+  return visibleAt(s, team, arrow.x, arrow.y);
+}
+
 function abilitySignals(s, team) {
   const signals = [];
   // La recharge commune garantit un seul groupe en préavis par équipe.
@@ -2020,6 +2031,7 @@ function abilitySignals(s, team) {
   for (const { count, ...signal } of groups.values()) {
     signal.shape.x /= count;
     signal.shape.y /= count;
+    if (team != null && team !== signal.team && !leapVisible(s, team, signal.shape)) continue;
     signals.push(signal);
   }
   return signals;
