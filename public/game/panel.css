@@ -21,7 +21,7 @@ header {
   background: none;
 }
 
-header .stats, #pause, #mapHUD button, #actionCard, #toast {
+header .stats, #feedback, #pause, #mapHUD button, #actionCard, #toast {
   border: 1px solid var(--hud-line);
   background: var(--hud-surface);
   color: var(--hud-ink);
@@ -769,4 +769,87 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 
 #contextGrid #ralentissementAction:has(progress) {
   padding-bottom: 5px;
+}
+
+#feedback {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  opacity: .6;
+}
+
+#feedbackDialog {
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 6px var(--hud-right) 6px var(--hud-left);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+#feedbackDialog[open] {
+  display: grid;
+  place-items: center;
+}
+#feedbackDialog::backdrop {
+  background: #071414b8;
+}
+#feedbackDialog .pause-panel {
+  width: min(500px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#feedbackDialog h2, #feedbackDialog p {
+  margin: 0;
+}
+#feedbackDialog textarea {
+  height: 128px;
+  min-height: 40px;
+  resize: none;
+  padding: 9px;
+  font: 16px/1.3 Arial, sans-serif;
+  color: inherit;
+  background: #0a171a;
+  border: 1px solid #78806a;
+  border-radius: 6px;
+  outline-color: var(--hud-line);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#feedbackDialog section > div {
+  display: flex;
+  gap: 6px;
+}
+#feedbackDialog button {
+  flex: 1 0 auto;
+  width: auto;
+  padding: 4px 8px;
+}
+#feedbackDialog.compact .pause-panel {
+  padding: 4px;
+  gap: 4px;
+  font-size: 14px;
+}
+#feedbackDialog.compact h2 {
+  display: none;
+}
+#feedbackDialog.short .pause-panel {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(44px, 1fr);
+}
+#feedbackDialog.short p {
+  grid-column: 1 / -1;
+}
+#feedbackDialog.short textarea {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
 }

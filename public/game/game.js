@@ -1,3 +1,4 @@
+import { installFeedback, feedbackContext } from './feedback.js';
 import { drawSpellGround, drawSpellHighlights, poisonColor, resetSpellVisuals, slowColor, spellVisuals } from './spell-visuals.js';
 import { restorePrivateAbilities } from './snapshot-units.js';
 import { groupHealCard, shieldCard, spellResearchEffects, bindActionCard, costText, fieldKitchenCard, kingFeastCard, rankCard, towerBoostCards } from './action-cards.js';
@@ -246,21 +247,22 @@ function resize() {
   }
   layout();
 }
+function cancelFieldInput() {
+  touchUI?.stop();
+  gestures.reset();
+  holdIndicator = null;
+  selectionBox = null;
+  for (const id of fieldPointers) {
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  fieldPointers.clear();
+  portraitTap.reset();
+  fieldDoubleTap.reset();
+}
 installMobileDisplay({
   canvas,
   onResize: resize,
-  onCancel: () => {
-    touchUI?.stop();
-    gestures.reset();
-    holdIndicator = null;
-    selectionBox = null;
-    for (const id of fieldPointers) {
-      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-    }
-    fieldPointers.clear();
-    portraitTap.reset();
-    fieldDoubleTap.reset();
-  },
+  onCancel: cancelFieldInput,
 });
 function notify(text) {
   const toast = $('#toast');
@@ -636,6 +638,29 @@ for (const id of ['vibrationEnabled', 'joystickEnabled', 'voiceVolume', 'ambienc
   });
 }
 applySettings();
+installFeedback(() => {
+  if (!running) return;
+  const duel = !!net;
+  const wasPaused = paused;
+  const context = feedbackContext({
+    state, player, duel, difficulty: soloDifficulty, selected,
+    width: innerWidth, height: innerHeight,
+  });
+  cancelFieldInput();
+  if (!duel) {
+    paused = true;
+    updateAmbience();
+  }
+  return {
+    context,
+    resume() {
+      if (duel) return;
+      paused = wasPaused;
+      updateAmbience();
+    },
+  };
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveActiveSolo();
 });
