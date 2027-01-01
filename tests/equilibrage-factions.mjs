@@ -1,6 +1,7 @@
+import { copierJeu } from '../scripts/copie-jeu.mjs';
 import { parseReplayOptions, reportReplay } from '../scripts/tests-longs-options.mjs';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,15 +38,14 @@ if (replay.seed === null) {
 // Simulation, AI, map and combat rules otherwise remain identical.
 const directory = await mkdtemp(join(tmpdir(), 'cendre-balance-'));
 try {
-  for (const file of ['sim.js', 'ai.js', 'ai-config.js', 'slots.js', 'rats-config.js', 'cooks-config.js']) {
-    let source = await readFile(new URL('../public/game/' + file, import.meta.url), 'utf8');
-    if (file === 'sim.js') {
-      source = source.replace("import { BrigadeCuisine } from './cooks-config.js';", "import { RatsGout as BrigadeCuisine } from './rats-config.js';");
-      source = source.replace("import { RatsGout } from './rats-config.js';", "import { BrigadeCuisine as RatsGout } from './cooks-config.js';");
-    }
-    await writeFile(join(directory, file), source);
-  }
-  await writeFile(join(directory, 'package.json'), '{"type":"module"}');
+  await copierJeu(directory, {
+    remplacer: {
+      'sim.js': [
+        ["import { BrigadeCuisine } from './cooks-config.js';", "import { RatsGout as BrigadeCuisine } from './rats-config.js';"],
+        ["import { RatsGout } from './rats-config.js';", "import { BrigadeCuisine as RatsGout } from './cooks-config.js';"],
+      ],
+    },
+  });
   const { CendreSim: reversedSim } = await import(pathToFileURL(join(directory, 'sim.js')));
   const { createAI: reversedAI } = await import(pathToFileURL(join(directory, 'ai.js')));
   const wins = { cooks: 0, rats: 0, timeout: 0 };
