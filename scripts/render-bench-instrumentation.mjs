@@ -95,7 +95,27 @@ export function summarizeFrames(samples) {
     return result;
   }
 
+  // A net decrease suggests collection. Positive deltas only approximate allocations.
+  let allocatedBytes = 0;
+  let gcFrames = 0;
+  let gcTotalMs = 0;
+  let nonGcTotalMs = 0;
+  for (const sample of samples) {
+    const delta = sample.heapAfter - sample.heapBefore;
+    if (delta < 0) {
+      gcFrames++;
+      gcTotalMs += sample.totalMs;
+    } else {
+      allocatedBytes += delta;
+      nonGcTotalMs += sample.totalMs;
+    }
+  }
+  const nonGcFrames = samples.length - gcFrames;
   return {
+    heapAllocatedPerFrameKB: allocatedBytes / samples.length / 1024,
+    gcFrames,
+    gcFramesMeanMs: gcFrames ? gcTotalMs / gcFrames : null,
+    nonGcFramesMeanMs: nonGcFrames ? nonGcTotalMs / nonGcFrames : null,
     framesMean: means(samples),
     slowFrames,
     slowFramesMean: means(slowFrames),
