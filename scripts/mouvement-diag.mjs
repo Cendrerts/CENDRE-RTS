@@ -1,6 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import { CendreSim as Sim } from '../public/game/sim.js';
+import { unitAppearance } from '../public/game/render-cache.js';
 
+// Colonnes 37 à 55 incluses, haies aux lignes 17 et 27.
+const top = 18 * Sim.CELL;
+const bottom = 27 * Sim.CELL;
 const hz = 20;
 const radius = Sim.MOVING_RADII.knight;
 
@@ -23,8 +27,8 @@ function group(state, count, team, x, y) {
   });
 }
 
-function setup(number, count) {
-  const state = Sim.create();
+export function setup(number, count = 20) {
+  const state = Sim.create({ factions: ['cuistots', 'rats'] });
   state.units = [];
   state.monsters = [];
   state.camps = [];
@@ -48,12 +52,41 @@ function setup(number, count) {
       send(group(state, 15, 0, 1810, 910), 2190, 1290);
       send(group(state, 15, 1, 2190, 1290), 1810, 910);
       break;
+    case 5:
+      send(group(state, 9, 0, 790, 450), 1070, 450);
+      break;
   }
   Sim.visibility(state);
   return state;
 }
 
-function sample(track, frame, melee) {
+function distanceBetween(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function observeCombat(track, state, frame) {
+  const { unit } = track;
+  const range = Sim.stats(unit.type, unit.team, state).range;
+  if (state.units.some(enemy => enemy.hp > 0 && enemy.team !== unit.team &&
+      distanceBetween(unit, enemy) <= range)) {
+    track.lastInRange = frame;
+    return;
+  }
+
+  // Un premier rang à moins de deux diamètres a frappé durant son cycle actuel.
+  const waiting = state.units.some(ally => {
+    if (ally === unit || ally.team !== unit.team || ally.hp <= 0 ||
+        ally.lastAttackAt == null || distanceBetween(unit, ally) > 4 * radius) return false;
+    const stats = Sim.stats(ally.type, ally.team, state);
+    if (state.time - ally.lastAttackAt > stats.rate) return false;
+    const target = state.units.find(enemy => enemy.id === ally.lastAttackTargetId);
+    return target?.hp > 0 && distanceBetween(ally, target) <= stats.range &&
+      distanceBetween(unit, target) > distanceBetween(ally, target);
+  });
+  if (waiting) track.lastWaiting = frame;
+}
+
+function sample(track, frame, melee, state) {
   const { unit, history } = track;
   const { x, y } = unit;
   const previous = history.at(-1);
@@ -74,9 +107,15 @@ function sample(track, frame, melee) {
   // Exclure les arrêts de combat et les unités qui ont fini leur trajet.
   const walking = unit.path.length > 0 && unit.lastAttackAt === previous.lastAttackAt;
   track.orderedFrames = walking ? track.orderedFrames + 1 : 0;
+  if (walking && melee) observeCombat(track, state, frame);
   if (track.orderedFrames >= 2 * hz) {
     const origin = history.at(-2 * hz);
-    if (Math.hypot(x - origin.x, y - origin.y) < 10) track.blocked = 1;
+    if (Math.hypot(x - origin.x, y - origin.y) < 10) {
+      const startFrame = frame - 2 * hz;
+      if (track.lastWaiting > startFrame) track.waiting = true;
+      else if (track.lastInRange > startFrame) track.engaged = true;
+      else track.blocked = 1;
+    }
   }
   const time = frame / hz;
   if (melee ? unit.lastAttackAt != null : !unit.path.length) track.arrival ??= time;
@@ -103,20 +142,35 @@ export function diagnose(number, count = 20) {
     slowFrames: 0,
     turns: 0,
     overlaps: 0,
+    spriteRadius: unitAppearance(unit.type, Sim.stats(unit.type, unit.team, state)).taille / 2,
+    spriteOverlaps: 0,
+    gaps: [],
     orderedFrames: 0,
     blocked: 0,
   }));
+  const widths = [];
   const melee = number === 4;
   for (let frame = 1; frame <= 60 * hz; frame++) {
     Sim.tick(state, 1 / hz);
-    const walkers = tracks.filter(track => track.unit.hp > 0 && sample(track, frame, melee));
+    const walkers = tracks.filter(track => track.unit.hp > 0 && sample(track, frame, melee, state));
+    if (number === 5) {
+      const positions = tracks.map(({ unit }) => unit.y);
+      const span = Math.max(...positions) - Math.min(...positions) + 2 * radius;
+      widths.push(span / (bottom - top));
+      for (const { unit, gaps } of tracks) {
+        gaps.push(Math.min(unit.y - top, bottom - unit.y));
+      }
+    }
     // Une seule image par unité même si plusieurs alliés se superposent.
     for (const track of walkers) {
       const a = track.unit;
-      if (walkers.some(({ unit: b }) => a !== b && a.team === b.team &&
-          Math.hypot(a.x - b.x, a.y - b.y) < 1.5 * radius)) {
-        track.overlaps++;
+      let closest = Infinity;
+      for (const { unit: b } of walkers) {
+        if (a === b || a.team !== b.team) continue;
+        closest = Math.min(closest, distanceBetween(a, b));
       }
+      if (closest < 1.5 * radius) track.overlaps++;
+      if (closest < 1.5 * track.spriteRadius) track.spriteOverlaps++;
     }
     if (!melee && tracks.every(track => track.arrival != null)) break;
     if (melee && !state.units.some(unit => unit.team !== state.units[0].team)) break;
@@ -124,16 +178,23 @@ export function diagnose(number, count = 20) {
 
   const arrivals = tracks.map(track => track.arrival).filter(Number.isFinite);
   const first = arrivals.length ? Math.min(...arrivals) : null;
-  const ratio = arrivals.length === tracks.length ? Math.max(...arrivals) / first : null;
+  const last = arrivals.length === tracks.length ? Math.max(...arrivals) : null;
+  const ratio = last == null ? null : last / first;
   return {
     total: tracks.length,
     arrived: arrivals.length,
     first,
+    last,
     ratio,
+    waiting: tracks.filter(track => track.waiting && !track.blocked).length,
+    engaged: tracks.filter(track => track.engaged && !track.waiting && !track.blocked).length,
+    gaps: tracks.map(track => summary(track.gaps)),
+    widthRatio: summary(widths).moyenne,
     blocked: tracks.filter(track => track.blocked).length,
     table: {
       'Frisson (/s lente)': summary(tracks.map(t => t.slowFrames ? hz * t.turns / t.slowFrames : 0)),
       'Recouvrement (images)': summary(tracks.map(t => t.overlaps)),
+      'Recouvrement sprites (images)': summary(tracks.map(t => t.spriteOverlaps)),
       'Blocage (0 ou 1)': summary(tracks.map(t => t.blocked)),
       'Arrivée (s)': summary(arrivals),
     },
@@ -142,12 +203,22 @@ export function diagnose(number, count = 20) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log('20 images/s, limite 60 s. En mêlée, arrivée = premier coup porté.');
-  const names = ['Traversée centrale', 'Croisement allié au goulet nord-ouest', 'Point unique', 'Mêlée'];
+  const names = ['Traversée centrale', 'Croisement allié au goulet nord-ouest', 'Point unique', 'Mêlée', 'Couloir bordé de haies'];
   for (const [index, name] of names.entries()) {
     const result = diagnose(index + 1);
     console.log(`\n${index + 1}. ${name} — ${result.blocked} bloquées, ${result.arrived}/${result.total} arrivées`);
     console.table(result.table);
-    console.log('Premier (s)', result.first, 'Dernier/premier', result.ratio?.toFixed(3) ?? 'incomplet');
+    if (index === 3) {
+      console.log('Bloquées sans cible à portée', result.blocked);
+      console.log('En attente derrière un allié qui frappe', result.waiting);
+      console.log('Arrêt avec cible à portée', result.engaged);
+    }
+    if (index === 4) {
+      console.log('Écart au bord par unité (centre au mur, px)');
+      console.table(result.gaps);
+      console.log('Largeur moyenne du groupe / largeur du couloir', result.widthRatio);
+    }
+    console.log('Premier (s)', result.first, 'Dernier (s)', result.last ?? 'incomplet', 'Dernier/premier', result.ratio?.toFixed(3) ?? 'incomplet');
   }
   // terrain.js trace le sol bloqué depuis walk et ajoute les bosquets par-dessus.
   let openForest = 0;
