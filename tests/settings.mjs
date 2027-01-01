@@ -8,7 +8,8 @@ const storage = {
 };
 const getStorage = () => storage;
 assert.deepEqual(readSettings(getStorage), DEFAULT_SETTINGS);
-const custom = { vibration: false, joystick: true, voiceVolume: 0.25, ambienceVolume: 0, interfaceSize: 'large' };
+assert.equal(readSettings(getStorage).showPerformance, false);
+const custom = { vibration: false, joystick: true, showPerformance: true, voiceVolume: 0.25, ambienceVolume: 0, interfaceSize: 'large' };
 assert.deepEqual(writeSettings(custom, getStorage), custom);
 assert.deepEqual(JSON.parse(entries.get(SETTINGS_KEY)), custom);
 assert.deepEqual(readSettings(getStorage), custom);
@@ -16,7 +17,7 @@ entries.set(SETTINGS_KEY, '{broken');
 assert.deepEqual(readSettings(getStorage), DEFAULT_SETTINGS);
 entries.set(SETTINGS_KEY, 'null');
 assert.deepEqual(readSettings(getStorage), DEFAULT_SETTINGS);
-assert.deepEqual(normalizeSettings({ vibration: 'false', joystick: 1, voiceVolume: Infinity, ambienceVolume: '0', interfaceSize: 'huge' }), DEFAULT_SETTINGS);
+assert.deepEqual(normalizeSettings({ vibration: 'false', joystick: 1, showPerformance: 'true', voiceVolume: Infinity, ambienceVolume: '0', interfaceSize: 'huge' }), DEFAULT_SETTINGS);
 assert.equal(normalizeSettings({ voiceVolume: -1 }).voiceVolume, 0);
 assert.equal(normalizeSettings({ ambienceVolume: 3 }).ambienceVolume, 1);
 const unavailable = () => { throw new Error('Storage blocked'); };
