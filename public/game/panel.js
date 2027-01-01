@@ -70,8 +70,7 @@ export function panelModel(state, player, selection, context = {}) {
       productionSlots.every(({ batiment }) => batiment.type === 'autel_peste');
     model.shieldResearch = productionSlots.length === producers.length && Sim.isCooks(state, player) &&
       productionSlots.every(({ batiment }) => batiment.type === 'garde_manger');
-    model.recruits = [...new Set(producers.map((producer) => producer.unit))];
-    if (model.recruits.includes('commis')) model.recruits.push('hero');
+    model.recruits = [...new Set(producers.flatMap((producer) => producer.recruits))];
     if (main) {
       model.dishes = dishOptions[faction];
       const boost = state.towerBoost?.[player];

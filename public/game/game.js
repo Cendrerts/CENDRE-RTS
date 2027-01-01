@@ -36,7 +36,7 @@ import { drawMinimap, exploredCamps } from './minimap.js';
 import { mettreAJourCachesConnues } from './caches-connues.js';
 import { loadSkirmishTerrain } from './terrain.js';
 import { TEAM_COLORS, HEALTH_BAR_TOP_OFFSET, drawHealthBar, drawTeamMarker, selectionRing, unitFeet, drawCargoRuby, drawMine, drawMineWorkerCount, MINE_SPRITE_URL } from './unit-overlays.js';
-import { createRenderCache, prepareDrawList } from './render-cache.js';
+import { createRenderCache, prepareDrawList, unitAppearance } from './render-cache.js';
 import { buildingArt, buildingSpriteBounds, createContactShadow, drawBuildingSprite, loadBuildingImages } from './building-sprites.js';
 import { createBraisesRenderer } from './braises-render.js';
 import { LIZARD_SPRITE_WIDTH, monsterSpriteFacing, monsterSpriteSize } from './monster-sprites.js';
@@ -109,13 +109,15 @@ let fumetRotiReadyAt;
 let fumetBouillonReadyAt;
 let fumetBanquetReadyAt;
 let fumetPesteReadyAt;
-const unitSprites = [cookSVG, ratSVG].map((portrait) =>
-  TEAM_COLORS.map((color) => Object.fromEntries(['commis', 'knight', 'archer', 'mage'].map((type) => {
+const unitSprites = [cookSVG, ratSVG].map((portrait, faction) => {
+  const units = Object.entries(Sim.unitsFor(null, faction));
+  return TEAM_COLORS.map((color) => Object.fromEntries(units.map(([type, stats]) => {
+    const appearance = unitAppearance(type, stats);
     const image = new Image();
-    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(type, color));
-    return [type, image];
-  }))),
-);
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(appearance.sprite, color));
+    return [type, { ...appearance, image }];
+  })));
+});
 const factionNames = { cuistots: 'Cuistots-Furieux', rats: 'Rats-Goût' };
 let state = Sim.create(),
   selected = new Set(),
@@ -210,7 +212,7 @@ function portraitFor(type, team = player) {
   const monster = monsterSprites.get(type);
   if (monster) return `<img src="${monster.image.src}" alt="">`;
   if (type === 'fieldKitchen') return iconSvg('ragout');
-  const portraitType = type === 'hero' ? 'knight' : type;
+  const portraitType = unitAppearance(type, Sim.stats(type, team, state)).sprite;
   return Sim.isRats(state, team) ? ratSVG(portraitType) : cookSVG(portraitType);
 }
 let deckFolded = false;
@@ -1391,8 +1393,12 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('#pause').click();
   if (e.key.toLowerCase() === 'a') $('#attackAction').click();
   if (e.key === 'r') $('#retreat').click();
-  if (e.key === '4') selectType('commis');
-  if (['1', '2', '3'].includes(e.key)) selectType(['knight', 'archer', 'mage'][+e.key - 1]);
+  if (/^[1-9]$/.test(e.key)) {
+    const types = Object.keys(Sim.unitsFor(state, player)).filter((type) => type !== 'hero' && type !== 'commis');
+    types.splice(3, 0, 'commis');
+    const type = types[Number(e.key) - 1];
+    if (type) selectType(type);
+  }
 });
 function finish() {
   closePauseMenu();
@@ -2558,20 +2564,19 @@ try {
 
 function drawCook(u) {
   let { x, y } = net ? motion.position(u, performance.now()) : u;
-  const size = u.type === 'hero' ? 46 * 1.3 : u.type === 'commis' ? 34 : u.type === 'archer' ? 52 : u.type === 'mage' ? 49 : 46;
+  const faction = Sim.factionIndex(state, u.team);
+  const { taille: size, sprite: spriteType, image: img } = unitSprites[faction][u.team][u.type];
   const bob =
-    u.type === 'mage'
+    spriteType === 'mage'
       ? Math.sin(state.time * 3 + u.id) * 3
       : Math.sin(state.time * 8 + u.id) * (u.path?.length || net ? 1 : 0);
   ellipse(x, y + 4, size * 0.28, 6, '#06100d77');
-  const faction = Sim.factionIndex(state, u.team);
   const feet = unitFeet(x, y, size, faction);
   const effects = spellVisuals(u, state.time);
   if (effects.length) drawSpellGround(ctx, effects, u, x, feet.y, scale, size, state.time);
   if (selected.has(u.id)) selectionRing(ctx, feet, size, scale, u.team, activeUnitType && activeUnitType !== u.type);
-  const img = unitSprites[faction][u.team][u.type === 'hero' ? 'knight' : u.type];
   const filter = effects[0]?.color === poisonColor ? 'sepia(33%) hue-rotate(48deg) saturate(125%)' : 'none';
-  const sprite = renderCache.sprite(img, u.type, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, filter, faction);
+  const sprite = renderCache.sprite(img, spriteType, u.team, scale * canvas.width / viewWidth, size, size * 1.125, undefined, filter, faction);
   if (sprite) ctx.drawImage(sprite, x - size / 2, y - size + 5 + bob, size, size * 1.125);
   drawTeamMarker(ctx, feet, scale, u.team);
   const headY = y - size + bob;
@@ -3591,14 +3596,12 @@ function recruitReasonText(snapshot, type, reason) {
 }
 
 function recruitControls(model) {
-  const captions = Sim.isRats(state, player)
-    ? { commis: 'Ouvrier', hero: 'Héros', knight: 'Éboueur', archer: 'Tireur', mage: 'Chaman' }
-    : { commis: 'Ouvrier', hero: 'Héros', knight: 'Garde', archer: 'Boucher', mage: 'C. Brig.' };
   const items = model.recruits.map((type) => {
     const ids = model.producers.map((producer) => producer.id);
     const { producerId } = selectedRecruitCommand(state, player, type, ids);
     const command = { kind: 'recruit', type, producerId };
-    return control(captions[type], () => requestRecruit(command, ids), {
+    const stats = Sim.stats(type, player, state);
+    return control(stats.nomCourt ?? stats.name, () => requestRecruit(command, ids), {
       id: type === 'hero' ? 'heroAction' : 'recruit-' + type,
       art: portraitFor(type),
       detail: `+${Sim.unitPopulation(state, player, type)} pop`,
@@ -4344,9 +4347,8 @@ function renderContextPanel() {
     return;
   }
   const selectedSlot = state.slots[player].find((slot) => slot.id === panelContext.slotId);
-  const selectedBuilding = selectedSlot?.occupe && Sim.buildingsFor(state, player)
-    .find(({ id }) => id === selectedSlot.batiment.type);
-  if (selectedBuilding?.unit && !Sim.isUnderConstruction(state, selectedSlot)) {
+  const selectedBuilding = selectedSlot?.occupe && Sim.buildingProfile(state, player, selectedSlot.batiment.type);
+  if (selectedBuilding?.recruits?.length && !Sim.isUnderConstruction(state, selectedSlot)) {
     panelContext = { producerId: selectedSlot.id };
   }
   const selectionKey = [...selected].sort((first, second) => first - second).join(',');

@@ -1,3 +1,15 @@
+import { unitTemplate } from './equilibrage.js';
+
+const sizes = { commis: 34, knight: 46, archer: 52, mage: 49, hero: 46 * 1.3 };
+
+export function unitAppearance(type, stats) {
+  const template = unitTemplate(type, stats);
+  return {
+    sprite: stats?.sprite ?? (type === 'hero' ? 'knight' : template),
+    taille: stats?.taille ?? sizes[template] ?? sizes.knight,
+  };
+}
+
 // Raster resources are owned by the renderer, never by the shared simulation.
 export function createRenderCache(createCanvas) {
   const terrain = createCanvas();
@@ -33,7 +45,7 @@ export function createRenderCache(createCanvas) {
         sprites.clear();
         spriteScale = scale;
       }
-      const key = `${faction}:${team}:${type}:${filter}`;
+      const key = `${faction}:${team}:${type}:${width}:${height}:${filter}`;
       if (!sprites.has(key)) {
         const sprite = createCanvas();
         sprite.width = Math.max(1, Math.ceil(width * scale));

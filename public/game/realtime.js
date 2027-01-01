@@ -10,10 +10,8 @@ import { CendreSim as Sim } from './sim.js';
 import { decodeSnapshotFog } from './snapshot-fog.js';
 import { decodeSnapshotUnits } from './snapshot-units.js';
 
-const maxUnitSpeed = Math.max(...Object.keys(Sim.TYPES).flatMap((type) => [
-  Sim.stats(type, 0).speed,
-  Sim.stats(type, 1).speed,
-]));
+const maxUnitSpeed = Math.max(...[0, 1].flatMap((team) =>
+  Object.values(Sim.unitsFor(null, team)).map((unit) => unit.speed)));
 const displaySpeedLimit = 1.5 * maxUnitSpeed / 1000;
 
 // A session survives socket replacement; sequence numbers make retries idempotent.

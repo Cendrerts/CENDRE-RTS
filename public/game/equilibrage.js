@@ -22,6 +22,13 @@ export const TOWER_BOOSTS = Object.freeze({
 export const NEUTRAL_DAMAGE_MULTIPLIER = 2;
 export const BRAZIER_DAMAGE_MULTIPLIER = 2;
 
+// Gabarit par rang pour les unités sans sprite, taille ou rayons explicites.
+const tierTypes = { 1: 'commis', 2: 'knight', 3: 'archer', 4: 'mage' };
+
+export function unitTemplate(type, stats) {
+  return tierTypes[stats?.tier] ?? type;
+}
+
 export const MOVING_RADII = Object.freeze({
   commis: 9,
   archer: 10,
