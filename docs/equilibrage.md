@@ -6,6 +6,10 @@ Les chemins sont relatifs à `public/game/`. Dans un nom, l’astérisque désig
 | --- | --- | --- |
 | PV | `cooks-config.js` / `rats-config.js` | `unites.*.hp` |
 | Dégâts par coup | `cooks-config.js` / `rats-config.js` | `unites.*.damage` |
+| Unité lourde si vrai, légère par défaut pour les joueurs | `cooks-config.js` / `rats-config.js` | `unites.hero.lourd` |
+| Garde-Manger et Chef de Brigade lourds | `cooks-config.js` | `unites.knight.lourd`, `unites.mage.lourd` |
+| Rouille, multiplicateur du coup direct contre les lourds | `rats-config.js` | `unites.archer.bonusLourd` |
+| Multiplicateur du coup direct contre les légers | `cooks-config.js` | `unites.archer.bonusLeger` |
 | Cadence (délai entre deux coups) | `cooks-config.js` / `rats-config.js` | `unites.*.rate` |
 | Vitesse (pixels par seconde) | `cooks-config.js` / `rats-config.js` | `unites.*.speed` |
 | Portée d’attaque | `cooks-config.js` / `rats-config.js` | `unites.*.range` |

@@ -188,7 +188,7 @@ input,select,textarea{font-size:16px!important}
 .attack-alert{position:fixed;z-index:30;width:48px;height:48px;min-width:48px;padding:0;border:2px solid #ff8a8a;border-radius:50%;background:#740c20e8;color:#ff6464;font-size:26px;touch-action:manipulation;box-shadow:0 0 12px #ff304d88}
 
 /* Pause and settings remain reachable with a thumb in landscape. */
-header .stats{margin-left:0}header #pause{margin-left:auto}
+header .stats{margin-left:0}header #feedback{margin-left:auto}
 header #netBadge {
   position: static;
   transform: none;

@@ -8,6 +8,7 @@ export const RatsGout = {
   themeVisuel: 'Déchets, rouille, ferraille et vert toxique',
   unites: {
     hero: {
+      lourd: true,
       id: 'hero',
       name: 'Roi-Rat',
       hp: 720,
@@ -47,6 +48,7 @@ export const RatsGout = {
       vision: 155,
     },
     archer: {
+      bonusLourd: 1.6,
       antiAir: true,
       id: 'rat_balance_dechets',
       tier: 3,

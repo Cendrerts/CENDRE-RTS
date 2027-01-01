@@ -34,7 +34,7 @@ assert.equal(murChaman.vainqueur, 'cuistots');
 assert.ok(Math.abs(murChaman.rubisGardes - 35) <= 1);
 const tireurs600 = references.find(duel => duel.cuistots === 'archer' && duel.rats === 'archer');
 assert.equal(tireurs600.vainqueur, 'cuistots');
-assert.ok(Math.abs(tireurs600.rubisGardes - 253) <= 1);
+assert.ok(Math.abs(tireurs600.rubisGardes - 323) <= 1);
 
 for (const combats of [resultats, references]) {
   const chefChaman = combats.find(duel => duel.cuistots === 'mage' && duel.rats === 'mage');
@@ -43,3 +43,16 @@ for (const combats of [resultats, references]) {
 const tireurChaman = references.find(duel => duel.cuistots === 'archer' && duel.rats === 'mage');
 assert.ok(tireurChaman.vainqueur === 'cuistots' ||
   (tireurChaman.vainqueur === 'rats' && tireurChaman.rubisGardes <= 600 * 0.4));
+
+const formations = mesurerBudget({ budgets: [600, 1200], paquet: true });
+assert.equal(formations.length, 4);
+for (const duel of formations) {
+  assert.deepEqual(duel.effectifs, [duel.budget / 75, duel.budget / 60]);
+  if (duel.formation === 'micro') {
+    assert.equal(duel.vainqueur, 'cuistots');
+  } else {
+    assert.equal(duel.formation, 'paquet');
+    assert.ok(duel.vainqueur === 'cuistots' ||
+      (duel.vainqueur === 'rats' && duel.rubisGardes <= duel.budget / 4));
+  }
+}
