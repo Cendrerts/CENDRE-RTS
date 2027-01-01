@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { SPELLS } from '../public/game/equilibrage.js';
+import { CendreSim as Sim } from '../public/game/sim.js';
 import { mesurerBudget } from '../scripts/duel-budget.mjs';
 
 const options = { budgets: [300] };
-const resultats = mesurerBudget(options);
+const banc = mesurerBudget({ budgets: [300, 600, 1200], plafond: true });
+assert.equal(banc.length, 52);
+// Empreinte des 52 lignes JSON sans compétences sur main avant #460.
+const empreinte = createHash('sha256');
+for (const duel of banc) {
+  empreinte.update(JSON.stringify(duel) + '\n');
+}
+assert.equal(empreinte.digest('hex'), 'deb6339cfcc05fecedc7e8ac565f0f8f83efc2cb2c9f4455044de2cea3432ee7');
+const resultats = banc.filter(duel => duel.budget === 300);
 assert.equal(resultats.length, 13);
 assert.deepEqual(mesurerBudget(options), resultats);
 
@@ -28,7 +39,7 @@ assert.equal(paires.size, 13);
 const tireurs = resultats.find(duel => duel.cuistots === 'archer' && duel.rats === 'archer');
 assert.deepEqual(tireurs.effectifs, [4, 6]);
 
-const references = mesurerBudget({ budgets: [600] });
+const references = banc.filter(duel => duel.budget === 600);
 const murChaman = references.find(duel => duel.cuistots === 'knight' && duel.rats === 'mage');
 assert.equal(murChaman.vainqueur, 'cuistots');
 assert.ok(Math.abs(murChaman.rubisGardes - 35) <= 1);
@@ -56,3 +67,43 @@ for (const duel of formations) {
       (duel.vainqueur === 'rats' && duel.rubisGardes <= duel.budget / 4));
   }
 }
+
+function mesurerAvecCompetences() {
+  const creer = Sim.create;
+  const lancer = Sim.castAbility;
+  const compteurs = [];
+  Sim.create = (...argumentsCreation) => {
+    compteurs.push({ shield: 0, groupHeal: 0 });
+    return creer(...argumentsCreation);
+  };
+  Sim.castAbility = (etat, equipe, commande) => {
+    const erreur = lancer(etat, equipe, commande);
+    if (erreur || equipe !== 0) return erreur;
+    const compte = compteurs.at(-1);
+    if (!Object.hasOwn(compte, commande.ability)) return erreur;
+    compte[commande.ability]++;
+    assert.equal(commande.ids.length, 1);
+    const lanceur = etat.units.find(unite => unite.id === commande.ids[0]);
+    const rayon = commande.ability === 'shield' ? 150 : SPELLS.groupHeal.radius;
+    assert.ok(etat.units.some(unite => {
+      if (unite.hp <= 0 || Math.hypot(unite.x - lanceur.x, unite.y - lanceur.y) > rayon) return false;
+      if (commande.ability === 'shield') return unite.team !== equipe;
+      return unite.team === equipe && unite.hp < unite.max;
+    }));
+    return erreur;
+  };
+  try {
+    const duels = mesurerBudget({ budgets: [600], competences: true });
+    assert.equal(compteurs.length, duels.length);
+    return duels.map((duel, index) => ({ ...duel, lancements: compteurs[index] }));
+  } finally {
+    Sim.create = creer;
+    Sim.castAbility = lancer;
+  }
+}
+
+const avecCompetences = mesurerAvecCompetences();
+assert.deepEqual(mesurerAvecCompetences(), avecCompetences);
+const contreEboueurs = avecCompetences.filter(duel => duel.rats === 'knight');
+assert.ok(contreEboueurs.find(duel => duel.cuistots === 'knight').lancements.shield > 0);
+assert.ok(contreEboueurs.find(duel => duel.cuistots === 'mage').lancements.groupHeal > 0);
