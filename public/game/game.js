@@ -3644,12 +3644,15 @@ function researchPage(title, options) {
   const items = Object.entries(options).map(([id, upgrade]) => {
     const current = levels.recherches.find((entry) => entry.id === id);
     const acquired = levels[upgrade.stat] >= upgrade.level;
+    const remaining = current?.readyAt == null
+      ? current?.remaining ?? upgrade.duration
+      : current.readyAt - state.time;
     return order(upgrade.name, { kind: current ? 'cancelResearch' : 'research', id }, {
       id: 'research-' + id,
       art: iconSvg(id),
       detail: current ? 'Annuler' : acquired ? 'Acquise' : undefined,
       reason: current ? null : Sim.researchBlockReason(state, player, id),
-      progress: current ? upgrade.duration - (current.readyAt - state.time) : undefined,
+      progress: current ? upgrade.duration - remaining : undefined,
       duration: upgrade.duration,
       card: {
         name: current ? `Annuler ${upgrade.name}` : upgrade.name,
