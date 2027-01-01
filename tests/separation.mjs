@@ -20,21 +20,32 @@ function tick(state) {
     assert(S.walk[Math.floor(unit.y / S.CELL) * S.COLS + Math.floor(unit.x / S.CELL)], 'Terrain praticable');
   }
 }
-function arrival() {
+function arrival(marching) {
   const state = group(12);
-  S.order(state, state.units.map((unit) => unit.id), 850, 1750);
+  S.order(state, state.units.map((unit) => unit.id), 850, 1750, null, marching);
+  const slots = state.units.map(unit => unit.path.at(-1));
   for (let step = 0; step < 500; step++) tick(state);
   assert.equal(state.units.length, 12);
   for (const [index, unit] of state.units.entries()) {
     assert.equal(unit.path.length, 0, 'Arrivée effective');
-    assert(Math.hypot(unit.x - 850, unit.y - 1750) < 80);
+    const distance = Math.hypot(unit.x - 850, unit.y - 1750);
+    if (marching) {
+      // Les rangs extérieurs sont désormais à quatre cases sur chaque axe.
+      assert(distance <= Math.hypot(4 * S.CELL, 4 * S.CELL));
+      const slot = slots[index];
+      assert(Math.hypot(unit.x - slot.x, unit.y - slot.y) < 2 * S.RESTING_RADII.knight);
+    } else {
+      assert(distance < 80);
+    }
     for (const other of state.units.slice(index + 1)) {
       assert(Math.hypot(unit.x - other.x, unit.y - other.y) >= 14);
     }
   }
   return state;
 }
-assert.deepEqual(arrival(), arrival(), 'Simulation déterministe');
+for (const marching of [true, false]) {
+  assert.deepEqual(arrival(marching), arrival(marching), 'Simulation déterministe');
+}
 
 function pathLength(x, y, path) {
   let length = 0;

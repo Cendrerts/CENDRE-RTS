@@ -1,12 +1,10 @@
-import { unitTemplate } from './equilibrage.js';
-
-const sizes = { commis: 34, knight: 46, archer: 52, mage: 49, hero: 46 * 1.3 };
+import { unitTemplate, spriteSize } from './equilibrage.js';
 
 export function unitAppearance(type, stats) {
   const template = unitTemplate(type, stats);
   return {
     sprite: stats?.sprite ?? (type === 'hero' ? 'knight' : template),
-    taille: stats?.taille ?? sizes[template] ?? sizes.knight,
+    taille: spriteSize(type, stats),
   };
 }
 

@@ -36,7 +36,8 @@ function groupTrial(type, count, dodge) {
   const group = Array.from({ length: count }, (_, i) => spawn(type, 0, 1700, 1000 + i * 26));
   const ids = group.map(unit => unit.id);
   caster.x = 2400;
-  Sim.order(state, ids, 2010, 1110);
+  // Rassembler les cibles en formation de combat compacte avant le signal.
+  Sim.order(state, ids, 2010, 1110, null, false);
   advance(state, 140);
   Sim.hold(state, 0, ids);
   const center = axis => group.reduce((sum, unit) => sum + unit[axis], 0) / count;

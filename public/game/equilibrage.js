@@ -25,6 +25,12 @@ export const BRAZIER_DAMAGE_MULTIPLIER = 2;
 // Gabarit par rang pour les unités sans sprite, taille ou rayons explicites.
 const tierTypes = { 1: 'commis', 2: 'knight', 3: 'archer', 4: 'mage' };
 
+const sizes = { commis: 34, knight: 46, archer: 52, mage: 49, hero: 46 * 1.3 };
+
+export function spriteSize(type, stats) {
+  return stats?.taille ?? sizes[unitTemplate(type, stats)] ?? sizes.knight;
+}
+
 export function unitTemplate(type, stats) {
   return tierTypes[stats?.tier] ?? type;
 }
