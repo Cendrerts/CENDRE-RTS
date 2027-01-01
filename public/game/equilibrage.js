@@ -1,3 +1,4 @@
+import { RatsGout } from './rats-config.js';
 import { BrigadeCuisine } from './cooks-config.js';
 
 export const REGEN = Object.freeze({ delay: 5, ratePerSecond: 0.02 });
@@ -156,5 +157,44 @@ export const SPELLS = Object.freeze({
 // portee, preavis, recharge, rechargeEquipe, recherche?, effet, rayon, angle? }.
 // cible : soi, unite ou point. Pour un cône, angle est l'ouverture totale en degrés.
 // effet : { type: 'degats', montant } ou { type: 'statut', statut, duree }
-// avec statut 'ralentissement' ou 'poison'. Temps en secondes, distances en pixels monde.
-export const CAPACITES = [];
+// pour les effets hostiles. Temps en secondes, distances en pixels monde.
+function capaciteAlliee(id, effet) {
+  const sort = SPELLS[id];
+  return {
+    id,
+    nom: sort.name,
+    unite: { type: sort.unit, faction: 'cuistots' },
+    famille: 'soutien',
+    cible: 'soi',
+    portee: 0,
+    rayon: sort.radius ?? 0,
+    preavis: 0,
+    recharge: sort.cooldown,
+    rechargeEquipe: false,
+    recherche: sort.research,
+    effet: { ...effet, duree: sort.effectDuration },
+  };
+}
+
+export const CAPACITES = [
+  capaciteAlliee('groupHeal', { type: 'soin', montant: SPELLS.groupHeal.healing }),
+  capaciteAlliee('shield', { type: 'bouclier', multiplicateur: SPELLS.shield.damageMultiplier }),
+  {
+    id: 'ralentissement',
+    nom: SPELLS.ralentissement.name,
+    unite: { type: 'mage', faction: 'rats' },
+    famille: 'sort',
+    cible: 'unite',
+    portee: RatsGout.unites.mage.range,
+    rayon: 0,
+    preavis: 0,
+    recharge: SPELLS.ralentissement.cooldown,
+    rechargeEquipe: true,
+    effet: {
+      type: 'statut',
+      statut: 'ralentissement',
+      duree: SPELLS.ralentissement.effectDuration,
+      multiplicateur: SPELLS.ralentissement.speedMultiplier,
+    },
+  },
+];

@@ -44,7 +44,11 @@ function volley(state, shamans, targets, spells = []) {
     shaman.cool = 100;
     if (!targets[index]) continue;
     for (const spell of spells) {
-      command(state, rats, { kind: 'castSpell', spell, casterIds: [shaman.id], targetId: targets[index].id });
+      const cast = () => command(state, rats, {
+        kind: 'castSpell', spell, casterIds: [shaman.id], targetId: targets[index].id,
+      });
+      if (spell === 'ralentissement' && index > 0) assert.throws(cast, /Recharge/);
+      else cast();
     }
   }
 }
@@ -103,8 +107,8 @@ near(guard.slowUntil - fight.time, 4, 0.0001);
 assert.equal(neighbour.slowUntil, undefined);
 const initialSlow = guard.slowUntil;
 advance(fight, 0.2);
-volley(fight, [otherShaman], [guard], ['ralentissement']);
-assert(guard.slowUntil > initialSlow, 'Un deuxième Chaman rafraîchit le ralentissement.');
+assert.throws(() => volley(fight, [otherShaman], [guard], ['ralentissement']), /Recharge/);
+assert.equal(guard.slowUntil, initialSlow);
 assert.equal(guard.poisonUntil, undefined);
 
 const moving = arena();
@@ -163,7 +167,8 @@ for (const team of [rats, cooks]) {
   assert.equal(publicVictim.slowUntil, victim.slowUntil);
   assert(!Object.hasOwn(publicVictim, 'poisonSource'));
   const visibleCaster = snapshot.units.find(({ id }) => id === casters[0].id);
-  assert.equal(Object.hasOwn(visibleCaster, 'slowReadyAt'), team === rats);
+  assert.equal(visibleCaster.slowReadyAt, undefined);
+  assert.equal(snapshot.teamAbilityReadyAt?.[rats]?.ralentissement, team === rats ? venom.teamAbilityReadyAt[rats].ralentissement : undefined);
   assert.equal(Object.hasOwn(visibleCaster, 'poisonReadyAt'), team === rats);
 }
 advance(restored, 3);
@@ -185,7 +190,7 @@ const shamans = [800, 900, 1000, 1100].map((y) => addUnit(parallel, 'mage', rats
 const targets = shamans.map(({ y }) => addUnit(parallel, 'commis', cooks, 950, y));
 volley(parallel, shamans, targets, ['ralentissement', 'poison']);
 for (const target of targets) {
-  assert(target.slowUntil > parallel.time);
+  assert.equal(target.slowUntil > parallel.time, target === targets[0]);
   assert(target.poisonUntil > parallel.time);
 }
 const freshTarget = addUnit(parallel, 'knight', cooks, 950, 750);

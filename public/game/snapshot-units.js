@@ -2,6 +2,7 @@ export const PRIVATE_UNIT_ABILITY_FIELDS = Object.freeze(['groupHealReadyAt', 's
 
 export function restorePrivateAbilities(state, previous) {
   state.upgrades = previous.upgrades;
+  if (previous.teamAbilityReadyAt) state.teamAbilityReadyAt = previous.teamAbilityReadyAt;
   const units = new Map(previous.units.map((unit) => [unit.id, unit]));
   for (const unit of state.units) {
     const before = units.get(unit.id);

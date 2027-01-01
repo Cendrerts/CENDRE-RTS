@@ -171,15 +171,14 @@ function launch(ctx, effect, unit, units, x, y, scale, range) {
   if (effect.age < 0.18) {
     const poison = effect.color === poisonColor;
     const source = poison ? unit.poisonSource?.id : undefined;
-    const readyAt = effect.end - effect.duration + (poison ? SPELLS.poison : SPELLS.ralentissement).cooldown;
+    const poisonReadyAt = effect.end - effect.duration + SPELLS.poison.cooldown;
     let caster;
     let nearest = range + 10;
     for (let i = 0; i < units.length; i++) {
       const mage = units[i];
       if (mage.type !== 'mage' || mage.team === unit.team) continue;
       if (source != null && mage.id !== source) continue;
-      const cooldown = poison ? mage.poisonReadyAt : mage.slowReadyAt;
-      if (cooldown != null && Math.abs(cooldown - readyAt) > 0.001) continue;
+      if (poison && mage.poisonReadyAt != null && Math.abs(mage.poisonReadyAt - poisonReadyAt) > 0.001) continue;
       const distance = Math.hypot(mage.x - unit.x, mage.y - unit.y);
       if (distance > nearest) continue;
       nearest = distance;

@@ -1896,9 +1896,22 @@ function setScavenge(s, team, ids, enabled) {
     }
   }
 }
-function abilityStatus(s, team, { ability, ids, x, y, targetId }) {
+function abilityStatus(s, team, { ability, ids, x, y, targetId }, family) {
   if (s.winner !== null) return { reason: 'La partie est terminée.' };
   const def = CAPACITES.find(entry => entry.id === ability);
+  const poison = family === 'sort' && ability === 'poison';
+  if (family === 'soutien' && def?.famille !== family) return { reason: 'Capacité inconnue.' };
+  if (family === 'sort' && !poison && def?.famille !== family) return { reason: 'Sort indisponible' };
+  if (def?.famille === 'soutien') return supportStatus(s, team, def, ids);
+  if (def?.famille === 'sort' || poison) {
+    const { ready, targets, reason, readyAt, remaining } = spellStatus(s, team, ability, ids);
+    if (!ready.length) return { reason, readyAt, remaining };
+    const target = targets.find(unit => unit.id === targetId);
+    if (!target) return { reason: 'Cible invalide' };
+    const caster = closestCaster(ready, target);
+    const shape = { x: target.x, y: target.y, radius: 0, halfAngle: Math.PI };
+    return { reason: null, caster, target, shape, def };
+  }
   if (!def || def.unite.faction !== factionOf(s, team)) return { reason: 'Capacité indisponible.' };
   if (def.recherche) {
     const research = RESEARCHES[def.recherche];
@@ -1923,8 +1936,7 @@ function abilityStatus(s, team, { ability, ids, x, y, targetId }) {
     if (unit.team !== team || unit.hp <= 0 || unit.type !== def.unite.type || !selected.has(unit.id)) continue;
     const distance = def.cible === 'soi' ? 0 : Math.hypot(x - unit.x, y - unit.y);
     if (distance > def.portee) continue;
-    const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[team] : unit.abilityReadyAt;
-    const available = Math.max(cooldowns?.[ability] ?? 0, unit.casting?.end ?? 0);
+    const available = abilityReadyAt(s, unit, def);
     readyAt = Math.min(readyAt, available);
     if (available > s.time + 1e-9 || distance >= nearest) continue;
     caster = unit;
@@ -1968,9 +1980,43 @@ function abilitySignals(s, team) {
   return signals;
 }
 
-function castAbility(s, team, command) {
-  const { reason, caster, shape, def } = abilityStatus(s, team, command);
+function castAbility(s, team, command, { preview = false, family } = {}) {
+  const status = abilityStatus(s, team, command, family);
+  const { reason, caster, shape, def, target } = status;
+  if (preview && status.readyAt != null) {
+    return { reason, readyAt: status.readyAt, remaining: status.remaining };
+  }
+  if (preview) return { reason };
   if (reason) return reason;
+  if (target) {
+    approachSpellTarget(s, caster, target, command.ability, def?.portee);
+    return null;
+  }
+  if (def.famille === 'soutien') {
+    for (const source of status.casters) {
+      startAbilityCooldown(s, source, def);
+      resolveSupport(s, source, status.allies, def);
+    }
+    return null;
+  }
+  startAbilityCooldown(s, caster, def);
+  caster.casting = { shape, start: s.time, end: s.time + def.preavis, effect: def.effet };
+  if (!def.preavis) resolveAbility(s, caster);
+  return null;
+}
+
+function abilityReadyAt(s, unit, def) {
+  if (def.famille === 'soutien') return unit[def.id + 'ReadyAt'] ?? 0;
+  const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[unit.team] : unit.abilityReadyAt;
+  return Math.max(cooldowns?.[def.id] ?? 0, unit.casting?.end ?? 0);
+}
+
+function startAbilityCooldown(s, caster, def) {
+  const team = caster.team;
+  if (def.famille === 'soutien') {
+    caster[def.id + 'ReadyAt'] = s.time + def.recharge;
+    return;
+  }
   let cooldowns;
   if (def.rechargeEquipe) {
     s.teamAbilityReadyAt ??= {};
@@ -1981,9 +2027,6 @@ function castAbility(s, team, command) {
     cooldowns = caster.abilityReadyAt;
   }
   cooldowns[def.id] = s.time + def.recharge;
-  caster.casting = { shape, start: s.time, end: s.time + def.preavis, effect: def.effet };
-  if (!def.preavis) resolveAbility(s, caster);
-  return null;
 }
 
 function resolveAbility(s, caster) {
@@ -1991,55 +2034,60 @@ function resolveAbility(s, caster) {
   delete caster.casting;
   for (const enemy of s.units) {
     if (enemy.team === caster.team || enemy.hp <= 0 || !inAbilityShape(shape, enemy)) continue;
-    if (effect.type === 'degats') {
-      applyDamage(s, enemy, effect.montant, caster, s.time, 'ability');
-    } else if (effect.statut === 'ralentissement') {
-      enemy.slowUntil = Math.max(enemy.slowUntil ?? 0, s.time + effect.duree);
-    } else if (effect.statut === 'poison' && (enemy.poisonUntil ?? 0) < s.time + effect.duree) {
-      enemy.poisonUntil = s.time + effect.duree;
-      enemy.poisonFrom = s.time;
-      enemy.poisonSource = { id: caster.id, team: caster.team };
-    }
+    applyAbilityEffect(s, caster, enemy, effect);
   }
 }
 
-function unitAbility(s, team, kind, ids, { preview = false } = {}) {
-  if (s.winner !== null) return { reason: 'La partie est terminée.' };
-  if (kind !== 'groupHeal' && kind !== 'shield') return { reason: 'Capacité inconnue.' };
-  const ability = SPELLS[kind];
-  if (!isCooks(s, team)) return { reason: 'Capacité réservée aux Cuistots-Furieux.' };
-  const selectedIds = new Set(ids);
-  const allies = s.units.filter((unit) => unit.team === team && unit.hp > 0);
-  const casters = allies.filter((unit) => unit.type === ability.unit && selectedIds.has(unit.id));
-  if (!casters.length) return { reason: `Sélectionnez : ${stats(ability.unit, team, s).name}.` };
+function applyAbilityEffect(s, caster, enemy, effect) {
+  if (effect.type === 'degats') {
+    applyDamage(s, enemy, effect.montant, caster, s.time, 'ability');
+  } else if (effect.statut === 'ralentissement') {
+    enemy.slowUntil = Math.max(enemy.slowUntil ?? 0, s.time + effect.duree);
+  } else if (effect.statut === 'poison' && (enemy.poisonUntil ?? 0) < s.time + effect.duree) {
+    enemy.poisonUntil = s.time + effect.duree;
+    enemy.poisonFrom = s.time;
+    enemy.poisonSource = { id: caster.id, team: caster.team };
+  }
+}
 
-  const cooldownKey = kind === 'shield' ? 'shieldReadyAt' : 'groupHealReadyAt';
-  const readyAt = Math.min(...casters.map((unit) => unit[cooldownKey] ?? 0));
-  const remaining = Math.max(0, Math.ceil(readyAt - s.time - 1e-9));
-  if (ability.research) {
-    const research = RESEARCHES[ability.research];
+function unitAbility(s, team, ability, ids, options) {
+  const result = castAbility(s, team, { ability, ids }, { family: 'soutien', preview: options?.preview });
+  return options?.preview ? result : { reason: result };
+}
+
+function supportStatus(s, team, def, ids) {
+  if (!isCooks(s, team)) return { reason: 'Capacité réservée aux Cuistots-Furieux.' };
+  const selected = new Set(ids);
+  const allies = s.units.filter(unit => unit.team === team && unit.hp > 0);
+  const sources = allies.filter(unit => unit.type === def.unite.type && selected.has(unit.id));
+  if (!sources.length) return { reason: `Sélectionnez : ${stats(def.unite.type, team, s).name}.` };
+  if (def.recherche) {
+    const research = RESEARCHES[def.recherche];
     if (!(s.upgrades[team][research.stat] >= research.level)) return { reason: 'Recherche Bouclier requise.' };
   }
-  if (remaining) return { readyAt, remaining, reason: `${ability.name} dans ${remaining} s` };
-  if (preview) return { readyAt, remaining, reason: null };
+  const available = unit => abilityReadyAt(s, unit, def);
+  const readyAt = Math.min(...sources.map(available));
+  const remaining = Math.max(0, Math.ceil(readyAt - s.time - 1e-9));
+  if (remaining) return { readyAt, remaining, reason: `${def.nom} dans ${remaining} s` };
+  const casters = sources.filter(unit => available(unit) <= s.time + 1e-9);
+  const caster = casters[0];
+  const shape = { x: caster.x, y: caster.y, radius: def.rayon, halfAngle: Math.PI };
+  return { reason: null, readyAt, remaining, def, allies, casters, caster, shape };
+}
 
-  const until = s.time + ability.effectDuration;
-  const healRate = SPELLS.groupHeal.healing / SPELLS.groupHeal.effectDuration;
-  for (const caster of casters) {
-    if ((caster[cooldownKey] ?? 0) > s.time + 1e-9) continue;
-    caster[cooldownKey] = s.time + ability.cooldown;
-    if (kind === 'shield') {
-      caster.shieldUntil = until;
-      continue;
-    }
-    for (const ally of allies) {
-      if (distanceSquared(caster, ally) > ability.radius ** 2) continue;
-      if (ally.healUntil > s.time && ally.healRate > healRate) continue;
-      ally.healUntil = until;
-      ally.healRate = healRate;
-    }
+function resolveSupport(s, caster, allies, def) {
+  const until = s.time + def.effet.duree;
+  if (def.effet.type === 'bouclier') {
+    caster.shieldUntil = until;
+    return;
   }
-  return { reason: null };
+  const healRate = def.effet.montant / def.effet.duree;
+  for (const ally of allies) {
+    if (distanceSquared(caster, ally) > def.rayon ** 2) continue;
+    if (ally.healUntil > s.time && ally.healRate > healRate) continue;
+    ally.healUntil = until;
+    ally.healRate = healRate;
+  }
 }
 
 function tickGroupHeal(unit, time, dt) {
@@ -2057,14 +2105,18 @@ function tickGroupHeal(unit, time, dt) {
 
 function spellStatus(s, team, spell, casterIds) {
   const ready = [];
-  if (!isRats(s, team) || (spell !== 'poison' && spell !== 'ralentissement')) {
+  const def = CAPACITES.find(entry => entry.id === spell);
+  if (!isRats(s, team) || (spell !== 'poison' && def?.famille !== 'sort')) {
     return { ready, reason: 'Sort indisponible' };
   }
   if (spell === 'poison' && !(s.upgrades[team][spell] >= SPELLS[spell].level)) {
     return { ready, reason: "Recherche à l'Autel" };
   }
   const ids = new Set(Array.isArray(casterIds) ? casterIds : []);
-  const field = spell === 'poison' ? 'poisonReadyAt' : 'slowReadyAt';
+  const shared = def?.rechargeEquipe;
+  if (shared && s.units.some(unit => unit.team === team && unit.hp > 0 && unit.pendingSpell === spell)) {
+    return { ready, reason: 'Lancement en cours' };
+  }
   let readyAt = Infinity;
   let approaching = false;
   for (const unit of s.units) {
@@ -2073,7 +2125,7 @@ function spellStatus(s, team, spell, casterIds) {
       approaching = true;
       continue;
     }
-    const time = unit[field] ?? 0;
+    const time = def ? abilityReadyAt(s, unit, def) : unit.poisonReadyAt ?? 0;
     if (time <= s.time + 1e-9) ready.push(unit);
     readyAt = Math.min(time, readyAt);
   }
@@ -2091,34 +2143,33 @@ function closestCaster(ready, target) {
 }
 
 function castSpell(s, team, { spell, casterIds, targetId }) {
-  if (s.winner !== null) return 'La partie est terminée.';
-  const { ready, targets, reason } = spellStatus(s, team, spell, casterIds);
-  if (!ready.length) return reason;
-  const target = targets.find((unit) => unit.id === targetId);
-  if (!target) return 'Cible invalide';
-  const caster = closestCaster(ready, target);
+  return castAbility(s, team, { ability: spell, ids: casterIds, targetId }, { family: 'sort' });
+}
+
+function approachSpellTarget(s, caster, target, spell, range) {
   cancelDevour(caster);
   resetUnitOrder(caster, target, false, null);
   caster.path = [];
   caster.pendingSpell = spell;
-  if (distanceSquared(caster, target) <= stats(caster.type, team, s).range ** 2) {
+  if (distanceSquared(caster, target) <= (range ?? stats(caster.type, caster.team, s).range) ** 2) {
     releaseSpell(s, caster, target);
   }
-  return null;
 }
 
 function releaseSpell(s, caster, target) {
   const spell = caster.pendingSpell;
   delete caster.pendingSpell;
-  const { cooldown, effectDuration } = SPELLS[spell];
   if (spell === 'poison') {
+    const { cooldown, effectDuration } = SPELLS.poison;
     caster.poisonReadyAt = s.time + cooldown;
     delete target.poisonFrom;
     target.poisonUntil = s.time + effectDuration;
     target.poisonSource = { id: caster.id, team: caster.team };
   } else {
-    caster.slowReadyAt = s.time + cooldown;
-    target.slowUntil = s.time + effectDuration;
+    const def = CAPACITES.find(entry => entry.id === spell);
+    if (!def || abilityReadyAt(s, caster, def) > s.time + 1e-9) return;
+    startAbilityCooldown(s, caster, def);
+    applyAbilityEffect(s, caster, target, def.effet);
   }
 }
 
