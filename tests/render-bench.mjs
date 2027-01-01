@@ -73,6 +73,26 @@ explored[1] = 0;
 visible[1] = 0;
 assert(cache.updateFog(context, visible, explored, 2));
 
+const fixedState = {
+  units: [
+    { y: 20, team: 0 },
+    { y: 10, team: 0 },
+    { y: 20, team: 1 },
+    { y: 20, team: 0 },
+  ],
+};
+function visibleToTeam(state, player, unit) {
+  return unit.team === player;
+}
+const expected = fixedState.units.filter((unit) => visibleToTeam(fixedState, 0, unit)).sort((a, b) => a.y - b.y);
+const drawList = prepareDrawList(fixedState, 0, visibleToTeam);
+assert.equal(drawList.length, expected.length);
+for (let index = 0; index < expected.length; index++) {
+  assert.strictEqual(drawList[index], expected[index]);
+}
+assert.strictEqual(prepareDrawList(fixedState, 1, visibleToTeam), drawList);
+assert.deepEqual(drawList, [fixedState.units[2]]);
+
 const state = combatScenario(Sim);
 const health = state.units.reduce((sum, unit) => sum + unit.hp, 0);
 for (let frame = 0; frame < 120; frame++) Sim.tick(state, 1 / 60);

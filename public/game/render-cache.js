@@ -90,6 +90,27 @@ export function createRenderCache(createCanvas) {
   };
 }
 
+const drawList = [];
+
+function compareUnitY(a, b) {
+  if (a.y < b.y) return -1;
+  if (a.y > b.y) return 1;
+  return 0;
+}
+
+// La liste reste valide jusqu'au prochain appel à prepareDrawList.
 export function prepareDrawList(state, player, canSee) {
-  return state.units.filter((unit) => canSee(state, player, unit)).sort((a, b) => a.y - b.y);
+  drawList.length = 0;
+  // Réserver la taille maximale évite les agrandissements successifs de push.
+  drawList.length = state.units.length;
+  let visibleCount = 0;
+  for (let index = 0; index < state.units.length; index++) {
+    const unit = state.units[index];
+    if (canSee(state, player, unit)) {
+      drawList[visibleCount] = unit;
+      visibleCount++;
+    }
+  }
+  drawList.length = visibleCount;
+  return drawList.sort(compareUnitY);
 }
