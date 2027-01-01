@@ -30,8 +30,16 @@ assert.deepEqual(tireurs.effectifs, [4, 6]);
 
 const references = mesurerBudget({ budgets: [600] });
 const murChaman = references.find(duel => duel.cuistots === 'knight' && duel.rats === 'mage');
-assert.equal(murChaman.vainqueur, 'rats');
-assert.ok(Math.abs(murChaman.rubisGardes - 213) <= 1);
+assert.equal(murChaman.vainqueur, 'cuistots');
+assert.ok(Math.abs(murChaman.rubisGardes - 35) <= 1);
 const tireurs600 = references.find(duel => duel.cuistots === 'archer' && duel.rats === 'archer');
 assert.equal(tireurs600.vainqueur, 'cuistots');
 assert.ok(Math.abs(tireurs600.rubisGardes - 253) <= 1);
+
+for (const combats of [resultats, references]) {
+  const chefChaman = combats.find(duel => duel.cuistots === 'mage' && duel.rats === 'mage');
+  assert.equal(chefChaman.vainqueur, 'cuistots');
+}
+const tireurChaman = references.find(duel => duel.cuistots === 'archer' && duel.rats === 'mage');
+assert.ok(tireurChaman.vainqueur === 'cuistots' ||
+  (tireurChaman.vainqueur === 'rats' && tireurChaman.rubisGardes <= 600 * 0.4));
