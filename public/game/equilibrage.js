@@ -158,11 +158,12 @@ export const SPELLS = Object.freeze({
 // cible : soi, unite ou point. Pour un cône, angle est l'ouverture totale en degrés.
 // effet : { type: 'degats', montant } ou { type: 'statut', statut, duree }
 // pour les effets hostiles. Temps en secondes, distances en pixels monde.
-function capaciteAlliee(id, effet) {
+function capaciteAlliee(id, icone, effet) {
   const sort = SPELLS[id];
   return {
     id,
     nom: sort.name,
+    icone,
     unite: { type: sort.unit, faction: 'cuistots' },
     famille: 'soutien',
     cible: 'soi',
@@ -177,10 +178,11 @@ function capaciteAlliee(id, effet) {
 }
 
 export const CAPACITES = [
-  capaciteAlliee('groupHeal', { type: 'soin', montant: SPELLS.groupHeal.healing }),
-  capaciteAlliee('shield', { type: 'bouclier', multiplicateur: SPELLS.shield.damageMultiplier }),
+  capaciteAlliee('groupHeal', 'groupHeal', { type: 'soin', montant: SPELLS.groupHeal.healing }),
+  capaciteAlliee('shield', 'bouclier', { type: 'bouclier', multiplicateur: SPELLS.shield.damageMultiplier }),
   {
     id: 'ralentissement',
+    icone: 'ralentissement',
     nom: SPELLS.ralentissement.name,
     unite: { type: 'mage', faction: 'rats' },
     famille: 'sort',
@@ -199,6 +201,7 @@ export const CAPACITES = [
   },
   {
     id: 'poison',
+    icone: 'poison',
     nom: SPELLS.poison.name,
     unite: { type: 'mage', faction: 'rats' },
     famille: 'zone',

@@ -2013,14 +2013,14 @@ function castAbility(s, team, command, { preview = false, family } = {}) {
 }
 
 function abilityReadyAt(s, unit, def) {
-  if (def.famille === 'soutien') return unit[def.id + 'ReadyAt'] ?? 0;
+  if (def.famille === 'soutien' && !def.rechargeEquipe) return unit[def.id + 'ReadyAt'] ?? 0;
   const cooldowns = def.rechargeEquipe ? s.teamAbilityReadyAt?.[unit.team] : unit.abilityReadyAt;
   return Math.max(cooldowns?.[def.id] ?? 0, unit.casting?.end ?? 0);
 }
 
 function startAbilityCooldown(s, caster, def) {
   const team = caster.team;
-  if (def.famille === 'soutien') {
+  if (def.famille === 'soutien' && !def.rechargeEquipe) {
     caster[def.id + 'ReadyAt'] = s.time + def.recharge;
     return;
   }
@@ -2113,7 +2113,7 @@ function tickGroupHeal(unit, time, dt) {
 function spellStatus(s, team, spell, casterIds) {
   const ready = [];
   const def = CAPACITES.find(entry => entry.id === spell);
-  if (!def || (def.cible !== 'point' && def.famille !== 'sort') || def.unite.faction !== factionOf(s, team)) {
+  if (!def || (def.cible !== 'point' && def.cible !== 'unite') || def.unite.faction !== factionOf(s, team)) {
     return { ready, reason: 'Sort indisponible' };
   }
   const research = RESEARCHES[def.recherche];
@@ -2167,8 +2167,7 @@ function approachSpellTarget(s, caster, target, spell, range) {
 function releaseSpell(s, caster, target) {
   const spell = caster.pendingSpell;
   delete caster.pendingSpell;
-  if (spell !== 'ralentissement') return;
-  const def = CAPACITES.find(entry => entry.id === spell);
+  const def = CAPACITES.find(entry => entry.id === spell && entry.famille === 'sort');
   if (!def || abilityReadyAt(s, caster, def) > s.time + 1e-9) return;
   startAbilityCooldown(s, caster, def);
   applyAbilityEffect(s, caster, target, def.effet);

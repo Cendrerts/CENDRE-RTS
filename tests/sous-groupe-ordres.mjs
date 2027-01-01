@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { command } from '../lib/match.mjs';
 import { CendreSim as Sim } from '../public/game/sim.js';
-import { bindActionCard } from '../public/game/action-cards.js';
+import { abilityCard, bindActionCard } from '../public/game/action-cards.js';
 import { finishDeckGesture, trackDeckMovement } from '../public/game/deck-gesture.js';
 import { orderIds } from '../public/game/selection.js';
 import { createControlGroups, assignGroup } from '../public/game/control-groups.js';
@@ -58,7 +58,7 @@ const ui = vm.createContext({
   Sim, SPELLS, CAPACITES, orderIds, selected, state: rats, player: 0, activeUnitType: null,
   running: true, paused: false, net: true, scale: 1, buildGhost: null,
   spellArmed: null, rallyArmed: false, attackMoveArmed: false, patrolArmed: false, queueArmed: false,
-  attackCard: {}, spellResearchEffects: {}, groupHealCard: {}, shieldCard: {},
+  attackCard: {}, abilityCard,
   fieldDoubleTap: { reset() {} },
   world: (point) => point,
   motion: { position: (unit) => unit },
@@ -79,7 +79,7 @@ const ui = vm.createContext({
   updateUI() {},
   notify() {},
 });
-const handlers = ['handleFieldPointer', 'updateSpellPointer', 'pointAbility', 'aimedPoint', 'pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'aimedEnemy', 'handleFieldTap',
+const handlers = ['handleFieldPointer', 'updateSpellPointer', 'aimedAbility', 'aimedPoint', 'pruneSelection', 'replaceSelection', 'currentOrderIds', 'showUnitType', 'aimedEnemy', 'handleFieldTap',
   'extraOrders', 'spellControl', 'unitActions', 'panelCommand', 'unitAbilityControl', 'cooldownProgress'];
 const controls = source.slice(source.indexOf('const control = '), source.indexOf('const page = '));
 const holdHandler = source.slice(source.indexOf("$('#hold').onclick"), source.indexOf('function applySettings('));

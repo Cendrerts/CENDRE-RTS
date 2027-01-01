@@ -422,7 +422,9 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   font-size: clamp(9px, 1.5vw, 13px);
 }
 
-#contextGrid #shieldAction:has(progress) .hud-label {
+#contextGrid button[data-action-tone="ability"]:has(progress) .hud-label,
+#contextGrid #groupHealAction .hud-label {
+  white-space: normal;
   font-size: 9px;
 }
 
@@ -748,8 +750,21 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
   font-size: 9px;
 }
 
-#contextGrid #ralentissementAction:has(progress) .hud-label {
-  white-space: normal;
+#contextGrid button[data-action-tone="ability"] progress {
+  clip-path: inset(50%);
+}
+
+#contextGrid button[data-action-tone="ability"]:has(progress)::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(#f4ce7e var(--cooldown), #152033 0);
+  mask: radial-gradient(transparent 4px, black 5px);
+  pointer-events: none;
 }
 
 .spell-count {
@@ -765,10 +780,6 @@ header #dishStatus, #netBadge, #towerStatus, .camera, #combatActions, #squadTool
 
 #tacticalDeck #contextGrid button[data-refused]:has(.spell-count) {
   filter: grayscale(1);
-}
-
-#contextGrid #ralentissementAction:has(progress) {
-  padding-bottom: 5px;
 }
 
 body:not(.playing) #performanceDisplay {
