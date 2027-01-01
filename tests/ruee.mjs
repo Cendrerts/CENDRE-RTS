@@ -21,6 +21,23 @@ function arena() {
 }
 
 {
+  const { state, spawn, rush } = arena();
+  const rats = [spawn('knight', 1, 1810, 1090), spawn('knight', 1, 1810, 1130)];
+  state.visible[0].fill(0);
+  assert.equal(rush(rats, 2121), null);
+  assert.equal(Sim.abilitySignals(state, 0).length, 0);
+  assert.equal(Sim.abilitySignals(state, 1).length, 1);
+  assert.equal(Sim.abilitySignals(state).length, 1);
+
+  const row = Math.floor(1110 / Sim.CELL) * Sim.COLS;
+  for (const x of [2121, 1950, 1810]) {
+    state.visible[0].fill(0);
+    state.visible[0][row + Math.floor(x / Sim.CELL)] = 1;
+    assert.equal(Sim.abilitySignals(state, 0).length, 1);
+  }
+}
+
+{
   const { state, spawn, advance, rush } = arena();
   const rats = [];
   for (let i = 0; i < 6; i++) {
@@ -28,6 +45,7 @@ function arena() {
     rats.push(spawn('knight', 1, 1810, y));
     spawn('archer', 0, 2110, y);
   }
+  Sim.visibility(state);
   const reserve = spawn('knight', 1, 1770, 1050);
   const positions = () => rats.map(({ x, y }) => [x, y]);
   const start = positions();
@@ -83,7 +101,7 @@ for (const [type, radius] of [['knight', 50], ['archer', 30]]) {
   advance(10);
   Sim.order(state, [first.id], 1610, 1110);
   third.hp = 0;
-  const [signal] = Sim.abilitySignals(state, 0);
+  const [signal] = Sim.abilitySignals(state);
   assert.equal(signal.shape.y, second.y);
   assert.ok(signal.shape.arrow.x < Sim.W);
   advance(23);
