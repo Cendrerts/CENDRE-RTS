@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const selector = fileURLToPath(new URL('../scripts/autopilot-logic.jq', import.meta.url));
 
 function issue(number, fields = {}) {
-  return { number, state: 'open', labels: [], body: null, ...fields };
+  return { number, author_association: 'OWNER', state: 'open', labels: [], body: null, ...fields };
 }
 
 function select(issues, associated = [], closed = []) {
@@ -33,6 +33,20 @@ assert.equal(select(issues, [10], [3]), '20');
 assert.equal(select(issues, [], [3, 4]), '10');
 assert.equal(select(issues.slice(1, -1), [10], []), '');
 console.log('PASS : sélection par numéro, dépendances, PR associée et label bloqué.');
+
+const excludedIssues = [
+  issue(1, { author_association: 'NONE' }),
+  issue(2, { author_association: 'CONTRIBUTOR' }),
+  issue(3, { author_association: undefined }),
+];
+assert.equal(select(excludedIssues), '');
+assert.equal(select([...excludedIssues, issue(5), issue(4)]), '4');
+
+const dependencies = excludedIssues.map(issue => ({ ...issue, state: 'closed' }));
+const closedNumbers = dependencies.map(issue => issue.number);
+const dependentIssue = issue(4, { body: 'Dépend de #1\nDépend de #2\nDépend de #3' });
+assert.equal(select([...dependencies, dependentIssue], [], closedNumbers), '4');
+console.log('PASS : seules les issues OWNER sont candidates, quel que soit l’auteur des dépendances fermées.');
 
 const workflow = readFileSync(new URL('../docs/issue-315/codex-autopilot.yml', import.meta.url), 'utf8');
 const retryScript = workflow.match(/^[ ]+if node scripts\/tests-courts\.mjs[\s\S]*?(?=^[ ]+' bash "\$sha")/m);
