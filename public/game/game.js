@@ -6,6 +6,7 @@ import { trackResourceSpend } from './resource-feedback.js';
 import { ATTACK_ONE_ICON_PATH, GROUP_HEAL_ICON_PATH, POISON_ICON_PATH, SHIELD_ICON_PATH, SLOW_ICON_PATH, iconSvg } from './icons.js';
 import { buildingCard, researchEffect, unitCard } from './fiches.js';
 import { paginateActions, panelModel } from './panel.js';
+import { formatPerformance } from './performance-display.js';
 import { readSettings, writeSettings } from './settings.js';
 import { bindAudioUnlock } from './audio-unlock.js';
 import { shouldAutoPause } from './auto-pause.js';
@@ -147,6 +148,8 @@ function controlGroups() {
   return state.controlGroups;
 }
 let settings = readSettings();
+const performanceDisplay = $('#performanceDisplay');
+let samplePerformance = null;
 const voices = new UnitVoices({ volume: settings.voiceVolume });
 let ambience = null;
 function updateAmbience() {
@@ -612,6 +615,9 @@ $('#hold').onclick = () => {
   notify('Position tenue · Attaque des ennemis à portée');
 };
 function applySettings() {
+  performanceDisplay.hidden = !settings.showPerformance;
+  if (!settings.showPerformance) samplePerformance = null;
+  else samplePerformance ??= createPerformanceSampler();
   voices.volume = settings.voiceVolume;
   if (voices.output) voices.output.gain.value = settings.voiceVolume;
   if (ambience) ambience.volume = settings.ambienceVolume;
@@ -620,14 +626,16 @@ function applySettings() {
 }
 $('#vibrationEnabled').checked = settings.vibration;
 $('#joystickEnabled').checked = settings.joystick;
+$('#showPerformance').checked = settings.showPerformance;
 $('#voiceVolume').value = settings.voiceVolume * 100;
 $('#ambienceVolume').value = settings.ambienceVolume * 100;
 $('#interfaceSize').value = settings.interfaceSize;
-for (const id of ['vibrationEnabled', 'joystickEnabled', 'voiceVolume', 'ambienceVolume', 'interfaceSize']) {
+for (const id of ['vibrationEnabled', 'joystickEnabled', 'showPerformance', 'voiceVolume', 'ambienceVolume', 'interfaceSize']) {
   $('#' + id).addEventListener('input', () => {
     settings = writeSettings({
       vibration: $('#vibrationEnabled').checked,
       joystick: $('#joystickEnabled').checked,
+      showPerformance: $('#showPerformance').checked,
       voiceVolume: Number($('#voiceVolume').value) / 100,
       ambienceVolume: Number($('#ambienceVolume').value) / 100,
       interfaceSize: $('#interfaceSize').value,
@@ -2006,7 +2014,38 @@ function draw() {
 }
 setupPortraits();
 updateUI();
+function displayPerformance(fps) {
+  const values = formatPerformance(fps, !!net, lastRtt);
+  $('#performanceFps').textContent = values.fps;
+  $('#performancePing').textContent = values.ping;
+  $('#performancePing').dataset.quality = values.quality;
+}
+
+function createPerformanceSampler() {
+  let start = null;
+  let frames = 0;
+  return (time) => {
+    if (!running) {
+      start = null;
+      return;
+    }
+    if (start === null) {
+      start = time;
+      frames = 0;
+      displayPerformance(null);
+      return;
+    }
+    frames++;
+    const elapsed = time - start;
+    if (elapsed < 1000) return;
+    displayPerformance(frames * 1000 / elapsed);
+    start = time;
+    frames = 0;
+  };
+}
+
 function frame(t) {
+  samplePerformance?.(t);
   const frameStarted = debug ? performance.now() : 0;
   const interval = t - last;
   let dt = Math.min((t - last) / 1000, 0.05);
@@ -2101,7 +2140,7 @@ let net = null,
   pending = [],
   seq = 0,
   motion = new NetworkMotion(),
-  lastRtt = 0;
+  lastRtt = null;
 const savedKey = 'cendre-room-v1';
 async function requestMatch(body) {
   const r = await fetch('/api/match', {
@@ -2138,6 +2177,7 @@ function lobbyControls(connected) {
   $('#netBadge').hidden = !connected;
 }
 function resetNetwork() {
+  lastRtt = null;
   monsterPoses.clear();
   lastObservedAttack = null;
   observedTowerLosses.clear();

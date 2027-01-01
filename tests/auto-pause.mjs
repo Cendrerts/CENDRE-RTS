@@ -48,6 +48,7 @@ for (const mode of ['solo', 'duel', 'didacticiel']) {
       document: { visibilityState: 'hidden', addEventListener },
       window: { addEventListener },
       touchUI: null, radial: null, updateAmbience() {},
+      samplePerformance: null,
       debug: false, debugDisplay: null, last: 0, lastUI: 0, toastTime: 0, state,
       nextSoloSaveAt: 15, soloSaveInterval: 15,
       followedUnit: null,

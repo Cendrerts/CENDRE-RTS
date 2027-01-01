@@ -2,6 +2,7 @@ export const SETTINGS_KEY = 'cendre-settings';
 export const DEFAULT_SETTINGS = Object.freeze({
   vibration: true,
   joystick: false,
+  showPerformance: false,
   voiceVolume: 1,
   ambienceVolume: 1,
   interfaceSize: 'normal',
@@ -10,7 +11,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export function normalizeSettings(value) {
   const settings = { ...DEFAULT_SETTINGS };
   if (!value || typeof value !== 'object') return settings;
-  for (const key of ['vibration', 'joystick']) {
+  for (const key of ['vibration', 'joystick', 'showPerformance']) {
     if (typeof value[key] === 'boolean') settings[key] = value[key];
   }
   for (const key of ['voiceVolume', 'ambienceVolume']) {
