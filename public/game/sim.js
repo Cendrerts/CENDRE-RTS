@@ -2808,7 +2808,9 @@ function tick(s, dt) {
         u.lastAttackTargetId = target.id ?? null;
         u.lastAttackAt = s.time;
         const damage = cfg.damage * dishDamageMultiplier(s, u) * militaryUpgradeMultiplier(s, u, 'attaque');
-        applyDamage(s, target, damage, u);
+        const cible = target.team === NEUTRAL ? undefined : unitStats(s, target);
+        const bonus = cible ? (cible.lourd ? cfg.bonusLourd : cfg.bonusLeger) : undefined;
+        applyDamage(s, target, damage * (bonus ?? 1), u);
         if (cfg.splash) {
           const nearby = [];
           for (const enemy of [...s.units, ...s.monsters]) {

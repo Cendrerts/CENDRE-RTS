@@ -155,7 +155,8 @@ assert.equal(enemyGuard.shieldReadyAt, undefined);
 const saved = unpack(pack(state));
 near(saved.units.find(({ id }) => id === guard.id).shieldReadyAt, guard.shieldReadyAt);
 
-const directDamage = Sim.stats('archer', 1, state).damage;
+const archer = Sim.stats('archer', 1, state);
+const directDamage = archer.damage * archer.bonusLourd;
 let before = guard.hp;
 volley(state, enemy, guard);
 near(before - guard.hp, directDamage * 0.40);
