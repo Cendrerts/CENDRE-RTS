@@ -1,6 +1,7 @@
+import { copierJeu } from '../scripts/copie-jeu.mjs';
 import { parseReplayOptions, reportReplay } from '../scripts/tests-longs-options.mjs';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,22 +18,22 @@ for (const horde of replay.seed === null ? [false, true] : [false]) {
     for (const reversed of [false, true]) {
       const variant = join(directory, reversed ? 'reversed' : 'normal');
       await mkdir(variant);
-      for (const file of ['sim.js', 'ai.js', 'ai-config.js', 'slots.js', 'rats-config.js', 'cooks-config.js']) {
-        let source = await readFile(new URL('../public/game/' + file, import.meta.url), 'utf8');
-        if (!horde && file === 'rats-config.js') {
-          // Preserve the pre-horde baseline in an isolated test config.
-          source = source.replace('unitLimit: 45,', 'unitLimit: 30,');
-          const baselineCosts = { 36: 60, 45: 75, 60: 100 };
-          source = source.replace(/cost: (36|45|60),/g, (match, cost) =>
-            `cost: ${baselineCosts[cost]},`);
-        }
-        if (reversed && file === 'sim.js') {
-          source = source.replace("import { BrigadeCuisine } from './cooks-config.js';", "import { RatsGout as BrigadeCuisine } from './rats-config.js';");
-          source = source.replace("import { RatsGout } from './rats-config.js';", "import { BrigadeCuisine as RatsGout } from './cooks-config.js';");
-        }
-        await writeFile(join(variant, file), source);
+      const remplacer = {};
+      if (!horde) {
+        // Preserve the pre-horde baseline in an isolated test config.
+        const baselineCosts = { 36: 60, 45: 75, 60: 100 };
+        remplacer['rats-config.js'] = [
+          ['unitLimit: 45,', 'unitLimit: 30,'],
+          [/cost: (36|45|60),/g, (match, cost) => `cost: ${baselineCosts[cost]},`],
+        ];
       }
-      await writeFile(join(variant, 'package.json'), '{"type":"module"}');
+      if (reversed) {
+        remplacer['sim.js'] = [
+          ["import { BrigadeCuisine } from './cooks-config.js';", "import { RatsGout as BrigadeCuisine } from './rats-config.js';"],
+          ["import { RatsGout } from './rats-config.js';", "import { BrigadeCuisine as RatsGout } from './cooks-config.js';"],
+        ];
+      }
+      await copierJeu(variant, { remplacer });
       variants.push({
         sim: (await import(pathToFileURL(join(variant, 'sim.js')))).CendreSim,
         ai: (await import(pathToFileURL(join(variant, 'ai.js')))).createAI,
