@@ -15,7 +15,7 @@ export function createRenderCache(createCanvas) {
   const terrain = createCanvas();
   let terrainKey = '';
   let spriteScale = null;
-  const sprites = new Map();
+  const variantsByType = new Map();
   let fogPixels = null;
   return {
     terrain(image, width, height, ox, oy, scale, worldWidth, worldHeight) {
@@ -42,22 +42,32 @@ export function createRenderCache(createCanvas) {
     sprite(image, type, team, scale, width, height, crop, filter = 'none', faction = team) {
       if (!image?.complete || !image.naturalWidth) return null;
       if (spriteScale !== scale) {
-        sprites.clear();
+        variantsByType.clear();
         spriteScale = scale;
       }
-      const key = `${faction}:${team}:${type}:${width}:${height}:${filter}`;
-      if (!sprites.has(key)) {
-        const sprite = createCanvas();
-        sprite.width = Math.max(1, Math.ceil(width * scale));
-        sprite.height = Math.max(1, Math.ceil(height * scale));
-        const context = sprite.getContext('2d');
-        if (filter !== 'none') context.filter = filter;
-        const destination = [0, 0, sprite.width, sprite.height];
-        if (crop) context.drawImage(image, ...crop, ...destination);
-        else context.drawImage(image, ...destination);
-        sprites.set(key, sprite);
+      // Peu de variantes par type : comparer les champs évite une clé texte par unité.
+      let variants = variantsByType.get(type);
+      if (!variants) {
+        variants = [];
+        variantsByType.set(type, variants);
       }
-      return sprites.get(key);
+      for (let index = 0; index < variants.length; index++) {
+        const variant = variants[index];
+        if (variant.team === team && variant.faction === faction &&
+            variant.width === width && variant.height === height && variant.filter === filter) {
+          return variant.sprite;
+        }
+      }
+      const sprite = createCanvas();
+      sprite.width = Math.max(1, Math.ceil(width * scale));
+      sprite.height = Math.max(1, Math.ceil(height * scale));
+      const context = sprite.getContext('2d');
+      if (filter !== 'none') context.filter = filter;
+      const destination = [0, 0, sprite.width, sprite.height];
+      if (crop) context.drawImage(image, ...crop, ...destination);
+      else context.drawImage(image, ...destination);
+      variants.push({ team, faction, width, height, filter, sprite });
+      return sprite;
     },
     updateFog(context, visible, explored, columns) {
       if (!fogPixels || fogPixels.length !== visible.length) fogPixels = new Uint8Array(visible.length).fill(255);
