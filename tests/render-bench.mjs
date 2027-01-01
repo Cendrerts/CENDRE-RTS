@@ -1,3 +1,4 @@
+import { summarizeFrames } from '../scripts/render-bench-instrumentation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -184,3 +185,30 @@ for (let frame = 0; frame < 60; frame++) {
   Sim.tick(loaded, 1 / 60);
 }
 assert(loaded.units.reduce((sum, unit) => sum + unit.hp, 0) < loadedHealth, 'Loaded armies actually fight');
+
+const samples = Array.from({ length: 40 }, (_, frame) => ({
+  frame,
+  ticks: frame % 2 + 1,
+  tickMs: frame,
+  prepareMs: 1,
+  drawMs: frame * 2,
+  layers: { units: frame * 2 },
+  uiMs: frame === 39 ? 4 : 0,
+  restMs: 2,
+  totalMs: frame * 3 + 3 + (frame === 39 ? 4 : 0),
+}));
+const summary = summarizeFrames(samples);
+assert.deepEqual(summary.slowFrames.map(({ frame }) => frame), [39, 38]);
+assert.equal(summary.framesMean.tickMs, 19.5);
+assert.equal(summary.framesMean.uiMs, 0.1);
+assert.equal(summary.p95Ms, samples[38].totalMs);
+assert.deepEqual(summary.slowFramesMean, {
+  ticks: 1.5,
+  tickMs: 38.5,
+  prepareMs: 1,
+  drawMs: 77,
+  layers: { units: 77 },
+  uiMs: 2,
+  restMs: 2,
+  totalMs: 120.5,
+});

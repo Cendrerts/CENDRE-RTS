@@ -76,3 +76,32 @@ export function validateDrawMetrics(result) {
     throw new Error('Render benchmark: invalid draw/layer measurements');
   }
 }
+
+export function summarizeFrames(samples) {
+  const sorted = [...samples].sort((a, b) => b.totalMs - a.totalMs);
+  const slowFrames = sorted.slice(0, Math.ceil(samples.length * 0.05));
+
+  function means(frames) {
+    const result = {};
+    for (const key of ['tickMs', 'prepareMs', 'drawMs', 'uiMs', 'restMs', 'totalMs', 'ticks']) {
+      result[key] = frames.reduce((sum, frame) => sum + frame[key], 0) / frames.length;
+    }
+    if (frames[0].layers) {
+      result.layers = {};
+      for (const layer of Object.keys(frames[0].layers)) {
+        result.layers[layer] = frames.reduce((sum, frame) => sum + frame.layers[layer], 0) / frames.length;
+      }
+    }
+    return result;
+  }
+
+  return {
+    framesMean: means(samples),
+    slowFrames,
+    slowFramesMean: means(slowFrames),
+    p95Ms: sorted[Math.ceil(samples.length * 0.05) - 1].totalMs,
+    p99Ms: sorted[Math.ceil(samples.length * 0.01) - 1].totalMs,
+    maxMs: sorted[0].totalMs,
+    overBudgetFrames: samples.filter((frame) => frame.totalMs >= 4).length,
+  };
+}

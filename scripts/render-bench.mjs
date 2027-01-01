@@ -75,17 +75,19 @@ window.loadedRenderBench = {
       await Promise.all([...buildingImages.values()].map((image) => image.decode()));
     }
     state = scenario;
-    running = false;
+    running = true;
     cameraX = Sim.W / 2;
     cameraY = Sim.H / 2;
     layout();
   },
+  updateUI,
   draw() {
+    const preparing = performance.now();
     preparedUnits = prepareDrawList(state, player, Sim.canSee);
     const started = performance.now();
     const layers = draw();
     const drawMs = performance.now() - started;
-    return { drawMs, layers };
+    return { drawMs, layers, prepareMs: started - preparing };
   },
 };
 ` });
@@ -146,13 +148,27 @@ window.loadedRenderBench = {
         await loadSkirmishTerrain(sim, terrain);
         const startingHealth = state.units.reduce((sum, unit) => sum + unit.hp, 0);
         const samples = [];
-        const drawSamples = [];
+        const { summarizeFrames } = await import('/scripts/render-bench-instrumentation.mjs');
+        const dt = 1 / 60;
+        let lastUI = 0;
         let minUnits = startingUnits;
         for (let frame = 0; frame < 1200; frame++) {
           await new Promise(requestAnimationFrame);
           const started = performance.now();
-          sim.tick(state, 1 / 60);
+          // The benchmark advances exactly one fixed simulation step per frame.
+          sim.tick(state, dt);
+          const tickEnd = performance.now();
+          let uiMs = 0;
+          lastUI += dt;
+          if (fullDraw && lastUI > 0.15) {
+            const uiStart = performance.now();
+            window.loadedRenderBench.updateUI();
+            uiMs = performance.now() - uiStart;
+            lastUI = 0;
+          }
+          const prepareStart = performance.now();
           const units = prepareDrawList(state, 0, sim.canSee);
+          const listMs = performance.now() - prepareStart;
           cache.terrain(terrain, 844, 390, 422 - sim.W / 2, 195 - sim.H / 2, 1, sim.W, sim.H);
           cache.updateFog(context, state.visible[0], state.explored[0], sim.COLS);
           for (const unit of units) {
@@ -160,24 +176,33 @@ window.loadedRenderBench = {
             cache.sprite((unit.team ? ratSprites : cookSprites)[unit.type], unit.type, unit.team, 1, size, size * 1.125);
           }
           const drawMeasurement = fullDraw ? window.loadedRenderBench.draw() : null;
-          const duration = performance.now() - started;
+          const totalMs = performance.now() - started;
           if (frame >= 600) {
-            samples.push(duration);
-            if (drawMeasurement) drawSamples.push(drawMeasurement);
+            const tickMs = tickEnd - started;
+            // Full passes prepare both the cache probe list and the game's own list.
+            const prepareMs = listMs + (drawMeasurement?.prepareMs ?? 0);
+            const drawMs = drawMeasurement?.drawMs ?? 0;
+            samples.push({
+              frame,
+              ticks: 1,
+              totalMs,
+              tickMs,
+              prepareMs,
+              drawMs,
+              layers: drawMeasurement?.layers,
+              uiMs,
+              restMs: totalMs - tickMs - prepareMs - drawMs - uiMs,
+            });
           }
           minUnits = Math.min(minUnits, units.length);
         }
-        samples.sort((a, b) => a - b);
-        const drawMetrics = {};
-        if (fullDraw) {
-          drawMetrics.drawMs = drawSamples.reduce((sum, sample) => sum + sample.drawMs, 0) / drawSamples.length;
-          drawMetrics.layers = {};
-          for (const layer of Object.keys(drawSamples[0].layers)) {
-            drawMetrics.layers[layer] = drawSamples.reduce((sum, sample) => sum + sample.layers[layer], 0) / drawSamples.length;
-          }
-        }
+        const summary = summarizeFrames(samples);
         return {
-          ...drawMetrics,
+          ...summary,
+          meanMs: summary.framesMean.totalMs,
+          drawMs: fullDraw ? summary.framesMean.drawMs : undefined,
+          layers: summary.framesMean.layers,
+          gc: 'non mesurable',
           startingUnits,
           damageDealt: startingHealth - state.units.reduce((sum, unit) => sum + unit.hp, 0),
           frames: samples.length,
@@ -185,20 +210,32 @@ window.loadedRenderBench = {
           viewport: '844x390',
           units: state.units.length,
           minVisibleUnits: minUnits,
-          meanMs: samples.reduce((sum, value) => sum + value, 0) / samples.length,
-          p95Ms: samples[Math.floor(samples.length * 0.95)],
-          p99Ms: samples[Math.floor(samples.length * 0.99)],
-          maxMs: samples.at(-1),
-          overBudgetFrames: samples.filter((duration) => duration >= 4).length,
           chrome: navigator.userAgent,
         };
       }, scenarioName);
-      console.log(scenarioName, JSON.stringify(result, null, 2));
+      const { framesMean, slowFramesMean, slowFrames, ...metrics } = result;
+      console.log(scenarioName, JSON.stringify(metrics, null, 2));
+      const table = {};
+      function addRow(label, mean, slowMean) {
+        table[label] = {
+          'Toutes les images': mean.toFixed(3),
+          '5 % lentes': slowMean.toFixed(3),
+        };
+      }
+      for (const key of Object.keys(framesMean)) {
+        if (key === 'layers') {
+          for (const layer of Object.keys(framesMean.layers)) {
+            addRow('drawMs / ' + layer, framesMean.layers[layer], slowFramesMean.layers[layer]);
+          }
+        } else {
+          addRow(key, framesMean[key], slowFramesMean[key]);
+        }
+      }
+      console.table(table);
       const loaded = scenarioName === 'loadedScenario';
       const horde = scenarioName === 'hordeScenario' || scenarioName === 'hordeFullDraw';
       if (result.layers) {
         validateDrawMetrics(result);
-        console.table(result.layers);
       }
       const filename = scenarioName === 'hordeFullDraw' ? 'benchmark-horde-full.json' : loaded ? 'benchmark-loaded.json' : horde ? 'benchmark-horde.json' : 'benchmark.json';
       await writeFile(`${outputDirectory}/${filename}`, JSON.stringify(result, null, 2) + '\n');
