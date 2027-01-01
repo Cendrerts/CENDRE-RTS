@@ -2821,20 +2821,119 @@ function regenerateUnit(unit, time, dt) {
   }
 }
 
+function compact(items, keep, time) {
+  let count = 0;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (keep(item, time)) items[count++] = item;
+  }
+  items.length = count;
+}
+
+function unexpired(item, time) {
+  return item.expiresAt > time + 1e-9;
+}
+
+function recentDevour(event, time) {
+  return time - event.time < 1.5;
+}
+
+function recentDamage(event, time) {
+  return time - event.time < 5;
+}
+
+function livingUnit(unit) {
+  return unit.hp > 0;
+}
+
+function advanceShot(shot, dt) {
+  shot.life -= dt;
+  return shot.life > 0;
+}
+
+function collectSplashTargets(nearby, candidates, target, team, radius) {
+  for (const enemy of candidates) {
+    if (enemy === target || enemy.team === team || enemy.hp <= 0) continue;
+    const distance = Math.hypot(enemy.x - target.x, enemy.y - target.y);
+    if (distance <= radius) nearby.push({ enemy, distance });
+  }
+}
+
+function compareSplashDistance(a, b) {
+  return a.distance - b.distance;
+}
+
+// V8 réalloue la table après clear(). Ne la reconstruire que si les
+// clés ou leurs valeurs ont changé, y compris entre deux parties.
+function indexEntity(cache, key, entity) {
+  const index = cache.entityCount++;
+  if (cache.entityKeys[index] !== key || cache.entityValues[index] !== entity) {
+    cache.entitiesChanged = true;
+    cache.entityKeys[index] = key;
+    cache.entityValues[index] = entity;
+  }
+}
+
+function refreshEntities(cache) {
+  const { entities, entityKeys, entityValues, entityCount } = cache;
+  if (!cache.entitiesChanged && entityCount === entityKeys.length) return;
+  entities.clear();
+  entityKeys.length = entityCount;
+  entityValues.length = entityCount;
+  for (let i = 0; i < entityCount; i++) {
+    entities.set(entityKeys[i], entityValues[i]);
+  }
+}
+
+function markFighting(cache, id) {
+  const index = cache.fightingCount++;
+  if (cache.fightingIds[index] !== id) {
+    cache.fightingChanged = true;
+    cache.fightingIds[index] = id;
+  }
+}
+
+function refreshFighting(cache) {
+  const { fighting, fightingIds, fightingCount } = cache;
+  if (!cache.fightingChanged && fightingCount === fightingIds.length) return;
+  fightingIds.length = fightingCount;
+  fighting.clear();
+  for (const id of fightingIds) fighting.add(id);
+}
+
 function tick(s, dt) {
   const collisionRadius = collisionRadiusFor(s);
   migrateState(s, false);
   if (s.winner !== null) return;
-  const harvestTimes = s.towerBoost.map((boost, team) => {
-    if (!isCooks(s, team)) return dt;
+  const cache = tick.cache ??= {
+    harvestTimes: [],
+    fighting: new Set(),
+    fightingIds: [],
+    fightingCount: 0,
+    fightingChanged: false,
+    meleeClaims: new Map(),
+    meleeReservations: [],
+    contestedApproaches: new Set(),
+    entities: new Map(),
+    entityKeys: [],
+    entityValues: [],
+    entityCount: 0,
+    entitiesChanged: false,
+    targetable: [[], []],
+    targetCounts: [0, 0],
+    structures: [],
+    nearby: [],
+  };
+  const { harvestTimes, nearby } = cache;
+  for (let team = 0; team < s.towerBoost.length; team++) {
+    harvestTimes[team] = dt;
+    if (!isCooks(s, team)) continue;
     const { duration, harvestRate } = TOWER_BOOSTS.cuistots;
-    return dt + boostedSeconds(boost, duration, s.time, dt) * (harvestRate - 1);
-  });
+    harvestTimes[team] += boostedSeconds(s.towerBoost[team], duration, s.time, dt) * (harvestRate - 1);
+  }
   productionTick(s, dt);
   s.time += dt;
-  if (s.splashImpacts.length) {
-    s.splashImpacts = s.splashImpacts.filter(impact => impact.expiresAt > s.time + 1e-9);
-  }
+  compact(s.splashImpacts, unexpired, s.time);
   for (const base of s.bases) {
     if (base.readyAt != null && !constructionPending(s, base, 1e-9)) {
       finishMainUpgrade(base);
@@ -2854,7 +2953,7 @@ function tick(s, dt) {
     delete unit.harvestAfterBuild;
     if (unit.hp > 0) assignHarvest(s, unit, index);
   }
-  for (const team of [0, 1]) {
+  for (let team = 0; team < 2; team++) {
     finishResearch(s, team);
     const kitchen = abilityState(s, team);
     if (isCooks(s, team)) {
@@ -2867,9 +2966,14 @@ function tick(s, dt) {
       finishCombinedDish(s, team, 'peste', kitchen.peste, dt);
     }
   }
-  s.corpses = s.corpses.filter((corpse) => corpse.expiresAt > s.time + 1e-9);
-  s.devourEvents = s.devourEvents.filter((event) => s.time - event.time < 1.5);
-  s.damageEvents = (s.damageEvents || []).filter((event) => s.time - event.time < 5).slice(-24);
+  compact(s.corpses, unexpired, s.time);
+  compact(s.devourEvents, recentDevour, s.time);
+  s.damageEvents ??= [];
+  compact(s.damageEvents, recentDamage, s.time);
+  if (s.damageEvents.length > 24) {
+    s.damageEvents.copyWithin(0, -24);
+    s.damageEvents.length = 24;
+  }
   s.fogClock += dt;
   s.aiClock += dt;
   watchtowersTick(s, dt);
@@ -2881,35 +2985,48 @@ function tick(s, dt) {
   monstersTick(s, dt);
   braisesTick(s, dt);
   refillPantries(s);
-  const fighting = new Set();
-  const meleeClaims = new Map();
-  const meleeReservations = [];
-  const contestedApproaches = new Set();
-  const entities = new Map();
-  const targetable = [[], []];
+  const { fighting, meleeClaims, meleeReservations, contestedApproaches } = cache;
+  const { entities, targetable, targetCounts, structures } = cache;
+  cache.fightingCount = 0;
+  cache.fightingChanged = false;
+  meleeClaims.clear();
+  meleeReservations.fill(null);
+  contestedApproaches.clear();
+  cache.entityCount = 0;
+  cache.entitiesChanged = false;
+  targetCounts.fill(0);
   for (const unit of s.units) {
     tickPoison(s, unit, s.time - dt);
     if (unit.slowUntil <= s.time + 1e-9) delete unit.slowUntil;
-    entities.set(unit.id, unit);
-    targetable[1 - unit.team].push(unit);
+    indexEntity(cache, unit.id, unit);
+    const opponent = 1 - unit.team;
+    targetable[opponent][targetCounts[opponent]++] = unit;
   }
   for (const monster of s.monsters) {
-    entities.set(monster.id, monster);
-    targetable[0].push(monster);
-    targetable[1].push(monster);
+    indexEntity(cache, monster.id, monster);
+    targetable[0][targetCounts[0]++] = monster;
+    targetable[1][targetCounts[1]++] = monster;
   }
-  const structures = s.bases.map((base, team) => [
-    base,
-    ...s.slots[team].filter((slot) => slot.occupe).map((slot) => slot.batiment),
-    ...s.mines.filter((mine) => mine.depot && mine.owner === team).map((mine) => mine.site),
-    ...(s.fieldKitchens[team] ? [s.fieldKitchens[team]] : []),
-  ]);
-  for (const [team, buildings] of structures.entries()) {
-    for (const structure of buildings) {
-      entities.set(targetKey(structure), structure);
-      targetable[1 - team].push(structure);
+  structures.length = 0;
+  for (let team = 0; team < s.bases.length; team++) {
+    const start = structures.length;
+    structures.push(s.bases[team]);
+    for (const slot of s.slots[team]) {
+      if (slot.occupe) structures.push(slot.batiment);
     }
+    for (const mine of s.mines) {
+      if (mine.depot && mine.owner === team) structures.push(mine.site);
+    }
+    if (s.fieldKitchens[team]) structures.push(s.fieldKitchens[team]);
+    const opponent = 1 - team;
+    for (let i = start; i < structures.length; i++) {
+      const structure = structures[i];
+      indexEntity(cache, targetKey(structure), structure);
+      targetable[opponent][targetCounts[opponent]++] = structure;
+    }
+    targetable[opponent].length = targetCounts[opponent];
   }
+  refreshEntities(cache);
   for (let index = 0; index < s.units.length; index++) {
     const unit = s.units[index];
     if (unit.hp <= 0 || unit.retreat || unit.manual || unit.harvest || unit.devour ||
@@ -2964,7 +3081,7 @@ function tick(s, dt) {
     if (s.corpses.length && isMilitaryRat(s, u)) scavenge(s, u);
     if (u.devour) {
       devourTick(s, u, dt);
-      if (u.devour?.startedAt != null) fighting.add(u.id);
+      if (u.devour?.startedAt != null) markFighting(cache, u.id);
       continue;
     }
     if (u.manual) {
@@ -3116,7 +3233,7 @@ function tick(s, dt) {
         releaseSpell(s, u, target);
         if (!canHit(s, u, target)) continue;
       }
-      fighting.add(u.id);
+      markFighting(cache, u.id);
       if (target.base && isMelee(s, u) && !u.hold) {
         // Avancer jusqu'au premier rang du bâtiment pour libérer l'approche.
         const step = Math.min(d - meleeRing(collisionRadius, u, target), movementSpeed(s, u) * dt);
@@ -3131,15 +3248,13 @@ function tick(s, dt) {
         const bonus = cible ? (cible.lourd ? cfg.bonusLourd : cfg.bonusLeger) : undefined;
         applyDamage(s, target, damage * (bonus ?? 1), u);
         if (cfg.splash) {
-          const nearby = [];
-          for (const enemy of [...s.units, ...s.monsters]) {
-            if (enemy === target || enemy.team === u.team || enemy.hp <= 0) continue;
-            const distance = Math.hypot(enemy.x - target.x, enemy.y - target.y);
-            if (distance <= cfg.splash) nearby.push({ enemy, distance });
-          }
-          nearby.sort((a, b) => a.distance - b.distance);
-          for (const { enemy } of nearby.slice(0, cfg.splashMax)) {
-            applyDamage(s, enemy, damage * cfg.splashFactor, u);
+          nearby.length = 0;
+          collectSplashTargets(nearby, s.units, target, u.team, cfg.splash);
+          collectSplashTargets(nearby, s.monsters, target, u.team, cfg.splash);
+          nearby.sort(compareSplashDistance);
+          const count = Math.min(nearby.length, cfg.splashMax);
+          for (let i = 0; i < count; i++) {
+            applyDamage(s, nearby[i].enemy, damage * cfg.splashFactor, u);
           }
           s.splashImpacts.push({
             x: target.x,
@@ -3211,13 +3326,14 @@ function tick(s, dt) {
       camp.respawnAt = s.time + (camp.respawnDelay ?? 120);
     }
   }
-  if (structures.flat().some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
+  if (structures.some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
   // Toutes les attaques du tick ont été résolues, quel que soit l'ordre des unités.
   for (const unit of s.units) {
     if (unit.shieldUntil <= s.time + 1e-9) delete unit.shieldUntil;
     regenerateUnit(unit, s.time, dt);
     if (unit.buildOrder) checkBuildArrival(s, unit);
   }
+  refreshFighting(cache);
   separate(s.units, fighting, dt, s, contestedApproaches);
   for (const u of s.units) {
     if (u.leap) {
@@ -3266,9 +3382,9 @@ function tick(s, dt) {
       }
     }
   }
-  s.units = s.units.filter((u) => u.hp > 0);
+  compact(s.units, livingUnit);
   pantriesTick(s, dt, fighting);
-  s.shots = s.shots.filter((p) => (p.life -= dt) > 0);
+  compact(s.shots, advanceShot, dt);
 }
 
 function advanceLeap(s, unit, dt, radius) {
