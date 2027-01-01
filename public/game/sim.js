@@ -617,6 +617,7 @@ function create({ factions = DEFAULT_FACTIONS, tutorial = false } = {}) {
     visible: [new Uint8Array(walk.length), new Uint8Array(walk.length)],
     explored: [new Uint8Array(walk.length), new Uint8Array(walk.length)],
   };
+  grantSlowSpell(s);
   for (const mine of s.mines) mine.remaining = RULES.mineReserve;
   for (const camp of s.camps) spawnCamp(s, camp);
   if (tutorial) tutorialStates.set(s, null);
@@ -944,9 +945,11 @@ function migrateState(s, repairHarvest = true) {
   s.upgrades ??= createUpgrades();
   for (const levels of s.upgrades) {
     if (!levels) continue;
-    levels.recherches ??= levels.recherche ? [levels.recherche] : [];
-    delete levels.recherche;
+    const { recherche } = levels;
+    levels.recherches ??= recherche ? [recherche] : [];
+    delete levels['recherche'];
   }
+  grantSlowSpell(s);
   s.controlGroups ??= createControlGroups();
   if (Array.isArray(s.controlGroups) && s.controlGroups.length === 4) {
     s.controlGroups.push([], []);
@@ -1362,6 +1365,16 @@ function availableSlot(s, team, baseId, slotId) {
 }
 function buildingsFor(state, team) {
   return BUILDINGS[factionIndex(state, team)];
+}
+function grantSlowSpell(s) {
+  for (const team of [0, 1]) {
+    const levels = s.upgrades[team];
+    if (!levels || !isRats(s, team)) continue;
+    levels.ralentissement = SPELLS.ralentissement.level;
+    if (levels.recherches.some(({ id }) => id === 'ralentissement')) {
+      cancelResearch(s, team, 'ralentissement');
+    }
+  }
 }
 function createUpgrades() {
   return [0, 1].map(() => ({ attaque: 0, defense: 0, recherches: [] }));
@@ -1939,7 +1952,7 @@ function spellStatus(s, team, spell, casterIds) {
   if (!isRats(s, team) || (spell !== 'poison' && spell !== 'ralentissement')) {
     return { ready, reason: 'Sort indisponible' };
   }
-  if (!(s.upgrades[team][spell] >= SPELLS[spell].level)) {
+  if (spell === 'poison' && !(s.upgrades[team][spell] >= SPELLS[spell].level)) {
     return { ready, reason: "Recherche à l'Autel" };
   }
   const ids = new Set(Array.isArray(casterIds) ? casterIds : []);

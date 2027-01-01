@@ -92,7 +92,7 @@ legacy.upgrades = [
 const restored = Sim.restore(Sim.serialize(legacy));
 assert.deepEqual(restored.upgrades, [
   { attaque: 0, defense: 0, recherches: [recherche] },
-  { attaque: 0, defense: 0, recherches: [] },
+  { attaque: 0, defense: 0, ralentissement: 1, recherches: [] },
 ]);
 Sim.tick(restored, 20);
 assert.equal(restored.upgrades[0].attaque, 1);
