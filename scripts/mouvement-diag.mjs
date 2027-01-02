@@ -34,11 +34,12 @@ export function setup(number, count = 20) {
   state.camps = [];
   function send(units, x, y) {
     checkGround({ x, y });
-    Sim.order(state, units.map(unit => unit.id), x, y, null, number !== 4);
+    Sim.order(state, units.map(unit => unit.id), x, y, null, number !== 4 && number !== '1 bis');
     for (const unit of units) checkGround(unit.path.at(-1));
   }
   switch (number) {
     case 1:
+    case '1 bis':
       send(group(state, 12, 0, 710, 850), 3290, 1350);
       break;
     case 2:
@@ -203,17 +204,24 @@ export function diagnose(number, count = 20) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log('20 images/s, limite 60 s. En mêlée, arrivée = premier coup porté.');
-  const names = ['Traversée centrale', 'Croisement allié au goulet nord-ouest', 'Point unique', 'Mêlée', 'Couloir bordé de haies'];
-  for (const [index, name] of names.entries()) {
-    const result = diagnose(index + 1);
-    console.log(`\n${index + 1}. ${name} — ${result.blocked} bloquées, ${result.arrived}/${result.total} arrivées`);
+  const scenarios = [
+    [1, 'Traversée centrale'],
+    ['1 bis', 'Traversée centrale en attaque-déplacement'],
+    [2, 'Croisement allié au goulet nord-ouest'],
+    [3, 'Point unique'],
+    [4, 'Mêlée'],
+    [5, 'Couloir bordé de haies'],
+  ];
+  for (const [number, name] of scenarios) {
+    const result = diagnose(number);
+    console.log(`\n${number}. ${name} — ${result.blocked} bloquées, ${result.arrived}/${result.total} arrivées`);
     console.table(result.table);
-    if (index === 3) {
+    if (number === 4) {
       console.log('Bloquées sans cible à portée', result.blocked);
       console.log('En attente derrière un allié qui frappe', result.waiting);
       console.log('Arrêt avec cible à portée', result.engaged);
     }
-    if (index === 4) {
+    if (number === 5) {
       console.log('Écart au bord par unité (centre au mur, px)');
       console.table(result.gaps);
       console.log('Largeur moyenne du groupe / largeur du couloir', result.widthRatio);

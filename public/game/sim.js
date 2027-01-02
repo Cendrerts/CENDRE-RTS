@@ -15,6 +15,7 @@ import { BrigadeCuisine } from './cooks-config.js';
 import { RatsGout } from './rats-config.js';
 import {
   CAPACITES,
+  spriteSize,
   unitTemplate,
   MOVING_RADII,
   RESTING_RADII,
@@ -252,20 +253,27 @@ function nearest(x, y) {
     }
   return best;
 }
-function route(x, y, tx, ty) {
-  routeGeneration = (routeGeneration + 1) >>> 0;
-  if (routeGeneration === 0) {
-    routeStamp.fill(0);
-    routeGeneration = 1;
-  }
-  const generation = routeGeneration;
+function route(x, y, tx, ty, search = null) {
   const start = nearest(x, y);
   const end = nearest(tx, ty);
   if (start === end || start === -1 || end === -1) return [];
+  // Les places d'une même formation partent toutes du point visé.
+  // Reprendre le parcours en largeur là où la place précédente l'a arrêté.
   let head = 0;
   let tail = 1;
-  routeQueue[0] = start;
-  routeStamp[start] = generation;
+  if (search && search.generation === routeGeneration && search.start === start) {
+    head = search.head;
+    tail = search.tail;
+  } else {
+    routeGeneration = (routeGeneration + 1) >>> 0;
+    if (routeGeneration === 0) {
+      routeStamp.fill(0);
+      routeGeneration = 1;
+    }
+    routeQueue[0] = start;
+    routeStamp[start] = routeGeneration;
+  }
+  const generation = routeGeneration;
   while (head < tail && routeStamp[end] !== generation) {
     const i = routeQueue[head++];
     const ix = i % COLS;
@@ -282,6 +290,12 @@ function route(x, y, tx, ty) {
       routeStamp[n] = generation;
       routeQueue[tail++] = n;
     }
+  }
+  if (search) {
+    search.start = start;
+    search.generation = generation;
+    search.head = head;
+    search.tail = tail;
   }
   if (routeStamp[end] !== generation) return [];
   const out = [];
@@ -1835,10 +1849,19 @@ function resolveTarget(s, reference) {
   return [...s.units, ...s.monsters].find((unit) => unit.id === reference.id) ?? null;
 }
 
+// Le groupe avance immédiatement. Si le premier rang engage dès le départ,
+// les suivants le rejoignent sans ouvrir la formation au milieu de la mêlée.
+const attackMoveDeploymentDelay = 2;
+
 function startWaypoint(s, unit, point) {
   unit.path = route(unit.x, unit.y, point.x, point.y);
   if (!unit.path.length) unit.path = [{ x: point.x, y: point.y }];
+  if (point.marchId) {
+    unit.path.at(-1).marchId = point.marchId;
+    unit.path.at(-1).formationSlot = true;
+  }
   unit.attackDestination = point.attackMove ? point : null;
+  if (point.attackMove && point.marchId) point.deployAt = s.time + attackMoveDeploymentDelay;
   unit.retreat = !point.attackMove && !point.target;
   unit.chasing = false;
   unit.target = resolveTarget(s, point.target);
@@ -1858,7 +1881,7 @@ function startWaypoint(s, unit, point) {
   unit.stuck = null;
 }
 
-function formationDestinations(units, x, y) {
+function formationDestinations(units, x, y, spacing = 24) {
   const centerX = units.reduce((sum, unit) => sum + unit.x, 0) / units.length;
   const centerY = units.reduce((sum, unit) => sum + unit.y, 0) / units.length;
   const spreadX = units.reduce((sum, unit) => sum + (unit.x - centerX) ** 2, 0);
@@ -1870,6 +1893,25 @@ function formationDestinations(units, x, y) {
   const targetCell = nearest(x, y);
   const targetX = (targetCell % COLS) * CELL + 10;
   const targetY = Math.floor(targetCell / COLS) * CELL + 10;
+  // Centrer une paire ou un carré sur le clic, sans imposer une place au centre.
+  // Si le terrain ne le permet pas, chercher les cases libres comme pour un grand groupe.
+  if (spacing > 24 && units.length <= 4) {
+    const half = Math.ceil(spacing / CELL) * CELL / 2;
+    const slots = [];
+    for (let index = 0; index < units.length; index++) {
+      const primary = index % 2 ? half : -half;
+      const secondary = units.length === 2 ? 0 : index < 2 ? -half : half;
+      const px = x + (axis === 'x' ? primary : secondary);
+      const py = y + (axis === 'y' ? primary : secondary);
+      const slot = {
+        x: Math.floor(px / CELL) * CELL + CELL / 2,
+        y: Math.floor(py / CELL) * CELL + CELL / 2,
+      };
+      if (!clearSegment({ x: targetX, y: targetY }, slot)) break;
+      slots.push(slot);
+    }
+    if (slots.length === units.length) return { destinations: slots.sort(byOffset), targetX, targetY };
+  }
   const cells = [];
   for (let cell = 0; cell < walk.length; cell++) {
     if (!walk[cell]) continue;
@@ -1879,10 +1921,11 @@ function formationDestinations(units, x, y) {
   }
   cells.sort((a, b) => a.distance - b.distance);
   const destinations = [];
+  const search = {};
   for (const cell of cells) {
     if (destinations.some((destination) =>
-      Math.hypot(destination.x - cell.x, destination.y - cell.y) < 24)) continue;
-    const path = route(targetX, targetY, cell.x, cell.y);
+      Math.hypot(destination.x - cell.x, destination.y - cell.y) < spacing)) continue;
+    const path = route(targetX, targetY, cell.x, cell.y, search);
     if (cell.distance > 0 && !path.length) continue;
     let previous = { x: targetX, y: targetY };
     let length = 0;
@@ -1900,7 +1943,11 @@ function formationDestinations(units, x, y) {
 function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   const units = s.units.filter((u) => ids.includes(u.id));
   if (!units.length) return;
-  const { destinations } = formationDestinations(units, x, y);
+  const marching = units.length > 1 && !target;
+  // Les étapes d’attaque gardent leurs places compactes à l’arrivée.
+  const spacing = marching && retreat ? Math.max(...units.map(unit => spriteSize(unit.type, unitStats(s, unit)))) : 24;
+  const { destinations } = formationDestinations(units, x, y, spacing);
+  if (marching) s.lastMarchId = (s.lastMarchId ?? 0) + 1;
   units.forEach((u, index) => {
     const destination = destinations[index % destinations.length];
     const unitTarget = target && canHit(s, u, target) ? target : null;
@@ -1912,6 +1959,7 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
       u.orderQueue ??= [];
       if (u.orderQueue.length >= 8) return;
       const point = { x: destination.x, y: destination.y, attackMove: !unitRetreat };
+      if (marching) point.marchId = s.lastMarchId;
       if (unitTarget) {
         point.x = unitTarget.x;
         point.y = unitTarget.y;
@@ -1930,9 +1978,19 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
       }
       return;
     }
+    if (marching && !unitRetreat) {
+      destination.marchId = s.lastMarchId;
+      destination.deployAt = s.time + attackMoveDeploymentDelay;
+    }
     resetUnitOrder(u, unitTarget, unitRetreat, !unitRetreat && !unitTarget ? destination : null);
-    u.path = route(u.x, u.y, destination.x, destination.y);
+    // Plusieurs clics sur la même place avant le premier pas gardent le trajet intact.
+    const previous = u.path.at(-1);
+    if (!marching || !previous?.marchId || previous.remaining !== undefined ||
+        previous.x !== destination.x || previous.y !== destination.y) {
+      u.path = route(u.x, u.y, destination.x, destination.y);
+    }
     if (!u.path.length) u.path = [{ x: destination.x, y: destination.y }];
+    if (marching) u.path.at(-1).marchId = s.lastMarchId;
     if (units.length > 1 && !target) u.path.at(-1).formationSlot = true;
   });
 }
@@ -3244,6 +3302,10 @@ function tick(s, dt) {
     }
     if (!target && !u.hold && u.chasing && u.attackDestination) {
       u.path = route(u.x, u.y, u.attackDestination.x, u.attackDestination.y);
+      if (u.attackDestination.marchId && u.path.length) {
+        u.path.at(-1).marchId = u.attackDestination.marchId;
+        u.path.at(-1).formationSlot = true;
+      }
       u.chasing = false;
     }
     while (!target && !u.path.length && !u.chasing && u.orderQueue?.length) {
@@ -3458,6 +3520,7 @@ function tick(s, dt) {
           else u.stuck = { x: u.x, y: u.y, elapsed: 0, retried: true };
         } else {
           if (!u.path.length) u.path = [destination];
+          else if (destination.marchId) u.path[u.path.length - 1] = destination;
           u.stuck = null;
         }
       }
@@ -3638,6 +3701,24 @@ function canSettleInFormation(unit, destination, neighbor, contact) {
   return clearSegment(unit, destination);
 }
 
+// Si la formation empêche de franchir une case, revenir temporairement
+// au rayon physique jusqu'à ce que le passage se libère.
+function marchRadius(unit, state, dt, engagedMarches) {
+  const destination = unit.path.at(-1);
+  if (!destination?.marchId || unit.hold || unit.chasing || unit.target) return 0;
+  // Laisser le front engager une mêlée proche avant de déployer les rangs.
+  if (unit.attackDestination && (state.time < unit.attackDestination.deployAt ||
+      engagedMarches.has(destination.marchId))) return 0;
+  if (destination.remaining !== unit.path.length) {
+    destination.remaining = unit.path.length;
+    destination.delay = 0;
+  }
+  destination.delay += dt;
+  if (destination.delay > 0.6) destination.compactUntil = state.time + 1;
+  if (state.time < destination.compactUntil) return 0;
+  return spriteSize(unit.type, unitStats(state, unit)) / 2;
+}
+
 function separate(units, fighting, dt, state, contestedApproaches) {
   const collisionRadius = collisionRadiusFor(state);
   const maximumPush = 30 * dt;
@@ -3649,8 +3730,14 @@ function separate(units, fighting, dt, state, contestedApproaches) {
   const heldBudget = 3 * maximumRestingPush;
   let maximumMovingRadius = defaultMovingRadius;
   let maximumContact = defaultContact;
+  let maximumSpriteSize = 0;
+  const engagedMarches = new Set();
   for (const unit of units) {
     const config = unitStats(state, unit);
+    if (unit.attackDestination?.marchId && (unit.chasing || unit.autoTargetId)) {
+      engagedMarches.add(unit.attackDestination.marchId);
+    }
+    if (unit.path.at(-1)?.marchId) maximumSpriteSize = Math.max(maximumSpriteSize, spriteSize(unit.type, config));
     maximumMovingRadius = Math.max(maximumMovingRadius, config?.rayonMouvement ?? 0);
     maximumContact = Math.max(maximumContact, 2 * maximumMovingRadius, 2 * (config?.rayonRepos ?? 0));
   }
@@ -3658,7 +3745,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
   const onlyHolding = units.every((unit) => unit.hold && !unit.manual);
   const cellSize = onlyHolding
     ? 2 * (maximumMovingRadius + heldBudget)
-    : maximumContact + 2 * pushBudget;
+    : Math.max(maximumContact, maximumSpriteSize) + 2 * pushBudget;
   const columns = Math.ceil(W / cellSize) + 2;
   const cache = separate.cache || (separate.cache = {
     buckets: [],
@@ -3669,6 +3756,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     radii: [],
     fighting: [],
     moving: [],
+    marchRadii: [],
     restingRadii: [],
     budget: [],
     arrived: [],
@@ -3689,8 +3777,15 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     cache.radii[index] = collisionRadius(unit);
     cache.fighting[index] = fighting.has(unit.id);
     cache.moving[index] = !cache.fighting[index] && Boolean(unit.path.length || unit.manual);
+    cache.marchRadii[index] = cache.moving[index] ? marchRadius(unit, state, dt, engagedMarches) : 0;
     cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
+    const destination = unit.path.at(-1);
+    // Garder au moins la moitié du pas pour avancer dans le goulet ou rejoindre sa place.
+    if (cache.moving[index] && destination?.marchId && !unit.hold && !unit.chasing && !unit.target &&
+        (state.time < destination.compactUntil || distanceSquared(unit, destination) < (2 * cache.marchRadii[index]) ** 2)) {
+      cache.budget[index] = movementSpeed(state, unit) * dt / 2;
+    }
     if (unit.casting || (unit.leap && !unit.leap.finished)) cache.budget[index] = 0;
     cache.restingRadii[index] = 0;
     if (!cache.fighting[index] && isSettled(unit)) {
@@ -3715,7 +3810,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     candidates.length = 0;
     const x = cache.cellX[i];
     const y = cache.cellY[i];
-    const reach = (restingA || radiusA) + cache.budget[i];
+    const reach = Math.max(cache.marchRadii[i], restingA || radiusA) + cache.budget[i];
     for (let row = y - 1; row <= y + 1; row++) {
       for (let column = x - 1; column <= x + 1; column++) {
         const bucket = buckets[row * columns + column];
@@ -3724,7 +3819,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
           const j = bucket[entry];
           if (j <= i) continue;
           const b = units[j];
-          const limit = reach + (cache.restingRadii[j] || cache.radii[j]) + cache.budget[j];
+          const limit = reach + Math.max(cache.marchRadii[j], cache.restingRadii[j] || cache.radii[j]) + cache.budget[j];
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           // Au-delà du budget restant, aucune correction de cette passe ne les mettra en contact.
@@ -3742,7 +3837,10 @@ function separate(units, fighting, dt, state, contestedApproaches) {
       const restingB = cache.restingRadii[j];
       const separationSquared = dx * dx + dy * dy;
       const outerContact = (restingA || radiusA) + (restingB || cache.radii[j]);
-      if (separationSquared >= outerContact * outerContact) continue;
+      const sameMarch = cache.marchRadii[i] && cache.marchRadii[j] && a.team === b.team &&
+        a.path.at(-1).marchId === b.path.at(-1).marchId;
+      const marchContact = sameMarch ? cache.marchRadii[i] + cache.marchRadii[j] : 0;
+      if (separationSquared >= Math.max(outerContact, marchContact) ** 2) continue;
       const sameTeam = a.team === b.team;
       if (b.hp <= 0 || (sameTeam && (a.harvest || b.harvest))) continue;
       const movingB = cache.moving[j];
@@ -3757,7 +3855,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
       const settling = (restingA && restingB) ||
         (restingA && nearArrivalB && !destinationB.formationSlot) ||
         (restingB && nearArrivalA && !destinationA.formationSlot);
-      const contact = settling ? outerContact : radiusA + cache.radii[j];
+      const contact = settling ? outerContact : marchContact || radiusA + cache.radii[j];
       if (separationSquared >= contact * contact) continue;
       if ((restingB || b.hold) && nearArrivalA && canSettleInFormation(a, destinationA, b, contact)) {
         cache.arrived.push(a);
