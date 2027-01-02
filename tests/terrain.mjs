@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CendreSim } from '../public/game/sim.js';
-import { groundRotation, obstacleVariant, terrainZone } from '../public/game/terrain.js';
+import { groundRotation, hedgeOffset, obstacleVariant, terrainZone } from '../public/game/terrain.js';
 
 const terrainSource = readFileSync(new URL('../public/game/terrain.js', import.meta.url), 'utf8');
 assert.doesNotMatch(terrainSource, /terres-brulees\.png|\bpatch\(/, 'Le terrain ne contient plus de structures incrustées dans une découpe de l’atlas');
@@ -62,8 +62,14 @@ for (let row = 0; row < ROWS; row += 3) {
       'Symétrie par rotation de 180° entre les cases');
     assert(weights.every((weight) => weight >= 0 && weight <= 1));
     assert(Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) < 1e-12);
+
+    const offset = hedgeOffset(row, column);
+    assert.deepEqual(offset, hedgeOffset(row, column), 'Décalage déterministe');
+    assert(offset.depth >= 6 && offset.depth <= 9.2);
+    assert(Math.abs(offset.shift) <= 2.5);
   }
 }
+assert.notDeepEqual(hedgeOffset(17, 23), hedgeOffset(17, 24), 'Variation entre deux cases voisines');
 
 // Use both odd and even grids. The map raster can have a central row of tiles.
 for (const [rows, columns] of [[13, 22], [12, 21]]) {

@@ -1,12 +1,12 @@
-import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const rapide = process.argv.includes('--rapide');
+const images = !rapide && !process.argv.includes('--sans-images');
 const dossier = 'docs/issue-505';
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+  executablePath: process.env.CHROME_PATH,
   args: ['--no-sandbox'],
 });
 
@@ -19,7 +19,7 @@ try {
     await route.fulfill({ path: 'public/game/' + folder + basename(path) });
   });
   await page.goto('http://localhost/');
-  const { stats, carte } = await page.evaluate(async rapide => {
+  const { stats, carte } = await page.evaluate(async ({ rapide, images }) => {
     const { CendreSim: sim } = await import('/sim.js');
     const terrain = await import('/terrain.js');
     const { W, H, CELL, COLS, walk } = sim;
@@ -67,7 +67,7 @@ try {
         }
       }
     }
-    if (rapide) return { stats };
+    if (!images) return { stats };
 
     const sol = terrain.createSkirmishTerrain(assets, sim, accessoires);
     const carte = contexte(W / 4, H / 4);
@@ -79,8 +79,8 @@ try {
       carte.fillRect(x, y, CELL, CELL);
     }
     return { stats, carte: carte.canvas.toDataURL() };
-  }, rapide);
-  if (!rapide) {
+  }, { rapide, images });
+  if (images) {
     await mkdir(dossier, { recursive: true });
     await writeFile(`${dossier}/carte.png`, Buffer.from(carte.split(',')[1], 'base64'));
   }

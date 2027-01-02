@@ -117,17 +117,63 @@ function createZoneMasks(sim) {
   return masks;
 }
 
+export function hedgeOffset(row, column) {
+  const variation = cellHash(row, column);
+  return {
+    // A quadratic curve reaches half the control point depth (3 to 4.6 px).
+    depth: 6 + (variation & 255) / 255 * 3.2,
+    shift: (((variation >>> 8) & 255) / 255 - 0.5) * 5,
+  };
+}
+
 function traceBlockedGround(context, sim, isWalkable) {
   const { ROWS, COLS, CELL } = sim;
+  const radius = CELL / 2;
+  const normals = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   context.beginPath();
   for (let row = 0; row < ROWS; row++) {
-    let start = 0;
-    for (let column = 0; column <= COLS; column++) {
-      if (column < COLS && !isWalkable(row, column)) continue;
-      if (column > start) {
-        context.rect(start * CELL, row * CELL, (column - start) * CELL, CELL);
+    for (let column = 0; column < COLS; column++) {
+      const x = column * CELL;
+      const y = row * CELL;
+      const open = normals.map(([dx, dy]) => isWalkable(row + dy, column + dx));
+      if (isWalkable(row, column)) {
+        if (open.filter(Boolean).length > 2) continue;
+        // Round the inside of a bend between two blocked neighbors.
+        for (const [side, [dx, dy]] of normals.entries()) {
+          const next = (side + 1) % 4;
+          if (open[side] || open[next]) continue;
+          const [tx, ty] = normals[next];
+          if (isWalkable(row + dy + ty, column + dx + tx)) continue;
+          const cornerX = x + radius * (1 + dx + tx);
+          const cornerY = y + radius * (1 + dy + ty);
+          context.moveTo(cornerX, cornerY);
+          context.lineTo(cornerX - radius * dx, cornerY - radius * dy);
+          context.arcTo(cornerX, cornerY, cornerX - radius * tx, cornerY - radius * ty, radius);
+          context.closePath();
+        }
+        continue;
       }
-      start = column + 1;
+
+      const radii = open.map((side, index) => side && open[(index + 3) % 4] ? radius : 0);
+      context.roundRect(x, y, CELL, CELL, radii);
+      if (!open.some(Boolean)) continue;
+      const rotated = isRotatedHalf(row, column, ROWS, COLS);
+      const { depth, shift } = rotated
+        ? hedgeOffset(ROWS - 1 - row, COLS - 1 - column)
+        : hedgeOffset(row, column);
+      for (const [side, [dx, dy]] of normals.entries()) {
+        const next = (side + 1) % 4;
+        if (!open[side] || radii[side] || radii[next]) continue;
+        const [tx, ty] = normals[next];
+        const midX = x + radius * (1 + dx);
+        const midY = y + radius * (1 + dy);
+        context.moveTo(midX - radius * tx, midY - radius * ty);
+        context.quadraticCurveTo(
+          midX + depth * dx + shift * tx, midY + depth * dy + shift * ty,
+          midX + radius * tx, midY + radius * ty,
+        );
+        context.closePath();
+      }
     }
   }
 }
