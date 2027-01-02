@@ -11,6 +11,21 @@ import { createAI } from '../public/game/ai.js';
 import { createMatch } from '../scripts/ia-diagnostic.mjs';
 import { loadedScenario } from '../scripts/render-scenario.mjs';
 
+function stableMelee(Simulation) {
+  const state = Simulation.create();
+  state.units = [];
+  const spacing = 2 * Simulation.MOVING_RADII.knight - 0.5;
+  for (const team of [0, 1]) {
+    Simulation.spawn(state, 'knight', team);
+    const unit = state.units.at(-1);
+    unit.x = 2010 + team * spacing;
+    unit.y = 1110;
+  }
+  Simulation.visibility(state);
+  Simulation.tick(state, 1 / 20);
+  return state.units.every(unit => unit.lastAttackAt != null && unit.x === 2010 + unit.team * spacing);
+}
+
 function buildingVision(Simulation) {
   const state = Simulation.create();
   state.units = [];
@@ -128,7 +143,10 @@ try {
       Reference.stats(type, team, probe)[key] === Sim.stats(type, team)[key])));
   const sameSplash = ['splash', 'splashFactor', 'splashMax'].every(key =>
     Reference.stats('mage', 1)[key] === Sim.stats('mage', 1)[key]);
-  const loadedReferenceSim = sameTargetBonuses && sameSplash && referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
+  // #500 change les positions dès les premiers contacts du scénario chargé.
+  assert.ok(stableMelee(Sim));
+  const referenceHasStableMelee = referenceHasMovingSpacing && stableMelee(Reference);
+  const loadedReferenceSim = referenceHasStableMelee && sameTargetBonuses && sameSplash && referenceHasTowerBoost && referenceHasUpgrades && referenceHasSimpleHeroes && referenceHasRaidPlacement &&
     referenceHasFieldKitchens && referenceHasRoadCamps && referenceHasLizardCamps && referenceHasLizardHomes &&
     referenceHasInitialSlow && referenceHasGuardedVein && referenceHasSpells && referenceHasScavenge && referenceHasMovingSpacing && referenceHasRestingSpacing && referenceHasBuildingVision && referenceHasMineLimits &&
     referenceHasUnitAbilities && referenceHasSameHealth && referenceHasSameNeutralDamage && referenceHasSameRegen && referenceHasSameProduction

@@ -27,7 +27,7 @@ function group(state, count, team, x, y) {
   });
 }
 
-export function setup(number, count = 20) {
+export function setup(number, count = number === 4 ? 15 : 20) {
   const state = Sim.create({ factions: ['cuistots', 'rats'] });
   state.units = [];
   state.monsters = [];
@@ -50,8 +50,8 @@ export function setup(number, count = 20) {
       for (const unit of group(state, count, 0, 1650, 750)) send([unit], 2010, 1110);
       break;
     case 4:
-      send(group(state, 15, 0, 1810, 910), 2190, 1290);
-      send(group(state, 15, 1, 2190, 1290), 1810, 910);
+      send(group(state, count, 0, 1810, 910), 2190, 1290);
+      send(group(state, count, 1, 2190, 1290), 1810, 910);
       break;
     case 5:
       send(group(state, 9, 0, 790, 450), 1070, 450);
@@ -135,7 +135,7 @@ function summary(values) {
   };
 }
 
-export function diagnose(number, count = 20) {
+export function diagnose(number, count) {
   const state = setup(number, count);
   const tracks = state.units.map(unit => ({
     unit,
