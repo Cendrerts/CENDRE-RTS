@@ -18,6 +18,16 @@ function spawn(state, type, team, x, y) {
   return unit;
 }
 
+// #432 mesure les pas physiques dès 0,1 px, y compris la fraction que
+// #500 conserve pour le prochain tick avant de rendre le déplacement visible.
+function combatPosition(unit) {
+  return {
+    x: unit.x + (unit.meleeRemainder?.x ?? 0),
+    y: unit.y + (unit.meleeRemainder?.y ?? 0),
+    cool: unit.cool,
+  };
+}
+
 function battle(mixed) {
   const state = battlefield();
   for (const team of [0, 1]) {
@@ -41,7 +51,7 @@ function battle(mixed) {
   const activeUntil = new Map();
   while (state.units.some(unit => unit.team !== state.units[0].team)) {
     assert(state.time < 180);
-    const before = state.units.map(({ x, y, cool }) => ({ x, y, cool }));
+    const before = state.units.map(combatPosition);
     const units = state.units.slice();
     Sim.tick(state, dt);
     if (!start && units.some((unit, index) => unit.cool > before[index].cool)) start = state.time;
@@ -54,7 +64,8 @@ function battle(mixed) {
       if (state.time + 1e-9 < activeUntil.get(unit)) attacking++;
       const near = state.units.some(enemy => enemy.team !== unit.team &&
         Math.hypot(enemy.x - unit.x, enemy.y - unit.y) < 300);
-      const still = Math.hypot(previous.x - unit.x, previous.y - unit.y) < 0.1;
+      const current = combatPosition(unit);
+      const still = Math.hypot(previous.x - current.x, previous.y - current.y) < 0.1;
       const ticks = near && still && !hit ? (idle.get(unit) ?? 0) + 1 : 0;
       idle.set(unit, ticks);
       if (ticks * dt > 2) blocked.add(unit);
