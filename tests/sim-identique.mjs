@@ -209,7 +209,14 @@ try {
   // Le plafond de récolteurs et la taille des cargaisons changent les revenus du duel.
   const sameHarvestRules = Reference.RULES.harvestCapacity === Sim.RULES.harvestCapacity &&
     [0, 1].every((team) => Reference.mineWorkerLimit?.(probe, team) === Sim.mineWorkerLimit?.(state, team));
-  const sameRules = referenceHasD70 && referenceHasD68 && referenceHasCaches &&
+  // Les attaques-déplacements de groupe changent les positions dès la première vague.
+  const marchProbe = Reference.create();
+  marchProbe.units = [];
+  Reference.spawn(marchProbe, 'knight', 0);
+  Reference.spawn(marchProbe, 'knight', 0);
+  Reference.order(marchProbe, marchProbe.units.map(unit => unit.id), 2010, 1110, null, false);
+  const referenceSpacesAttackMoves = marchProbe.units.every(unit => unit.path.at(-1)?.marchId);
+  const sameRules = referenceSpacesAttackMoves && referenceHasD70 && referenceHasD68 && referenceHasCaches &&
     referenceHasRestingSpacing && referenceHasTimedDepots && sameHarvestRules && loadedReferenceSim === Reference;
   const secondSim = sameRules ? Reference : Sim;
   const referenceAI = sameRules

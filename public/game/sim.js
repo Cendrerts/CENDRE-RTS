@@ -1849,6 +1849,10 @@ function resolveTarget(s, reference) {
   return [...s.units, ...s.monsters].find((unit) => unit.id === reference.id) ?? null;
 }
 
+// Le groupe avance immédiatement. Si le premier rang engage dès le départ,
+// les suivants le rejoignent sans ouvrir la formation au milieu de la mêlée.
+const attackMoveDeploymentDelay = 2;
+
 function startWaypoint(s, unit, point) {
   unit.path = route(unit.x, unit.y, point.x, point.y);
   if (!unit.path.length) unit.path = [{ x: point.x, y: point.y }];
@@ -1857,6 +1861,7 @@ function startWaypoint(s, unit, point) {
     unit.path.at(-1).formationSlot = true;
   }
   unit.attackDestination = point.attackMove ? point : null;
+  if (point.attackMove && point.marchId) point.deployAt = s.time + attackMoveDeploymentDelay;
   unit.retreat = !point.attackMove && !point.target;
   unit.chasing = false;
   unit.target = resolveTarget(s, point.target);
@@ -1938,9 +1943,9 @@ function formationDestinations(units, x, y, spacing = 24) {
 function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
   const units = s.units.filter((u) => ids.includes(u.id));
   if (!units.length) return;
-  // Les attaques et attaques en mouvement conservent leur formation de combat.
-  const marching = units.length > 1 && retreat && !target;
-  const spacing = marching ? Math.max(...units.map(unit => spriteSize(unit.type, unitStats(s, unit)))) : 24;
+  const marching = units.length > 1 && !target;
+  // Les étapes d’attaque gardent leurs places compactes à l’arrivée.
+  const spacing = marching && retreat ? Math.max(...units.map(unit => spriteSize(unit.type, unitStats(s, unit)))) : 24;
   const { destinations } = formationDestinations(units, x, y, spacing);
   if (marching) s.lastMarchId = (s.lastMarchId ?? 0) + 1;
   units.forEach((u, index) => {
@@ -1972,6 +1977,10 @@ function order(s, ids, x, y, target = null, retreat = !target, queue = false) {
         startWaypoint(s, u, point);
       }
       return;
+    }
+    if (marching && !unitRetreat) {
+      destination.marchId = s.lastMarchId;
+      destination.deployAt = s.time + attackMoveDeploymentDelay;
     }
     resetUnitOrder(u, unitTarget, unitRetreat, !unitRetreat && !unitTarget ? destination : null);
     // Plusieurs clics sur la même place avant le premier pas gardent le trajet intact.
@@ -3293,6 +3302,10 @@ function tick(s, dt) {
     }
     if (!target && !u.hold && u.chasing && u.attackDestination) {
       u.path = route(u.x, u.y, u.attackDestination.x, u.attackDestination.y);
+      if (u.attackDestination.marchId && u.path.length) {
+        u.path.at(-1).marchId = u.attackDestination.marchId;
+        u.path.at(-1).formationSlot = true;
+      }
       u.chasing = false;
     }
     while (!target && !u.path.length && !u.chasing && u.orderQueue?.length) {
@@ -3690,9 +3703,12 @@ function canSettleInFormation(unit, destination, neighbor, contact) {
 
 // Si la formation empêche de franchir une case, revenir temporairement
 // au rayon physique jusqu'à ce que le passage se libère.
-function marchRadius(unit, state, dt) {
+function marchRadius(unit, state, dt, engagedMarches) {
   const destination = unit.path.at(-1);
   if (!destination?.marchId || unit.hold || unit.chasing || unit.target) return 0;
+  // Laisser le front engager une mêlée proche avant de déployer les rangs.
+  if (unit.attackDestination && (state.time < unit.attackDestination.deployAt ||
+      engagedMarches.has(destination.marchId))) return 0;
   if (destination.remaining !== unit.path.length) {
     destination.remaining = unit.path.length;
     destination.delay = 0;
@@ -3715,8 +3731,12 @@ function separate(units, fighting, dt, state, contestedApproaches) {
   let maximumMovingRadius = defaultMovingRadius;
   let maximumContact = defaultContact;
   let maximumSpriteSize = 0;
+  const engagedMarches = new Set();
   for (const unit of units) {
     const config = unitStats(state, unit);
+    if (unit.attackDestination?.marchId && (unit.chasing || unit.autoTargetId)) {
+      engagedMarches.add(unit.attackDestination.marchId);
+    }
     if (unit.path.at(-1)?.marchId) maximumSpriteSize = Math.max(maximumSpriteSize, spriteSize(unit.type, config));
     maximumMovingRadius = Math.max(maximumMovingRadius, config?.rayonMouvement ?? 0);
     maximumContact = Math.max(maximumContact, 2 * maximumMovingRadius, 2 * (config?.rayonRepos ?? 0));
@@ -3757,7 +3777,7 @@ function separate(units, fighting, dt, state, contestedApproaches) {
     cache.radii[index] = collisionRadius(unit);
     cache.fighting[index] = fighting.has(unit.id);
     cache.moving[index] = !cache.fighting[index] && Boolean(unit.path.length || unit.manual);
-    cache.marchRadii[index] = cache.moving[index] ? marchRadius(unit, state, dt) : 0;
+    cache.marchRadii[index] = cache.moving[index] ? marchRadius(unit, state, dt, engagedMarches) : 0;
     cache.contested[index] = unit.chasing && contestedApproaches.has(unit.id);
     cache.budget[index] = unit.hold && !unit.manual ? heldBudget : pushBudget;
     const destination = unit.path.at(-1);
