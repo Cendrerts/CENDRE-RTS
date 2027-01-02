@@ -77,6 +77,11 @@ await connected;
 
 assert.deepEqual(snapshot().units, []);
 const unit = match.sim.units.find((entry) => entry.team === team);
+unit.meleeRemainder = { x: 0.25, y: -0.5 };
+const visibleUnit = view(match.sim, team).units.find((entry) => entry.id === unit.id);
+assert(visibleUnit);
+assert(!Object.hasOwn(visibleUnit, 'meleeRemainder'));
+assert.deepEqual(snapshot().units, []);
 unit.hold = true;
 assert.deepEqual(snapshot().units, [{ id: unit.id, hold: true }]);
 unit.hold = false;

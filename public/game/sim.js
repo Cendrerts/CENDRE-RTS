@@ -3053,6 +3053,7 @@ function tick(s, dt) {
     meleeClaims: new Map(),
     meleeReservations: [],
     contestedApproaches: new Set(),
+    meleeOrigins: [],
     entities: new Map(),
     entityKeys: [],
     entityValues: [],
@@ -3069,6 +3070,19 @@ function tick(s, dt) {
     if (!isCooks(s, team)) continue;
     const { duration, harvestRate } = TOWER_BOOSTS.cuistots;
     harvestTimes[team] += boostedSeconds(s.towerBoost[team], duration, s.time, dt) * (harvestRate - 1);
+  }
+  // Réintégrer la fraction de poussée différée avant les calculs de portée.
+  const existingUnits = s.units.length;
+  for (let index = 0; index < existingUnits; index++) {
+    const unit = s.units[index];
+    const origin = cache.meleeOrigins[index] ??= {};
+    origin.x = unit.x;
+    origin.y = unit.y;
+    origin.pending = Boolean(unit.meleeRemainder);
+    if (!origin.pending) continue;
+    unit.x += unit.meleeRemainder.x;
+    unit.y += unit.meleeRemainder.y;
+    delete unit.meleeRemainder;
   }
   productionTick(s, dt);
   s.time += dt;
@@ -3182,6 +3196,13 @@ function tick(s, dt) {
   }
   for (let index = 0; index < s.units.length; index++) {
     const u = s.units[index];
+    const origin = cache.meleeOrigins[index] ??= {};
+    origin.active = false;
+    if (index >= existingUnits) {
+      origin.x = u.x;
+      origin.y = u.y;
+      origin.pending = false;
+    }
     if (u.hp <= 0) continue;
     healFromBouillon(u, s.time - dt, s.time);
     u.cool -= dt;
@@ -3371,6 +3392,7 @@ function tick(s, dt) {
       }
       if (inRange) meleeClaims.set(target, occupied);
     }
+    origin.active = target && !u.retreat && isContestedMelee(s, u, target);
     if (inRange) {
       if (u.pendingSpell) {
         releaseSpell(s, u, target);
@@ -3421,7 +3443,7 @@ function tick(s, dt) {
       }
     } else {
       // Si le front est fermé, laisser l’unité glisser le long du premier rang.
-      const contestedMelee = !blockedApproach && target && !u.hold && !u.retreat && isContestedMelee(s, u, target);
+      const contestedMelee = !blockedApproach && !u.hold && origin.active;
       if (contestedMelee) contestedApproaches.add(u.id);
       if (target && !u.hold && !u.retreat && u.repath <= 0) {
         u.chasing = true;
@@ -3471,10 +3493,15 @@ function tick(s, dt) {
   }
   if (structures.some((structure) => structure.structure === 'depot' && structure.hp <= 0)) ensureSlots(s);
   // Toutes les attaques du tick ont été résolues, quel que soit l'ordre des unités.
-  for (const unit of s.units) {
+  for (let index = 0; index < s.units.length; index++) {
+    const unit = s.units[index];
     if (unit.shieldUntil <= s.time + 1e-9) delete unit.shieldUntil;
     regenerateUnit(unit, s.time, dt);
     if (unit.buildOrder) checkBuildArrival(s, unit);
+    const origin = cache.meleeOrigins[index];
+    if (!origin.active) continue;
+    origin.beforePushX = unit.x;
+    origin.beforePushY = unit.y;
   }
   refreshFighting(cache);
   separate(s.units, fighting, dt, s, contestedApproaches);
@@ -3524,6 +3551,20 @@ function tick(s, dt) {
           u.stuck = null;
         }
       }
+    }
+  }
+  // Cumuler les poussées de mêlée sous un pixel au lieu d’osciller autour
+  // du point de contact. Une avance continue finit ainsi par franchir le seuil.
+  for (let index = 0; index < s.units.length; index++) {
+    const origin = cache.meleeOrigins[index];
+    const unit = s.units[index];
+    if (!origin.active || unit.hp <= 0) continue;
+    if (!origin.pending && unit.x === origin.beforePushX && unit.y === origin.beforePushY) continue;
+    const displacementSquared = distanceSquared(unit, origin);
+    if (displacementSquared > 0 && displacementSquared < 1) {
+      unit.meleeRemainder = { x: unit.x - origin.x, y: unit.y - origin.y };
+      unit.x = origin.x;
+      unit.y = origin.y;
     }
   }
   compact(s.units, livingUnit);
