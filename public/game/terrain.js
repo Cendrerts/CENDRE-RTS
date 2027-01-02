@@ -94,15 +94,6 @@ export function obstacleVariant(row, column, rows, columns, variants) {
   return (symmetricHash(row, column, rows, columns) >>> 1) % variants;
 }
 
-export function hedgeOffset(row, column) {
-  const variation = cellHash(row, column);
-  return {
-    // Cubic control points yield an outward bulge of at most 8 world pixels.
-    depth: 6 + (variation & 255) / 255 * 3.2,
-    shift: (((variation >>> 8) & 255) / 255 - 0.5) * 5,
-  };
-}
-
 function createZoneMasks(sim) {
   const { W, H, CELL, ROWS, COLS } = sim;
   const masks = GROUND_ZONES.map(() => raster(COLS, ROWS));
@@ -127,67 +118,16 @@ function createZoneMasks(sim) {
 }
 
 function traceBlockedGround(context, sim, isWalkable) {
-  const size = sim.CELL;
-  const corners = [[0, 0], [size, 0], [size, size], [0, size]];
-  const normals = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const { ROWS, COLS, CELL } = sim;
   context.beginPath();
-  for (let row = 0; row < sim.ROWS; row++) {
-    for (let column = 0; column < sim.COLS; column++) {
-      if (isWalkable(row, column)) continue;
-      const x = column * size;
-      const y = row * size;
-      const exposed = normals.map(([dx, dy]) => isWalkable(row + dy, column + dx));
-      if (!exposed.some(Boolean)) {
-        context.rect(x, y, size, size);
-        continue;
+  for (let row = 0; row < ROWS; row++) {
+    let start = 0;
+    for (let column = 0; column <= COLS; column++) {
+      if (column < COLS && !isWalkable(row, column)) continue;
+      if (column > start) {
+        context.rect(start * CELL, row * CELL, (column - start) * CELL, CELL);
       }
-
-      const rotated = isRotatedHalf(row, column, sim.ROWS, sim.COLS);
-      const { depth, shift } = rotated
-        ? hedgeOffset(sim.ROWS - 1 - row, sim.COLS - 1 - column)
-        : hedgeOffset(row, column);
-      for (let side = 0; side < corners.length; side++) {
-        const previous = (side + 3) % 4;
-        const next = (side + 1) % 4;
-        const [cornerX, cornerY] = corners[side];
-        const [endX, endY] = corners[next];
-        const [normalX, normalY] = normals[side];
-        const [tangentX, tangentY] = normals[next];
-        const roundStart = exposed[side] && exposed[previous] ? 7 : 0;
-        const roundEnd = exposed[side] && exposed[next] ? 7 : 0;
-        // Neighboring exposed edges share the same outward endpoint at the grid seam.
-        const startOverhang = exposed[side] && !exposed[previous] &&
-          isWalkable(row + normalY - tangentY, column + normalX - tangentX) ? 4 : 0;
-        const endOverhang = exposed[side] && !exposed[next] &&
-          isWalkable(row + normalY + tangentY, column + normalX + tangentX) ? 4 : 0;
-        const startX = x + cornerX + tangentX * roundStart + normalX * startOverhang;
-        const startY = y + cornerY + tangentY * roundStart + normalY * startOverhang;
-        const finishX = x + endX - tangentX * roundEnd + normalX * endOverhang;
-        const finishY = y + endY - tangentY * roundEnd + normalY * endOverhang;
-
-        if (side === 0) {
-          context.moveTo(startX, startY);
-        } else if (roundStart) {
-          context.quadraticCurveTo(x + cornerX, y + cornerY, startX, startY);
-        } else {
-          context.lineTo(startX, startY);
-        }
-        if (exposed[side]) {
-          context.bezierCurveTo(
-            x + cornerX + tangentX * (size * 0.27 + shift) + normalX * depth,
-            y + cornerY + tangentY * (size * 0.27 + shift) + normalY * depth,
-            x + endX - tangentX * (size * 0.27 - shift) + normalX * depth,
-            y + endY - tangentY * (size * 0.27 - shift) + normalY * depth,
-            finishX, finishY,
-          );
-        } else {
-          context.lineTo(finishX, finishY);
-        }
-        if (side === 3 && roundEnd) {
-          context.quadraticCurveTo(x, y, x + roundEnd, y);
-        }
-      }
-      context.closePath();
+      start = column + 1;
     }
   }
 }
@@ -284,14 +224,14 @@ function paintPavingMask(context, sim) {
   context.filter = 'none';
 }
 
-function drawObstacle(context, variants, assets, sim, row, column, x, y, width, height = null) {
+function drawObstacle(context, variants, assets, sim, row, column, x, y, width) {
   const variant = obstacleVariant(row, column, sim.ROWS, sim.COLS, variants.length);
   const image = assets[variants[variant]];
-  const spriteHeight = height ?? width * image.naturalHeight / image.naturalWidth;
+  const spriteHeight = width * image.naturalHeight / image.naturalWidth;
   context.drawImage(image, x - width / 2, y - spriteHeight / 2, width, spriteHeight);
 }
 
-function paintObstacles(context, earth, assets, sim) {
+export function paintObstacles(context, earth, assets, sim) {
   const { ROWS, COLS, CELL, walk } = sim;
   const isWalkable = (row, column) =>
     row >= 0 && row < ROWS && column >= 0 && column < COLS && walk[row * COLS + column] === 1;
@@ -299,13 +239,16 @@ function paintObstacles(context, earth, assets, sim) {
   context.save();
   traceBlockedGround(context, sim, isWalkable);
   context.clip();
-  context.drawImage(earth, 0, 0);
-  context.fillStyle = 'rgba(0, 0, 0, 0.36)';
-  context.fillRect(0, 0, sim.W, sim.H);
+  if (earth) {
+    context.drawImage(earth, 0, 0);
+    context.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    context.fillRect(0, 0, sim.W, sim.H);
+  }
 
   const sides = [[-1, 0], [0, -1], [0, 1], [1, 0]];
   const corners = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
   const ponds = [];
+  const sprites = [];
   for (let row = 0; row < ROWS; row++) {
     for (let column = 0; column < COLS; column++) {
       if (isWalkable(row, column)) continue;
@@ -323,33 +266,64 @@ function paintObstacles(context, earth, assets, sim) {
       const anchorRow = rotated ? ROWS - 1 - row : row;
       const anchorColumn = rotated ? COLS - 1 - column : column;
       const hash = symmetricHash(row, column, ROWS, COLS);
+      const borderDistance = Math.min(x, y, sim.W - x, sim.H - y);
+      const variants = borderDistance < 100 + (hash % 90) ? ROCKS : HEDGES;
+      // Fill gaps underneath the larger, irregularly spaced sprites.
+      drawObstacle(context, variants, assets, sim, row, column, x, y, CELL * 2);
       if (openings === 0 && (anchorRow % 3 !== 1 || anchorColumn % 3 !== 1)) continue;
       if (openings > 0 && openings < 5 && hash % 5 >= 2) continue;
 
-      const borderDistance = Math.min(x, y, sim.W - x, sim.H - y);
-      const variants = borderDistance < 100 + (hash % 90) ? ROCKS : HEDGES;
       const width = openings >= 5 ? 48 : 76 + (hash % 30);
       const direction = rotated ? -1 : 1;
       const shiftX = direction * (((hash >>> 8) % 23) - 11);
       const shiftY = direction * (((hash >>> 16) % 23) - 11);
-      drawObstacle(context, variants, assets, sim, row, column, x + shiftX, y + shiftY, width);
+      sprites.push({ variants, row, column, x: x + shiftX, y: y + shiftY, width });
     }
   }
-  context.restore();
-
+  for (const { variants, row, column, x, y, width } of sprites) {
+    drawObstacle(context, variants, assets, sim, row, column, x, y, width);
+  }
   for (const { row, column, x, y } of ponds) {
     drawObstacle(context, PONDS, assets, sim, row, column, x, y, CELL + 14);
   }
 
-  // Concealing groves are painted over walkable ground.
+  context.restore();
+  paintGroves(context, sim);
+}
+
+// Low grass marks concealment without suggesting an impassable hedge.
+function paintGroves(context, sim) {
+  context.save();
   for (const { x, y, rx, ry } of sim.groves) {
-    for (const offset of [-0.48, 0, 0.48]) {
-      const spriteX = x + rx * offset;
-      const row = x < sim.W / 2 ? Math.floor(y / CELL) : ROWS - 1 - Math.floor((sim.H - y) / CELL);
-      const column = Math.floor(spriteX / CELL);
-      drawObstacle(context, HEDGES, assets, sim, row, column, spriteX, y, rx * 1.05, ry * 1.35);
+    context.beginPath();
+    context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    context.fillStyle = 'rgba(128, 144, 53, 0.28)';
+    context.fill();
+    context.strokeStyle = 'rgba(221, 190, 93, 0.65)';
+    context.lineWidth = 1;
+    context.setLineDash([5, 5]);
+    context.stroke();
+    context.setLineDash([]);
+    for (let i = 0; i < 90; i++) {
+      const hash = cellHash(i, 0);
+      const angle = i * 2.4 + (hash & 15) / 100;
+      const radius = Math.sqrt(i / 105);
+      const baseX = x + Math.cos(angle) * radius * rx;
+      const baseY = y + Math.sin(angle) * radius * ry + 3;
+      const height = 5 + (hash >>> 8) % 8;
+      context.beginPath();
+      context.moveTo(baseX - 2, baseY);
+      context.quadraticCurveTo(baseX - 3, baseY - 5, baseX - 7, baseY - 6);
+      context.lineTo(baseX - 1, baseY - 3);
+      context.lineTo(baseX + (hash % 7) - 3, baseY - height);
+      context.lineTo(baseX + 1, baseY - 3);
+      context.lineTo(baseX + 6, baseY - height * 0.7);
+      context.lineTo(baseX + 2, baseY);
+      context.fillStyle = ['#c2ae50', '#868935', '#68762f'][hash % 3];
+      context.fill();
     }
   }
+  context.restore();
 }
 
 function paintAccessories(context, assets, accessories) {
@@ -362,7 +336,7 @@ function paintAccessories(context, assets, accessories) {
   }
 }
 
-function createSkirmishTerrain(assets, sim, accessories) {
+export function createSkirmishTerrain(assets, sim, accessories) {
   const { W, H } = sim;
   const ground = raster(W, H);
   const earth = raster(W, H);
@@ -393,9 +367,7 @@ function createSkirmishTerrain(assets, sim, accessories) {
   return ground.canvas;
 }
 
-// The battlefield and minimap share one raster; collision comes from sim.js.
-export async function loadSkirmishTerrain(sim, terrain) {
-  const accessories = terrainAccessories(sim, sim.create());
+export async function loadTerrainAssets(accessories) {
   const accessoryTiles = new Set(accessories.map(({ sprite }) => sprite));
   const tiles = [...GROUND, ...HEDGES, ...ROCKS, ...PONDS, ...accessoryTiles].map(async (name) => {
     const image = new Image();
@@ -403,8 +375,14 @@ export async function loadSkirmishTerrain(sim, terrain) {
     await image.decode();
     return [name, image];
   });
-  const entries = await Promise.all(tiles);
-  const canvas = createSkirmishTerrain(Object.fromEntries(entries), sim, accessories);
+  return Object.fromEntries(await Promise.all(tiles));
+}
+
+// The battlefield and minimap share one raster; collision comes from sim.js.
+export async function loadSkirmishTerrain(sim, terrain) {
+  const accessories = terrainAccessories(sim, sim.create());
+  const assets = await loadTerrainAssets(accessories);
+  const canvas = createSkirmishTerrain(assets, sim, accessories);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve));
   canvas.width = 0;
   if (!blob) throw new Error('Impossible de générer la texture du terrain.');
